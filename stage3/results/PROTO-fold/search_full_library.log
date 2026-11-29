@@ -1,0 +1,61 @@
+binary_multiplication: [size<=5] fold over tokens(X1), 200 body examples
+  size 2: +24 values (total 31, 0s cpu)
+  size 3: +141 values (total 172, 1s cpu)
+  size 4: +918 values (total 1090, 1s cpu)
+  size 5: +5527 values (total 6617, 3s cpu)
+binary_multiplication: [size<=5] fold over rev_list(tokens(X1)), 200 body examples
+  size 2: +24 values (total 31, 0s cpu)
+  size 3: +141 values (total 172, 0s cpu)
+  size 4: +918 values (total 1090, 0s cpu)
+  size 5: +5546 values (total 6636, 2s cpu)
+binary_multiplication: [size<=5] fold over tokens(X2), 200 body examples
+  size 2: +25 values (total 32, 0s cpu)
+  size 3: +143 values (total 175, 0s cpu)
+  size 4: +955 values (total 1130, 0s cpu)
+  size 5: +5782 values (total 6912, 2s cpu)
+binary_multiplication: [size<=5] fold over rev_list(tokens(X2)), 200 body examples
+  size 2: +25 values (total 32, 0s cpu)
+  size 3: +144 values (total 176, 0s cpu)
+  size 4: +958 values (total 1134, 0s cpu)
+  size 5: +5831 values (total 6965, 2s cpu)
+binary_multiplication: [size<=6] fold over tokens(X1), 200 body examples
+  size 2: +24 values (total 31, 0s cpu)
+  size 3: +141 values (total 172, 0s cpu)
+  size 4: +918 values (total 1090, 0s cpu)
+  size 5: +5527 values (total 6617, 1s cpu)
+  size 6: +37866 values (total 44483, 12s cpu)
+binary_multiplication: [size<=6] fold over rev_list(tokens(X1)), 200 body examples
+  size 2: +24 values (total 31, 0s cpu)
+  size 3: +141 values (total 172, 0s cpu)
+  size 4: +918 values (total 1090, 0s cpu)
+  size 5: +5546 values (total 6636, 1s cpu)
+  size 6: +38041 values (total 44677, 10s cpu)
+binary_multiplication: [size<=6] fold over tokens(X2), 200 body examples
+  size 2: +25 values (total 32, 0s cpu)
+  size 3: +143 values (total 175, 0s cpu)
+  size 4: +955 values (total 1130, 0s cpu)
+  size 5: +5782 values (total 6912, 1s cpu)
+  size 6: +39810 values (total 46722, 11s cpu)
+binary_multiplication: [size<=6] fold over rev_list(tokens(X2)), 200 body examples
+  size 2: +25 values (total 32, 0s cpu)
+  size 3: +144 values (total 176, 0s cpu)
+  size 4: +958 values (total 1134, 0s cpu)
+  size 5: +5831 values (total 6965, 1s cpu)
+  size 6: +40189 values (total 47154, 11s cpu)
+binary_multiplication: [size<=7] fold over tokens(X1), 200 body examples
+  size 2: +24 values (total 31, 0s cpu)
+  size 3: +141 values (total 172, 0s cpu)
+  size 4: +918 values (total 1090, 0s cpu)
+  size 5: +5527 values (total 6617, 1s cpu)
+  size 6: +37866 values (total 44483, 9s cpu)
+  size 7: +253150 values (total 297633, 84s cpu)
+binary_multiplication: [size<=7] fold over rev_list(tokens(X1)), 200 body examples
+  size 2: +24 values (total 31, 0s cpu)
+  size 3: +141 values (total 172, 0s cpu)
+  size 4: +918 values (total 1090, 0s cpu)
+  size 5: +5546 values (total 6636, 1s cpu)
+  size 6: +38041 values (total 44677, 10s cpu)
+  body found: binary_addition(acc, binary_addition(acc, mul1(X2, e))) (size 7)
+  fold(λacc,e. binary_addition(acc, binary_addition(acc, mul1(X2, e))), const("0"), rev_list(tokens(X1))) -> select 1.0000
+RESULT binary_multiplication fold(λacc,e. binary_addition(acc, binary_addition(acc, mul1(X2, e))), const("0"), rev_list(tokens(X1))) 1.0 cpu 159s
+EXIT 0
