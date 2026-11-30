@@ -1,0 +1,89 @@
+// Standalone Node.js reproduction of the connector-executed diagnostic.
+// Usage: node prefix_constraints.cjs PATH_TO_ADD2_MODULE_JSON PATH_TO_MUL1_JSON
+const fs=require('node:fs');
+function experiment(modules) {
+  function decoder(m) {
+    const table=new Map(m.table.keys.map((k,i)=>[JSON.stringify(k),m.table.out[i]]));
+    return function(args) {
+      if(args.length!==m.format.arity||args.some(x=>typeof x!=="string"||!x.length||x.length>200||!/^[01]+$/.test(x)))return null;
+      let X=[...(m.format.bos?["<bos>"]:[]),...args[0],m.format.op,...args[1],"="], plen=X.length, max=2*plen+8;
+      const G=[], P=m.routing.map(()=>[]), F=m.routing.map(()=>[]), h=m.routing.map(()=>0);
+      let t0=-1,firstEnd=false;
+      const sep=x=>["+","=","|","-","*","^"].includes(x), candSep=x=>["+","=","|","-","*","^"].includes(x);
+      for(let t=0;t<X.length;t++){
+        const tok=X[t], c=firstEnd?5:/^[0-9]$/.test(tok)?0:["+","-","*","^"].includes(tok)?1:tok==="="?2:tok==="|"?3:6;
+        G[t]=(t?G[t-1]:0)+(sep(tok)?1:0);if(tok==="="||tok==="|")firstEnd=true;if(t0<0&&tok==="=")t0=t;
+        for(let k=0;k<h.length;k++){
+          let p=h[k],fail=0,mv=m.routing[k][c];
+          if(mv===1)p=Math.min(p+1,t);else if(mv===2)p=Math.max(p-1,0);
+          else if(mv===3){for(let j=p+1;j<=t;j++){if(candSep(X[j])){p=j;break;}}}
+          else if(mv===4)p=0;else if(mv===5){for(let j=p;j<t;j++){if(X[j]===tok){p=j+1;break;}}}
+          else if(mv===6)p=Math.min(p+2,t);else if(mv===7)p=Math.max(p-2,0);
+          else if(mv===8||mv===9){let found=false;for(let j=p+(mv===8?1:-1);j>=0&&j<=t;j+=mv===8?1:-1){if(X[j]===tok&&G[j]===G[p]){p=j;found=true;break;}}fail=found?0:1;}
+          h[k]=p;P[k][t]=p;F[k][t]=fail;
+        }
+        if(t>=plen-1){
+          const key=m.comps.map(z=>{if(z==="x")return tok;let [k,l]=z.slice(1).split("_").map(Number),tt=t-l,p=P[k][tt];return tt>=0&&G[p]===G[P[k][t0]]&&!F[k][tt]?X[p]:"∅";});
+          const y=table.get(JSON.stringify(key));if(y===undefined||t+1-plen>=max)return null;
+          if(y==="<eos>"){let s=X.slice(plen).join("");if(m.rstrip)while(s.length>1&&s.endsWith(m.rstrip))s=s.slice(0,-1);return s;}
+          X.push(y);
+        }
+      }
+      return null;
+    };
+  }
+  const dec=modules.map(decoder), rev=x=>[...x].reverse().join(""), val=x=>BigInt("0b"+rev(x)), bits=x=>rev(x.toString(2)), oracle=(a,b)=>bits(val(a)*val(b));
+  let seed=72651; const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const all=[];for(let n=1;n<=3;n++)for(let v=0;v<2**n;v++)all.push(v.toString(2).padStart(n,"0"));
+  const train=shuffle(all.flatMap(a=>all.map(b=>({a,b,y:oracle(a,b)}))));
+  const observed=new Map(train.map(o=>[o.a+"|"+o.b,o.y]));
+  const leaves=["a","acc","e","0","1"],ops=["concat","m0","m1"];
+  const small=[...leaves];for(let op of ops)for(let a of leaves)for(let b of leaves)small.push([op,a,b]);
+  const expressions=[...small];for(let op of ops)for(let a of small)for(let b of small)if(Array.isArray(a)||Array.isArray(b))expressions.push([op,a,b]);
+  const size=e=>typeof e==="string"?1:1+size(e[1])+size(e[2]);
+  expressions.sort((a,b)=>size(a)-size(b));
+  const variants=[{dir:0,init:"0"},{dir:0,init:"1"},{dir:1,init:"0"},{dir:1,init:"1"}];
+  const transitions=variants.map(v=>train.map(o=>{let e=v.dir?o.b[0]:o.b.at(-1),p=v.dir?o.b.slice(1):o.b.slice(0,-1);return {a:o.a,e,acc:p?observed.get(o.a+"|"+p):v.init,y:o.y};}));
+  function engine(){
+    const memo=[new Map(),new Map()],stats={nodes:0,primitive_calls:0,uncached_module_calls:0,missing_or_invalid_module_calls:0,candidates:0};
+    function evalE(t,e){
+      stats.nodes++;
+      if(typeof t==="string")return e[t]??t;
+      const a=evalE(t[1],e),b=evalE(t[2],e);
+      if(a===null||b===null)return null;
+      if(t[0]==="concat")return a.length+b.length<=200?a+b:null;
+      const j=Number(t[0].slice(1)),key=a+"|"+b;stats.primitive_calls++;
+      if(!memo[j].has(key)){stats.uncached_module_calls++;memo[j].set(key,dec[j]([a,b]));}
+      const r=memo[j].get(key);if(r===null)stats.missing_or_invalid_module_calls++;return r;
+    }
+    function fold(t,v,o){let acc=v.init;for(let e of (v.dir?rev(o.b):o.b)){acc=evalE(t,{a:o.a,acc,e});if(acc===null)return null;}return acc;}
+    return {stats,evalE,fold};
+  }
+  function search(constrained){
+    const E=engine();let chosen=null;const start=Date.now();
+    outer:for(let expr of expressions)for(let i=0;i<variants.length;i++){
+      E.stats.candidates++;
+      if(constrained&&!transitions[i].every(o=>E.evalE(expr,o)===o.y))continue;
+      if(train.every(o=>E.fold(expr,variants[i],o)===o.y)){chosen={expr,...variants[i],size:size(expr)};break outer;}
+    }
+    return {chosen,stats:E.stats,wall_ms:Date.now()-start};
+  }
+  // Freeze both selections before generating holdout inputs.
+  const direct=search(false), constrained=search(true);
+  const holdout=[];for(let [lo,hi] of [[11,20],[21,30],[31,40]])for(let i=0;i<120;i++){
+    const n=lo+Math.floor(rand()*(hi-lo+1)),aN=1+Math.floor(rand()*(n-2)),bN=n-1-aN;
+    const str=k=>Array.from({length:k},()=>rand()<0.5?"0":"1").join("");
+    const a=str(aN),b=str(bN);holdout.push({a,b,y:oracle(a,b),bin:lo});
+  }
+  for(let r of [direct,constrained]){
+    const E=engine();r.holdout={};for(let lo of [11,21,31]){
+      let group=holdout.filter(o=>o.bin===lo),correct=0,missing=0;for(let o of group){let got=r.chosen?E.fold(r.chosen.expr,r.chosen,o):null;if(got===o.y)correct++;if(got===null)missing++;}
+      r.holdout[lo]={correct,n:group.length,missing};
+    }r.validation_stats=E.stats;
+  }
+  const smoke={};for(let [i,m] of modules.entries()){let n=0,correct=0;for(let a of all)for(let b of (i===0?all:["0","1"])){n++;const expected=i===0?bits(val(a)+val(b)):bits(val(a)*val(b));if(dec[i]([a,b])===expected)correct++;}smoke[m.name]={correct,n};}
+  return {train:train.length,transitions_per_variant:train.length,body_candidates:expressions.length,variant_count:variants.length,smoke,direct,constrained,ratio_nodes:direct.stats.nodes/Math.max(1,constrained.stats.nodes),ratio_uncached:direct.stats.uncached_module_calls/Math.max(1,constrained.stats.uncached_module_calls)};
+}
+const mods=process.argv.slice(2).map(p=>JSON.parse(fs.readFileSync(p,'utf8')));
+console.log(JSON.stringify(experiment(mods),null,2));
