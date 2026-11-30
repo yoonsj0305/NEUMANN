@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-01",
+  "base": "7c67aa1293ff8bcb92a759279386b2f9660159f7",
+  "scope": "new development experiment on the already-opened 24 official ARC2 regression tasks from PR868; no fresh Q7 claim",
+  "cohort": "research/frontier_relational/arc2_regression_contract.json",
+  "source_sha": "f3283f727488ad98fe575ea6a5ac981e4a188e49",
+  "hypothesis": "a tiny learned recurrent spatial message-passing state with shared weights can generalize beyond cell-only learning without manually enumerated grid predicates",
+  "arms": [
+    "local same model no message passing",
+    "recurrent spatial model"
+  ],
+  "architecture": "8 latent channels, learned token/coordinate embeddings, 3 recurrent updates with shared weights, four directed neighbor + row/col/global average relations, 10 output classes; only shape-preserving tasks supported; all 24 denominator",
+  "training": "per-task original train pairs only; Adam lr .02, 120 full-batch steps, seed 20261201, same step cap; record exact train fit and test prediction; no teacher or target gold",
+  "gate": "at least one additional exact original task versus both cell-only neural and prior PR868 zero; report all misses; no post-score fitting; not frontier parity",
+  "cost": "count weight count, training steps and cell-updates, wall only (V8); no paid API/GPU; no total-compute claim",
+  "comparison": "official ARC Prize GPT-5.6 Max vs Low published per-task marks will be used as historical effort-gap, not real small-model pair; use complete 24 rows, no selection based on model result; output-level scoring conventions may differ; keep Q7 open"
+}
