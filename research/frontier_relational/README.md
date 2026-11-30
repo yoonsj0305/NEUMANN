@@ -1,0 +1,26 @@
+# Frontier capability recovery diagnostic · 2026-11-30
+## Decision
+No evidence of frontier-level capability. Historical original ARC-AGI P2.2: two exact tasks of eight, two of seven previously solved by external GPT-6. Unchanged compiler on registered ARC-AGI-2 public regression subset: zero of 24. Both stop/go gates are scoped: first diagnostic meets its 2-task threshold, second fails its ≥1 additional task threshold. Do not promote compiler, expand fixed feature bank, or claim Q7.
+## Actual implementation
+Generic relational evidence compiler (compiler.cjs), no task ID dispatch. For each original training pair, it forms output dimension hypotheses, input palette roles, cell/region/tile/component relationships, fits categorical decision trees with depth up to three, requires exact training fit, ranks by leave-one-demonstration-out accuracy and structural cost. One predicted grid per test input. Cell-only ablation shares dimension hypotheses and learning machinery; it is not a strong current classical solver or small neural model. Dimension hypotheses themselves use all training examples, so LOO is conditional cell prediction validation, not fully independent shape learning.
+## Original historical gap cohort
+Pinned fchollet/ARC-AGI 399030444e0ab0cc8b4e199870fb20b863846f34. Original prior record: research/q3-open-program-teacher-p22-20261105 at 8180d2e3e99a2d73775415a76098d2c4e9b3828e, GPT-6 seven exact of eight, old bounded classical baselines zero. Previously opened public originals, known historical outcomes, not a fresh evaluation.
+| System | exact | submitted | historical teacher successes recovered |
+|---|---:|---:|---:|
+| prior external GPT-6 | 7/8 | 7 | 7/7 |
+| prior classical variants | 0/8 | unknown | 0/7 |
+| cell ablation | 0/8 | 0 | 0/7 |
+| relational compiler | 2/8 | 5 | 2/7 |
+Exact: 66f2d22f (28/28 test cells), 32e9702f (100/100). Wrong submissions: bd14c3bf 298/361, 19bb5feb 3/4, 9a4bb226 0/9; abstained three. All five had exact fitted training candidates, but only the two correct submissions had nonzero and complete conditional LOO demonstration accuracy; the other three had zero whole-demo LOO. This observed association is not a general reliability proof. Source-only prediction commit bccd0df0eb4aee68094e0374028e43ab5ac847a4; code frozen 68ec6ed16b594391e9c8e89d463b2d553b966b47. Single-run JS wall sums cell 129ms, relational 1431ms; not end-to-end.
+## Registered ARC2 regression
+Pinned official ARC2 f3283f727488ad98fe575ea6a5ac981e4a188e49. Deterministic 24/120 filenames selected by hash before selected bodies loaded in this experiment. Project already evaluated all 120, hence regression, not fresh. Unchanged source hash. No new task-specific changes. All 24 executed, four prediction shards frozen before scoring (head e6193eb3bfc43d4e51644c700d337aaafeb3602a).
+| System | exact | submitted | split checks | feature values | wall sum ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| cell ablation | 0/24 | 1 | 14,784 | 338,756 | 1,202 |
+| relational | 0/24 | 4 | 221,424 | 3,586,888 | 13,406 |
+Twenty of 24 tasks lacked a valid complete relational prediction, four wrong. Thirteen exact training tree fits across all task/label/depth combinations, no test exact task. Relational feature generation and learning increased effort without additional solves. All scores count abstentions as failures.
+## Evidence limitations and next action
+Candidate compiler consumes only train pairs and test inputs, with target outputs removed at boundary. Full public JSON was fetched by harness before execution; this is not cryptographic isolation. Historical cohort known and design informed by shape summaries. Source committed before candidate execution and outputs committed before scoring, but no claim of uncontaminated data. The JavaScript runtime executed actual compiler, no paid model inference, no GPU, no model training; timings are V8 Date.now observations, not CPU/energy/peak memory. No actual current small/frontier paired inference or matched current NEUMANN/strongest Direct evaluation. Separate branch only, no main or stage3/a integration. No independent CI yet.
+Actual diagnosis: static feature views and depth-limited categorical induction do not supply adequate structural representation for these hard tasks. 0/24 cannot distinguish all expressivity failures from search-policy failures; do not claim impossibility theorem. Keep frozen records, do not enlarge hand feature bank on opened gold. Next meaningful proposal is to test learnable, goal-conditioned representation/program proposal with an independently sourced, held-out corpus and a frozen actual small/frontier pair (or independently verified per-task archived model outputs, explicitly historical). Compare strong classical baseline and count all discovery/training/inference/verification costs. If no paired real outputs or execution authority, report Q7 OPEN rather than use aggregate leaderboard or synthetic fixtures.
+## Reproduction
+Node-compatible compiler.cjs exports compileAndPredict(task, mode). Supply train and test inputs only, commit output before original exact-grid scoring. The raw dataset files remain at their original pinned GitHub locations. All recorded predictions and scores are included in this branch; this experiment did not rerun Node CLI or official benchmark runner independently. 
