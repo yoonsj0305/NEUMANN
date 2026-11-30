@@ -1,0 +1,10 @@
+{
+  "base": "2a9ccfa76bb341331afcf82fa7e8c4fed8d254c1",
+  "scope": "post-failure development diagnostic, not EXT-1 official test",
+  "train": "all binary strings of lengths 1-3 (including zero/leading zeros); A and B both independently 1-3",
+  "holdout": "seeded independent synthetic binary inputs, 120 examples per total length range 11-20,21-30,31-40",
+  "grammar": "fold over X2 in either order; init 0 or 1; body leaves X1/acc/e/0/1, concat and actual add2/mul1 calls; binary tree depth <=2, size <=7",
+  "arms": "same candidate grammar and order; direct full-fold validation vs observed-subproblem transition constraints then full-fold validation",
+  "gate": "same correct holdout count, lower total candidate evaluation node count incl. constraint checks, no missing keys; report negative result unchanged",
+  "limitations": "known multiplication problem, restricted fold hypothesis, synthetic data differs from official generator and includes zero; no claim autonomous general invention, no matched EXT-1 total-cost claim"
+}
