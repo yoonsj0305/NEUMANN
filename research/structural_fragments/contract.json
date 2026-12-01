@@ -1,0 +1,15 @@
+{
+  "scope": "Adaptive follow-up to PR876. No new primitive or manually inserted task solver. Original old NONE 32 is regression, not independent. New external ExeDec COMPOSE_DIFFERENT_CONCEPTS split first16 indices per domain, frozen before fetch. Public data may have prior exposure; altered final-example evaluation not official ExeDec protocol.",
+  "hypothesis": "A source-certified library of automatically found callable compositions plus output-conditioned semantic fragment indexing recovers tasks where first-fit synthesis abstains. Preserve prior source-fit outputs; do not use gold to route.",
+  "source": "Pinned ExeDec ef046ce2cc3fcd024e32f5dfe00e69700dac82ed, old NONE first16 each domain, first two few_shot_examples per row (64 episodes). Use all but last example to induce program using frozen PR876 lift; last independently check. Admit only exact heldout, all args used, AST>=3 nodes, no scalar constant leaf except supplied constants or source-derived atoms, deduplicate by AST and typed signature; max 32 macros in deterministic order. Source check small, not universal proof. Do not use old test_problem labels for training.",
+  "arms": [
+    "original30k frozen PR876 lift",
+    "stronger60k frozen same lift",
+    "indexed portfolio: original30k first, if abstains 30k typed bank+indexed concat, no new library",
+    "library portfolio: original30k first, if abstains same indexed search with admitted source macros"
+  ],
+  "budget": "all portfolio arms max60000 evaluated candidates, cap6 for frozen and new; indexed type feasibility skipped counters and exact join checks recorded, costs not matched FLOPs. If original source fit retain it, regardless of holdout correctness. No target inputs or labels in synthesis. Macros cost unit syntax node, existing primitive semantics unchanged.",
+  "gate": "new split: library portfolio must gain >=2 additional exact tasks in each domain over stronger60k and indexed-only, no losses against original30k or stronger60k. Old regression: preserve every prior exact case, >=1 extra exact. Report all arms and failures even if gate fails; no Q3/Q6/Q7 claim. Source library itself must admit >=2 macros and each selected new-library success must actually call a learned macro to attribute causal residual.",
+  "data": "same adapter and final-example split PR876. Old NONE first16 indices/domain, new COMPOSE_DIFFERENT_CONCEPTS first16/domain. Unsupported included failures. Store predictions before scoring; no edits after holdout scoring.",
+  "limits": "source tasks sampled from ExeDec few-shot training distribution, known prior development semantics; not unrelated-family Q6. No strong independent specialist, no frontier comparison. Not production integration."
+}
