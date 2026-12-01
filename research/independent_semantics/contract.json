@@ -1,0 +1,27 @@
+{
+  "scope": "Independent-author public benchmark, not verified globally unseen in model training or project history. First run frozen PR874 core and library, no target-driven edits. Exercism canonical data at 58a752d5d7678acddf1e8b11009319eaec364520.",
+  "cohorts": {
+    "text": [
+      "hamming",
+      "rna-transcription",
+      "reverse-string",
+      "isogram"
+    ],
+    "collections": [
+      "list-ops",
+      "high-scores",
+      "binary-search",
+      "sublist"
+    ]
+  },
+  "selection": "All canonical properties, recurse case tree in file order. Cases with expected error are counted separately, not supported by the typed output adapter. All other cases grouped by property and input key signature, split first ceil(n/2) as SOURCE, last floor(n/2) as TARGET, require n>=4; no cherry picking. Unsupported types or mixed shapes remain failure, not removed. Strings encode Unicode codepoints, booleans 0/1, integer/list integer unchanged, arrays of strings/nested arrays unsupported in first core. Inputs in sorted key order. Compare strict original expected after lossless output decoding by expected output type as learned from source, never target labels.",
+  "arms": [
+    "frozen recursive PR874",
+    "frozen first_gen PR874",
+    "frozen empty (same interpreter no library)",
+    "nearest source output by input distance"
+  ],
+  "gate": "At least one additional exact property on each cohort over all three controls, no lost properties; report exact task and case scores including unsupported. No Q6 admission without independent strong baseline, common trained policy, and genuinely unrelated semantic families. First-run failure preserved.",
+  "budgets": "6 syntax nodes, 80000 candidate cap, identical source examples, no target outputs passed; node budget is not compute parity.",
+  "freeze": "Pin file paths and split before opening canonical data. Freeze outputs before aggregate scoring."
+}
