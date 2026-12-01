@@ -1,0 +1,15 @@
+{
+  "scope": "Adaptive response to PR877 31 source-fit failures. No new primitive or task-specific solver. Source-trained ranking, not autonomous primitive invention. Old 96 regression; new ExeDec LENGTH_GENERALIZATION indices16..31 each domain frozen before fetch (indices0..15 previously evaluated). Public data not guaranteed unseen.",
+  "hypothesis": "Preserve diverse source-consistent hypotheses instead of accepting first match; train shared selector on independently checked few-shot episodes and compare against strong static description length and first fit on SAME candidate pool.",
+  "training": "ExeDec pinned ef046ce2cc3fcd024e32f5dfe00e69700dac82ed NONE first16 per domain first two few_shot_examples, 64 episodes previously used for macro learning. All but last example fit, last check. Train only source-fitting candidates; labels exact on last source episode example. No target test_problem labels. Weight training 120 epochs weighted logistic with regularization. Source-trained features developer supplied.",
+  "arms": [
+    "prior PR877 hybrid (60k then span30k on abstention)",
+    "first same candidate set",
+    "MDL same candidate set",
+    "learned same candidate set"
+  ],
+  "budget": "candidate collection cap6, 60000 AST attempts, beam64; max128 distinct source-fit ASTs by structural identity; original first-fit candidate forced retained, span candidate always included; source-only perturbations to measure candidate validity and behavior, no target input before selection. Training and test costs logged. Not equivalent hardware compute to prior hybrid; same candidate set across causal rank arms.",
+  "gate": "new split learned >=2 added exact tasks per domain versus prior and both same-pool controls, no losses vs strongest control; old 96 preserve all 37 prior exact and >=3 new exact; fail closed. Report all outcomes, no Q3/Q6/Q7 claims.",
+  "freeze": "freeze code/contract/weights before fetching new index range. Freeze predictions before scoring. No target-driven repairs after scoring.",
+  "limitations": "Known source distribution, public benchmark, custom final-example split, no independent unrelated-family or matched frontier comparison. Source fit and stress validity not proof of semantic correctness."
+}
