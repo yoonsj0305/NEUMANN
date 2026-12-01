@@ -1,6 +1,6 @@
 # NEUMANN 1 — 2026-12-01 structural intelligence research archive
 
-**Archive status: INDEX ONLY — original ZIP payloads pending upload.** This record covers the four independent CPU prototype packages produced in the 2026-12-01 research conversation. It does not certify that the underlying archives are present in GitHub. All four local archives passed ZIP integrity checks. Keep FIRST receipts immutable; do not regenerate them to replace historical outcomes.
+**Archive status: COMPLETE — all four original ZIP payloads uploaded and verified.** This record covers the four independent CPU prototype packages produced in the 2026-12-01 research conversation. All four original archives are present under `archives/`. All four local archives passed ZIP integrity checks. Keep FIRST receipts immutable; do not regenerate them to replace historical outcomes.
 
 ## Original archive inventory
 
@@ -33,4 +33,17 @@ Preserve the frozen North Star and Q1–Q7; no global Q3/Q6/Q7 or RSI admission.
 The uploaded neuroscience report and design diagram are research inputs, not part of these four generated packages; this public repository index does not redistribute the user-supplied report.
 
 ## Reproduction
-Once original ZIPs are present, verify SHA-256 above before extracting. Use fresh copies and keep FIRST receipts separate, because scripts overwrite their output. Follow the README in each package; later stages may pin earlier original receipts. No core source modification or automatic merge is intended by this archive.
+Verify SHA-256 above before extracting. Use fresh copies and keep FIRST receipts separate, because scripts overwrite their output. Follow the README in each package; later stages may pin earlier original receipts. No core source modification or automatic merge is intended by this archive.
+
+## Remote archive verification
+
+Archive commit: `d971ddaf72a53f09fe8c3cc142396f1a1ad04792`. All four Git blob object IDs computed locally match the GitHub object IDs, and each path was fetched after the branch update with matching base64 payload length. The comparison to the prior index commit confirms four additions and no other file changes.
+
+| Archive | Git blob SHA-1 |
+|---|---|
+| [Policy pilot](archives/NEUMANN1_policy_pilot_20261201.zip) | `9663cad1679cee0713f6fbd06db59d08c029e6a2` |
+| [Structural growth](archives/NEUMANN1_structural_growth_20261201.zip) | `86e5a4778f60f620535fc9f36b5a70adb8310f22` |
+| [Adaptive core](archives/NEUMANN1_adaptive_core_20261201.zip) | `aee97d062cc90fe694898681ff3f6c72940df547` |
+| [Verified discovery](archives/NEUMANN1_verified_discovery_20261201.zip) | `f9325c01162b112c8b2ee1646cd6f737922c4f08` |
+
+This is original byte preservation, not new experimental evidence or a change to the frozen scientific acceptance criteria.
