@@ -1,0 +1,31 @@
+# Shared relation policy: development report, 2026-12-01
+
+## Verdict
+- Iteration 1: FAIL (learned 3/15 algorithm tasks and 0/24 ARC; static 3/15, memory 2/15, exhaustive 4/15; learned gains bucket_sort but loses odds_first).
+- Iteration 2: narrow development gate PASS. Learned preserves all 4 sequence tasks, recovers prior ARC task 7b5033c1 (25/25 cells, static/memory/exhaustive 19/25), +1 over each same-core control. Not a new ARC task relative to PR872. Frontier-gap recovery remains 0/13. Q3/Q6/Q7 OPEN; no independent-author blind holdout; no global capability admission.
+
+## Implementation and causal distinction
+Shared ordered-multiset interpreter across sequence and grid inputs. Fixed view classes all/foreground, multiplicity 1..4, <=2 lexicographic relation keys, output row/column/shape. No per-task dispatch. Original tasks never used as weight-training examples. Source generator curriculum is synthetic, hand supplied and designed with known target semantics; thus adaptive development, not blind transfer.
+Iteration 1 uses 48 source episodes, 25 learned coefficients, 7150 candidate labels (6546 positive/604 negative), logistic loss 0.693147 -> 0.402437. Iteration 2 uses 96 episodes (48 additional graph-deformation episodes), 39 coefficients, 12376 labels (8622 positive/3754 negative), loss 0.693147 -> 0.394508. Training wall 5076 and 10148 ms in V8 respectively. Both policies actually trained and serialized before target execution. Learned features supplied by developer; no autonomous invention of a new executable primitive. Iteration 2 chooses a source demonstration with smallest candidate set and scores relation continuity. No new execution operators. Source-example screening removes ranking failure for sequences in ALL arms; learned score selects intrinsic path rather than extrinsic row order on one known ARC task. First-correct-source exhaustive comparator is not a target oracle or strongest classical specialist. No claim that learned policy surpasses exhaustive target-correct search.
+ 
+| Iteration | Static | Memory | Learned | Exhaustive first-source-consistent |
+|---|---:|---:|---:|---:|
+| 1 sequence / 15 | 3 | 2 | 3 | 4 |
+| 1 ARC / 24 | 0 | 0 | 0 | 0 |
+| 2 sequence / 15 | 4 | 4 | 4 | 4 |
+| 2 ARC / 24 | 0 | 0 | 1 | 0 |
+
+Each of reverse_string, duplicate_string, odds_first and bucket_sort solves all 120 examples in each length bin 11–20,21–30,31–40 (1440/1440 total for iteration2). Last three were EXT0 failures, but this is a ported original draw-law diagnostic using a different RNG, not official EXT0 re-evaluation. Source sizes 24 per task at length1–10; 5400 OOD examples total per arm per iteration. The original stage3/e_tasks.py benchmark generators were manually ported into JS; no independent byte-identical Python cross-check. Arithmetic and other unsupported semantics abstain; preserve prior TF0/EXT0 verified modules. All 24 original ARC tasks sourced at f3283f727488ad98fe575ea6a5ac981e4a188e49. Prior ARC labels/scores had been observed historically; no evaluation outputs passed to solver. No regression replacement in main.
+
+## Every remaining failure
+failure_audit_all39.json contains all 39 task-type entries and per-demonstration shape, value multiplicity, view and layout witnesses. 34 failures under iteration2 learned:
+- 32 violate input multiset conservation / allowed uniform replication under BOTH all and foreground views in at least one source example. 21 ARC + 11 sequence.
+- 1 ARC (e8686506): output layout not expressible.
+- 1 ARC (581f7754): shared multiplicity and layout possible, but no available <=2 ordering-key program fits an individual source example.
+These are necessary-condition failures of this exact representation class, not universal impossibility. For 23 ARC and 11 sequence failures the smallest source candidate set is empty. More training/ranking cannot recover a missing executable hypothesis. Do not add bespoke solvers for them. Next research should examine one minimal typed executable substrate with state update/composition, value transformation, and structural relation creation; learn proposals and counterexample repairs from diverse source-certified episodes, freeze and independently test across unrelated semantic families as issue #745 requires. Preserve prior code as comparator, not replace production.
+
+## Cost / engineering limits
+Iteration 1 sequence learned wall 25983ms includes uncached redundant scoring on first 5 tasks. core_cached.cjs memoizes the mathematically identical deterministic scores for remainder; first results preserved, not fully replay-audited. Iteration2 sequence screen evaluations 154539 vs iteration1 9366 (16.50x more), source attempts 4 in each arm and verification 92. Thus no full cost benefit inferred from fewer attempts. Iteration2 sequence wall 1565/1542/1765/1616ms static/memory/learned/exhaustive; ARC 1085/1007/1103/1049ms. Training and evaluation wall are single V8 runs, no hardware energy/RAM/total inference cost, no external model calls, no matched frontier or specialist baseline. Not integrated in Python or CI. No 10x claim.
+
+## Reproduction/provenance
+Contract1 336191e3f66187eb13b4463203014eb4fd40b177; trained policy cbdf90ac3acea2fe57104a8c293c532e741ce56a; data law port 7b77c0371d19093206be27a8a969018aa3922ca6; cached core 29b8ec7f7e6e82ff707b960f1d3d7ad298bc9f6f. All first predictions frozen at 3719a6d032a6d84cfc80542a4a939955894f2c7b before aggregate scoring. Contract2 fc844dcf9029190c61145c25b82df737f427846b; trained policy dd519f108eee4b8d5858f7f6354e4ad28cfba456; all second predictions frozen at 66d7fb51a615468a0e53436e492d2b35dc827176 before second aggregate scoring. All code and raw predictions/score shards and audit witnesses committed. Run the exported train(curriculum()), solve(trainPairs,testInputs,policy,arm,8) from core.cjs/core_cached.cjs; second core_evidence.cjs uses curriculum().concat(extraCurriculum()); stage3_data.data(name,20261201+i*100,1,10,24) and data(name,20261202+i*100+j,11+10*j,20+10*j,120), i original names order j=0..2. ARC source train pairs + test inputs only. Scoring exact arrays separately. This research branch must not merge automatically or alter frozen gates.
