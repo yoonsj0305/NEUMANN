@@ -1,0 +1,15 @@
+{
+  "scope": "Adaptive development experiment, previously known ARC2 24 and stage3 EXT0 15 originals; no independent-author blind holdout claim. All 39 denominator. Known prior task semantics inform class; no task ID dispatched to solver. Stage3 original draw laws ported with alternate PRNG, no official run.",
+  "hypothesis": "A shared trained candidate-selection policy on fixed ordered-multiset relations yields extra exact OOD solutions over static and memory-only ranking with identical candidates and verification-attempt cap; investigate cross-modal transfer and failure ceiling against exhaustive same grammar.",
+  "arms": [
+    "static cap8",
+    "memory cap8",
+    "learned cap8",
+    "exhaustive same grammar"
+  ],
+  "source": "48 synthetic source episodes; 4 examples per episode; no target task examples in training; 80 full-batch logistic steps",
+  "target": "All 24 prior ARC2 original tasks; all 15 EXT0 benchmark tasks, 24 demonstrations lengths1-10 and 120 each OOD 11-20/21-30/31-40; target seeds deterministic; exact arrays, normalized original termination contract; no test gold passed",
+  "gate": "cap8 learned must gain >=1 exact ARC original AND >=1 EXT0 task with >=.9 each OOD bin over BOTH cap8 static and memory, no lost cap8 solved tasks; strongest same grammar exhaustive independently reported; failure if no causal residual; not official Q6/Q7",
+  "cost": "count screen evaluations and source verification/attempts, training rows, wall; all feature/ranking costs included in wall; no matched frontier or classical specialist cost; no 10x claim",
+  "selection": "same candidate enumeration; first-source exact screen; ranking only differs; cap8 counts program attempts not equivalent compute; target input only to reject invalid domain; first surviving exact source candidate; exhaustive can stop at first consistent so not oracle exact ceiling; report whether any source-consistent candidate exists; no test-dependent ordering"
+}
