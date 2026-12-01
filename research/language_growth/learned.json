@@ -1,0 +1,311 @@
+{
+  "lib": [
+    {
+      "id": "m0",
+      "definition": {
+        "kind": "fold",
+        "init": 0,
+        "reverse": true,
+        "step": [
+          "+",
+          "s",
+          [
+            "+",
+            "s",
+            "x"
+          ]
+        ]
+      },
+      "inputType": "L",
+      "outputType": "N",
+      "expandedCost": 8
+    },
+    {
+      "id": "m1",
+      "definition": {
+        "kind": "unfold",
+        "reverse": false,
+        "step": [
+          "div",
+          "s",
+          2
+        ],
+        "emit": [
+          "mod",
+          "s",
+          2
+        ]
+      },
+      "inputType": "N",
+      "outputType": "L",
+      "expandedCost": 9
+    },
+    {
+      "id": "m2",
+      "definition": {
+        "kind": "fold",
+        "init": 0,
+        "reverse": true,
+        "step": [
+          "+",
+          "x",
+          [
+            "*",
+            "s",
+            3
+          ]
+        ]
+      },
+      "inputType": "L",
+      "outputType": "N",
+      "expandedCost": 8
+    },
+    {
+      "id": "m3",
+      "definition": {
+        "kind": "unfold",
+        "reverse": false,
+        "step": [
+          "div",
+          "s",
+          3
+        ],
+        "emit": [
+          "mod",
+          "s",
+          3
+        ]
+      },
+      "inputType": "N",
+      "outputType": "L",
+      "expandedCost": 9
+    },
+    {
+      "id": "m4",
+      "definition": {
+        "kind": "fold",
+        "init": 0,
+        "reverse": false,
+        "step": [
+          "+",
+          "s",
+          "x"
+        ]
+      },
+      "inputType": "L",
+      "outputType": "N",
+      "expandedCost": 6
+    },
+    {
+      "id": "m5",
+      "definition": {
+        "kind": "fold",
+        "init": 1,
+        "reverse": false,
+        "step": [
+          "*",
+          "s",
+          "x"
+        ]
+      },
+      "inputType": "L",
+      "outputType": "N",
+      "expandedCost": 6
+    }
+  ],
+  "records": [
+    {
+      "id": "m0",
+      "definition": {
+        "kind": "fold",
+        "init": 0,
+        "reverse": true,
+        "step": [
+          "+",
+          "s",
+          [
+            "+",
+            "s",
+            "x"
+          ]
+        ]
+      },
+      "inputType": "L",
+      "outputType": "N",
+      "meter": {
+        "steps": 663,
+        "programs": 628,
+        "emitChecks": 0
+      },
+      "wall_ms": 11,
+      "selection": 80,
+      "total": 80
+    },
+    {
+      "id": "m1",
+      "definition": {
+        "kind": "unfold",
+        "reverse": false,
+        "step": [
+          "div",
+          "s",
+          2
+        ],
+        "emit": [
+          "mod",
+          "s",
+          2
+        ]
+      },
+      "inputType": "N",
+      "outputType": "L",
+      "meter": {
+        "steps": 522,
+        "programs": 47,
+        "emitChecks": 275
+      },
+      "wall_ms": 2,
+      "selection": 80,
+      "total": 80
+    },
+    {
+      "id": "m2",
+      "definition": {
+        "kind": "fold",
+        "init": 0,
+        "reverse": true,
+        "step": [
+          "+",
+          "x",
+          [
+            "*",
+            "s",
+            3
+          ]
+        ]
+      },
+      "inputType": "L",
+      "outputType": "N",
+      "meter": {
+        "steps": 3463,
+        "programs": 3428,
+        "emitChecks": 0
+      },
+      "wall_ms": 19,
+      "selection": 80,
+      "total": 80
+    },
+    {
+      "id": "m3",
+      "definition": {
+        "kind": "unfold",
+        "reverse": false,
+        "step": [
+          "div",
+          "s",
+          3
+        ],
+        "emit": [
+          "mod",
+          "s",
+          3
+        ]
+      },
+      "inputType": "N",
+      "outputType": "L",
+      "meter": {
+        "steps": 526,
+        "programs": 57,
+        "emitChecks": 292
+      },
+      "wall_ms": 3,
+      "selection": 80,
+      "total": 80
+    },
+    {
+      "id": "m4",
+      "definition": {
+        "kind": "fold",
+        "init": 0,
+        "reverse": false,
+        "step": [
+          "+",
+          "s",
+          "x"
+        ]
+      },
+      "inputType": "L",
+      "outputType": "N",
+      "meter": {
+        "steps": 94,
+        "programs": 59,
+        "emitChecks": 0
+      },
+      "wall_ms": 3,
+      "selection": 80,
+      "total": 80
+    },
+    {
+      "id": "m5",
+      "definition": {
+        "kind": "fold",
+        "init": 1,
+        "reverse": false,
+        "step": [
+          "*",
+          "s",
+          "x"
+        ]
+      },
+      "inputType": "L",
+      "outputType": "N",
+      "meter": {
+        "steps": 102,
+        "programs": 67,
+        "emitChecks": 0
+      },
+      "wall_ms": 4,
+      "selection": 80,
+      "total": 80
+    }
+  ],
+  "checks": [
+    {
+      "label": "2:encode",
+      "id": "m0",
+      "exact": 120,
+      "total": 120
+    },
+    {
+      "label": "2:decode",
+      "id": "m1",
+      "exact": 120,
+      "total": 120
+    },
+    {
+      "label": "3:encode",
+      "id": "m2",
+      "exact": 120,
+      "total": 120
+    },
+    {
+      "label": "3:decode",
+      "id": "m3",
+      "exact": 120,
+      "total": 120
+    },
+    {
+      "label": "sum",
+      "id": "m4",
+      "exact": 120,
+      "total": 120
+    },
+    {
+      "label": "product",
+      "id": "m5",
+      "exact": 120,
+      "total": 120
+    }
+  ],
+  "wall_ms": 53
+}
