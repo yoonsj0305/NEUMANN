@@ -1,0 +1,13 @@
+{
+  "scope": "Second adaptive research stage; synthetic composition diagnostic, no independent-family claim. First-stage original benchmark results already known. No original target outputs used to train or admit composites; new generator seed and separate source episodes.",
+  "hypothesis": "A program found by synthesis can itself become a new typed callable symbol and produce a later program that calls it, without modifying primitive semantics or manually inserting the body.",
+  "source": "four synthetic 2-argument episodes; 24 fit/80 selection/120 separate check; admit only source-exact linear argument usage; definitions discovered sequentially from frozen unary library and earlier admitted definitions",
+  "arms": [
+    "recursive unit-cost calls to learned composites",
+    "inline composite definitions at fully inlined unary-macro syntax cost",
+    "first_gen no composite calls"
+  ],
+  "gate": "at least 2 source learned composites exact120/120 check and at least 2 synthetic 3-argument tasks exact120/120 with recursive, not inline or first_gen, whose selected bodies actually call learned composite; fully expanded unary-macro syntax cost >6, compressed <=6; no claim beyond bounded synthesis.",
+  "budget": "same 6 node budget and 80k evaluated-candidate cap, same source data, same primitive and unary library, same semantic vector pruning; actual compute not matched; static candidate ranking, no learned proposal policy in this branch.",
+  "freeze": "freeze code/source/contract, discover composite definitions and record source checks, then predict targets, freeze all predictions, score separately; target generator is synthetic and manually authored; no claim Q3/Q6/Q7."
+}

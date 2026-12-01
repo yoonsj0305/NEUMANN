@@ -1,0 +1,15 @@
+{
+  "scope": "Separate development branch, not official EXT1 and not Q3/Q6 admission. Known task semantics informed generic fold/unfold substrate and source curriculum; no target-specific solver dispatch. Source outputs supplied as observation examples, not intermediate target representation or candidate expressions.",
+  "hypothesis": "Automatically synthesize executable fold/unfold definitions from typed source pairs, register those that pass source selection, and use calls as new language symbols to discover compositional target programs beyond a fixed expanded program cost budget.",
+  "source": "6 episodes, 36 fit,80 selection,120 longer independent source-check each; admit selection exact only, check long independently and report failure, no target labels; freeze serialized definitions before target execution.",
+  "arms": [
+    "macro: learned calls unit node cost",
+    "inline: same learned definitions available at expanded syntax cost",
+    "empty: same primitives without learned calls"
+  ],
+  "budget": "max AST cost6, candidate cap80000, identical source examples and semantic pruning; node budget is not compute parity; inline includes learned definitions, not all possible fold/unfold bodies, generous partial fixed-language comparison at cap6, not strongest general solver.",
+  "target": "all 15 prior Stage3 tasks using previous JS generator port and new source/test seeds, 24 source examples length8–10; 120 OOD each 11–20,21–30,31–40. Raw input one sequence except binary addition/multiplication: split at official op token 2 into two lists (input adapter, not solved target); output raw normalized token sequence. Three synthetic compositional targets separately, same solver. No target-specific code or fitting after scores.",
+  "gate": "at least 4 source-certified longer definitions (120/120 each), at least one previously failed original benchmark task with >=108/120 each OOD bin in macro and not inline/empty, actual selected program uses learned definitions and expandedCost>6; >=1 synthetic composition exact120/120 with same property; report all failures. Narrow budgeted language extension only; no autonomous primitive invention, frontier or Q6 claim.",
+  "cost": "count evaluated candidates, wall and expanded/compressed nodes, source discovery/selection separate. No 10x or system cost claim.",
+  "freeze": "commit source/code/contract, run source learning, commit weights/defs and source check, then targets predict, commit predictions before scoring."
+}
