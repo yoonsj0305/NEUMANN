@@ -1,0 +1,574 @@
+{
+  "summary": {
+    "development": {
+      "original_cases": 114,
+      "expected_errors": 15,
+      "totals": {
+        "primitive": {
+          "correct": 15,
+          "total": 40,
+          "exact": 4,
+          "groups": 11
+        },
+        "inline": {
+          "correct": 15,
+          "total": 40,
+          "exact": 4,
+          "groups": 11
+        },
+        "macro": {
+          "correct": 18,
+          "total": 40,
+          "exact": 5,
+          "groups": 11
+        },
+        "nearest": {
+          "correct": 9,
+          "total": 40,
+          "exact": 0,
+          "groups": 11
+        },
+        "classical": {
+          "correct": 38,
+          "total": 40,
+          "exact": 9,
+          "groups": 11
+        }
+      }
+    },
+    "external_holdout": {
+      "original_cases": 106,
+      "expected_errors": 7,
+      "totals": {
+        "primitive": {
+          "correct": 5,
+          "total": 41,
+          "exact": 0,
+          "groups": 9
+        },
+        "inline": {
+          "correct": 5,
+          "total": 41,
+          "exact": 0,
+          "groups": 9
+        },
+        "macro": {
+          "correct": 5,
+          "total": 41,
+          "exact": 0,
+          "groups": 9
+        },
+        "nearest": {
+          "correct": 13,
+          "total": 41,
+          "exact": 0,
+          "groups": 9
+        },
+        "classical": {
+          "correct": 41,
+          "total": 41,
+          "exact": 9,
+          "groups": 9
+        }
+      }
+    }
+  },
+  "counts": {
+    "PASS": 5,
+    "BOUNDED_EXHAUSTION_NO_FIT": 1,
+    "SOURCE_FIT_WRONG_HOLDOUT": 6,
+    "BUDGET_NO_FIT": 7,
+    "UNSUPPORTED_TYPE": 1
+  },
+  "rows": [
+    {
+      "cohort": "development",
+      "task": "hamming",
+      "property": "distance|strand1,strand2",
+      "status": "PASS",
+      "correct": 2,
+      "total": 2,
+      "program": {
+        "ast": [
+          "m0",
+          [
+            "a",
+            0
+          ],
+          [
+            "a",
+            1
+          ]
+        ],
+        "cost": 3,
+        "expanded": 5
+      },
+      "meter": {
+        "generated": 603,
+        "evaluated": 603,
+        "duplicates": 362,
+        "invalid": 195,
+        "admitted": 46
+      },
+      "reference": 2
+    },
+    {
+      "cohort": "development",
+      "task": "rna-transcription",
+      "property": "toRna|dna",
+      "status": "BOUNDED_EXHAUSTION_NO_FIT",
+      "correct": 0,
+      "total": 3,
+      "program": null,
+      "meter": {
+        "generated": 13928,
+        "evaluated": 13928,
+        "duplicates": 10185,
+        "invalid": 3251,
+        "admitted": 492
+      },
+      "reference": 3
+    },
+    {
+      "cohort": "development",
+      "task": "reverse-string",
+      "property": "reverse|value",
+      "status": "PASS",
+      "correct": 4,
+      "total": 4,
+      "program": {
+        "ast": [
+          "rev",
+          [
+            "a",
+            0
+          ]
+        ],
+        "cost": 2,
+        "expanded": 2
+      },
+      "meter": {
+        "generated": 12,
+        "evaluated": 12,
+        "duplicates": 0,
+        "invalid": 0,
+        "admitted": 12
+      },
+      "reference": 4
+    },
+    {
+      "cohort": "development",
+      "task": "isogram",
+      "property": "isIsogram|phrase",
+      "status": "SOURCE_FIT_WRONG_HOLDOUT",
+      "correct": 5,
+      "total": 7,
+      "program": {
+        "ast": [
+          "eqL",
+          [
+            "a",
+            0
+          ],
+          [
+            "unique",
+            [
+              "lower",
+              [
+                "a",
+                0
+              ]
+            ]
+          ]
+        ],
+        "cost": 5,
+        "expanded": 5
+      },
+      "meter": {
+        "generated": 3025,
+        "evaluated": 3025,
+        "duplicates": 1466,
+        "invalid": 844,
+        "admitted": 715
+      },
+      "reference": 7
+    },
+    {
+      "cohort": "development",
+      "task": "list-ops",
+      "property": "append|list1,list2",
+      "status": "SOURCE_FIT_WRONG_HOLDOUT",
+      "correct": 0,
+      "total": 2,
+      "program": {
+        "ast": [
+          "a",
+          1
+        ],
+        "cost": 1,
+        "expanded": 1
+      },
+      "meter": {
+        "generated": 2,
+        "evaluated": 2,
+        "duplicates": 0,
+        "invalid": 0,
+        "admitted": 2
+      },
+      "reference": 2
+    },
+    {
+      "cohort": "development",
+      "task": "list-ops",
+      "property": "foldl|function,initial,list",
+      "status": "BUDGET_NO_FIT",
+      "correct": 0,
+      "total": 3,
+      "program": null,
+      "meter": {
+        "generated": 60001,
+        "evaluated": 60000,
+        "duplicates": 34868,
+        "invalid": 16340,
+        "admitted": 8792
+      },
+      "reference": 2
+    },
+    {
+      "cohort": "development",
+      "task": "list-ops",
+      "property": "foldr|function,initial,list",
+      "status": "BUDGET_NO_FIT",
+      "correct": 0,
+      "total": 3,
+      "program": null,
+      "meter": {
+        "generated": 60001,
+        "evaluated": 60000,
+        "duplicates": 34868,
+        "invalid": 16340,
+        "admitted": 8792
+      },
+      "reference": 2
+    },
+    {
+      "cohort": "development",
+      "task": "list-ops",
+      "property": "reverse|list",
+      "status": "PASS",
+      "correct": 2,
+      "total": 2,
+      "program": {
+        "ast": [
+          "rev",
+          [
+            "a",
+            0
+          ]
+        ],
+        "cost": 2,
+        "expanded": 2
+      },
+      "meter": {
+        "generated": 12,
+        "evaluated": 12,
+        "duplicates": 0,
+        "invalid": 0,
+        "admitted": 12
+      },
+      "reference": 2
+    },
+    {
+      "cohort": "development",
+      "task": "high-scores",
+      "property": "personalTopThree|scores",
+      "status": "PASS",
+      "correct": 2,
+      "total": 2,
+      "program": {
+        "ast": [
+          "m2",
+          [
+            "a",
+            0
+          ],
+          [
+            "k",
+            3
+          ]
+        ],
+        "cost": 3,
+        "expanded": 5
+      },
+      "meter": {
+        "generated": 584,
+        "evaluated": 584,
+        "duplicates": 323,
+        "invalid": 200,
+        "admitted": 61
+      },
+      "reference": 2
+    },
+    {
+      "cohort": "development",
+      "task": "binary-search",
+      "property": "find|array,value",
+      "status": "PASS",
+      "correct": 3,
+      "total": 3,
+      "program": {
+        "ast": [
+          "m1",
+          [
+            "a",
+            0
+          ],
+          [
+            "a",
+            1
+          ]
+        ],
+        "cost": 3,
+        "expanded": 6
+      },
+      "meter": {
+        "generated": 672,
+        "evaluated": 672,
+        "duplicates": 382,
+        "invalid": 209,
+        "admitted": 81
+      },
+      "reference": 3
+    },
+    {
+      "cohort": "development",
+      "task": "sublist",
+      "property": "sublist|listOne,listTwo",
+      "status": "BUDGET_NO_FIT",
+      "correct": 0,
+      "total": 9,
+      "program": null,
+      "meter": {
+        "generated": 60001,
+        "evaluated": 60000,
+        "duplicates": 31786,
+        "invalid": 17196,
+        "admitted": 11018
+      },
+      "reference": 9
+    },
+    {
+      "cohort": "external_holdout",
+      "task": "anagram",
+      "property": "findAnagrams|candidates,subject",
+      "status": "BUDGET_NO_FIT",
+      "correct": 0,
+      "total": 11,
+      "program": null,
+      "meter": {
+        "generated": 60001,
+        "evaluated": 60000,
+        "duplicates": 32955,
+        "invalid": 16843,
+        "admitted": 10202
+      },
+      "reference": 11
+    },
+    {
+      "cohort": "external_holdout",
+      "task": "pangram",
+      "property": "isPangram|sentence",
+      "status": "BUDGET_NO_FIT",
+      "correct": 0,
+      "total": 5,
+      "program": null,
+      "meter": {
+        "generated": 60001,
+        "evaluated": 60000,
+        "duplicates": 31696,
+        "invalid": 16390,
+        "admitted": 11914
+      },
+      "reference": 5
+    },
+    {
+      "cohort": "external_holdout",
+      "task": "acronym",
+      "property": "abbreviate|phrase",
+      "status": "BUDGET_NO_FIT",
+      "correct": 0,
+      "total": 4,
+      "program": null,
+      "meter": {
+        "generated": 60001,
+        "evaluated": 60000,
+        "duplicates": 30899,
+        "invalid": 12451,
+        "admitted": 16650
+      },
+      "reference": 4
+    },
+    {
+      "cohort": "external_holdout",
+      "task": "word-count",
+      "property": "countWords|sentence",
+      "status": "UNSUPPORTED_TYPE",
+      "correct": 0,
+      "total": 7,
+      "program": null,
+      "meter": null,
+      "reference": 7
+    },
+    {
+      "cohort": "external_holdout",
+      "task": "triangle",
+      "property": "equilateral|sides",
+      "status": "SOURCE_FIT_WRONG_HOLDOUT",
+      "correct": 1,
+      "total": 2,
+      "program": {
+        "ast": [
+          "eqL",
+          [
+            "a",
+            0
+          ],
+          [
+            "sort",
+            [
+              "a",
+              0
+            ]
+          ]
+        ],
+        "cost": 4,
+        "expanded": 4
+      },
+      "meter": {
+        "generated": 845,
+        "evaluated": 845,
+        "duplicates": 461,
+        "invalid": 268,
+        "admitted": 116
+      },
+      "reference": 2
+    },
+    {
+      "cohort": "external_holdout",
+      "task": "triangle",
+      "property": "isosceles|sides",
+      "status": "SOURCE_FIT_WRONG_HOLDOUT",
+      "correct": 2,
+      "total": 4,
+      "program": {
+        "ast": [
+          "lt",
+          [
+            "k",
+            2
+          ],
+          [
+            "first",
+            [
+              "a",
+              0
+            ]
+          ]
+        ],
+        "cost": 4,
+        "expanded": 4
+      },
+      "meter": {
+        "generated": 886,
+        "evaluated": 886,
+        "duplicates": 504,
+        "invalid": 268,
+        "admitted": 114
+      },
+      "reference": 4
+    },
+    {
+      "cohort": "external_holdout",
+      "task": "triangle",
+      "property": "scalene|sides",
+      "status": "SOURCE_FIT_WRONG_HOLDOUT",
+      "correct": 2,
+      "total": 3,
+      "program": {
+        "ast": [
+          "eqL",
+          [
+            "a",
+            0
+          ],
+          [
+            "unique",
+            [
+              "a",
+              0
+            ]
+          ]
+        ],
+        "cost": 4,
+        "expanded": 4
+      },
+      "meter": {
+        "generated": 842,
+        "evaluated": 842,
+        "duplicates": 466,
+        "invalid": 268,
+        "admitted": 108
+      },
+      "reference": 3
+    },
+    {
+      "cohort": "external_holdout",
+      "task": "collatz-conjecture",
+      "property": "steps|number",
+      "status": "SOURCE_FIT_WRONG_HOLDOUT",
+      "correct": 0,
+      "total": 2,
+      "program": {
+        "ast": [
+          "mod",
+          [
+            "k",
+            4
+          ],
+          [
+            "a",
+            0
+          ]
+        ],
+        "cost": 3,
+        "expanded": 3
+      },
+      "meter": {
+        "generated": 571,
+        "evaluated": 571,
+        "duplicates": 350,
+        "invalid": 167,
+        "admitted": 54
+      },
+      "reference": 2
+    },
+    {
+      "cohort": "external_holdout",
+      "task": "grains",
+      "property": "square|square",
+      "status": "BUDGET_NO_FIT",
+      "correct": 0,
+      "total": 3,
+      "program": null,
+      "meter": {
+        "generated": 60001,
+        "evaluated": 60000,
+        "duplicates": 44704,
+        "invalid": 11353,
+        "admitted": 3943
+      },
+      "reference": 3
+    }
+  ],
+  "limitations": "BUDGET/EXHAUSTED do not prove nonrepresentability; source-fit failures do not by themselves prove observational non-identifiability. Classical arm uses full problem semantics retrospectively, not equal information."
+}
