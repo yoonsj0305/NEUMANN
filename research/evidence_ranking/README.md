@@ -1,0 +1,31 @@
+# Evidence-conditioned ranking and aligned scalar induction — 2026-12-01
+
+## Decision
+Both preregistered gates FAIL. Retain PR877 behavior as the research comparator; do not promote the ranker or alignment fallback into main. Q3/Q6/Q7 OPEN. No claim of frontier-level or 10x capability/efficiency.
+
+## Experiment 1 — candidate ranking
+Contract bf888d14c8063d99d3dde15c15682ae4feaa30ea; collector 14839ac9c5974d75107825a8111c625e4f2ce767; ranker 2f9a9f84013af6dbec1ee1279609ff4b7b37dbfe. Existing scalar, lift, and span semantics unchanged. Collect up to 128 source-fit ASTs plus one span hypothesis. Output equality checked against all source observations; retain candidates before observational deduplication but intermediate search still uses source-vector deduplication and bounded beam. No target-dependent ranking. Unlabeled source perturbations estimate execution stability, not correctness. First and prior are identical by construction of collector ordering; actual prior implementation not separately rerun for every new row. Regression prior outputs reproduce PR877 exact-case set.
+64 source episodes from first two few-shot examples in first16 NONE rows per domain. Source-fit candidate verification on each episode's final I/O yielded 2298 labels: 1183 positive,1115 negative. Numeric 2157 labels (1042 positive); text141 labels all positive, a major selection-bias issue. 81 coefficients, weighted logistic120 epochs, loss .693147→.590355. Training data receipts 756f0a3c8a3b330ebc3ce167d332dae5c5a94ede and 581778b78afbe0f3475df2cba74f01f2c7f3c019, weights 4d93beeecc5394d1a28898e333e12b76bfdf7112. Training source-case verification and weight fitting are not independent task generalization.
+
+| Evaluation | Prior/first | MDL | Learned | Candidate oracle |
+|---|---:|---:|---:|---:|
+| 96 known regression |37|38|38|45|
+| 32 new length range |13|13|13|13|
+| Total128 |50|51|51|58|
+
+Learned gains two prior failures and loses one prior success in regression, net+1. On new32 all choices identical in exact solved set. Candidate oracle is retrospective maximum over collected outputs; not an executable solver or unbiased performance estimate. Of 78 prior failures across128, 36 had no source-fitting candidate; 34 had source-fit candidates but no correct heldout candidate; 8 had correct candidate not selected by prior. Thus 70/78 failures not repairable by reranking this generated set. This does not prove impossibility under full grammar or larger search. Candidate enumeration cap, first128 bias, source-only semantic equivalence pruning, and fixed span hypothesis can all contribute. Fresh text all zero or single candidate. All predictions frozen before respective scoring (fresh ffcb5b05cf44bb8abdd46934d893bd9d1741f1ff; regression 4ed2f00d6cd8cc3c72f119eb5604040d4efe6af8), scores b08959f8707d190c5a7afa67fe0a61702e87866b and 6c26f71625b804bbdf060885a58a1dc04d98389a. Gate requires extra exact solutions in both fresh domains, regression no losses. FAIL.
+
+## Experiment 2 — source-aligned parameter induction
+Contract 0095d36222b25c766d7d25c2d04e0e1f0058e13d and code 2d4b4f2d3934fe51b8a9c6e90d973959eed8323c frozen before COMPOSE_DIFFERENT_CONCEPTS indices16..31 per domain accessed. Uses existing scalar primitives, source-derived affine coefficients and one-level conditional composition, with generic map/zip/observed-state recurrence schemas. New scaffolding developer-authored. Exact source replay required. Numeric coefficients solved with floating point normal equations, bounded rational reconstruction and exact executable check; rank deficiency and finite source ambiguity remain possible. Fixed and induced arms share views, configuration cap and row budget; induced has more hypothesis constructions within that budget. Both use source-derived string atom constants. Work cap counts row evaluations and affine rows, not total view generation, solver arithmetic or FLOPs. Developer-authored smoke tests: 7*x+5 inferred, predicted [61,89]; conditional letter identity/other substitution inferred, predicted ['?','Z','?']. Not independent external evidence.
+
+| New32 | Prior hybrid | Fixed aligned | Induced aligned | Conservative fallback |
+|---|---:|---:|---:|---:|
+| Numeric16 |6|1|6|7|
+| Text16 |6|0|0|6|
+| Total |12|1|6|13|
+
+Five exact new bodies in induced arm, all on cases prior already solves. No new-body exact gain against prior. One fallback gain, numeric index24, uses a fixed body, also solved by fixed arm. Thus fallback 13 vs12 with no losses, not attributable to new body induction. Induced: 6 exact,8 source-fit wrong,18 without aligned configuration. No aligned scalar-output path; equal-length view requirement restricts applicability. Gate FAIL. Fallback saved timing reflects selected path only, not total work; do not use for speed claims. Predictions frozen 87d781095679b343406de7802396da3b81c4668a; scored 418b112b93c2c0e954dec7ed8446485a9f25fadf.
+
+## Reproducibility and limits
+All160 case rows across experiments retained, 96 regression+64 distinct newly selected external cases, not official ExeDec score. Pinned dataset google-deepmind/exedec ef046ce2cc3fcd024e32f5dfe00e69700dac82ed; derived final-I/O split; original source datasets public and prior exposure cannot be ruled out. No reference programs or final target output provided to synthesizer/ranker; original files contain gold but harness separates it and only score routines use it (not cryptographic isolation). First experiment source episodes use external few-shot data. No unrelated semantic-family validation, matched frontier/proposer baseline, strongest applicable specialist, actual compute parity, CI, Node independent rerun, main integration or official Q3/Q6/Q7/EXT-1 admission. Full audit ddbc70d391ab4b4d922af5644f009bfafbd363d4.
+Next direction: improve candidate generation itself, not ranking alone. Measure source-equivalence alias losses and compare bounded source-derived executable abstraction with strong specialist under identical information. No benchmark-specific solver, no post-holdout tuning, no promotion of these failed arms. Dataset attribution: Shi et al., ExeDec: Execution Decomposition for Compositional Generalization in Neural Program Synthesis, ICLR2024, https://github.com/google-deepmind/exedec.
