@@ -47,3 +47,11 @@ Archive commit: `d971ddaf72a53f09fe8c3cc142396f1a1ad04792`. All four Git blob ob
 | [Verified discovery](archives/NEUMANN1_verified_discovery_20261201.zip) | `f9325c01162b112c8b2ee1646cd6f737922c4f08` |
 
 This is original byte preservation, not new experimental evidence or a change to the frozen scientific acceptance criteria.
+
+## Follow-up: external-source adaptive policy diagnostics
+
+[Original archive (27 files)](archives/NEUMANN1_external_policy_20261201.zip), 108616 bytes, SHA-256 `d17d98d3b3ca50d822afae6e3cfe99670e086f303da84a91169c3a58de8d260e`, Git blob SHA-1 `0ab994c598d6eed4027ea40c7c7991f2a7f735cf`.
+
+Three new preregistered CPU experiments; 149 distinct target expression hashes from installed SymPy test-input fragments. All compound gates FAIL. I1: learned 121 residual ops/25, beam 121, SymPy 106; learned slower. I2: 67 new inputs, compiled learned18 and beam18 and exhaustive two-step tie on every input; 0 exclusive wins vs beam/global/simplify, learned4 loses 26 vs beam18. I3: 45 admitted source-induced generic rules, 0 matches on 57 new inputs (720 attempts), hybrid falls back 57/57 and is slower than beam. The inputs are reconstructed with generic symbols, the objective is not the original tests' scoring, and symbolic verification uses the same SymPy implementation. No independent frontier comparison or autonomous new semantic algorithm claim. Preserve negative results; do not integrate failed policies or alter frozen Q1–Q7.
+
+Total preserved archives including this follow-up: 5 ZIPs / 130 member files / 727559 compressed bytes. The initial four-archive verification above remains immutable.
