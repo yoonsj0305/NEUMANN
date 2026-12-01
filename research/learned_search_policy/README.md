@@ -1,0 +1,34 @@
+# Discovery policy, evidence identification and automatic typed lifting (2026-12-01)
+
+## Decision
+The original learned policy FAILS. The active identification experiment passes its synthetic gate but FAILS its external gate. The automatic lifting experiment makes a substantial scoped external gain, but FAILS the full two-domain regression-free gate. Q3/Q6/Q7 remain OPEN. Do not merge automatically.
+
+## 1. Complete prior policy experiment
+Frozen PR875 interpreter and library; same beam, candidate cap and counterfactual observation inputs, no new executable operations. Learned weighted logistic score: 126 coefficients, 259 labeled candidates (30 positive/229 negative), 32 generated source laws, loss 0.693147 -> 0.382835. Synthetic holdout seed983615, 16 laws, 32 checks/law: static 15/16 exact (490/512), coverage 9/16 (407/512), learned 10/16 (408/512). All arms 480000 evaluated candidates. New Exercism cohort: 8 exercises, 112 original cases, 17 expected-error cases separately logged, 8 eligible groups, 45 evaluation cases. All three arms 0/8 exact and 1/45 cases. The policy is rejected. Contract called for re-running the known 20 properties; that regression was not executed in this turn. No implied result.
+Cache replay previously confirmed 12/12 identical predictions and counters, not a capability result. Synthetic predictions frozen at 5d51e99d51fefcd05999bbed6d7b4333f029cfb7; score d0b39a8e755e6385bd12d7b5e9fc890dcfeafa42. External predictions frozen b6b00695e4513983ba7f0ddfa6a8cadcf7c108d5; score f31824758ad5b0a551aa608de953191acf495beb.
+
+## 2. Version-space identification with authorized source observation pool
+No new primitives. One candidate space built from initial source observation and unlabeled source-pool inputs only. At most 3 additional labels, same candidates and final simplicity ranking. Passive fixed order, classical uniform information gain, complexity-weighted information gain (fixed prior, NOT learned). All-source diagnostic gets more labels. 32 new generated laws seed107391, 2 exact AST duplicates excluded, 30 retained, 19 heldout examples per law.
+| Arm | Exact laws | Cases | Additional queries |
+|---|---:|---:|---:|
+| passive |22/30|501/570|90|
+| greedy |25/30|528/570|90|
+| weighted |26/30|533/570|90|
+| all source |27/30|549/570|480|
+Weighted +4 over passive, +1 over greedy, no losses vs greedy, but extra hypothesis comparison costs: greedy 95514, weighted 94813, passive 0. Synthetic gate passes, not independent semantic-family transfer.
+External ExeDec data, pinned google-deepmind/exedec ef046ce2cc3fcd024e32f5dfe00e69700dac82ed, LENGTH_GENERALIZATION, first16 index each DeepCoder and RobustFill. Last I/O example held out, source-only query pool. DeepCoder has 3 examples, predeclared split leaves zero optional queries; this cannot measure active acquisition on that domain. RobustFill has 4 examples, one selected label. All arms 0/32, even all-source. 29/32 initial candidate spaces empty. 15/32 (4 DeepCoder,11 RobustFill) have source-only necessary-condition counterexamples: negative list elements absent from input lists or text graphemes absent from input/lowercase closure. Under the unchanged catalog/linear macros these values cannot be introduced. Other failures not proven impossible. This protocol differs from official ExeDec evaluation, and the public datasets may have been seen historically. Contract b210a12f3c98a7c58a1cb428d171355b2567bab6; synthetic score ed1c5ffba6a854720d940355ac5e91c6d0ac6b2e, ExeDec score a3c9ed840f163045e4722840470847879726c00a.
+
+## 3. Generic higher-order language extension
+Rather than add task dispatch, a single typed scalar expression interpreter is lifted mechanically into sequence map/filter/runs/zip/scan/reduce operations. 294 compiled functions (56 numeric maps,2 string maps,176 numeric filters,12 string filters,12 string runs,12 each numeric zip/scan/reduce). Primitive scalar vocabulary, constants, probes, and generic lifting schemas supplied by developer. This is automatic compilation and bounded composition, NOT autonomous invention of primitive semantics or learned policy. Source-only atom constants allowed in scaffold and lift arms. Type bug corrected before evaluation. Core b7c42951ae85cdd4fe83f6cbbec007a5c399c7bb; contract 6764a8beade23fd933872b8fd1efa26723bdd552 and runner bb3cc94727f3e4d7c44ffd529431f5464a44c333 fixed before opening new NONE data.
+Same source examples, syntax cap6, candidate cap30000, beam64/type/size, first source-fit termination. Base unchanged PR875 vocabulary, scaffold generic extra operations, lift scaffold plus auto compiled functions. Unit cost of callable symbol does not imply matched FLOPs.
+New external NONE split first16 index per domain, all but last example as source, last exact evaluation. No program/few-shot reference supplied to solver. Modified split, not official ExeDec score. No original target-specific repair.
+| Domain | Base | Scaffold | Lift |
+|---|---:|---:|---:|
+| DeepCoder |1/16|1/16|7/16|
+| RobustFill |0/16|1/16|2/16|
+| Total |1/32|2/32|9/32|
+Against scaffold: 8 gained, 1 lost (DeepCoder index5), net+7. Lift source-fit15/32, heldout exact9/32, wrong after source fit6/32, no source-fit within budget17/32. Source-fit not a guarantee of generalization. Candidate sums base488314, scaffold848989, lift587285. Wall sums base3744ms, scaffold4810ms, lift4478ms (single V8 diagnostic, no hardware parity, compilation cost included in lift search wall but not external harness). Strongest applicable independent specialist not run; no frontier residual, no 10x compute claim. Full gate requires at least 2 added exact tasks each domain over both controls and no losses; FAIL. Predictions frozen 3cd92a09e54e284f40c2decf0595c3afaca294ce; score 920f7c15d7b2278bc5176778aa5a00f0cb2ed6ab; final audit d2bb5755e447abffac2700e2f1c46586b8573023.
+
+## Implication
+Keep the verified existing executors and this lifting experiment as a separate research candidate. Reject previous learned score. Evidence selection cannot manufacture a missing hypothesis. Generic type lifting increased the reachable language and recovered 8 new external cases over scaffold but retained ambiguity and a regression. Next causal test should not add per-task operators or retune this holdout. It needs source-certified invention of executable abstractions and a policy trained on richer semantic evidence and counterexamples, with a strong matched-information specialist/proposer baseline, independent unrelated semantic families, and nonregression. No production integration, CI or independent third-party execution validation in this turn.
+External dataset attribution: Shi et al., ExeDec: Execution Decomposition for Compositional Generalization in Neural Program Synthesis, ICLR 2024, https://github.com/google-deepmind/exedec (CC-BY data). Original rows and reference code not copied into the repository; derived predictions and case indices retained.

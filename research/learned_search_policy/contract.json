@@ -1,0 +1,25 @@
+{
+  "scope": "Adaptive development on PR875 20 properties; independently authored external holdout fixed before fetching files; synthetic random-program holdout separate seed but same grammar. No Q3/Q6/Q7 admission.",
+  "core": "unchanged PR875 relation_core.cjs and relation_library.json; no new primitive",
+  "policy": "learn from source-certified candidate ASTs on 32 automatically generated source laws, 4 source fit/32 check each; weighted logistic 150 epochs. Same learned score guides beam and final ranking. No target outputs or task IDs to solver. Counterfactual probe inputs are unlabeled; no target oracle.",
+  "arms": [
+    "static multi-hypothesis beam, source distance then complexity",
+    "coverage heuristic beam, input coverage then distance",
+    "learned shared score"
+  ],
+  "budget": "same 7 nodes, 30000 candidate evaluations, 48 beam/type/size; all use probe signatures and same library. Train budget 6 nodes, 10000 candidates, beam24. Counterfactual evaluation counts reported separately; compute not equalized by candidate count.",
+  "synthetic_holdout": "16 automatically generated laws seed 983615, separate source and check; exclude exact AST duplicates of training, record denominator; no tuning after scoring",
+  "external_holdout": [
+    "flatten-array",
+    "sum-of-multiples",
+    "luhn",
+    "phone-number",
+    "leap",
+    "armstrong-numbers",
+    "resistor-color-duo",
+    "resistor-color-trio"
+  ],
+  "split": "same PR875 canonical property grouping at pinned commit 58a752d5d7678acddf1e8b11009319eaec364520; all n>=4 non-error groups, unsupported count as failure; smaller groups and errors logged; no global novelty claim",
+  "gate": "learned must gain >=2 fully solved synthetic laws over both controls, without losses relative to stronger control, and >=1 extra exact property over both controls on new external set, no losses; report known 20 separately. No claim of frontier or strong Q6. If fail preserve first result; no post-score retry on holdout.",
+  "limits": "random laws sampled from supplied grammar, verification only labels fitting programs; learned policy not open-ended invention; old external problem semantics known, public holdout may have been seen historically; no pretrained frontier baseline; report actual time and costs."
+}
