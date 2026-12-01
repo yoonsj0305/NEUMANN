@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-01",
+  "base": "research/frontier-learned-relations-20261201",
+  "cohort": "same 24 original ARC2 regression tasks as PR869, source pinned f3283f727488ad98fe575ea6a5ac981e4a188e49",
+  "hypothesis": "Sparse learned relative-coordinate clauses over raw examples discover exact edit programs better than the same mechanism restricted to local radius 1; no task-specific operators",
+  "arms": [
+    1,
+    4
+  ],
+  "source": "only original train pairs; exact source fit required to submit; raw/ranked palette selected by source exact and source LOO",
+  "gate": ">=1 additional exact original task in radius4 vs local and prior zero; separately report actual 13 effort-gap subset; if zero, FAIL; no Q7 admission",
+  "limits": "historical regression, fixed edit representation, same-shape tasks only; unsupported counted failures; no per-task changes; all predictions frozen before scoring; no external teacher; not independent fresh set; no full cost claim",
+  "caps": "12 clauses/label, 4 literals, pool96, beam6, fixed radius; no retries or target tuning",
+  "cost": "actual bitset intersections, clause trials, wall ms, full 24 denominator"
+}
