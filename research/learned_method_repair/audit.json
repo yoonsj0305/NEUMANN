@@ -1,0 +1,170 @@
+{
+  "training": {
+    "episodes": 45,
+    "repairPairs": 805,
+    "verificationCalls": 859,
+    "numericEpisodes": 39,
+    "textEpisodes": 6,
+    "textRepairPairs": 34
+  },
+  "external": [
+    {
+      "domain": "deepcoder",
+      "summary": {
+        "prior": {
+          "exact": [
+            35,
+            38
+          ],
+          "portfolio": [
+            35,
+            38
+          ],
+          "fits": 8,
+          "newLearnedExact": [],
+          "eval": 0,
+          "wall_ms": 1218
+        },
+        "A": {
+          "exact": [],
+          "portfolio": [
+            35,
+            38
+          ],
+          "fits": 5,
+          "newLearnedExact": [],
+          "eval": 16704,
+          "wall_ms": 4292
+        },
+        "B": {
+          "exact": [],
+          "portfolio": [
+            35,
+            38
+          ],
+          "fits": 4,
+          "newLearnedExact": [],
+          "eval": 18195,
+          "wall_ms": 4154
+        },
+        "C": {
+          "exact": [
+            35,
+            38
+          ],
+          "portfolio": [
+            35,
+            38
+          ],
+          "fits": 6,
+          "newLearnedExact": [
+            35,
+            38
+          ],
+          "eval": 13203,
+          "wall_ms": 10935
+        }
+      }
+    },
+    {
+      "domain": "robustfill",
+      "summary": {
+        "prior": {
+          "exact": [
+            33,
+            38,
+            39
+          ],
+          "portfolio": [
+            33,
+            38,
+            39
+          ],
+          "fits": 4,
+          "newLearnedExact": [],
+          "eval": 0,
+          "wall_ms": 7740
+        },
+        "A": {
+          "exact": [],
+          "portfolio": [
+            33,
+            38,
+            39
+          ],
+          "fits": 0,
+          "newLearnedExact": [],
+          "eval": 32768,
+          "wall_ms": 7406
+        },
+        "B": {
+          "exact": [],
+          "portfolio": [
+            33,
+            38,
+            39
+          ],
+          "fits": 0,
+          "newLearnedExact": [],
+          "eval": 32768,
+          "wall_ms": 7625
+        },
+        "C": {
+          "exact": [],
+          "portfolio": [
+            33,
+            38,
+            39
+          ],
+          "fits": 0,
+          "newLearnedExact": [],
+          "eval": 32768,
+          "wall_ms": 25165
+        }
+      }
+    }
+  ],
+  "historical": {
+    "prior": {
+      "exact": [],
+      "portfolio": [],
+      "sourceFits": 1,
+      "eval": 0,
+      "wall_ms": 27351
+    },
+    "A": {
+      "exact": [],
+      "portfolio": [],
+      "sourceFits": 0,
+      "eval": 53248,
+      "wall_ms": 11799
+    },
+    "B": {
+      "exact": [],
+      "portfolio": [],
+      "sourceFits": 0,
+      "eval": 53248,
+      "wall_ms": 11755
+    },
+    "C": {
+      "exact": [],
+      "portfolio": [],
+      "sourceFits": 0,
+      "eval": 53248,
+      "wall_ms": 39939
+    }
+  },
+  "representation": {
+    "tasks": 13,
+    "violatingTasks": 13,
+    "sourceExamples": 39,
+    "violatingExamples": 39,
+    "novelLongRows": 365,
+    "scope": "typed AST only, numeric nested grids, no claim about span or universal computation",
+    "witnessFiles": [
+      "representation_witness_1.json",
+      "representation_witness_2.json"
+    ]
+  },
+  "verdict": "FAIL; C gives two exact standalone programs not in raw memory, neither improves prior; no ARC recovery. Q3/Q6/Q7 OPEN."
+}
