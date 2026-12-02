@@ -1,0 +1,1 @@
+First monolithic attempt stopped at connector call cap; no target results committed. Split source training and target execution into separate stages without changing frozen cohort, features, search budget or training rule. Source checkpoint committed before retained target run.
