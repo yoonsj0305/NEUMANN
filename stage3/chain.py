@@ -19,6 +19,7 @@ import fold_decomp as F
 from ext1 import (setup, load_modules, Module, LIB_CTX, OUT, eval_expr, show, size, env_of_prompt, segments)
 
 DIG = [str(i) for i in range(10)]
+TOP_SIZE = 6
 
 
 def lsb(n, base):
@@ -102,16 +103,120 @@ def envp(prompt, kind, k):
 
 
 F.env_of_prompt = envp
-F.enumerate_body.__defaults__ = (8, 700_000, print)     # memory cap (7 GB machine)
+F.enumerate_body.__defaults__ = (8, 500_000, print)     # memory cap (7 GB machine)
+
+
+def clear_memos(lib):
+    for m in lib.values():
+        m.memo.clear()
 ext1.env_of_prompt = envp
+
+
+# ------------------------------------------------------------------ module input contract (read from each module's own data)
+def input_contract(module, voc, n=20000):
+    """symbols that never end an input segment of length > 1 in the module's training prompts.
+    Such a trailing symbol carries no information for that module, so calls trim it (keeping one symbol)."""
+    import tf0
+    T = voc.T
+    kind = None
+    try:
+        import e_tasks as E
+        kind = E.kind_of_token(module.data["task"])
+    except Exception:
+        kind = None
+    ends, seen = set(), set()
+    for p, a, _ in tf0.training(module.data["task"], n):
+        toks = [T.VOCAB[i] for i in p]
+        body = [t for t in toks if t not in ("<bos>", "=")]
+        segs, cur = [], []
+        for t in body:
+            if t == module.fmt.get("op") or (kind and kind.get(t) == "op"):
+                segs.append(cur); cur = []
+            else:
+                cur.append(t)
+        segs.append(cur)
+        for sg in segs:
+            seen.update(sg)
+            if len(sg) > 1:
+                ends.add(sg[-1])
+    return sorted(seen - ends)
+
+
+def apply_contracts(lib, voc, log=print):
+    for name, m in lib.items():
+        if m.kind == "expr" or getattr(m, "_contract", None) is not None:
+            continue
+        strip = set(input_contract(m, voc))
+        m._contract = strip
+        if not strip:
+            continue
+        orig = m.call_many
+
+        def call_many(arg_list, orig=orig, strip=strip):
+            norm = []
+            for args in arg_list:
+                na = []
+                for a in args:
+                    a = list(a) if a is not None else a
+                    if a is not None:
+                        while len(a) > 1 and a[-1] in strip:
+                            a.pop()
+                    na.append(tuple(a) if a is not None else a)
+                norm.append(tuple(na))
+            return orig(norm)
+        m.call_many = call_many
+        log(f"contract {name}: trims trailing {sorted(strip)}")
 
 
 def select_acc(td, outs):
     return sum(o is not None and tuple(o) == tuple(y) for o, (_, y) in zip(outs, td.sel_s)) / len(td.sel_s)
 
 
-def solve(td, lib, log):
+def activate(td, lib, log, n=60, thresh=0.5):
+    """selective activation from data: keep a module only if calling it on this task's own inputs is mostly defined"""
+    envs = [envp(p, td.kind, td.k) for p, _ in td.fit_s[:400]]
+    envs = [e for e in envs if len(e["X"]) == td.k][:n]
+    act = {}
+    for name, m in lib.items():
+        a = m.arity
+        if a > max(td.k, 1):
+            continue
+        args = [tuple(e["X"][:a]) if a > 1 else (e["X"][0] if td.k > 1 else e["x"],) for e in envs]
+        try:
+            outs = m.call_many(args)
+        except Exception:
+            continue
+        rate = sum(o is not None for o in outs) / max(1, len(outs))
+        if rate >= thresh:
+            act[name] = m
+    log(f"  active modules: {sorted(act)} (of {len(lib)})")
+    return act
+
+
+def solve(td, full_lib, log, max_prefix=4):
+    """Occam over knowledge: search with growing prefixes of the active library ordered by
+    (arity matches the task's input structure, then most recently discovered first)."""
+    clear_memos(full_lib)
+    act = activate(td, full_lib, log)
+    order = list(full_lib)[::-1]                         # most recent first
+    ranked = sorted([n for n in order if n in act], key=lambda n: (act[n].arity != max(td.k, 1), order.index(n)))
     t0 = time.process_time()
+    tried = set()
+    for p in range(1, min(max_prefix, len(ranked)) + 1):
+        sub = {n: act[n] for n in ranked[:p]}
+        key = tuple(sorted(sub))
+        if key in tried:
+            continue
+        tried.add(key)
+        log(f"  knowledge prefix {p}: {list(sub)}")
+        e, acc, how = _search(td, sub, full_lib, log)
+        if e is not None:
+            return e, acc, time.process_time() - t0, how
+    return None, 0.0, time.process_time() - t0, None
+
+
+def _search(td, lib, full_lib, log):
+    global TOP_SIZE
     # stage 1: top-level CEGIS on fit examples
     exs = []
     for p, y in td.fit_s:
@@ -121,19 +226,26 @@ def solve(td, lib, log):
         if len(exs) >= 400:
             break
     st = {}
-    body = F.enumerate_body_cegis(exs, lib, td.symbols, td.k, max_size=6, stats=st)
+    try:
+        body = F.enumerate_body_cegis(exs, lib, td.symbols, td.k, max_size=TOP_SIZE, stats=st)
+    except MemoryError:
+        clear_memos(full_lib); import gc; gc.collect(); body = None; log("  top-level: memory limit, moving on")
     if body is not None:
         acc = select_acc(td, eval_expr(body, [envp(p, td.kind, td.k) for p, _ in td.sel_s], lib))
         log(f"  top-level: {show(body)} select {acc:.4f} {st}")
         if acc >= 0.999:
-            return body, acc, time.process_time() - t0, "top"
+            return body, acc, "top"
     # stage 2: data-driven fold decomposition (+ CEGIS)
     for ms in range(5, 9):
         for name, j, mode in F.list_sources(td.k):
             bex = F.body_examples(td, j, mode, max_ex=200)
             if len(bex) < 20:
                 continue
-            b = F.enumerate_body_cegis(bex, lib, td.symbols, td.k, max_size=ms, stats={})
+            clear_memos(full_lib)
+            try:
+                b = F.enumerate_body_cegis(bex, lib, td.symbols, td.k, max_size=ms, stats={})
+            except MemoryError:
+                clear_memos(full_lib); import gc; gc.collect(); b = None; log(f"  fold size {ms}: memory limit")
             if b is None:
                 continue
             envs = [envp(p, td.kind, td.k) for p, _ in td.sel_s]
@@ -142,8 +254,8 @@ def solve(td, lib, log):
                 acc = select_acc(td, eval_expr(e, envs, lib))
                 if acc >= 0.999:
                     log(f"  fold: {show(e)} select {acc:.4f}")
-                    return e, acc, time.process_time() - t0, "fold"
-    return None, 0.0, time.process_time() - t0, None
+                    return e, acc, "fold"
+    return None, 0.0, None
 
 
 def judge(td, expr, lib, n=200):
@@ -173,10 +285,14 @@ def _calls(e):
 
 
 if __name__ == "__main__":
+    import resource
+    resource.setrlimit(resource.RLIMIT_AS, (6_500_000_000, 6_500_000_000))   # MemoryError instead of OOM kill
     ap = argparse.ArgumentParser()
     ap.add_argument("--admit", type=int, default=1)
     ap.add_argument("--order", type=int, default=0)
     ap.add_argument("--tasks", default=",".join(TASKS))
+    ap.add_argument("--contracts", type=int, default=1)
+    ap.add_argument("--top", type=int, default=6)
     a = ap.parse_args()
     lines = []
     def log(s):
@@ -188,6 +304,9 @@ if __name__ == "__main__":
     lib = load_modules(voc, ["add", "mul1", "copy", "reverse"])
     add2 = json.loads((OUT / "checks" / "add2_module.json").read_text())
     lib["binary_addition"] = Module(add2, voc); LIB_CTX["binary_addition"] = lib["binary_addition"]
+    TOP_SIZE = a.top
+    if a.contracts:
+        apply_contracts(lib, voc, log)
     names = a.tasks.split(","); random.Random(a.order).shuffle(names)
     tds = {n: ChainTask(n) for n in names}
     exprs, solved, rounds = {}, {}, 0
@@ -197,7 +316,12 @@ if __name__ == "__main__":
             if n in solved:
                 continue
             log(f"[round {rounds}] {n} (library {len(lib)})")
-            e, acc, cpu, how = solve(tds[n], lib, log)
+            try:
+                e, acc, cpu, how = solve(tds[n], lib, log)
+            except MemoryError:
+                clear_memos(lib); import gc; gc.collect()
+                e, acc, cpu, how = None, 0.0, -1.0, "memory"
+                log("  memory limit reached")
             if e is None:
                 log(f"  unsolved ({cpu:.1f}s)"); continue
             exprs[n] = e
@@ -207,6 +331,7 @@ if __name__ == "__main__":
             if a.admit:
                 m = Module(module_from(tds[n], e), voc); lib[n] = m; LIB_CTX[n] = m
             log(f"  SOLVED round {rounds} cpu {cpu:.1f}s calls {solved[n]['calls']}")
+            json.dump({"partial": True, "solved": solved}, open(f"results/CHAIN/partial_admit{a.admit}_order{a.order}.json", "w"), indent=1)
         if new == 0 or not a.admit:
             break
     for n in solved:
@@ -214,7 +339,7 @@ if __name__ == "__main__":
         log(f"judge {n}: {solved[n]['judge']}")
     res = {"admit": a.admit, "order": a.order, "order_names": names, "rounds": rounds, "solved": solved,
            "unsolved": [n for n in names if n not in solved], "cpu_total": round(time.process_time() - t0, 1)}
-    tag = f"chain_admit{a.admit}_order{a.order}_n{len(names)}"
-    json.dump(res, open(f"results/{tag}.json", "w"), indent=1)
-    open(f"results/{tag}.log", "w").write("\n".join(lines))
+    tag = f"chain_admit{a.admit}_order{a.order}_n{len(names)}_top{a.top}_contract{a.contracts}"
+    json.dump(res, open(f"results/CHAIN/{tag}.json", "w"), indent=1)
+    open(f"results/CHAIN/{tag}.log", "w").write("\n".join(lines))
     print(json.dumps({k: v for k, v in res.items() if k != "solved"}), flush=True)
