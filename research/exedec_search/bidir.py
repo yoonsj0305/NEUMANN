@@ -41,6 +41,16 @@ ZIP_INV = {  # goal g, known a -> needed b for ZipWith(op)(a, b) == g  (and a as
     "(*)": [(lambda g, a: (g // a) if a != 0 and g % a == 0 else (None if a != 0 or g != 0 else "any"), False)],
 }
 
+PRIOR = None  # token -> cost (-log p); None = uniform
+
+
+def pcost(expr):
+    if expr[0] != "app" or not PRIOR:
+        return 0.0
+    t = " ".join(expr[1])
+    return PRIOR.get(t, PRIOR.get("<unk>", 5.0)) + sum(pcost(a) for a in expr[2])
+
+
 def synthesize(inputs, outputs, max_stmts=5, time_limit=20.0, depth_goals=2):
     envs = [parse_inputs(s) for s in inputs]
     target_raw = tuple(D.str_to_result(o) for o in outputs)
@@ -63,8 +73,9 @@ def synthesize(inputs, outputs, max_stmts=5, time_limit=20.0, depth_goals=2):
     best = [None]                                       # (total statements, expr): Occam order, not discovery order
 
     def offer(cost, expr):
-        if best[0] is None or cost < best[0][0]:
-            best[0] = (cost, expr)
+        key = (cost, pcost(expr))
+        if best[0] is None or key < best[0][0]:
+            best[0] = (key, expr)
 
     def found(r):
         if r in goals:
@@ -96,7 +107,7 @@ def synthesize(inputs, outputs, max_stmts=5, time_limit=20.0, depth_goals=2):
         if b not in bank:
             add(b, raw, 0, ("var", n))
     for c in range(1, max_stmts + 1):
-        if best[0] is not None and best[0][0] <= c:     # nothing shorter can appear any more
+        if best[0] is not None and best[0][0][0] <= c - 1:   # all equal-length alternatives collected
             return best[0][1]
         by_cost[c] = []
         for op, sig in SIGS.items():
@@ -109,14 +120,21 @@ def synthesize(inputs, outputs, max_stmts=5, time_limit=20.0, depth_goals=2):
                         raw = apply_all(fn, [vals[a] for a in args])
                         if raw is None: continue
                         r = frz(raw)
-                        if r in bank: continue
-                        add(r, raw, c, ("app", toks, tuple(bank[a][1] for a in args)))
+                        ex = ("app", toks, tuple(bank[a][1] for a in args))
+                        if r in bank:
+                            if PRIOR and bank[r][0] == c and pcost(ex) < pcost(bank[r][1]):
+                                bank[r] = (c, ex); found(r)
+                            continue
+                        add(r, raw, c, ex)
                 if time.process_time() - t0 > time_limit:
                     return best[0][1] if best[0] else None
     return best[0][1] if best[0] else None
 
 if __name__ == "__main__":
     split, stride, budget = sys.argv[1], int(sys.argv[2]), float(sys.argv[3])
+    tag = sys.argv[4] if len(sys.argv) > 4 else "occam"
+    if len(sys.argv) > 5:
+        PRIOR = json.load(open(sys.argv[5]))
     rows = [json.loads(l) for l in open(f"/home/claude/ext/exedec/data/test_data/deepcoder/{split}.jsonl")][::stride]
     solved, cpu, out = 0, 0.0, []
     for d in rows:
@@ -129,4 +147,4 @@ if __name__ == "__main__":
         solved += okk
         out.append({"index": d["index"], "solved": okk, "program": prog, "gold": d["program"], "cpu": round(dt, 3)})
     print(json.dumps({"split": split, "bidir": True, "n": len(rows), "solved": solved, "cpu_mean": round(cpu / len(rows), 3)}), flush=True)
-    json.dump(out, open(f"occam_{split}_{len(rows)}.json", "w"))
+    json.dump(out, open(f"{tag}_{split}_{len(rows)}.json", "w"))
