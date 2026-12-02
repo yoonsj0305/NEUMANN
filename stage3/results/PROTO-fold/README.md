@@ -12,3 +12,17 @@
   - binary_addition = EXT-1 검사 (d)의 W 채택 모듈(교사 없음, 자체 구조).
   - mul1 = TF-0 십진 N×1(교사 없음).
 - 한계: 탐색 방법을 결과(c 실패)를 본 뒤 바꿨다. 결합자와 분해 규칙은 사람이 정했다. 확증은 동결본으로 미리 보지 않은 과제에서 해야 한다.
+
+## 2026-11-30 · CEGIS(작은 예에서 행동 비교 + 반례 추가)
+- binary_multiplication, 같은 리스트 가설, 크기 ≤7:
+
+| 방식 | 모듈 2개 | 모듈 11개 | 라이브러리 증가 배율 |
+|---|---|---|---|
+| 데이터 분해 | 27.1초 · 1.5GB | 151.2초 · 5.1GB | 5.6배 |
+| 데이터 분해 + CEGIS | 4.5초 · 0.72GB | 7.0초 · 0.76GB | 1.6배 |
+
+- 같은 엔진, 과제별 수정 없이 EXT-1 10과제(`run_all.py`; 과제 자신의 모듈은 뺌):
+  - 풂: duplicate_string `concat(x, x)`, binary_multiplication(위 식). 둘 다 11–500 모두 1.000.
+  - binary_addition은 이 엔진으로는 못 풀고, W(검사 d)로 푼다. 합계 3.
+  - 못 풂: odds_first, compute_sqrt, bucket_sort, stack_manipulation.
+  - 무효(버그): modular_arithmetic, modular_arithmetic_brackets, solve_equation. 구획 수 필터가 예를 모두 거르는 바람에 상위 수준 탐색이 빈 예 집합으로 돌았다. 다시 재야 한다.

@@ -18,6 +18,10 @@ from ext1 import (setup, load_modules, Module, LIB_CTX, OUT, TaskData, env_of_pr
 import json
 
 
+CEGIS = True
+STATS = []
+
+
 def list_sources(k):
     """(name, segment index, mode): mode 'pre' = tokens(X_j) (prefix i <-> X_j[:i]),
     'suf' = rev_list(tokens(X_j)) (prefix i <-> X_j[-i:])"""
@@ -135,6 +139,34 @@ def enumerate_body(exs, lib, symbols, k, max_size=8, cap=2_000_000, log=print):
     return None, seen
 
 
+def enumerate_body_cegis(exs, lib, symbols, k, max_size=8, n0=3, log=print, stats=None):
+    """CEGIS over the smallest examples: equivalence classes are judged on a few small examples (bounded behaviour
+    space); a candidate matching them is checked on all examples; a failing example is added and the enumeration
+    restarts.  Cost scales with distinct behaviours on the active examples, not with the number of expressions."""
+    order = sorted(range(len(exs)), key=lambda i: sum(len(v) for v in (exs[i][0]["acc"] or (), exs[i][1])) +
+                   sum(len(v) for v in exs[i][0]["X"]))
+    active = order[:n0]
+    rounds, total_vals, peak = 0, 0, 0
+    while True:
+        rounds += 1
+        sub = [exs[i] for i in active]
+        body, seen = enumerate_body(sub, lib, symbols, k, max_size=max_size, log=lambda *a: None)
+        total_vals += len(seen)
+        peak = max(peak, len(seen))
+        if body is None:
+            if stats is not None:
+                stats.update(rounds=rounds, values=total_vals, peak=peak, active=len(active))
+            return None
+        vals = eval_expr(body, [e for e, _ in exs], lib)
+        bad = [i for i, (v, (_, t)) in enumerate(zip(vals, exs)) if v is None or tuple(v) != tuple(t)]
+        if not bad:
+            if stats is not None:
+                stats.update(rounds=rounds, values=total_vals, peak=peak, active=len(active))
+            return body
+        nxt = min(bad, key=lambda i: order.index(i))
+        active.append(nxt)
+
+
 def _rstrip(seq, tok):
     s = list(seq)
     while len(s) > 1 and s[-1] == tok:
@@ -152,7 +184,13 @@ def solve(task, lib, voc, max_size=7, n_ex=200, log=print):
         log("%s: [size<=%d] fold over %s, %d body examples" % (task, ms, name, len(exs)))
         if len(exs) < 20:
             continue
-        body, _ = enumerate_body(exs, lib, td.symbols, k, max_size=ms, log=log)
+        if CEGIS:
+            st = {}
+            body = enumerate_body_cegis(exs, lib, td.symbols, k, max_size=ms, log=log, stats=st)
+            log("  cegis: %s" % st)
+            STATS.append((name, ms, st))
+        else:
+            body, _ = enumerate_body(exs, lib, td.symbols, k, max_size=ms, log=log)
         if body is None:
             continue
         log("  body found: %s (size %d)" % (show(body), size(body)))
