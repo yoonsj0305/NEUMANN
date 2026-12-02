@@ -379,7 +379,7 @@ if __name__ == "__main__":
                 log(f"  unsolved ({cpu:.1f}s)"); continue
             exprs[n] = e
             solved[n] = {"expr": show(e), "size": size(e), "select": acc, "cpu": round(cpu, 1), "round": rounds,
-                         "how": how, "calls": sorted(set(_calls(e)))}
+                         "how": how, "calls": sorted(set(_calls(e))), "expr_json": expr_json(e)}
             new += 1
             if a.admit:
                 m = Module(module_from(tds[n], e), voc); lib[n] = m; LIB_CTX[n] = m

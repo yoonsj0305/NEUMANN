@@ -1,0 +1,131 @@
+{
+ "partial": true,
+ "solved": {
+  "bin_mul": {
+   "expr": "fold(\u03bbacc,e. binary_addition(acc, binary_addition(acc, mul1(X2, e))), const(\"0\"), rev_list(tokens(X1)))",
+   "size": 12,
+   "select": 1.0,
+   "cpu": 5.9,
+   "round": 1,
+   "how": "fold",
+   "calls": [
+    "binary_addition",
+    "mul1"
+   ]
+  },
+  "pal1": {
+   "expr": "concat(x, reverse(x))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "reverse"
+   ]
+  },
+  "bin_sumsq": {
+   "expr": "binary_addition(bin_mul(X1, x), bin_mul(X2, X2))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 3.8,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "bin_mul",
+    "binary_addition"
+   ]
+  },
+  "str_dup": {
+   "expr": "concat(x, x)",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.0,
+   "round": 1,
+   "how": "top",
+   "calls": []
+  },
+  "str_dup_pal": {
+   "expr": "str_dup(pal1(x))",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 11.4,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "pal1",
+    "str_dup"
+   ]
+  },
+  "dec_mul": {
+   "expr": "fold(\u03bbacc,e. add(mul1(X2, e), concat(const(\"0\"), acc)), const(\"0\"), rev_list(tokens(X1)))",
+   "size": 12,
+   "select": 1.0,
+   "cpu": 259.6,
+   "round": 1,
+   "how": "fold",
+   "calls": [
+    "add",
+    "mul1"
+   ]
+  },
+  "dec_mul3": {
+   "expr": "dec_mul(X1, dec_mul(X2, X3))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.3,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "dec_mul"
+   ]
+  },
+  "dec_sqplus": {
+   "expr": "add(X2, dec_mul(X1, x))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 232.6,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "add",
+    "dec_mul"
+   ]
+  },
+  "str_pal_dup": {
+   "expr": "pal1(str_dup(x))",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 70.4,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "pal1",
+    "str_dup"
+   ]
+  },
+  "dec_mul4": {
+   "expr": "dec_mul(X1, dec_mul(X2, dec_mul(X3, X4)))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 1122.3,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "dec_mul"
+   ]
+  },
+  "pal4": {
+   "expr": "str_pal_dup(str_dup_pal(x))",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 18.9,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "str_dup_pal",
+    "str_pal_dup"
+   ]
+  }
+ }
+}
