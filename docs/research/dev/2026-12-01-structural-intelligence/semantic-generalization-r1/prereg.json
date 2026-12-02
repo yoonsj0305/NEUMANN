@@ -1,0 +1,14 @@
+{
+  "hypothesis": "source observation holdout teaches a domain-independent structural generalization prior; retain distinct counterfactual semantics instead of merging all observed-equivalent candidates",
+  "source": "599bb6e research/exedec_search/train_len_600.json, every fifth row (120); first two observations generate, third labels; gold_hidden excluded from solver and fit",
+  "target": "google-deepmind/exedec ef046ce DeepCoder LENGTH_GENERALIZATION indices 1+20*i (i=0..49), RobustFill NONE indices 1+20*i (i=0..49); target reference program only in scorer. Some raw target previews previously read; not independently blind",
+  "arms": [
+    "A one representative per observed output, first shortest",
+    "B at most four representatives per observed output distinguished by four unlabeled synthetic probe outputs; shortest",
+    "C same B semantic partition and budget, learned structural prior controls generation and selection"
+  ],
+  "budget": "12000 primitive applications counted per task/arm (one application to full vector is one unit); max tree cost 6; bank cap 5000, max 64 complete candidates; operation vocab DC full, RF bounded subset (no GetSpan/Replace/Substitute/Remove synthesis; gold evaluator supports all). Generic engine unchanged. Source rows same budget B with two observed examples; source target labels third observed outputs; fit logistic 100 epochs; weights fixed before evaluation",
+  "gate": "C strict > B in each family and >=10 percentage points overall, zero B regression; source-free serialized policy replay; report 100x only at matched solved coverage and all-in cost; no autonomous new DSL or frontier claim from experiment",
+  "scoring": "official IO and 50 deterministic fresh valid reference-input agreement, reference JS reimplementation checked on original examples; no unbounded retries; failures count unsolved; exact function equivalence NOT claimed. Separate oracle counterexample upper bound diagnostic with gold accessible only in scorer; excluded from main metrics",
+  "limitations": "bounded grammar and tree cost, not original branch solver (DAG/inverse) nor official evaluator; not full Q3/Q6 or 100x proof. No test gold used for learning. Wall ms in same runtime, single run; API time excluded."
+}

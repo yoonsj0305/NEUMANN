@@ -1,0 +1,31 @@
+{
+  "name": "GR1 learned relational regression",
+  "seed": 971202,
+  "source": "generated random binary relational transition systems, 180 episodes, exact BFS shortest source witness distances; no benchmark data in learning",
+  "target_repo": "aibasel/downward-benchmarks",
+  "targets": [
+    "satellite/p02-pfile2.pddl",
+    "satellite/p03-pfile3.pddl",
+    "satellite/p04-pfile4.pddl",
+    "driverlog/p02.pddl",
+    "driverlog/p03.pddl",
+    "driverlog/p04.pddl",
+    "depot/p02.pddl",
+    "depot/p03.pddl",
+    "depot/p04.pddl"
+  ],
+  "target_domain": "original STRIPS semantics; no problem ID or predicate identity features",
+  "arms": [
+    "A unlearned regression BFS",
+    "B fixed generic relaxed goal heuristic",
+    "C source-trained regression value policy (same expansion rules)"
+  ],
+  "budget": "2000 generated distinct subgoal candidates per arm/task; goal-relevant regression, same action groundings and independent forward replay",
+  "gates": [
+    "C > A and B, no B regression, positive gains in each domain",
+    "source-memory-free policy rerun identical",
+    "100x total source+training+grounding+search+verification at matched solved coverage against same engine A; otherwise FAIL",
+    "no claim of full Q3/Q6/frontier from STRIPS-only task suite"
+  ],
+  "limitations": "9 instances, three held-out planning domains, shared STRIPS semantics, small probe not frontier qualification. Metadata already retrieved; no target outputs used in training. Prior archive target results do not overlap these paths."
+}
