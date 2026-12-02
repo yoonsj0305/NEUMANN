@@ -1,0 +1,36 @@
+{
+  "hypothesis": "learned name-independent action relevance from verified diverse multi-effect source plans improves new-domain execution discovery over same unlearned core",
+  "source": [
+    "blocks/probBLOCKS-4-0.pddl",
+    "blocks/probBLOCKS-4-1.pddl",
+    "blocks/probBLOCKS-4-2.pddl",
+    "blocks/probBLOCKS-5-0.pddl",
+    "gripper/prob01.pddl",
+    "gripper/prob02.pddl",
+    "gripper/prob03.pddl",
+    "miconic/s1-0.pddl",
+    "miconic/s1-1.pddl",
+    "miconic/s2-0.pddl",
+    "miconic/s2-1.pddl"
+  ],
+  "target": [
+    "logistics00/probLOGISTICS-4-1.pddl",
+    "logistics00/probLOGISTICS-4-2.pddl",
+    "logistics00/probLOGISTICS-5-0.pddl",
+    "rovers/p01.pddl",
+    "rovers/p02.pddl",
+    "rovers/p03.pddl",
+    "freecell/p01.pddl",
+    "freecell/p02.pddl",
+    "freecell/p03.pddl"
+  ],
+  "arms": [
+    "A same forward search with goal-count priority",
+    "B same search with relaxed causal plan priority",
+    "C B plus learned action relevance, logistic weights from source verified trajectories"
+  ],
+  "budget": "3000 unique generated successors per problem/arm; one common grounding and search implementation; training teacher B 10000 candidates; unsupported or failed tasks count as unsolved",
+  "model": "no domain identifiers or names; 10 input features; source-only logistic gradient descent, deterministic, 80 epochs; inference priority h+2*(1-p)+0.02*depth; B h+0.02*depth",
+  "gate": "C > B in total and every target domain, zero B regression, no invalid plan; memory-free rerun identical; 100x end-to-end vs A at identical solved coverage (else no iso-capability speed claim); no full Q3/Q6/frontier admission on STRIPS",
+  "audit": "prior GR1 0/9 fixed; target paths and some metadata were observed prior to freeze, no target answers or outcome used in learning. New benchmark instances, not independent semantic formalisms. Dates measured in JS runtime wall clock, ms resolution, no hardware/energy claim."
+}
