@@ -20,6 +20,7 @@ from ext1 import (setup, load_modules, Module, LIB_CTX, OUT, eval_expr, show, si
 
 DIG = [str(i) for i in range(10)]
 TOP_SIZE = 6
+VOC = None
 
 
 def lsb(n, base):
@@ -132,6 +133,39 @@ HELD_OUT = {
     "str_pal_dup": (t_str(lambda x: PAL(x + x)), (1, 5), (6, 9), [(20, 40), (80, 120)]),
 }
 TASKS.update(HELD_OUT)
+# fresh held-out set 2 (written before any run of the engine frozen with experience-based relevance)
+HELD_OUT2 = {
+    "bin_cube": (t_cube(2), (1, 5), (6, 8), [(10, 16), (25, 40)]),
+    "bin_sqplus": (t_sqplus(2), (1, 5), (7, 9), [(15, 25), (40, 80)]),
+    "bin_dpoly": (None, (1, 4), (5, 7), [(10, 16), (25, 40)]),
+    "dec_poly": (t_poly(10), (1, 3), (4, 5), [(8, 12), (20, 30)]),
+    "dec_sq": (None, (1, 3), (4, 5), [(8, 12), (20, 30)]),
+    "dec_quad": (None, (1, 2), (3, 4), [(5, 8), (10, 15)]),
+    "str_trip": (t_str(lambda x: x + x + x), (1, 5), (6, 9), [(20, 40), (80, 120)]),
+    "str_rev_dup": (t_str(lambda x: x[::-1] + x[::-1]), (1, 5), (6, 9), [(20, 40), (80, 120)]),
+    "str_pal_rev": (t_str(lambda x: PAL(x[::-1])), (1, 5), (6, 9), [(20, 40), (80, 120)]),
+}
+
+
+def t_dpoly(base):
+    def g(r, lo, hi):
+        a, b, c, d = (rnum(r, r.randint(lo, hi), base) for _ in range(4))
+        p = ["<bos>"] + lsb(a, base) + ["*"] + lsb(b, base) + ["+"] + lsb(c, base) + ["*"] + lsb(d, base) + ["="]
+        return p, lsb(a * b + c * d, base)
+    return g
+
+
+def t_pow(base, k):
+    def g(r, lo, hi):
+        a = rnum(r, r.randint(lo, hi), base)
+        return ["<bos>"] + lsb(a, base) + ["="], lsb(a ** k, base)
+    return g
+
+
+HELD_OUT2["bin_dpoly"] = (t_dpoly(2),) + HELD_OUT2["bin_dpoly"][1:]
+HELD_OUT2["dec_sq"] = (t_pow(10, 2),) + HELD_OUT2["dec_sq"][1:]
+HELD_OUT2["dec_quad"] = (t_pow(10, 4),) + HELD_OUT2["dec_quad"][1:]
+TASKS.update(HELD_OUT2)
 KIND = dict({d: "digit" for d in DIG}, **{"*": "op", "+": "op", "=": "=", "<bos>": "other"})
 
 
@@ -225,6 +259,26 @@ def select_acc(td, outs):
     return sum(o is not None and tuple(o) == tuple(y) for o, (_, y) in zip(outs, td.sel_s)) / len(td.sel_s)
 
 
+EXPERIENCE = {}            # task input alphabet -> {module: times called in an accepted solution}
+USE_EXPERIENCE = True
+
+
+def module_alphabet(m, voc):
+    """input alphabet the module was learned on (table: its training task; expr: the task it was discovered on)"""
+    if getattr(m, "_alpha", None) is not None:
+        return m._alpha
+    if m.kind == "expr":
+        m._alpha = frozenset(getattr(m, "_task_alpha", ()))
+        return m._alpha
+    import tf0
+    T = voc.T
+    seen = set()
+    for p, a, _ in tf0.training(m.data["task"], 3000):
+        seen.update(t for t in (T.VOCAB[i] for i in p) if KIND.get(t) == "digit")
+    m._alpha = frozenset(seen)
+    return m._alpha
+
+
 def activate(td, lib, log, n=60, thresh=0.5):
     """selective activation from data: keep a module only if calling it on this task's own inputs is mostly defined"""
     envs = [envp(p, td.kind, td.k) for p, _ in td.fit_s[:400]]
@@ -232,9 +286,10 @@ def activate(td, lib, log, n=60, thresh=0.5):
     act = {}
     for name, m in lib.items():
         a = m.arity
-        if a > max(td.k, 1):
-            continue
-        args = [tuple(e["X"][:a]) if a > 1 else (e["X"][0] if td.k > 1 else e["x"],) for e in envs]
+        def segs(e):
+            xs = list(e["X"]) if td.k > 1 else [e["x"]]
+            return tuple((xs * a)[:a])                  # repeat segments when the module takes more inputs
+        args = [segs(e) for e in envs]
         try:
             outs = m.call_many(args)
         except Exception:
@@ -252,7 +307,12 @@ def solve(td, full_lib, log, max_prefix=4):
     clear_memos(full_lib)
     act = activate(td, full_lib, log)
     order = list(full_lib)[::-1]                         # most recent first
-    ranked = sorted([n for n in order if n in act], key=lambda n: (act[n].arity != max(td.k, 1), order.index(n)))
+    alpha = frozenset(td.symbols)
+    exp = EXPERIENCE.get(alpha, {}) if USE_EXPERIENCE else {}
+    ranked = sorted([n for n in order if n in act],
+                    key=lambda n: (-exp.get(n, 0),                                   # used before on this kind of input
+                                   module_alphabet(act[n], VOC) != alpha,             # learned on the same alphabet
+                                   act[n].arity != max(td.k, 1), order.index(n)))
     t0 = time.process_time()
     tried = set()
     for p in range(1, min(max_prefix, len(ranked)) + 1):
@@ -346,6 +406,7 @@ if __name__ == "__main__":
     ap.add_argument("--tasks", default=",".join(TASKS))
     ap.add_argument("--contracts", type=int, default=1)
     ap.add_argument("--top", type=int, default=6)
+    ap.add_argument("--preload", default="")
     a = ap.parse_args()
     lines = []
     def log(s):
@@ -354,12 +415,25 @@ if __name__ == "__main__":
     t0 = time.process_time()
     # run with judging inline
     voc = setup()
+    VOC = voc
+    USE_EXPERIENCE = bool(a.admit)                       # control: no learning of any kind
     lib = load_modules(voc, ["add", "mul1", "copy", "reverse"])
     add2 = json.loads((OUT / "checks" / "add2_module.json").read_text())
     lib["binary_addition"] = Module(add2, voc); LIB_CTX["binary_addition"] = lib["binary_addition"]
     TOP_SIZE = a.top
     if a.contracts:
         apply_contracts(lib, voc, log)
+    if a.preload:                                        # lifelong memory: programs + experience from an earlier run
+        prev = json.load(open(a.preload))
+        def tup(x):
+            return tuple(tup(v) for v in x) if isinstance(x, list) else x
+        for pn, ps in sorted(prev["solved"].items(), key=lambda kv: kv[1]["round"]):
+            ptd = ChainTask(pn); pe = tup(ps["expr_json"])
+            pm = Module(module_from(ptd, pe), voc); pm._task_alpha = tuple(ptd.symbols); lib[pn] = pm; LIB_CTX[pn] = pm
+            pex = EXPERIENCE.setdefault(frozenset(ptd.symbols), {})
+            for c in ps["calls"]:
+                pex[c] = pex.get(c, 0) + 1
+        log(f"preloaded {len(prev['solved'])} programs from {a.preload}")
     names = a.tasks.split(","); random.Random(a.order).shuffle(names)
     tds = {n: ChainTask(n) for n in names}
     exprs, solved, rounds = {}, {}, 0
@@ -383,6 +457,10 @@ if __name__ == "__main__":
             new += 1
             if a.admit:
                 m = Module(module_from(tds[n], e), voc); lib[n] = m; LIB_CTX[n] = m
+                m._task_alpha = tuple(tds[n].symbols)
+                ex = EXPERIENCE.setdefault(frozenset(tds[n].symbols), {})
+                for c in solved[n]["calls"]:
+                    ex[c] = ex.get(c, 0) + 1
             log(f"  SOLVED round {rounds} cpu {cpu:.1f}s calls {solved[n]['calls']}")
             json.dump({"partial": True, "solved": solved}, open(f"results/CHAIN/partial_admit{a.admit}_order{a.order}.json", "w"), indent=1)
         if new == 0 or not a.admit:
