@@ -68,6 +68,46 @@ def t_pal(depth):
     return g
 
 
+def t_mul4(base):
+    def g(r, lo, hi):
+        v = [rnum(r, r.randint(lo, hi), base) for _ in range(4)]
+        p = ["<bos>"]
+        for i, x in enumerate(v):
+            p += (["*"] if i else []) + lsb(x, base)
+        return p + ["="], lsb(v[0] * v[1] * v[2] * v[3], base)
+    return g
+
+
+def t_poly(base):
+    def g(r, lo, hi):
+        a, b, c = (rnum(r, r.randint(lo, hi), base) for _ in range(3))
+        return (["<bos>"] + lsb(a, base) + ["*"] + lsb(b, base) + ["+"] + lsb(c, base) + ["="], lsb(a * b + c, base))
+    return g
+
+
+def t_sqplus(base):
+    def g(r, lo, hi):
+        a, b = rnum(r, r.randint(lo, hi), base), rnum(r, r.randint(lo, hi), base)
+        return ["<bos>"] + lsb(a, base) + ["+"] + lsb(b, base) + ["="], lsb(a * a + b, base)
+    return g
+
+
+def t_cube(base):
+    def g(r, lo, hi):
+        a = rnum(r, r.randint(lo, hi), base)
+        return ["<bos>"] + lsb(a, base) + ["="], lsb(a ** 3, base)
+    return g
+
+
+def t_str(fn):
+    def g(r, lo, hi):
+        x = [str(r.randrange(10)) for _ in range(r.randint(lo, hi))]
+        return ["<bos>"] + x + ["="], fn(x)
+    return g
+
+
+PAL = lambda x: x + x[::-1]                                   # noqa: E731
+
 TASKS = {
     "dec_mul": (t_mul(10), (1, 3), (4, 5), [(8, 12), (20, 30)]),
     "dec_mul3": (t_mul3(10), (1, 2), (3, 4), [(6, 10), (15, 25)]),
@@ -79,6 +119,19 @@ TASKS = {
     "pal2": (t_pal(2), (1, 5), (6, 9), [(20, 40), (80, 120)]),
     "pal3": (t_pal(3), (1, 4), (5, 7), [(15, 30), (50, 80)]),
 }
+# held-out chains (written to the repo before any run; engine frozen at a1fb623)
+HELD_OUT = {
+    "dec_mul4": (t_mul4(10), (1, 2), (2, 3), [(5, 8), (10, 15)]),
+    "dec_sqplus": (t_sqplus(10), (1, 3), (4, 5), [(8, 12), (20, 30)]),
+    "dec_cube": (t_cube(10), (1, 3), (4, 5), [(8, 12), (15, 25)]),
+    "bin_mul4": (t_mul4(2), (1, 4), (5, 7), [(10, 16), (25, 40)]),
+    "bin_poly": (t_poly(2), (1, 5), (7, 9), [(15, 25), (40, 80)]),
+    "pal4": (t_pal(4), (1, 4), (5, 7), [(10, 20), (30, 50)]),
+    "str_dup": (t_str(lambda x: x + x), (1, 5), (6, 9), [(20, 40), (80, 120)]),
+    "str_dup_pal": (t_str(lambda x: PAL(x) + PAL(x)), (1, 5), (6, 9), [(20, 40), (80, 120)]),
+    "str_pal_dup": (t_str(lambda x: PAL(x + x)), (1, 5), (6, 9), [(20, 40), (80, 120)]),
+}
+TASKS.update(HELD_OUT)
 KIND = dict({d: "digit" for d in DIG}, **{"*": "op", "+": "op", "=": "=", "<bos>": "other"})
 
 
