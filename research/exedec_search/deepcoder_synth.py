@@ -86,7 +86,7 @@ SIGS = {  # op -> value argument types
 }
 
 
-def synthesize(inputs, outputs, max_stmts=5, time_limit=60.0, val_cap=3_000_000):
+def synthesize(inputs, outputs, max_stmts=5, time_limit=60.0, val_cap=3_000_000, allowed=None):
     envs = [parse_inputs(s) for s in inputs]
     target = tuple(D.str_to_result(o) for o in outputs)
     names = list(envs[0].keys())
@@ -108,6 +108,8 @@ def synthesize(inputs, outputs, max_stmts=5, time_limit=60.0, val_cap=3_000_000)
         by_cost[c] = []
         for op, sig in SIGS.items():
             for toks, fn in candidates(op, None, sig):
+                if allowed is not None and " ".join(toks) not in allowed:
+                    continue
                 k = len(sig)
                 # argument cost split: sum of arg costs == c - 1 (DAG sharing ignored -> upper bound)
                 for costs in itertools.product(range(c), repeat=k):
