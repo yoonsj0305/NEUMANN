@@ -73,14 +73,20 @@ def abs_apply(model, args):
     return (np.maximum(lo, 0), hi)
 
 
-def plan(td, act, envp, log, max_size=7, per_size=400, budget=60.0, rng_seed=0, verify_cap=4000, per_key=6, agree=0.75):
+def plan(td, act, envp, log, max_size=7, per_size=400, budget=60.0, rng_seed=0, verify_cap=4000, per_key=6, agree=0.75, cache=None, sel_n=None):
     """enumerate call trees (+ concat) in the abstract length space; verify consistent plans concretely, smallest first.
     returns (expr, select accuracy, stats)"""
     t0 = time.process_time()
     rng = np.random.default_rng(rng_seed)
     models = {}
     for name, m in act.items():
-        md = fit_model(m, td, envp, rng)
+        ck = (name, tuple(td.symbols), td.k)
+        if cache is not None and ck in cache:
+            md = cache[ck]
+        else:
+            md = fit_model(m, td, envp, rng)
+            if cache is not None:
+                cache[ck] = md
         if md is not None:
             models[name] = (m.arity, md)
     # abstract examples: input lengths and target lengths from fit + select data
@@ -141,11 +147,12 @@ def plan(td, act, envp, log, max_size=7, per_size=400, budget=60.0, rng_seed=0, 
             outs = eval_expr(expr, [e for e, _ in exs], ext1.LIB_CTX)
             if not all(o is not None and tuple(o) == y for o, (_, y) in zip(outs, exs)):
                 return None
-            envs = [envp(p, td.kind, td.k) for p, _ in td.sel_s]
+            sel = td.sel_s if sel_n is None else td.sel_s[:sel_n]
+            envs = [envp(p, td.kind, td.k) for p, _ in sel]
             outs = eval_expr(expr, envs, ext1.LIB_CTX)
         except Exception:
             return None
-        acc = sum(o is not None and tuple(o) == tuple(y) for o, (_, y) in zip(outs, td.sel_s)) / len(td.sel_s)
+        acc = sum(o is not None and tuple(o) == tuple(y) for o, (_, y) in zip(outs, sel)) / len(sel)
         return acc if acc >= 0.999 else None
 
     def consistent(val):

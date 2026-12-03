@@ -18,6 +18,7 @@ sys.path.insert(0, ".")
 import ext1
 import fold_decomp as F
 import plan as PL
+import plan2 as PL2
 from ext1 import (setup, load_modules, Module, LIB_CTX, OUT, eval_expr, show, size, env_of_prompt, segments)
 
 DIG = [str(i) for i in range(10)]
@@ -766,6 +767,11 @@ MAX_TOTAL = 2400.0
 
 
 LEAN_BUDGET = 10.0
+USE_ACT = True
+TASK_CPU = {}
+ACT_N = 12          # inputs used to decide where a module is defined
+LEN_CACHE = {}      # (module, alphabet, k) -> length self-model: learned once, reused (pure data)
+ACT_CACHE = {}      # (module, alphabet, k, op) -> defined on inputs like these?
 
 
 def solve_lean(td, full_lib, log):
@@ -776,6 +782,31 @@ def solve_lean(td, full_lib, log):
     e, acc, st = PL.plan(td, act, envp, lambda *a: None, budget=LEAN_BUDGET)
     log(f"  plan stats {st}")
     return e, acc, time.process_time() - t0, "plan"
+
+
+def solve_lean2(td, full_lib, log):
+    """exact abstraction first (residues mod M, homomorphic modules only), then the length plan, one fixed budget"""
+    clear_memos(full_lib)
+    t0 = time.process_time()
+    key = (tuple(td.symbols), td.k, td.fmt.get("op"))
+    new = {n: m for n, m in full_lib.items() if (n,) + key not in ACT_CACHE} if USE_ACT else {}
+    if not USE_ACT:
+        for n in full_lib:
+            ACT_CACHE[(n,) + key] = True
+    if new:
+        a_new = activate(td, new, lambda *a: None, n=ACT_N)
+        for n in new:
+            ACT_CACHE[(n,) + key] = n in a_new
+    act = {n: m for n, m in full_lib.items() if ACT_CACHE[(n,) + key]}
+    digs = [int(t) for t in td.symbols if t.isdigit()]
+    base = 2 if digs and max(digs) <= 1 else 10
+    e, acc, st = PL2.plan_exact(td, act, envp, base, budget=LEAN_BUDGET)
+    log(f"  exact stats {st}")
+    if e is None:
+        rest = max(0.5, LEAN_BUDGET - (time.process_time() - t0))
+        e, acc, st = PL2.plan_seq(td, act, envp, budget=rest)
+        log(f"  seq stats {st}")
+    return e, acc, time.process_time() - t0, "plan2"
 
 
 def solve_meta(td, full_lib, log, base=0.25, max_total=None):
@@ -852,6 +883,10 @@ if __name__ == "__main__":
     ap.add_argument("--plan", type=int, default=0)
     ap.add_argument("--search", type=int, default=1)
     ap.add_argument("--lean", type=float, default=0.0)
+    ap.add_argument("--lean2", type=float, default=0.0)
+    ap.add_argument("--fastload", type=int, default=0)
+    ap.add_argument("--act", type=int, default=1)
+    ap.add_argument("--indep", default="")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     lines = []
@@ -870,7 +905,8 @@ if __name__ == "__main__":
     USE_META = bool(a.meta)
     USE_PLAN = bool(a.plan)
     USE_SEARCH = bool(a.search)
-    LEAN_BUDGET = a.lean or LEAN_BUDGET
+    LEAN_BUDGET = a.lean or a.lean2 or LEAN_BUDGET
+    USE_ACT = bool(a.act)
     MAX_TOTAL = a.max_total
     if a.contracts:
         apply_contracts(lib, voc, log)
@@ -882,7 +918,7 @@ if __name__ == "__main__":
         def tup(x):
             return tuple(tup(v) for v in x) if isinstance(x, list) else x
         for pn, ps in sorted(prev["solved"].items(), key=lambda kv: kv[1]["round"]):
-            ptd = ChainTask(pn); pe = tup(ps["expr_json"])
+            ptd = ChainTask(pn, n_fit=300, n_sel=10) if a.fastload else ChainTask(pn); pe = tup(ps["expr_json"])
             pm = Module(module_from(ptd, pe), voc); pm._task_alpha = tuple(ptd.symbols); lib[pn] = pm; LIB_CTX[pn] = pm
             hw = {"top": "search", "fold": "search", "schema": "schema", "role": "role", "plan": "plan"}.get(ps.get("how"))
             if hw:
@@ -905,6 +941,12 @@ if __name__ == "__main__":
                     continue
                 seen_r.add(repr(sk)); ROLE_SCHEMAS.append((sk, nh, pn, family(pn)))
             log(f"mined {len(ROLE_SCHEMAS)} role schemas")
+    if a.indep:                                          # commit-reveal independent tasks
+        import indep
+        itasks, idesc = indep.make(a.indep)
+        TASKS.update(itasks)
+        a.tasks = ",".join(itasks)
+        log(f"independent tasks from seed {a.indep}: " + ", ".join(f"{n}={d}" for n, d in idesc.items()))
     names = a.tasks.split(","); random.Random(a.order).shuffle(names)
     tds = {n: ChainTask(n) for n in names}
     exprs, solved, rounds = {}, {}, 0
@@ -914,17 +956,20 @@ if __name__ == "__main__":
             if n in solved:
                 continue
             log(f"[round {rounds}] {n} (library {len(lib)})")
+            tl0 = time.process_time()
             try:
-                e, acc, cpu, how = (solve_lean if a.lean else solve_meta if USE_META else solve)(tds[n], lib, log)
+                e, acc, cpu, how = (solve_lean2 if a.lean2 else solve_lean if a.lean else solve_meta if USE_META else solve)(tds[n], lib, log)
             except MemoryError:
                 clear_memos(lib); import gc; gc.collect()
                 e, acc, cpu, how = None, 0.0, -1.0, "memory"
                 log("  memory limit reached")
+            TASK_CPU[n] = TASK_CPU.get(n, 0.0) + (time.process_time() - tl0)     # uniform: whole solve call
             if e is None:
                 log(f"  unsolved ({cpu:.1f}s)"); continue
             exprs[n] = e
-            solved[n] = {"expr": show(e), "size": size(e), "select": acc, "cpu": round(cpu, 1), "round": rounds,
-                         "how": how, "calls": sorted(set(_calls(e))), "expr_json": expr_json(e)}
+            solved[n] = {"expr": show(e), "size": size(e), "select": acc, "cpu": round(cpu, 4), "round": rounds,
+                         "how": how, "calls": sorted(set(_calls(e))), "expr_json": expr_json(e),
+                         "cpu_loop": round(TASK_CPU[n], 4)}
             new += 1
             if a.admit and USE_META and how in STRATEGIES:
                 sx = STRAT_EXP.setdefault(exp_key(tds[n]), {})
@@ -943,7 +988,9 @@ if __name__ == "__main__":
         solved[n]["judge"] = judge(tds[n], exprs[n], lib)
         log(f"judge {n}: {solved[n]['judge']}")
     res = {"admit": a.admit, "order": a.order, "order_names": names, "rounds": rounds, "solved": solved,
-           "unsolved": [n for n in names if n not in solved], "cpu_total": round(time.process_time() - t0, 1)}
+           "unsolved": [n for n in names if n not in solved], "cpu_total": round(time.process_time() - t0, 1),
+           "task_cpu": {n: round(v, 4) for n, v in TASK_CPU.items()}, "task_cpu_sum": round(sum(TASK_CPU.values()), 4),
+           "tasks_desc": (idesc if a.indep else {})}
     tag = f"chain_admit{a.admit}_order{a.order}_n{len(names)}_top{a.top}_contract{a.contracts}" + (f"_{a.tag}" if a.tag else "")
     json.dump(res, open(f"results/CHAIN/{tag}.json", "w"), indent=1)
     open(f"results/CHAIN/{tag}.log", "w").write("\n".join(lines))

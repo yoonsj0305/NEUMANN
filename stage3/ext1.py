@@ -371,12 +371,14 @@ class Module:
     def decode(self, prompts, max_new=None):
         T, voc = self.voc.T, self.voc
         ids, ok = [], []
+        TOK = T.TOK
+        eq = [TOK["="]]
         for p in prompts:
-            if all(t in T.TOK for t in p):
-                ids.append([T.TOK[t] for t in p])
+            try:
+                ids.append([TOK[t] for t in p])
                 ok.append(True)
-            else:
-                ids.append([T.TOK["="]])
+            except KeyError:
+                ids.append(eq)
                 ok.append(False)
         mx = max_new or (2 * max(len(p) for p in ids) + 8)
         Lmax = max(len(p) for p in ids) + mx + 2
@@ -390,11 +392,15 @@ class Module:
                       self.SYM, self.TRANS, self.use_reg, self.KEYS, self.OUTS, T.TOK["="], T.TOK["|"], T.EOS,
                       voc.base, OL, ST)
         out = []
+        VOC_ = T.VOCAB
+        bl, pl, ol, st = BUF.tolist(), PLEN.tolist(), OL.tolist(), ST.tolist()
+        eos = T.EOS
         for i in range(len(ids)):
-            if not ok[i] or ST[i] != 0 or BUF[i, OL[i] - 1] != T.EOS:
+            row = bl[i]
+            if not ok[i] or st[i] != 0 or row[ol[i] - 1] != eos:
                 out.append(None)
             else:
-                out.append(tuple(T.VOCAB[v] for v in BUF[i, PLEN[i]:OL[i] - 1]))
+                out.append(tuple([VOC_[v] for v in row[pl[i]:ol[i] - 1]]))
         return out
 
 
