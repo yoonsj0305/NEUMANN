@@ -166,6 +166,32 @@ HELD_OUT2["bin_dpoly"] = (t_dpoly(2),) + HELD_OUT2["bin_dpoly"][1:]
 HELD_OUT2["dec_sq"] = (t_pow(10, 2),) + HELD_OUT2["dec_sq"][1:]
 HELD_OUT2["dec_quad"] = (t_pow(10, 4),) + HELD_OUT2["dec_quad"][1:]
 TASKS.update(HELD_OUT2)
+
+
+def t_fn(base, fmt_ops, fn):
+    """generic arithmetic task: operands joined by fmt_ops, answer fn(*operands)"""
+    def g(r, lo, hi):
+        v = [rnum(r, r.randint(lo, hi), base) for _ in range(len(fmt_ops) + 1)]
+        p = ["<bos>"] + lsb(v[0], base)
+        for op, x in zip(fmt_ops, v[1:]):
+            p += [op] + lsb(x, base)
+        return p + ["="], lsb(fn(*v), base)
+    return g
+
+
+# fresh held-out set 3 (written before any run of the engine frozen with knowledge control)
+HELD_OUT3 = {
+    "dec_cubeplus": (t_fn(10, "+", lambda a, b: a ** 3 + b), (1, 2), (3, 4), [(5, 8), (10, 15)]),
+    "dec_sq3": (t_fn(10, "++", lambda a, b, c: a * a + b * b + c * c), (1, 3), (4, 5), [(8, 12), (20, 30)]),
+    "dec_dpoly": (t_fn(10, "*+*", lambda a, b, c, d: a * b + c * d), (1, 2), (3, 4), [(6, 10), (15, 25)]),
+    "bin_quad": (t_pow(2, 4), (1, 4), (5, 7), [(8, 14), (20, 30)]),
+    "bin_mulsq": (t_fn(2, "*", lambda a, b: (a * b) ** 2), (1, 4), (5, 7), [(8, 14), (20, 30)]),
+    "bin_poly3": (t_fn(2, "**+", lambda a, b, c, d: a * b * c + d), (1, 4), (5, 7), [(10, 16), (25, 40)]),
+    "str_rev_trip": (t_str(lambda x: x[::-1] + x + x), (1, 5), (6, 9), [(20, 40), (80, 120)]),
+    "str_pal_rev2": (t_str(lambda x: PAL(x) + x[::-1]), (1, 5), (6, 9), [(20, 40), (80, 120)]),
+    "str_quad": (t_str(lambda x: x + x + x + x), (1, 5), (6, 9), [(20, 40), (80, 120)]),
+}
+TASKS.update(HELD_OUT3)
 KIND = dict({d: "digit" for d in DIG}, **{"*": "op", "+": "op", "=": "=", "<bos>": "other"})
 
 
@@ -259,7 +285,11 @@ def select_acc(td, outs):
     return sum(o is not None and tuple(o) == tuple(y) for o, (_, y) in zip(outs, td.sel_s)) / len(td.sel_s)
 
 
-EXPERIENCE = {}            # task input alphabet -> {module: times called in an accepted solution}
+EXPERIENCE = {}            # (input alphabet, single segment?) -> {module: times called in an accepted solution}
+
+
+def exp_key(td):
+    return (frozenset(td.symbols), td.k == 1)
 USE_EXPERIENCE = True
 
 
@@ -277,6 +307,35 @@ def module_alphabet(m, voc):
         seen.update(t for t in (T.VOCAB[i] for i in p) if KIND.get(t) == "digit")
     m._alpha = frozenset(seen)
     return m._alpha
+
+
+def evidence(td, lib, act, n=60):
+    """evidence from the current task: does the module's output on this task's inputs explain part of the target?
+    content: output appears verbatim inside the target; form: output length within 1 of the target length."""
+    pairs = [(envp(p, td.kind, td.k), tuple(y)) for p, y in td.fit_s[:400]]
+    pairs = [(e, y) for e, y in pairs if len(e["X"]) == td.k][:n]
+    ev = {}
+    for name, m in act.items():
+        a = m.arity
+        args = [tuple(((list(e["X"]) if td.k > 1 else [e["x"]]) * a)[:a]) for e, _ in pairs]
+        try:
+            outs = m.call_many(args)
+        except Exception:
+            ev[name] = 0.0
+            continue
+        hit = 0
+        for o, (_, y) in zip(outs, pairs):
+            if o is None or len(o) == 0:
+                continue
+            o = tuple(o)
+            content = len(o) >= 2 and any(y[i:i + len(o)] == o for i in range(len(y) - len(o) + 1))
+            hit += content
+        ev[name] = hit / max(1, len(pairs))
+    return ev
+
+
+BASE_NAMES = ("add", "mul1", "copy", "reverse", "binary_addition")
+HEDGE = True
 
 
 def activate(td, lib, log, n=60, thresh=0.5):
@@ -308,23 +367,33 @@ def solve(td, full_lib, log, max_prefix=4):
     act = activate(td, full_lib, log)
     order = list(full_lib)[::-1]                         # most recent first
     alpha = frozenset(td.symbols)
-    exp = EXPERIENCE.get(alpha, {}) if USE_EXPERIENCE else {}
+    exp = EXPERIENCE.get(exp_key(td), {}) if USE_EXPERIENCE else {}
+    ev = evidence(td, full_lib, act) if USE_EXPERIENCE else {}
+    log(f"  evidence: { {k: round(v, 2) for k, v in sorted(ev.items(), key=lambda kv: -kv[1])[:6]} }")
     ranked = sorted([n for n in order if n in act],
-                    key=lambda n: (-exp.get(n, 0),                                   # used before on this kind of input
+                    key=lambda n: (-(ev.get(n, 0) >= 0.5),                              # evidence from this task first
+                                   -exp.get(n, 0),                                   # then experience on this input kind
                                    module_alphabet(act[n], VOC) != alpha,             # learned on the same alphabet
                                    act[n].arity != max(td.k, 1), order.index(n)))
+    # innate fallback: the same ranking restricted to the initial (innate) modules, without experience
+    innate = sorted([n for n in order if n in act and n in BASE_NAMES],
+                    key=lambda n: (module_alphabet(act[n], VOC) != alpha, act[n].arity != max(td.k, 1), order.index(n)))
     t0 = time.process_time()
     tried = set()
     for p in range(1, min(max_prefix, len(ranked)) + 1):
-        sub = {n: act[n] for n in ranked[:p]}
-        key = tuple(sorted(sub))
-        if key in tried:
-            continue
-        tried.add(key)
-        log(f"  knowledge prefix {p}: {list(sub)}")
-        e, acc, how = _search(td, sub, full_lib, log)
-        if e is not None:
-            return e, acc, time.process_time() - t0, how
+        branches = [ranked[:p]]
+        if HEDGE and USE_EXPERIENCE and p <= len(innate):
+            branches.append(innate[:p])                  # hedge: experience can be wrong
+        for br in branches:
+            sub = {n: act[n] for n in br}
+            key = tuple(sorted(sub))
+            if key in tried:
+                continue
+            tried.add(key)
+            log(f"  knowledge prefix {p}: {list(sub)}")
+            e, acc, how = _search(td, sub, full_lib, log)
+            if e is not None:
+                return e, acc, time.process_time() - t0, how
     return None, 0.0, time.process_time() - t0, None
 
 
@@ -424,13 +493,16 @@ if __name__ == "__main__":
     if a.contracts:
         apply_contracts(lib, voc, log)
     if a.preload:                                        # lifelong memory: programs + experience from an earlier run
-        prev = json.load(open(a.preload))
+        prev = {"solved": {}}
+        for pf in a.preload.split(","):
+            for pn, ps in json.load(open(pf))["solved"].items():
+                prev["solved"].setdefault(pn, ps)
         def tup(x):
             return tuple(tup(v) for v in x) if isinstance(x, list) else x
         for pn, ps in sorted(prev["solved"].items(), key=lambda kv: kv[1]["round"]):
             ptd = ChainTask(pn); pe = tup(ps["expr_json"])
             pm = Module(module_from(ptd, pe), voc); pm._task_alpha = tuple(ptd.symbols); lib[pn] = pm; LIB_CTX[pn] = pm
-            pex = EXPERIENCE.setdefault(frozenset(ptd.symbols), {})
+            pex = EXPERIENCE.setdefault(exp_key(ptd), {})
             for c in ps["calls"]:
                 pex[c] = pex.get(c, 0) + 1
         log(f"preloaded {len(prev['solved'])} programs from {a.preload}")
@@ -458,7 +530,7 @@ if __name__ == "__main__":
             if a.admit:
                 m = Module(module_from(tds[n], e), voc); lib[n] = m; LIB_CTX[n] = m
                 m._task_alpha = tuple(tds[n].symbols)
-                ex = EXPERIENCE.setdefault(frozenset(tds[n].symbols), {})
+                ex = EXPERIENCE.setdefault(exp_key(tds[n]), {})
                 for c in solved[n]["calls"]:
                     ex[c] = ex.get(c, 0) + 1
             log(f"  SOLVED round {rounds} cpu {cpu:.1f}s calls {solved[n]['calls']}")
