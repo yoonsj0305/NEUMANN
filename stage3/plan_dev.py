@@ -42,7 +42,7 @@ if __name__ == "__main__":
         t0 = time.process_time()
         act = C.activate(td, lib, lambda *a: None)
         t1 = time.process_time()
-        e, acc, st = PL.plan(td, act, C.envp, print, budget=float(os.environ.get("BUDGET", "120")))
+        e, acc, st = PL.plan(td, act, C.envp, print, budget=float(os.environ.get("BUDGET", "120")), max_size=int(os.environ.get("MAXS", "7")))
         print(n, "act", len(act), f"{t1-t0:.1f}s", "->", show(e) if e else None, acc, st, flush=True)
         if e is not None:
             print("  judge", C.judge(td, e, lib), flush=True)
