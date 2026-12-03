@@ -254,6 +254,22 @@ META2 = {
     "str_yrevx": (t_strk(2, lambda a, b: b + a[::-1]), (1, 5), (6, 9), [(20, 40), (80, 120)]),
 }
 TASKS.update(META2)
+# fresh set for the deletion test (written before any run on it)
+META3 = {
+    "dec_pow10": (t_pow(10, 10), (1, 2), (2, 3), [(4, 5), (6, 7)]),
+    "dec_x3y2": (t_fn(10, "*", lambda a, b: a ** 3 * b * b), (1, 2), (2, 3), [(4, 6), (8, 10)]),
+    "dec_sumsq4": (t_fn(10, "+++", lambda a, b, c, d: a * a + b * b + c * c + d * d), (1, 3), (4, 5), [(8, 12), (20, 30)]),
+    "dec_mulsq2": (t_fn(10, "*", lambda a, b: (a * b) ** 2), (1, 2), (2, 3), [(4, 6), (8, 10)]),
+    "bin_pow6": (t_pow(2, 6), (1, 4), (5, 6), [(8, 12), (16, 24)]),
+    "bin_xy3": (t_fn(2, "*", lambda a, b: a * b ** 3), (1, 4), (5, 7), [(8, 14), (20, 30)]),
+    "bin_sqsum": (t_fn(2, "+", lambda a, b: (a + b) ** 2), (1, 4), (5, 7), [(8, 14), (20, 30)]),
+    "bin_sum4": (t_fn(2, "+++", lambda a, b, c, d: a + b + c + d), (1, 4), (5, 7), [(8, 14), (20, 30)]),
+    "str_xrevy": (t_strk(2, lambda a, b: a + b[::-1]), (1, 5), (6, 9), [(20, 40), (80, 120)]),
+    "str_xxrev": (t_str(lambda x: x + x + x[::-1]), (1, 5), (6, 9), [(20, 40), (80, 120)]),
+    "str_yxy": (t_strk(2, lambda a, b: b + a + b), (1, 5), (6, 9), [(20, 40), (80, 120)]),
+    "str_revcat": (t_strk(2, lambda a, b: (a + b)[::-1]), (1, 5), (6, 9), [(20, 40), (80, 120)]),
+}
+TASKS.update(META3)
 KIND = dict({d: "digit" for d in DIG}, **{"*": "op", "+": "op", "=": "=", "<bos>": "other"})
 
 
@@ -706,6 +722,7 @@ STRAT_EXP = {}             # experience key -> {strategy: successes}
 USE_META = False
 STRATEGIES = ("search", "schema", "role", "plan")   # no abstraction / same-meaning skeleton / role skeleton / abstract plan
 USE_PLAN = False
+USE_SEARCH = True
 
 
 def _run_strategy(name, td, lib, act, ranked, innate, budget, log):
@@ -748,6 +765,19 @@ def _run_strategy(name, td, lib, act, ranked, innate, budget, log):
 MAX_TOTAL = 2400.0
 
 
+LEAN_BUDGET = 10.0
+
+
+def solve_lean(td, full_lib, log):
+    """one mechanism, no scheduler, no ranking, no experience: activate -> abstract plan -> refine, one fixed budget"""
+    clear_memos(full_lib)
+    t0 = time.process_time()
+    act = activate(td, full_lib, lambda *a: None)
+    e, acc, st = PL.plan(td, act, envp, lambda *a: None, budget=LEAN_BUDGET)
+    log(f"  plan stats {st}")
+    return e, acc, time.process_time() - t0, "plan"
+
+
 def solve_meta(td, full_lib, log, base=0.25, max_total=None):
     max_total = MAX_TOTAL if max_total is None else max_total
     """interleave strategies with doubling budgets; order learned from which strategy solved tasks of this kind"""
@@ -763,7 +793,7 @@ def solve_meta(td, full_lib, log, base=0.25, max_total=None):
     innate = sorted([n for n in order if n in act and n in BASE_NAMES],
                     key=lambda n: (module_alphabet(act[n], VOC) != alpha, act[n].arity != max(td.k, 1), order.index(n)))
     sexp = STRAT_EXP.get(exp_key(td), {})
-    strats = sorted([s for s in STRATEGIES if s != "plan" or USE_PLAN], key=lambda s: (-sexp.get(s, 0), STRATEGIES.index(s)))
+    strats = sorted([s for s in STRATEGIES if (s != "plan" or USE_PLAN) and (s != "search" or USE_SEARCH)], key=lambda s: (-sexp.get(s, 0), STRATEGIES.index(s)))
     log(f"  strategy order: {strats} (experience {sexp})")
     t0 = time.process_time()
     b = base
@@ -820,6 +850,8 @@ if __name__ == "__main__":
     ap.add_argument("--meta", type=int, default=0)
     ap.add_argument("--max_total", type=float, default=2400.0)
     ap.add_argument("--plan", type=int, default=0)
+    ap.add_argument("--search", type=int, default=1)
+    ap.add_argument("--lean", type=float, default=0.0)
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     lines = []
@@ -837,6 +869,8 @@ if __name__ == "__main__":
     TOP_SIZE = a.top
     USE_META = bool(a.meta)
     USE_PLAN = bool(a.plan)
+    USE_SEARCH = bool(a.search)
+    LEAN_BUDGET = a.lean or LEAN_BUDGET
     MAX_TOTAL = a.max_total
     if a.contracts:
         apply_contracts(lib, voc, log)
@@ -881,7 +915,7 @@ if __name__ == "__main__":
                 continue
             log(f"[round {rounds}] {n} (library {len(lib)})")
             try:
-                e, acc, cpu, how = (solve_meta if USE_META else solve)(tds[n], lib, log)
+                e, acc, cpu, how = (solve_lean if a.lean else solve_meta if USE_META else solve)(tds[n], lib, log)
             except MemoryError:
                 clear_memos(lib); import gc; gc.collect()
                 e, acc, cpu, how = None, 0.0, -1.0, "memory"
