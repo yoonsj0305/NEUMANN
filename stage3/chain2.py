@@ -945,6 +945,7 @@ if __name__ == "__main__":
     ap.add_argument("--indep", default="")
     ap.add_argument("--lean3", type=float, default=0.0)
     ap.add_argument("--modulus", type=int, default=1001)
+    ap.add_argument("--primes", default="")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     lines = []
@@ -967,6 +968,7 @@ if __name__ == "__main__":
     TASK_BUDGET = a.lean3
     PL2.M = a.modulus
     PL2.PROBE_ABOVE_M = a.modulus != 1001
+    PL2.MODS = tuple(int(v) for v in a.primes.split(",")) if a.primes else None
     USE_ACT = bool(a.act)
     MAX_TOTAL = a.max_total
     if a.contracts:

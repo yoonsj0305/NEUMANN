@@ -17,6 +17,11 @@ from ext1 import eval_expr
 M = 7 * 11 * 13          # L2/L3. Audit 2026-12-03: lambda(1001)=60 so x^(a+60) == x^a (mod 1001) for every x; 28% of
                          # values are non-units; base-2 probes below M made the homomorphism test vacuous.
 PROBE_ABOVE_M = False    # L4: probes drawn from [M, M^2) so that "value mod M" is a real reduction
+MODS = None              # L5: several small primes > max degree, e.g. (257, 263, 269); None = (M,)
+
+
+def mods_():
+    return MODS or (M,)
 # Evidence status (N03). Every property below is learned from finitely many probes, so its status is OBSERVED, never
 # PROVEN. OBSERVED properties may ORDER or DEFER candidates; they may not DELETE them for good: a deferred candidate
 # comes back when the fast path fails (prune=False). Results carry a status: SOLVED, or UNKNOWN(<reason>).
@@ -52,33 +57,43 @@ def learn_module(name, m, b, rng, n=12):
     if key in HOMO:
         return HOMO[key]
     args = []
+    top = max(mods_())
     for _ in range(n):
-        if PROBE_ABOVE_M:
-            args.append(tuple(rep(rng.randrange(M, M * M), b) for _ in range(m.arity)))
+        if PROBE_ABOVE_M or MODS:
+            args.append(tuple(rep(rng.randrange(top, top * top), b) for _ in range(m.arity)))
         else:
             args.append(tuple(rep(rng.randrange(1, b ** rng.randint(1, 6)), b) for _ in range(m.arity)))
-    reps = [tuple(rep(parse(a, b) % M, b) for a in arg) for arg in args]
+    md = mods_()
+    reps = {q: [tuple(rep(parse(a, b) % q, b) for a in arg) for arg in args] for q in md}
     try:
-        outs = m.call_many(args + reps)
+        flat = args + [r_ for q in md for r_ in reps[q]]
+        outs = m.call_many(flat)
     except Exception:
         HOMO[key] = False
         return False
-    big, small = outs[:n], outs[n:]
+    big = outs[:n]
+    small = {q: outs[n * (1 + j):n * (2 + j)] for j, q in enumerate(md)}
     ok, rows = 0, []
-    for arg, o, s in zip(args, big, small):
-        if o is None or s is None:
+    for i, (arg, o) in enumerate(zip(args, big)):
+        if o is None or any(small[q][i] is None for q in md):
             continue
-        po, ps = parse(o, b), parse(s, b)
-        if po is None or ps is None or po % M != ps % M:
+        po = parse(o, b)
+        if po is None:
             HOMO[key] = False
             return False
+        for q in md:
+            ps = parse(small[q][i], b)
+            if ps is None or po % q != ps % q:
+                HOMO[key] = False
+                return False
         ok += 1
         rows.append(([len(a) for a in arg], len(o)))
     HOMO[key] = ok >= n // 2
     if HOMO[key]:
         LENM[key] = _len_lower(rows)
-        ATAB[key] = {tuple(parse(r, b) % M for r in rp): parse(s, b) % M
-                     for rp, s in zip(reps, small) if s is not None}
+        for q in md:
+            ATAB[(name, b, q)] = {tuple(parse(r, b) % q for r in rp): parse(s_, b) % q
+                                  for rp, s_ in zip(reps[q], small[q]) if s_ is not None}
     return HOMO[key]
 
 
@@ -140,27 +155,33 @@ def op_kind(name, m, b, rng, n=24):
     OPK[key] = None
     if m.arity != 2:
         return None
-    pairs = [(rng.randrange(M), rng.randrange(M)) for _ in range(n)]
-    try:
-        outs = abs_call(name, m, b, pairs)
-    except Exception:
-        return None
-    if all(o is not None and o == (u + v) % M for (u, v), o in zip(pairs, outs)):
-        OPK[key] = "add"
-    elif all(o is not None and o == (u * v) % M for (u, v), o in zip(pairs, outs)):
-        OPK[key] = "mul"
+    kinds = set()
+    for q in mods_():
+        pairs = [(rng.randrange(q), rng.randrange(q)) for _ in range(n)]
+        try:
+            outs = abs_call(name, m, b, pairs, q)
+        except Exception:
+            return None
+        if all(o is not None and o == (u + v) % q for (u, v), o in zip(pairs, outs)):
+            kinds.add("add")
+        elif all(o is not None and o == (u * v) % q for (u, v), o in zip(pairs, outs)):
+            kinds.add("mul")
+        else:
+            kinds.add(None)
+    OPK[key] = kinds.pop() if len(kinds) == 1 else None
     return OPK[key]
 
 
-def abs_call(name, m, b, arg_res_list):
-    """abstract call on many residue tuples; unknown entries computed concretely on representatives (batched)"""
-    tab = ATAB[(name, b)]
+def abs_call(name, m, b, arg_res_list, q=None):
+    """abstract call on many residue tuples mod q; unknown entries computed concretely on representatives (batched)"""
+    q = q or mods_()[0]
+    tab = ATAB[(name, b, q)]
     need = [r for r in dict.fromkeys(arg_res_list) if r not in tab]
     if need:
         outs = m.call_many([tuple(rep(v, b) for v in r) for r in need])
         for r, o in zip(need, outs):
             p = parse(o, b) if o is not None else None
-            tab[r] = None if p is None else p % M
+            tab[r] = None if p is None else p % q
     return [tab[r] for r in arg_res_list]
 
 
@@ -187,7 +208,9 @@ def plan_exact(td, act, envp, base, budget=10.0, max_size=9, E=8, verify_n=48, s
     if len(sig_ex) < E or not mods:
         stats["cpu"] = round(time.process_time() - t0, 3)
         return None, 0.0, stats
-    tgt = tuple(parse(y, b) % M for _, y in sig_ex)
+    md = mods_()
+    SL = [(i, q) for i in range(E) for q in md]          # signature slots: (example, modulus)
+    tgt = tuple(parse(sig_ex[i][1], b) % q for i, q in SL)
     tlen = tuple(len(y) for _, y in sig_ex)
     def too_long(lo):
         return prune and sum(l > t + 0.5 for l, t in zip(lo, tlen)) > E // 4
@@ -197,7 +220,8 @@ def plan_exact(td, act, envp, base, budget=10.0, max_size=9, E=8, verify_n=48, s
     by_size = {1: []}
     seen = set()
     for lf in leaves:
-        sig = tuple(parse(leaf_seg(e, lf), b) % M if parse(leaf_seg(e, lf), b) is not None else None for e, _ in sig_ex)
+        sig = tuple(parse(leaf_seg(sig_ex[i][0], lf), b) % q if parse(leaf_seg(sig_ex[i][0], lf), b) is not None else None
+                    for i, q in SL)
         ln = tuple(len(leaf_seg(e, lf)) for e, _ in sig_ex)
         if sig not in seen:
             seen.add(sig); by_size[1].append((lf, sig, ln))
@@ -234,10 +258,10 @@ def plan_exact(td, act, envp, base, budget=10.0, max_size=9, E=8, verify_n=48, s
             for sa in range(1, level + 1):
                 for (ea, sa_sig, _) in by_size.get(sa, []):
                     if kind == "add":
-                        need = tuple((t - u) % M for t, u in zip(tgt, sa_sig))
+                        need = tuple((t - u) % q for t, u, (_, q) in zip(tgt, sa_sig, SL))
                     else:
                         try:
-                            need = tuple((t * pow(u, -1, M)) % M for t, u in zip(tgt, sa_sig))
+                            need = tuple((t * pow(u, -1, q)) % q for t, u, (_, q) in zip(tgt, sa_sig, SL))
                         except ValueError:
                             continue
                     hit = index.get(need)
@@ -277,14 +301,21 @@ def plan_exact(td, act, envp, base, budget=10.0, max_size=9, E=8, verify_n=48, s
                 combos = [c for c in combos]
                 if not combos:
                     continue
-                res_lists = [tuple(x[1][i] for x in c[:-1]) for c in combos for i in range(E)]
-                if any(None in r for r in res_lists):
-                    keep = [j for j, c in enumerate(combos) if all(None not in tuple(x[1][i] for x in c[:-1]) for i in range(E))]
-                    combos = [combos[j] for j in keep]
-                    res_lists = [tuple(x[1][i] for x in c[:-1]) for c in combos for i in range(E)]
-                outs = abs_call(name, m, b, res_lists)
+                K = len(SL)
+                combos = [c for c in combos if all(None not in tuple(x[1][j] for x in c[:-1]) for j in range(K))]
+                per_q = {}
+                for q in md:
+                    js = [j for j, (_, qq) in enumerate(SL) if qq == q]
+                    lst = [tuple(x[1][j] for x in c[:-1]) for c in combos for j in js]
+                    per_q[q] = (js, abs_call(name, m, b, lst, q))
+                sigs = [[None] * K for _ in combos]
+                for q, (js, outs_q) in per_q.items():
+                    w = len(js)
+                    for ci_, c in enumerate(combos):
+                        for t_, j in enumerate(js):
+                            sigs[ci_][j] = outs_q[ci_ * w + t_]
                 for j, c in enumerate(combos):
-                    sig = tuple(outs[j * E:(j + 1) * E])
+                    sig = tuple(sigs[j])
                     stats["nodes"] += 1
                     if None in sig or sig in seen:
                         continue
