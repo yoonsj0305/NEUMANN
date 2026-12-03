@@ -38,4 +38,4 @@ for sname, names in sets.items():
             if hit: break
         out[n] = hit
         print(sname, n, idesc.get(n, ""), "-> SAME AS" if hit else "-> new", hit or "", flush=True)
-json.dump({k: (list(map(str, v)) if v else None) for k, v in out.items()}, open(f"results/CHAIN/audit_dup_{os.environ.get('SEED', '43889f3')[:7]}.json", "w"), indent=1)
+json.dump({k: (list(map(str, v)) if v else None) for k, v in out.items()}, open(f"results/CHAIN/audit_dup_{os.environ.get('SEED', '43889f3')[:7]}{os.environ.get('SEED', '')[40:].replace(':', '_')}.json", "w"), indent=1)
