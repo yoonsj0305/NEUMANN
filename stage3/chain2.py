@@ -809,6 +809,53 @@ def solve_lean2(td, full_lib, log):
     return e, acc, time.process_time() - t0, "plan2"
 
 
+FALLBACK = False      # set after the pruned fixpoint converges
+TASK_BUDGET = 0.0     # N07: cumulative budget per task over all rounds (0 = per call only, as in L2)
+ADMIT = {}            # N05: name -> content id (sha256 of program + callee ids); names are never rebound
+
+
+def solve_lean3(td, full_lib, log):
+    """L2 + invariant repairs: OBSERVED pruning only defers (second pass without it), cumulative per-task budget,
+    memory cap, explicit UNKNOWN"""
+    clear_memos(full_lib)
+    t0 = time.process_time()
+    left = (TASK_BUDGET - TASK_CPU.get(td.task, 0.0)) if TASK_BUDGET else LEAN_BUDGET
+    if left <= 0:
+        log("  UNKNOWN(task budget spent)")
+        return None, 0.0, 0.0, "UNKNOWN(task budget)"
+    act = dict(full_lib)
+    digs = [int(t) for t in td.symbols if t.isdigit()]
+    base = 2 if digs and max(digs) <= 1 else 10
+    e, acc, st = None, 0.0, {}
+    passes = (False,) if FALLBACK else (True,)       # deferred candidates only after the fast fixpoint has converged
+    for prune in passes:
+        rest = left - (time.process_time() - t0)
+        if rest <= 0:
+            break
+        e, acc, st = PL2.plan_exact(td, act, envp, base, budget=rest, prune=prune)
+        log(f"  exact stats {st}")
+        if e is not None or st.get("faithful") is False:
+            break
+    if e is None and st.get("faithful") is False:
+        for prune in passes:
+            rest = left - (time.process_time() - t0)
+            if rest <= 0:
+                break
+            e, acc, st = PL2.plan_seq(td, act, envp, budget=rest, prune=prune)
+            log(f"  seq stats {st}")
+            if e is not None:
+                break
+    how = "plan2" if e is not None else st.get("status", "UNKNOWN")
+    return e, (acc if e is not None else 0.0), time.process_time() - t0, how
+
+
+def module_id(expr_j, lib):
+    import hashlib
+    callees = sorted(set(_calls(expr_j if isinstance(expr_j, tuple) else expr_j)))
+    deps = [ADMIT.get(c, f"base:{c}") for c in callees]
+    return hashlib.sha256(json.dumps([repr(expr_j), deps]).encode()).hexdigest()[:16]
+
+
 def solve_meta(td, full_lib, log, base=0.25, max_total=None):
     max_total = MAX_TOTAL if max_total is None else max_total
     """interleave strategies with doubling budgets; order learned from which strategy solved tasks of this kind"""
@@ -887,6 +934,7 @@ if __name__ == "__main__":
     ap.add_argument("--fastload", type=int, default=0)
     ap.add_argument("--act", type=int, default=1)
     ap.add_argument("--indep", default="")
+    ap.add_argument("--lean3", type=float, default=0.0)
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     lines = []
@@ -905,7 +953,8 @@ if __name__ == "__main__":
     USE_META = bool(a.meta)
     USE_PLAN = bool(a.plan)
     USE_SEARCH = bool(a.search)
-    LEAN_BUDGET = a.lean or a.lean2 or LEAN_BUDGET
+    LEAN_BUDGET = a.lean or a.lean2 or a.lean3 or LEAN_BUDGET
+    TASK_BUDGET = a.lean3
     USE_ACT = bool(a.act)
     MAX_TOTAL = a.max_total
     if a.contracts:
@@ -958,7 +1007,7 @@ if __name__ == "__main__":
             log(f"[round {rounds}] {n} (library {len(lib)})")
             tl0 = time.process_time()
             try:
-                e, acc, cpu, how = (solve_lean2 if a.lean2 else solve_lean if a.lean else solve_meta if USE_META else solve)(tds[n], lib, log)
+                e, acc, cpu, how = (solve_lean3 if a.lean3 else solve_lean2 if a.lean2 else solve_lean if a.lean else solve_meta if USE_META else solve)(tds[n], lib, log)
             except MemoryError:
                 clear_memos(lib); import gc; gc.collect()
                 e, acc, cpu, how = None, 0.0, -1.0, "memory"
@@ -974,7 +1023,14 @@ if __name__ == "__main__":
             if a.admit and USE_META and how in STRATEGIES:
                 sx = STRAT_EXP.setdefault(exp_key(tds[n]), {})
                 sx[how] = sx.get(how, 0) + 1
-            if a.admit:
+            callees = set(_calls(e))
+            if a.admit and (n in lib or n in callees or not callees <= set(lib)):
+                log(f"  NOT ADMITTED: name exists, self-reference or unknown callee ({n})")   # N05/N06
+            elif a.admit:
+                ADMIT[n] = module_id(e, lib)
+                solved[n]["module_id"] = ADMIT[n]
+                solved[n]["evidence"] = {"status": "OBSERVED", "verified_examples": 48 if a.lean3 or a.lean2 else len(tds[n].sel_s),
+                                         "ood_judged_before_admission": False, "depends_on": sorted(callees)}
                 m = Module(module_from(tds[n], e), voc); lib[n] = m; LIB_CTX[n] = m
                 m._task_alpha = tuple(tds[n].symbols)
                 ex = EXPERIENCE.setdefault(exp_key(tds[n]), {})
@@ -982,6 +1038,10 @@ if __name__ == "__main__":
                     ex[c] = ex.get(c, 0) + 1
             log(f"  SOLVED round {rounds} cpu {cpu:.1f}s calls {solved[n]['calls']}")
             json.dump({"partial": True, "solved": solved}, open(f"results/CHAIN/partial_admit{a.admit}_order{a.order}{a.tag}.json", "w"), indent=1)
+        if a.lean3 and new == 0 and not FALLBACK and len(solved) < len(names):
+            FALLBACK = True                               # one more sweep without OBSERVED pruning
+            log("[fallback sweep: OBSERVED pruning off]")
+            continue
         if new == 0 or not a.admit:
             break
     for n in solved:

@@ -15,6 +15,12 @@ import ext1
 from ext1 import eval_expr
 
 M = 7 * 11 * 13
+# Evidence status (N03). Every property below is learned from finitely many probes, so its status is OBSERVED, never
+# PROVEN. OBSERVED properties may ORDER or DEFER candidates; they may not DELETE them for good: a deferred candidate
+# comes back when the fast path fails (prune=False). Results carry a status: SOLVED, or UNKNOWN(<reason>).
+STATUS = {"HOMO": "OBSERVED", "OPK": "OBSERVED", "SEQF(base modules)": "OBSERVED", "SEQF(programs)": "DERIVED from OBSERVED",
+          "LENM": "OBSERVED", "faithful": "OBSERVED"}
+POOL_CAP = 60_000     # N08: hard cap on abstract values held per plan call; reaching it returns UNKNOWN(memory)
 HOMO = {}        # (module name, base) -> bool          (learned once, pure data)
 ATAB = {}        # (module name, base) -> {residues tuple: residue or None}   (abstract table, grows with use)
 LENM = {}        # (module name, base) -> (slope list, intercept) rough length model for pruning
@@ -153,11 +159,11 @@ def abs_call(name, m, b, arg_res_list):
     return [tab[r] for r in arg_res_list]
 
 
-def plan_exact(td, act, envp, base, budget=10.0, max_size=9, E=8, verify_n=48, seed=0):
+def plan_exact(td, act, envp, base, budget=10.0, max_size=9, E=8, verify_n=48, seed=0, prune=True):
     t0 = time.process_time()
     rng = random.Random(seed)
     b = base
-    stats = {"homo": 0, "nodes": 0, "faithful": None}
+    stats = {"homo": 0, "nodes": 0, "faithful": None, "prune": prune, "status": "UNKNOWN(exhausted)"}
     if not faithful(td, envp, b):
         stats["faithful"] = False
         stats["cpu"] = round(time.process_time() - t0, 3)
@@ -179,7 +185,7 @@ def plan_exact(td, act, envp, base, budget=10.0, max_size=9, E=8, verify_n=48, s
     tgt = tuple(parse(y, b) % M for _, y in sig_ex)
     tlen = tuple(len(y) for _, y in sig_ex)
     def too_long(lo):
-        return sum(l > t + 0.5 for l, t in zip(lo, tlen)) > E // 4
+        return prune and sum(l > t + 0.5 for l, t in zip(lo, tlen)) > E // 4
     leaves = [("x",)] if td.k <= 1 else [("X", i) for i in range(td.k)]
     def leaf_seg(e, lf):
         return e["x"] if lf[0] == "x" else e["X"][lf[1]]
@@ -256,7 +262,10 @@ def plan_exact(td, act, envp, base, budget=10.0, max_size=9, E=8, verify_n=48, s
                     continue
                 lm = LENM[(name, b)]
                 combos = []
-                for c in itertools.product(*pools):
+                for ci, c in enumerate(itertools.product(*pools)):
+                    if ci % 512 == 0 and time.process_time() - t0 > budget:
+                        stats["status"] = "UNKNOWN(budget)"; stats["cpu"] = round(time.process_time() - t0, 3)
+                        return None, 0.0, stats
                     lo = tuple(len_lo(lm, [x[2][i] for x in c]) for i in range(E))
                     if not too_long(lo):                      # lengths only grow: a value already too long is dead
                         combos.append(c + (lo,))
@@ -282,7 +291,11 @@ def plan_exact(td, act, envp, base, budget=10.0, max_size=9, E=8, verify_n=48, s
                         return expr, 1.0, stats
                     cur.append((expr, sig, ln))
                     index.setdefault(sig, (s, expr))
+                    if len(index) > POOL_CAP:
+                        stats["status"] = "UNKNOWN(memory)"; stats["cpu"] = round(time.process_time() - t0, 3)
+                        return None, 0.0, stats
                 if time.process_time() - t0 > budget:
+                    stats["status"] = "UNKNOWN(budget)"
                     stats["cpu"] = round(time.process_time() - t0, 3)
                     return None, 0.0, stats
         by_size[s] = cur
@@ -334,11 +347,11 @@ def seq_faithful(name, m):
     return ok
 
 
-def plan_seq(td, act, envp, budget=10.0, max_size=9, E=4, verify_n=48):
+def plan_seq(td, act, envp, budget=10.0, max_size=9, E=4, verify_n=48, prune=True):
     """sequence tasks: abstract value = the exact output on a few examples whose tokens are all distinct (provenance is
     then visible); the free monoid operation (concat) is inverted: T = A.B with A a prefix of T => look up B = rest"""
     t0 = time.process_time()
-    stats = {"nodes": 0, "closed": 0}
+    stats = {"nodes": 0, "closed": 0, "prune": prune, "status": "UNKNOWN(exhausted)"}
     exs = []
     for p, y in td.fit_s[:600]:
         e = envp(p, td.kind, td.k)
@@ -409,10 +422,13 @@ def plan_seq(td, act, envp, budget=10.0, max_size=9, E=4, verify_n=48):
                 for j, c in enumerate(combos):
                     sig = tuple(outs[j * E:(j + 1) * E])
                     stats["nodes"] += 1
-                    if None in sig or sig in index or any(len(o) > l for o, l in zip(sig, tl)):
+                    if None in sig or sig in index or (prune and any(len(o) > l for o, l in zip(sig, tl))):
                         continue
                     expr = ("call", name) + tuple(c_[0] for c_ in c)
                     index[sig] = (s, expr); cur.append((expr, sig))
+                    if len(index) > POOL_CAP:
+                        stats["status"] = "UNKNOWN(memory)"; stats["cpu"] = round(time.process_time() - t0, 3)
+                        return None, 0.0, stats
                     if sig == tgt and verify(expr):
                         return done(expr)
             if time.process_time() - t0 > budget:
