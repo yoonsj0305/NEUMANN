@@ -193,6 +193,16 @@ HELD_OUT3 = {
     "str_quad": (t_str(lambda x: x + x + x + x), (1, 5), (6, 9), [(20, 40), (80, 120)]),
 }
 TASKS.update(HELD_OUT3)
+def t_strk(k, fn):
+    def g(r, lo, hi):
+        segs = [[str(r.randrange(10)) for _ in range(r.randint(lo, hi))] for _ in range(k)]
+        p = ["<bos>"]
+        for i, sg in enumerate(segs):
+            p += (["+"] if i else []) + sg
+        return p + ["="], fn(*segs)
+    return g
+
+
 # transfer set (written before any run with schema transfer): binary targets whose structure exists only in the
 # decimal domain, decimal targets whose structure exists only in the binary domain
 TRANSFER = {
@@ -203,6 +213,19 @@ TRANSFER = {
     "dec_mulsq": (t_fn(10, "*", lambda a, b: (a * b) ** 2), (1, 2), (3, 4), [(5, 8), (10, 15)]),
 }
 TASKS.update(TRANSFER)
+# semantically distant transfer set (written before any run with role transfer):
+# string targets whose structure exists only in arithmetic programs, arithmetic targets whose structure exists
+# only in string programs
+ROLE_SET = {
+    "str_cat4": (t_strk(4, lambda a, b, c, d: a + b + c + d), (1, 4), (5, 7), [(10, 20), (30, 50)]),
+    "str_xxyy": (t_strk(2, lambda a, b: a + a + b + b), (1, 5), (6, 9), [(20, 40), (80, 120)]),
+    "str_xypz": (t_strk(3, lambda a, b, c: a + b + c + c[::-1]), (1, 4), (5, 7), [(10, 20), (30, 50)]),
+    "str_yxxx": (t_strk(2, lambda a, b: b + a + a + a), (1, 5), (6, 9), [(20, 40), (80, 120)]),
+    "dec_pow8": (t_pow(10, 8), (1, 1), (2, 2), [(3, 4), (5, 6)]),
+    "bin_pow8": (t_pow(2, 8), (1, 4), (5, 6), [(7, 10), (12, 16)]),
+    "bin_pow16": (t_pow(2, 16), (1, 3), (4, 5), [(6, 8), (9, 12)]),
+}
+TASKS.update(ROLE_SET)
 KIND = dict({d: "digit" for d in DIG}, **{"*": "op", "+": "op", "=": "=", "<bos>": "other"})
 
 
@@ -405,6 +428,96 @@ def mine_schemas(solved_programs):
         SCHEMAS.append((sch, task, exp_key(td)))
 
 
+# ------------------------------------------------------------------ role schemas (semantically distant transfer)
+ROLE_SCHEMAS = []          # (role skeleton, source task, source family)
+USE_ROLES = False
+
+
+def family(task):
+    return "arith" if task.startswith(("dec_", "bin_")) else "string"
+
+
+def role_abstract(e):
+    """two-argument operations (modules or concat) -> combine hole 'B'; one-argument modules -> transform hole 'U';
+    equal operations share a hole index"""
+    names = []
+    def go(x):
+        if not isinstance(x, tuple):
+            return x
+        if x and x[0] == "call" and len(x) in (3, 4):
+            nm = x[1]
+            if nm not in names:
+                names.append(nm)
+            tag = "U" if len(x) == 3 else "B"
+            return (tag, names.index(nm)) + tuple(go(a) for a in x[2:])
+        if x and x[0] == "concat" and len(x) == 3:
+            if "<concat>" not in names:
+                names.append("<concat>")
+            return ("B", names.index("<concat>"), go(x[1]), go(x[2]))
+        return tuple(go(a) for a in x)
+    return go(e), len(names)
+
+
+def role_fill(sk, bind):
+    """bind: hole -> ('mod', name, arity) | ('concat',) ; diagonal adaptation U(e) <-> B(e, e)"""
+    if not isinstance(sk, tuple):
+        return sk
+    if sk and sk[0] in ("U", "B") and isinstance(sk[1], int):
+        args = [role_fill(a, bind) for a in sk[2:]]
+        b = bind[sk[1]]
+        if sk[0] == "B" and len(args) == 2 and args[0] == args[1] and b[0] == "mod" and b[2] == 1:
+            return ("call", b[1], args[0])                         # self-combine -> self-transform
+        if sk[0] == "U" and len(args) == 1 and (b[0] == "concat" or (b[0] == "mod" and b[2] == 2)):
+            return ("concat", args[0], args[0]) if b[0] == "concat" else ("call", b[1], args[0], args[0])
+        if b[0] == "concat" and len(args) == 2:
+            return ("concat", args[0], args[1])
+        if b[0] == "mod" and b[2] == len(args):
+            return ("call", b[1]) + tuple(args)
+        return None
+    out = []
+    for a in sk:
+        v = role_fill(a, bind)
+        if v is None and a is not None:
+            return None
+        out.append(v)
+    return tuple(out)
+
+
+def role_stage(td, act, ranked, log, per_hole=5, budget=90.0):
+    t0 = time.process_time()
+    fam = family(td.task)
+    envs = [envp(p, td.kind, td.k) for p, _ in td.sel_s]
+    probe = list(range(24))
+    opts = [("concat",)] + [("mod", n, act[n].arity) for n in ranked if act[n].arity in (1, 2)][:per_hole + 3]
+    tried = 0
+    def rsize(x):
+        return 1 + sum(rsize(a) for a in x[1:] if isinstance(a, tuple)) if isinstance(x, tuple) else 0
+    for sk, nh, src, sfam in sorted(ROLE_SCHEMAS, key=lambda t: rsize(t[0])):
+        if sfam == fam or max_x(sk) >= max(td.k, 1):
+            continue                                     # only structure from the other semantic family
+        for combo in itertools.product(opts, repeat=nh):
+            if time.process_time() - t0 > budget:
+                return None, 0.0, tried
+            e = role_fill(sk, dict(enumerate(combo)))
+            if e is None:
+                continue
+            tried += 1
+            try:
+                p2 = eval_expr(e, [envs[i] for i in probe[:2]], act)
+                if not all(o is not None and tuple(o) == tuple(td.sel_s[i][1]) for o, i in zip(p2, probe[:2])):
+                    continue
+                po = eval_expr(e, [envs[i] for i in probe], act)
+                if not all(o is not None and tuple(o) == tuple(td.sel_s[i][1]) for o, i in zip(po, probe)):
+                    continue
+                acc = select_acc(td, eval_expr(e, envs, act))
+            except Exception:
+                continue
+            if acc >= 0.999:
+                log(f"  role schema from {src} ({sfam}): {show(e)} select {acc:.4f} ({tried} candidates)")
+                return e, acc, tried
+    return None, 0.0, tried
+
+
 def schema_stage(td, act, ranked, log, per_hole=6, cap=4000, budget=60.0):
     """transfer: fill structures discovered in OTHER domains with this domain's modules"""
     t0 = time.process_time()
@@ -489,6 +602,11 @@ def solve(td, full_lib, log, max_prefix=4):
     innate = sorted([n for n in order if n in act and n in BASE_NAMES],
                     key=lambda n: (module_alphabet(act[n], VOC) != alpha, act[n].arity != max(td.k, 1), order.index(n)))
     t0 = time.process_time()
+    if USE_ROLES and ROLE_SCHEMAS:
+        e, acc, ntry = role_stage(td, act, ranked, log)
+        log(f"  role stage: {ntry} candidates, {'hit' if e is not None else 'no hit'}")
+        if e is not None:
+            return e, acc, time.process_time() - t0, "role"
     if USE_SCHEMAS and SCHEMAS:
         e, acc, ntry = schema_stage(td, act, ranked, log)
         log(f"  schema stage: {ntry} candidates, {'hit' if e is not None else 'no hit'}")
@@ -592,6 +710,7 @@ if __name__ == "__main__":
     ap.add_argument("--top", type=int, default=6)
     ap.add_argument("--preload", default="")
     ap.add_argument("--schemas", type=int, default=0)
+    ap.add_argument("--roles", type=int, default=0)
     a = ap.parse_args()
     lines = []
     def log(s):
@@ -626,6 +745,15 @@ if __name__ == "__main__":
             USE_SCHEMAS = True
             mine_schemas([(pn, tup(ps["expr_json"])) for pn, ps in prev["solved"].items()])
             log(f"mined {len(SCHEMAS)} schemas")
+        if a.roles:
+            USE_ROLES = True
+            seen_r = set()
+            for pn, ps in prev["solved"].items():
+                sk, nh = role_abstract(tup(ps["expr_json"]))
+                if nh == 0 or repr(sk) in seen_r:
+                    continue
+                seen_r.add(repr(sk)); ROLE_SCHEMAS.append((sk, nh, pn, family(pn)))
+            log(f"mined {len(ROLE_SCHEMAS)} role schemas")
     names = a.tasks.split(","); random.Random(a.order).shuffle(names)
     tds = {n: ChainTask(n) for n in names}
     exprs, solved, rounds = {}, {}, 0
