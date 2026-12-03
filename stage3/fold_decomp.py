@@ -71,6 +71,13 @@ def body_examples(td, j, mode, max_ex=400):
     return exs
 
 
+DEADLINE = None            # process-time deadline set by a metacognitive scheduler (None = no limit)
+
+
+def _late():
+    return DEADLINE is not None and time.process_time() > DEADLINE
+
+
 def enumerate_body(exs, lib, symbols, k, max_size=8, cap=2_000_000, log=print):
     """bottom-up enumeration of string-valued bodies over concrete envs; returns the first expression whose values
     equal the targets on every example"""
@@ -112,6 +119,8 @@ def enumerate_body(exs, lib, symbols, k, max_size=8, cap=2_000_000, log=print):
         for s1 in range(1, s - 1):
             s2 = s - 1 - s1
             for (a, va), (b, vb) in itertools.product(bank[s1], bank[s2]):
+                if _late():
+                    return None, seen
                 r = add(("concat", a, b), [x + y for x, y in zip(va, vb)], s)
                 if r:
                     return r, seen
@@ -127,6 +136,8 @@ def enumerate_body(exs, lib, symbols, k, max_size=8, cap=2_000_000, log=print):
                 log("cap at size", s)
                 return None, seen
         # arity-1 calls
+        if _late():
+            return None, seen
         for a, va in list(bank[s - 1]):
             for nm, ar in mods:
                 if ar == 1:
@@ -148,6 +159,8 @@ def enumerate_body_cegis(exs, lib, symbols, k, max_size=8, n0=3, log=print, stat
     active = order[:n0]
     rounds, total_vals, peak = 0, 0, 0
     while True:
+        if _late():
+            return None
         rounds += 1
         sub = [exs[i] for i in active]
         body, seen = enumerate_body(sub, lib, symbols, k, max_size=max_size, log=lambda *a: None)

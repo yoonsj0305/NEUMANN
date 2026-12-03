@@ -226,6 +226,19 @@ ROLE_SET = {
     "bin_pow16": (t_pow(2, 16), (1, 3), (4, 5), [(6, 8), (9, 12)]),
 }
 TASKS.update(ROLE_SET)
+# metacognition set (written before any run of the frozen scheduler): tasks that call for different strategies
+META_SET = {
+    "dec_pow8b": (t_pow(10, 8), (1, 2), (2, 3), [(4, 5), (6, 8)]),
+    "dec_pow16": (t_pow(10, 16), (1, 1), (2, 2), [(3, 3), (4, 4)]),
+    "dec_pow6": (t_pow(10, 6), (1, 2), (3, 3), [(4, 6), (8, 10)]),
+    "dec_mul5": (t_fn(10, "****", lambda a, b, c, d, e: a * b * c * d * e), (1, 2), (2, 3), [(4, 6), (8, 10)]),
+    "bin_x3y": (t_fn(2, "*", lambda a, b: a ** 3 * b), (1, 4), (5, 7), [(8, 14), (20, 30)]),
+    "bin_sq4": (t_fn(2, "+++", lambda a, b, c, d: a * a + b * b + c * c + d * d), (1, 4), (5, 7), [(10, 16), (25, 40)]),
+    "str_rev4": (t_str(lambda x: x[::-1] * 4), (1, 5), (6, 9), [(20, 40), (80, 120)]),
+    "str_pal_cat": (t_strk(2, lambda a, b: PAL(a) + PAL(b)), (1, 5), (6, 9), [(20, 40), (80, 120)]),
+    "str_xyyx": (t_strk(2, lambda a, b: a + b + b + a), (1, 5), (6, 9), [(20, 40), (80, 120)]),
+}
+TASKS.update(META_SET)
 KIND = dict({d: "digit" for d in DIG}, **{"*": "op", "+": "op", "=": "=", "<bos>": "other"})
 
 
@@ -673,6 +686,76 @@ def _search(td, lib, full_lib, log):
     return None, 0.0, None
 
 
+# ------------------------------------------------------------------ metacognition: strategy (= abstraction level) choice
+STRAT_EXP = {}             # experience key -> {strategy: successes}
+USE_META = False
+STRATEGIES = ("search", "schema", "role")        # no abstraction / same-meaning skeleton / role skeleton
+
+
+def _run_strategy(name, td, lib, act, ranked, innate, budget, log):
+    t0 = time.process_time()
+    if name == "schema":
+        if not (SCHEMAS and USE_SCHEMAS):
+            return None, 0.0
+        e, acc, _ = schema_stage(td, act, ranked, lambda *a: None, budget=budget)
+        return e, acc
+    if name == "role":
+        if not (ROLE_SCHEMAS and USE_ROLES):
+            return None, 0.0
+        e, acc, _ = role_stage(td, act, ranked, lambda *a: None, budget=budget)
+        return e, acc
+    F.DEADLINE = t0 + budget                            # plain search under a deadline
+    try:
+        tried = set()
+        for p in range(1, min(4, len(ranked)) + 1):
+            for br in ([ranked[:p]] + ([innate[:p]] if (HEDGE and USE_EXPERIENCE and p <= len(innate)) else [])):
+                sub = {n: act[n] for n in br}
+                key = tuple(sorted(sub))
+                if key in tried:
+                    continue
+                tried.add(key)
+                e, acc, how = _search(td, sub, lib, lambda *a: None)
+                if e is not None:
+                    return e, acc
+                if time.process_time() - t0 > budget:
+                    return None, 0.0
+        return None, 0.0
+    finally:
+        F.DEADLINE = None
+
+
+MAX_TOTAL = 2400.0
+
+
+def solve_meta(td, full_lib, log, base=0.25, max_total=None):
+    max_total = MAX_TOTAL if max_total is None else max_total
+    """interleave strategies with doubling budgets; order learned from which strategy solved tasks of this kind"""
+    clear_memos(full_lib)
+    act = activate(td, full_lib, lambda *a: None)
+    order = list(full_lib)[::-1]
+    alpha = frozenset(td.symbols)
+    exp = EXPERIENCE.get(exp_key(td), {}) if USE_EXPERIENCE else {}
+    ev = evidence(td, full_lib, act) if USE_EXPERIENCE else {}
+    ranked = sorted([n for n in order if n in act],
+                    key=lambda n: (-(ev.get(n, 0) >= 0.5), -exp.get(n, 0), module_alphabet(act[n], VOC) != alpha,
+                                   act[n].arity != max(td.k, 1), order.index(n)))
+    innate = sorted([n for n in order if n in act and n in BASE_NAMES],
+                    key=lambda n: (module_alphabet(act[n], VOC) != alpha, act[n].arity != max(td.k, 1), order.index(n)))
+    sexp = STRAT_EXP.get(exp_key(td), {})
+    strats = sorted(STRATEGIES, key=lambda s: (-sexp.get(s, 0), STRATEGIES.index(s)))
+    log(f"  strategy order: {strats} (experience {sexp})")
+    t0 = time.process_time()
+    b = base
+    while time.process_time() - t0 < max_total:
+        for st in strats:
+            e, acc = _run_strategy(st, td, full_lib, act, ranked, innate, b, log)
+            if e is not None:
+                log(f"  meta: {st} solved with budget {b:.2f}s")
+                return e, acc, time.process_time() - t0, st
+        b *= 2
+    return None, 0.0, time.process_time() - t0, None
+
+
 def judge(td, expr, lib, n=200):
     out = {}
     r = random.Random(f"judge:{td.task}")
@@ -711,6 +794,8 @@ if __name__ == "__main__":
     ap.add_argument("--preload", default="")
     ap.add_argument("--schemas", type=int, default=0)
     ap.add_argument("--roles", type=int, default=0)
+    ap.add_argument("--meta", type=int, default=0)
+    ap.add_argument("--max_total", type=float, default=2400.0)
     a = ap.parse_args()
     lines = []
     def log(s):
@@ -725,6 +810,8 @@ if __name__ == "__main__":
     add2 = json.loads((OUT / "checks" / "add2_module.json").read_text())
     lib["binary_addition"] = Module(add2, voc); LIB_CTX["binary_addition"] = lib["binary_addition"]
     TOP_SIZE = a.top
+    USE_META = bool(a.meta)
+    MAX_TOTAL = a.max_total
     if a.contracts:
         apply_contracts(lib, voc, log)
     if a.preload:                                        # lifelong memory: programs + experience from an earlier run
@@ -737,6 +824,10 @@ if __name__ == "__main__":
         for pn, ps in sorted(prev["solved"].items(), key=lambda kv: kv[1]["round"]):
             ptd = ChainTask(pn); pe = tup(ps["expr_json"])
             pm = Module(module_from(ptd, pe), voc); pm._task_alpha = tuple(ptd.symbols); lib[pn] = pm; LIB_CTX[pn] = pm
+            hw = {"top": "search", "fold": "search", "schema": "schema", "role": "role"}.get(ps.get("how"))
+            if hw:
+                sx = STRAT_EXP.setdefault(exp_key(ptd), {})
+                sx[hw] = sx.get(hw, 0) + 1
             pex = EXPERIENCE.setdefault(exp_key(ptd), {})
             for c in ps["calls"]:
                 pex[c] = pex.get(c, 0) + 1
@@ -764,7 +855,7 @@ if __name__ == "__main__":
                 continue
             log(f"[round {rounds}] {n} (library {len(lib)})")
             try:
-                e, acc, cpu, how = solve(tds[n], lib, log)
+                e, acc, cpu, how = (solve_meta if USE_META else solve)(tds[n], lib, log)
             except MemoryError:
                 clear_memos(lib); import gc; gc.collect()
                 e, acc, cpu, how = None, 0.0, -1.0, "memory"
@@ -775,6 +866,9 @@ if __name__ == "__main__":
             solved[n] = {"expr": show(e), "size": size(e), "select": acc, "cpu": round(cpu, 1), "round": rounds,
                          "how": how, "calls": sorted(set(_calls(e))), "expr_json": expr_json(e)}
             new += 1
+            if a.admit and USE_META and how in STRATEGIES:
+                sx = STRAT_EXP.setdefault(exp_key(tds[n]), {})
+                sx[how] = sx.get(how, 0) + 1
             if a.admit:
                 m = Module(module_from(tds[n], e), voc); lib[n] = m; LIB_CTX[n] = m
                 m._task_alpha = tuple(tds[n].symbols)
