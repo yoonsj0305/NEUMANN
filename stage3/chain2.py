@@ -271,6 +271,15 @@ META3 = {
     "str_revcat": (t_strk(2, lambda a, b: (a + b)[::-1]), (1, 5), (6, 9), [(20, 40), (80, 120)]),
 }
 TASKS.update(META3)
+# audit tasks: each targets one refuted invariant (written 2026-12-03 from the analysis, before any run on them)
+AUDIT = {
+    "aud_dec_pow64": (t_pow(10, 64), (1, 1), (2, 2), [(3, 3), (4, 4)]),          # x^64 == x^4 (mod 1001)
+    "aud_bin_pow64": (t_pow(2, 64), (1, 4), (5, 6), [(8, 10), (12, 14)]),
+    "aud_bin_x61": (t_pow(2, 61), (1, 4), (5, 6), [(8, 10), (12, 14)]),           # x^61 == x (mod 1001)
+    "aud_bin_mul3add": (t_fn(2, "*+", lambda a, b, c: a * (b * c) * (b + c)), (1, 4), (5, 7), [(8, 14), (20, 30)]),  # needs * inversion
+    "aud_dec_mul3add": (t_fn(10, "*+", lambda a, b, c: a * (b * c) * (b + c)), (1, 2), (2, 3), [(4, 5), (6, 8)]),
+}
+TASKS.update(AUDIT)
 KIND = dict({d: "digit" for d in DIG}, **{"*": "op", "+": "op", "=": "=", "<bos>": "other"})
 
 
@@ -935,6 +944,7 @@ if __name__ == "__main__":
     ap.add_argument("--act", type=int, default=1)
     ap.add_argument("--indep", default="")
     ap.add_argument("--lean3", type=float, default=0.0)
+    ap.add_argument("--modulus", type=int, default=1001)
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     lines = []
@@ -955,6 +965,8 @@ if __name__ == "__main__":
     USE_SEARCH = bool(a.search)
     LEAN_BUDGET = a.lean or a.lean2 or a.lean3 or LEAN_BUDGET
     TASK_BUDGET = a.lean3
+    PL2.M = a.modulus
+    PL2.PROBE_ABOVE_M = a.modulus != 1001
     USE_ACT = bool(a.act)
     MAX_TOTAL = a.max_total
     if a.contracts:

@@ -14,7 +14,9 @@ import time
 import ext1
 from ext1 import eval_expr
 
-M = 7 * 11 * 13
+M = 7 * 11 * 13          # L2/L3. Audit 2026-12-03: lambda(1001)=60 so x^(a+60) == x^a (mod 1001) for every x; 28% of
+                         # values are non-units; base-2 probes below M made the homomorphism test vacuous.
+PROBE_ABOVE_M = False    # L4: probes drawn from [M, M^2) so that "value mod M" is a real reduction
 # Evidence status (N03). Every property below is learned from finitely many probes, so its status is OBSERVED, never
 # PROVEN. OBSERVED properties may ORDER or DEFER candidates; they may not DELETE them for good: a deferred candidate
 # comes back when the fast path fails (prune=False). Results carry a status: SOLVED, or UNKNOWN(<reason>).
@@ -51,7 +53,10 @@ def learn_module(name, m, b, rng, n=12):
         return HOMO[key]
     args = []
     for _ in range(n):
-        args.append(tuple(rep(rng.randrange(1, b ** rng.randint(1, 6)), b) for _ in range(m.arity)))
+        if PROBE_ABOVE_M:
+            args.append(tuple(rep(rng.randrange(M, M * M), b) for _ in range(m.arity)))
+        else:
+            args.append(tuple(rep(rng.randrange(1, b ** rng.randint(1, 6)), b) for _ in range(m.arity)))
     reps = [tuple(rep(parse(a, b) % M, b) for a in arg) for arg in args]
     try:
         outs = m.call_many(args + reps)
@@ -177,7 +182,7 @@ def plan_exact(td, act, envp, base, budget=10.0, max_size=9, E=8, verify_n=48, s
         if len(e["X"]) == td.k and parse(y, b) is not None:
             exs.append((e, tuple(y)))
     # examples with distinct, non-trivial inputs make the residue signature sharp
-    exs.sort(key=lambda ey: -sum(len(s) for s in ey[0]["X"]))
+    exs.sort(key=lambda ey: (any(parse(s_, b) == 0 for s_ in ey[0]["X"]), -sum(len(s) for s in ey[0]["X"])))
     sig_ex, ver_ex = exs[:E], exs[:verify_n]
     if len(sig_ex) < E or not mods:
         stats["cpu"] = round(time.process_time() - t0, 3)
