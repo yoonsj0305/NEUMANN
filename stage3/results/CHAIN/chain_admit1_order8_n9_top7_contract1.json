@@ -15,12 +15,12 @@
  "rounds": 2,
  "solved": {
   "bin_x3y": {
-   "expr": "bin_mul(X2, bin_mul(X1, bin_mul(X1, x)))",
+   "expr": "bin_mul(X1, bin_mul(X1, bin_mul(X1, X2)))",
    "size": 7,
    "select": 1.0,
-   "cpu": 0.3,
+   "cpu": 3.9,
    "round": 1,
-   "how": "schema",
+   "how": "top",
    "calls": [
     "bin_mul"
    ],
@@ -29,7 +29,7 @@
     "bin_mul",
     [
      "X",
-     1
+     0
     ],
     [
      "call",
@@ -46,7 +46,8 @@
        0
       ],
       [
-       "x"
+       "X",
+       1
       ]
      ]
     ]
@@ -60,7 +61,7 @@
    "expr": "reverse(str_dup(str_dup(x)))",
    "size": 4,
    "select": 1.0,
-   "cpu": 24.6,
+   "cpu": 23.2,
    "round": 1,
    "how": "top",
    "calls": [
@@ -91,7 +92,7 @@
    "expr": "concat(pal1(X1), pal1(X2))",
    "size": 5,
    "select": 1.0,
-   "cpu": 270.9,
+   "cpu": 0.1,
    "round": 1,
    "how": "top",
    "calls": [
@@ -125,7 +126,7 @@
    "expr": "concat(X1, concat(X2, concat(X2, X1)))",
    "size": 7,
    "select": 1.0,
-   "cpu": 82.2,
+   "cpu": 0.1,
    "round": 1,
    "how": "top",
    "calls": [],
@@ -167,5 +168,5 @@
   "bin_sq4",
   "dec_mul5"
  ],
- "cpu_total": 5418.9
+ "cpu_total": 3222.6
 }
