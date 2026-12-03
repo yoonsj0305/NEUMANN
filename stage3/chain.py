@@ -12,6 +12,7 @@ import json
 import time
 import random
 import argparse
+import itertools
 
 sys.path.insert(0, ".")
 import ext1
@@ -192,6 +193,16 @@ HELD_OUT3 = {
     "str_quad": (t_str(lambda x: x + x + x + x), (1, 5), (6, 9), [(20, 40), (80, 120)]),
 }
 TASKS.update(HELD_OUT3)
+# transfer set (written before any run with schema transfer): binary targets whose structure exists only in the
+# decimal domain, decimal targets whose structure exists only in the binary domain
+TRANSFER = {
+    "bin_cubeplus": (t_fn(2, "+", lambda a, b: a ** 3 + b), (1, 4), (5, 7), [(8, 14), (20, 30)]),
+    "bin_sq3": (t_fn(2, "++", lambda a, b, c: a * a + b * b + c * c), (1, 5), (7, 9), [(15, 25), (40, 80)]),
+    "bin_prod4": (t_mul4(2), (1, 4), (5, 7), [(10, 16), (25, 40)]),
+    "dec_poly3": (t_fn(10, "**+", lambda a, b, c, d: a * b * c + d), (1, 2), (3, 4), [(5, 8), (10, 15)]),
+    "dec_mulsq": (t_fn(10, "*", lambda a, b: (a * b) ** 2), (1, 2), (3, 4), [(5, 8), (10, 15)]),
+}
+TASKS.update(TRANSFER)
 KIND = dict({d: "digit" for d in DIG}, **{"*": "op", "+": "op", "=": "=", "<bos>": "other"})
 
 
@@ -335,6 +346,105 @@ def evidence(td, lib, act, n=60):
 
 
 BASE_NAMES = ("add", "mul1", "copy", "reverse", "binary_addition")
+SCHEMAS = []               # (schema expr with module holes, source task, source experience key)
+USE_SCHEMAS = False
+
+
+def abstract(e, names):
+    """replace every module name by a hole; equal names share a hole (structure without parts)"""
+    if not isinstance(e, tuple):
+        return e
+    if e and e[0] == "call":
+        nm = e[1]
+        if nm not in names:
+            names.append(nm)
+        return ("call", ("H", names.index(nm))) + tuple(abstract(a, names) for a in e[2:])
+    return tuple(abstract(a, names) for a in e)
+
+
+def hole_arity(sch, out):
+    if isinstance(sch, tuple):
+        if sch and sch[0] == "call" and isinstance(sch[1], tuple) and sch[1][0] == "H":
+            out[sch[1][1]] = len(sch) - 2
+        for a in sch:
+            hole_arity(a, out)
+    return out
+
+
+def max_x(sch):
+    m = -1
+    if isinstance(sch, tuple):
+        if len(sch) == 2 and sch[0] == "X" and isinstance(sch[1], int):
+            return sch[1]
+        for a in sch:
+            m = max(m, max_x(a))
+    return m
+
+
+def fill(sch, binding):
+    if isinstance(sch, tuple):
+        if sch and sch[0] == "call" and isinstance(sch[1], tuple) and sch[1][0] == "H":
+            return ("call", binding[sch[1][1]]) + tuple(fill(a, binding) for a in sch[2:])
+        return tuple(fill(a, binding) for a in sch)
+    return sch
+
+
+def mine_schemas(solved_programs):
+    """solved_programs: [(task, expr)] -> schemas from programs that call at least one module"""
+    seen = set()
+    for task, e in solved_programs:
+        names = []
+        sch = abstract(e, names)
+        if not names:
+            continue
+        k = repr(sch)
+        if k in seen:
+            continue
+        seen.add(k)
+        td = ChainTask(task, n_fit=200, n_sel=10)
+        SCHEMAS.append((sch, task, exp_key(td)))
+
+
+def schema_stage(td, act, ranked, log, per_hole=6, cap=4000, budget=60.0):
+    """transfer: fill structures discovered in OTHER domains with this domain's modules"""
+    t0 = time.process_time()
+    key = exp_key(td)
+    envs = [envp(p, td.kind, td.k) for p, _ in td.sel_s]
+    probe = list(range(24))
+    penvs = [envs[i] for i in probe]
+    tried = 0
+    for sch, src, skey in sorted(SCHEMAS, key=lambda t: size(t[0]) if True else 0):
+        if skey == key:
+            continue                                     # only structure from other domains counts as transfer
+        if max_x(sch) >= max(td.k, 1) or (td.k == 1 and max_x(sch) >= 0 and False):
+            continue
+        ar = hole_arity(sch, {})
+        pools = []
+        for h in sorted(ar):
+            pools.append([n for n in ranked if act[n].arity == ar[h]][:per_hole])
+        if any(not p for p in pools):
+            continue
+        for combo in itertools.product(*pools):
+            if time.process_time() - t0 > budget:
+                return None, 0.0, tried
+            e = fill(sch, dict(zip(sorted(ar), combo)))
+            tried += 1
+            try:
+                p2 = eval_expr(e, penvs[:2], act)            # two examples, then 24, then the full select set
+                if not all(o is not None and tuple(o) == tuple(td.sel_s[i][1]) for o, i in zip(p2, probe[:2])):
+                    continue
+                po = eval_expr(e, penvs, act)
+                if not all(o is not None and tuple(o) == tuple(td.sel_s[i][1]) for o, i in zip(po, probe)):
+                    continue
+                acc = select_acc(td, eval_expr(e, envs, act))
+            except Exception:
+                acc = 0.0
+            if acc >= 0.999:
+                log(f"  schema from {src}: {show(e)} select {acc:.4f} ({tried} candidates)")
+                return e, acc, tried
+            if tried >= cap:
+                return None, 0.0, tried
+    return None, 0.0, tried
 HEDGE = True
 
 
@@ -379,6 +489,11 @@ def solve(td, full_lib, log, max_prefix=4):
     innate = sorted([n for n in order if n in act and n in BASE_NAMES],
                     key=lambda n: (module_alphabet(act[n], VOC) != alpha, act[n].arity != max(td.k, 1), order.index(n)))
     t0 = time.process_time()
+    if USE_SCHEMAS and SCHEMAS:
+        e, acc, ntry = schema_stage(td, act, ranked, log)
+        log(f"  schema stage: {ntry} candidates, {'hit' if e is not None else 'no hit'}")
+        if e is not None:
+            return e, acc, time.process_time() - t0, "schema"
     tried = set()
     for p in range(1, min(max_prefix, len(ranked)) + 1):
         branches = [ranked[:p]]
@@ -476,6 +591,7 @@ if __name__ == "__main__":
     ap.add_argument("--contracts", type=int, default=1)
     ap.add_argument("--top", type=int, default=6)
     ap.add_argument("--preload", default="")
+    ap.add_argument("--schemas", type=int, default=0)
     a = ap.parse_args()
     lines = []
     def log(s):
@@ -506,6 +622,10 @@ if __name__ == "__main__":
             for c in ps["calls"]:
                 pex[c] = pex.get(c, 0) + 1
         log(f"preloaded {len(prev['solved'])} programs from {a.preload}")
+        if a.schemas:
+            USE_SCHEMAS = True
+            mine_schemas([(pn, tup(ps["expr_json"])) for pn, ps in prev["solved"].items()])
+            log(f"mined {len(SCHEMAS)} schemas")
     names = a.tasks.split(","); random.Random(a.order).shuffle(names)
     tds = {n: ChainTask(n) for n in names}
     exprs, solved, rounds = {}, {}, 0
