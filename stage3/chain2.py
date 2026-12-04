@@ -1237,6 +1237,505 @@ def _concept_rows(td, rows, full_lib, t0, left, log, tag):
     return None
 
 
+# ------------------------------------------------------------------ DISC (2026-12-04): discovery strategies as data
+# One generic search over discovery strategies replaces the hand-written views and decompositions of L7-L10
+# (codec loop, reversed output, known prefix/suffix + concept). A strategy is a sequence of generic transforms of the
+# examples, then an inducer:
+#   IN(c)     every input segment re-encoded by a unary library module c        lift: x -> c(x)
+#   OUT(c)    output re-encoded by c, admitted only if c(c(y)) = y on the data    lift: c(e)
+#   PRE(c,j)  every output starts with c(X_j); the rest is the new goal           lift: concat(c(X_j), e)
+#   SUF(c,j)  every output ends with c(X_j)                                       lift: concat(e, c(X_j))
+#   inducers  PLAN (exact residue + structural planner), STATE (state merging), FOLD (exact fold)
+# The engine never reads a domain name. Without learning (OFF) strategies are tried in a fixed generic order
+# (depth, kind, name) with iterative deepening and doubling time slices; views equal on the data are merged
+# (observational equivalence). With learning (ON) every solved task leaves a record (pure data: transforms, inducer,
+# CPU); later tasks first try the recorded strategies, ranked by how often their template (modules admitted during the
+# run abstracted to '?') and their template without the inducer worked, with a time slice learned from the records.
+DISC = False
+DISC_LEARN = False
+DISC_TRACE = bool(int(__import__('os').environ.get('DISC_TRACE', '0')))
+DISC_DEPTH = 3
+DISC_S0 = 0.25          # first time slice per (strategy, inducer); x4 per round
+DISC_NV = 1000          # examples carried by a view
+DISC_CAP = 400          # views kept per depth (reaching it is recorded as a cause of UNKNOWN)
+DISC_MEM = []           # strategy records
+DISC_DOMAIN = ""        # provenance label only (written into records, never read by the search)
+DISC_ROUND = 1
+DISC_COST = {}          # (template, inducer) -> (proposal tries, CPU they took)
+DISC_STATS = {}         # (signature or '*', template, inducer) -> (successes, tries, CPU): what the ranking learns
+DISC_STATUS = {}        # task -> metacognitive verdict (SOLVED / IMPOSSIBLE / UNKNOWN + cause)
+DISC_BASE = set()       # library names at start (kept by name in templates)
+INDUCERS = ("PLAN", "STATE", "FOLD")
+
+
+class _SliceOver(BaseException):          # not an Exception: inducers' broad excepts cannot swallow it
+    pass
+
+
+_ARMED = [False]
+
+
+def _on_prof(signum, frame):
+    if _ARMED[0]:
+        _ARMED[0] = False
+        raise _SliceOver()
+
+
+def _run_sliced(fn, slice_, *args):
+    """hard CPU limit for one call (process CPU timer): an inducer cannot overrun its slice (audit V15). A signal that
+    lands after the call has returned is absorbed (the result is then reported as BUDGET, never as a crash)"""
+    import signal
+    old = signal.signal(signal.SIGPROF, _on_prof)
+    out = (None, "BUDGET")
+    try:
+        try:
+            _ARMED[0] = True
+            signal.setitimer(signal.ITIMER_PROF, max(0.01, slice_ + 0.05))
+            out = fn(*args)
+        finally:
+            _ARMED[0] = False
+            signal.setitimer(signal.ITIMER_PROF, 0)
+    except _SliceOver:
+        _ARMED[0] = False
+        signal.setitimer(signal.ITIMER_PROF, 0)
+        out = (None, "BUDGET")
+    signal.signal(signal.SIGPROF, old)
+    return out
+
+
+def _mod_many(lib, c, seqs):
+    if c == "id":
+        return [tuple(s) for s in seqs]
+    try:
+        out = lib[c].call_many([(tuple(s),) for s in seqs])
+    except Exception:
+        return None
+    if any(o is None for o in out):
+        return None
+    return [tuple(o) for o in out]
+
+
+def _tf_apply(t, rows, lib):
+    kind = t[0]
+    if kind == "IN":
+        flat = [s for segs, _, _ in rows for s in segs]
+        out = _mod_many(lib, t[1], flat)
+        if out is None:
+            return None
+        new, i = [], 0
+        for segs, ops, y in rows:
+            new.append((tuple(out[i:i + len(segs)]), ops, y)); i += len(segs)
+        return new
+    if kind == "OUT":
+        ys = [y for _, _, y in rows]
+        out = _mod_many(lib, t[1], ys)
+        if out is None or out == ys:
+            return None
+        back = _mod_many(lib, t[1], out)
+        if back is None or back != ys:
+            return None                                # not invertible on the data: the lift would be wrong
+        return [(segs, ops, o) for (segs, ops, _), o in zip(rows, out)]
+    c, j = t[1], t[2]
+    known = _mod_many(lib, c, [segs[j] for segs, _, _ in rows])
+    if known is None or all(len(a) == 0 for a in known):
+        return None
+    new = []
+    for (segs, ops, y), a in zip(rows, known):
+        if kind == "PRE":
+            if y[:len(a)] != a:
+                return None
+            new.append((segs, ops, y[len(a):]))
+        else:
+            if len(y) < len(a) or y[len(y) - len(a):] != a:
+                return None
+            new.append((segs, ops, y[:len(y) - len(a)]))
+    return new
+
+
+def _lift(t, e):
+    kind = t[0]
+    if kind == "IN":
+        return _subst(e, t[1]) if e is not None else None
+    if kind == "OUT":
+        return ("call", t[1], e) if e is not None else None
+    known = ("X", t[2]) if t[1] == "id" else ("call", t[1], ("X", t[2]))
+    if e is None:
+        return known
+    return ("concat", known, e) if kind == "PRE" else ("concat", e, known)
+
+
+def _lift_all(ts, e):
+    for t in reversed(ts):
+        e = _lift(t, e)
+    return e
+
+
+def _sig(rows, n=60):
+    return hash(tuple((segs, y) for segs, _, y in rows[:n]))
+
+
+class _RowView:
+    """a strategy's view of the task as a task object the inducers accept"""
+    def __init__(self, td, rows, tag):
+        fit = []
+        for segs, ops, y in rows:
+            q = ["<bos>"] + list(segs[0])
+            for op, s_ in zip(ops, segs[1:]):
+                q += [op] + list(s_)
+            fit.append((tuple(q + ["="]), tuple(y)))
+        self.task, self.kind, self.k, self.fmt = td.task + "#" + tag, td.kind, td.k, td.fmt
+        self.fit_s, self.sel_s = fit, fit[:50]
+        self.symbols = sorted({t for p, y in fit[:2000] for t in list(p) + list(y)} - {"<bos>", "=", "+", "*", "-"})
+
+
+def _ind_plan(td, rows, lib, budget, rnd, log, tag):
+    view = _RowView(td, rows, tag)
+    if not view.symbols or any(not t.isdigit() for t in view.symbols):
+        return None, "EXHAUSTED"
+    b = _base_of(view.symbols)
+    t0 = time.process_time()
+    e, _, st = PL2.plan_exact(view, lib, envp, b, budget=budget, prune=rnd < 2)
+    if e is None and st.get("faithful") is False:
+        rest = budget - (time.process_time() - t0)
+        if rest > 0:
+            e, _, st = PL2.plan_seq(view, lib, envp, budget=rest, prune=rnd < 2)
+    if e is not None:
+        return e, "SOLVED"
+    s_ = st.get("status", "")
+    return None, ("BUDGET" if "budget" in s_ or "memory" in s_ else "EXHAUSTED")
+
+
+def _ind_state(td, rows, lib, budget, rnd, log, tag):
+    import fsm as FSM
+    if td.k != 1:
+        return None, "CERT:arity"
+    pairs_all = [(segs[0], y) for segs, _, y in rows]
+    if any(len(x) != len(y) for x, y in pairs_all):
+        return None, "CERT:mealy-length"              # a Mealy machine emits exactly one symbol per input symbol
+    t0 = time.process_time()
+    start = sorted(SAMPLE_PRIOR)[len(SAMPLE_PRIOR) // 2] if (SAMPLE_PRIOR and DISC_LEARN) else 100
+    n = min(start, len(pairs_all))
+    while True:
+        if time.process_time() - t0 > budget:
+            return None, "BUDGET"
+        m, k, trials = FSM.form_concept(pairs_all[:n])
+        if m is not None:
+            name = f"concept_{td.task}#{tag}"
+            unit = FSM.FSMModule(name, m)
+            chk = pairs_all[n::max(1, (len(pairs_all) - n) // 200)][:200] if len(pairs_all) > n else pairs_all[:200]
+            if all(FSM.run(m, x) == tuple(y) for x, y in chk):
+                if DISC_LEARN:
+                    SAMPLE_PRIOR.append(n)
+                return ("unit", name, unit), "SOLVED"
+        if n >= len(pairs_all):
+            return None, "EXHAUSTED"
+        n = min(2 * n, len(pairs_all))
+
+
+def _ind_fold(td, rows, lib, budget, rnd, log, tag):
+    view = _RowView(td, rows, tag)
+    if not view.symbols or any(not t.isdigit() for t in view.symbols):
+        return None, "EXHAUSTED"
+    base_rows = [(p, envp(p, view.kind, view.k), y) for p, y in view.fit_s[:120]]
+    if any(len(env["X"]) != view.k for _, env, _ in base_rows):
+        return None, "EXHAUSTED"
+    t0 = time.process_time()
+    e = _exact_fold(view, lib, base_rows, t0, budget, lambda *a: None)
+    if e is not None:
+        return e, "SOLVED"
+    return None, ("BUDGET" if time.process_time() - t0 > budget else "EXHAUSTED")
+
+
+IND_FN = {"PLAN": _ind_plan, "STATE": _ind_state, "FOLD": _ind_fold}
+
+
+def _signature(td, raw):
+    """shape of the data, read from the examples only: arity, length relation of output to input, alphabet relation"""
+    xl = [sum(len(s_) for s_ in segs) for segs, _, _ in raw[:300]]
+    yl = [len(y) for _, _, y in raw[:300]]
+    if all(a == b for a, b in zip(xl, yl)):
+        lr = "eq"
+    elif xl and xl[0] and yl[0] % xl[0] == 0 and all(b == (yl[0] // xl[0]) * a for a, b in zip(xl, yl)):
+        lr = f"x{yl[0] // xl[0]}"
+    else:
+        lr = "other"
+    ain = {t for segs, _, _ in raw[:300] for s_ in segs for t in s_}
+    aout = {t for _, _, y in raw[:300] for t in y}
+    return (td.k, lr, aout <= ain)
+
+
+def _abstract(ts):
+    return tuple((t[0], t[1] if t[1] in DISC_BASE or t[1] == "id" else "?") + tuple(t[2:]) for t in ts)
+
+
+def _unary(lib):
+    return sorted(c for c, m in lib.items() if getattr(m, "arity", 0) == 1 and not c.startswith("concept_"))
+
+
+def _children(td, rows60, lib, ts):
+    """generic transforms applicable to a view, in a fixed order (kind, module name, segment)"""
+    un = _unary(lib)
+    out = []
+    for kind in ("PRE", "SUF", "OUT", "IN"):
+        if kind in ("PRE", "SUF"):
+            for j in range(td.k):
+                for c in ["id"] + un:
+                    out.append((kind, c, j))
+        else:
+            for c in un:
+                if c == "copy":
+                    continue
+                out.append((kind, c))
+    return out
+
+
+def solve_disc(td, full_lib, log):
+    t0 = time.process_time()
+    left = (TASK_BUDGET - TASK_CPU.get(td.task, 0.0)) if TASK_BUDGET else LEAN_BUDGET
+    st_rec = DISC_STATUS.setdefault(td.task, {"attempts": 0, "concluded": {}, "transfer_from": []})
+    stop_note = None
+    if not DISC_LEARN:
+        SAMPLE_PRIOR.clear()
+        import fsm as FSM
+        FSM.EVIDENCE_PRIOR.clear()
+    # metacognition 1: is there any function at all? (the same input with two outputs proves there is none)
+    seen = {}
+    for p, y in td.fit_s:
+        if p in seen and seen[p] != y:
+            st_rec.update(status="IMPOSSIBLE", cause="data: one input, two outputs",
+                          certificate={"input": list(p), "outputs": [list(seen[p]), list(y)]})
+            log(f"  IMPOSSIBLE: input {''.join(p)} has outputs {''.join(seen[p])} and {''.join(y)}")
+            return None, 0.0, time.process_time() - t0, "IMPOSSIBLE"
+        seen[p] = y
+    step = max(1, len(td.fit_s) // DISC_NV)
+    raw = []
+    for p, y in td.fit_s[::step][:DISC_NV]:
+        env = envp(p, td.kind, td.k)
+        if len(env["X"]) != td.k:
+            continue
+        raw.append((tuple(tuple(s_) for s_ in env["X"]), tuple(t for t in p if t in ("+", "*", "-")), tuple(y)))
+    chk = td.fit_s[::max(1, len(td.fit_s) // 200)][:200]
+    chk_env = [envp(p, td.kind, td.k) for p, _ in chk]
+    views = {(): raw}                                   # transform sequence -> rows
+    sigs = {_sig(raw): ()}
+    done = st_rec.setdefault("_done", {})               # (ts, inducer) -> concluded status (kept across rounds)
+    nxt_slice = st_rec.setdefault("_slice", {})
+    cap_hit = [False]
+
+    def deadline():
+        return time.process_time() - t0 > left
+
+    probes = {(): raw[:60]}                             # transform sequence -> 60-row probe (cheap, for search)
+
+    def probe(ts):
+        if ts in probes:
+            return probes[ts]
+        par = probe(ts[:-1])
+        if par is None:
+            probes[ts] = None; return None
+        r60 = _run_sliced(lambda: (_tf_apply(ts[-1], par, full_lib), ""), 0.5)[0]
+        if r60 is not None:
+            s = _sig(r60)
+            if s in sigs and sigs[s] != ts:
+                r60 = None                               # observationally equal to a view already held
+            else:
+                sigs[s] = ts
+        probes[ts] = r60
+        return r60
+
+    def materialise(ts):
+        """full rows of a view, computed only when an inducer is about to run on it"""
+        if ts in views:
+            return views[ts]
+        if probe(ts) is None:
+            return None
+        par = materialise(ts[:-1])
+        rows = None
+        if par is not None:
+            rows = _run_sliced(lambda: (_tf_apply(ts[-1], par, full_lib), ""), 2.0)[0]
+        views[ts] = rows
+        return rows
+
+    def attempt(ts, ind, slice_, rnd):
+        key = (ts, ind)
+        if key in done or deadline():
+            return None
+        rows = materialise(ts)
+        if rows is None:
+            done[key] = "NA"; return None
+        st_rec["attempts"] += 1
+        tag = "".join(f"{t[0]}{t[1]}{t[2] if len(t) > 2 else ''}" for t in ts) + ind
+        st_rec["_last"] = 0.0
+        if all(len(y) == 0 for _, _, y in rows):
+            e, status = None, "SOLVED-EMPTY"
+        else:
+            sl = min(slice_, left - (time.process_time() - t0))
+            ta = time.process_time()
+            try:
+                # hard CPU slice for every inducer (the planners' learned module facts are interrupt-safe, plan2.py)
+                e, status = _run_sliced(IND_FN[ind], sl, td, rows, full_lib, sl, rnd, log, tag)
+            except MemoryError:
+                clear_memos(full_lib); e, status = None, "BUDGET"
+            except Exception as ex:
+                e, status = None, "EXHAUSTED"
+            st_rec["_last"] = time.process_time() - ta
+            if DISC_TRACE:
+                log(f"    try {tag} slice {sl:.2f} -> {status} {st_rec['_last']:.3f}s")
+        unit = None
+        if isinstance(e, tuple) and e and e[0] == "unit":
+            _, name, unit = e
+            full_lib[name] = unit; LIB_CTX[name] = unit
+            e = ("call", name, ("X", 0))
+        if status in ("SOLVED", "SOLVED-EMPTY"):
+            cand = _lift_all(ts, e)
+            try:
+                outs = eval_expr(cand, chk_env, LIB_CTX)
+                ok = all(o is not None and tuple(o) == tuple(y) for o, (_, y) in zip(outs, chk))
+            except Exception:
+                ok = False
+            if ok:
+                if unit is not None:
+                    ADMIT[unit.name] = "fsm:" + str(abs(hash(str(unit.spec))))
+                return cand
+            if unit is not None:
+                del full_lib[unit.name]; del LIB_CTX[unit.name]
+            status = "EXHAUSTED"                          # solved the view but the lift fails the check
+        if status == "BUDGET":
+            nxt_slice[key] = slice_ * 4
+        else:
+            done[key] = status
+            st_rec["concluded"][status.split(":")[0]] = st_rec["concluded"].get(status.split(":")[0], 0) + 1
+        return None
+
+    def finish(cand, ts, ind, how, src):
+        tsj = [list(t) for t in ts]
+        if how == "search":
+            for key in ((sig, _abstract(ts), ind), ("*", _abstract(ts), ind)):
+                s_, t_, c_ = DISC_STATS.get(key, (0, 0, 0.0))
+                DISC_STATS[key] = (s_ + 1, t_ + 1, c_ + st_rec.get("_last", 0.0))
+        st_rec.update(status="SOLVED", strategy={"transforms": tsj, "inducer": ind, "found_by": how})
+        if src:
+            st_rec["transfer_from"] = src
+        DISC_MEM.append({"t": ts, "tpl": _abstract(ts), "ind": ind, "sig": sig, "cpu": round(st_rec.get("_last", 0.0), 4),
+                         "task_cpu": round(time.process_time() - t0, 4),
+                         "task": td.task, "dom": DISC_DOMAIN})
+        log(f"  strategy {tsj} -> {ind} ({how})")
+        return cand, 1.0, time.process_time() - t0, f"disc:{how}"
+
+    # 1. learned strategies first. Each (template, inducer) is ranked by p / c: p its success rate so far (failures
+    # are recorded too) in data of the same shape (signature), shrunk towards its rate in any data; c its mean CPU per
+    # try. Only the 12 best are tried before the generic search; failures teach the ranking as much as successes.
+    sig = _signature(td, raw)
+    st_rec["signature"] = list(sig)
+    same = sorted(r["task_cpu"] for r in DISC_MEM if r.get("sig") == sig)
+    if DISC_LEARN and len(same) >= 5:
+        # learned allocation, per data shape: how long solved problems of this shape took decides how long to search
+        # before deferring (x4 per round of the fixpoint); a shape seen fewer than 5 times gets the whole budget
+        q = same[int(0.9 * (len(same) - 1))]
+        allow = max(1.0, 3 * q) * 4 ** max(0, DISC_ROUND - 1)
+        spent = time.process_time() - t0
+        if allow + spent < left:
+            left = allow + spent
+            stop_note = f"deferred by learned allocation ({allow:.1f}s; 90% of {len(same)} solved problems of this shape took <= {q:.2f}s)"
+    if DISC_LEARN and DISC_MEM:
+        exact, srcs = {}, {}
+        for r in DISC_MEM:
+            exact.setdefault(r["tpl"], []).append(r["t"])
+            for ind in INDUCERS:
+                srcs.setdefault((r["tpl"], ind), set()).add(r["dom"])
+        def stat(key):
+            return DISC_STATS.get(key, (0, 0, 0.0))
+        cands = []
+        un = _unary(full_lib)
+        for tpl in exact:
+            for ind in INDUCERS:
+                s1, t1, _ = stat((sig, tpl, ind))
+                s0, t0_, c0 = stat(("*", tpl, ind))
+                sx = sum(stat(("*", tpl, i2))[0] for i2 in INDUCERS if i2 != ind)   # same template, other inducer
+                p0 = (s0 + 0.05 * sx + 0.1) / (t0_ + 0.05 * sx + 1.0)     # any data: the prior
+                p = (s1 + 0.5 * p0) / (t1 + 1.0)       # data of this shape, shrunk to half the prior (untried here: p0/2)
+                # cost of trying it: what proposal tries of it actually took; before any, the number of concrete
+                # strategies it expands to (a '?' expands to every unary module) times a small unit
+                cn, ct = DISC_COST.get((tpl, ind), (0, 0.0))
+                n_inst = len(set(map(tuple, exact[tpl]))) + (min(60, len(un) ** sum(t[1] == "?" for t in tpl)) if any(t[1] == "?" for t in tpl) else 0)
+                c = (ct / cn) if cn else 0.01 * n_inst
+                cands.append((p / (c + 0.01), p, tpl, ind))
+        cands.sort(key=lambda v: -v[0])
+        if DISC_TRACE:
+            log("    ranked: " + "; ".join(f"{list(map(list, tp))}{i_} p={p_:.2f} s={v_:.1f}" for v_, p_, tp, i_ in cands[:6]))
+        un = _unary(full_lib)
+        for _, p, tpl, ind in cands[:12]:
+            if deadline():
+                break
+            recs = [r["cpu"] for r in DISC_MEM if r["tpl"] == tpl]
+            sl = max(DISC_S0, 4 * sorted(recs)[len(recs) // 2])
+            inst = list(dict.fromkeys(tuple(t) for t in exact[tpl]))
+            holes = [i for i, t in enumerate(tpl) if t[1] == "?"]
+            if holes:
+                for fill_ in itertools.islice(itertools.product(un, repeat=len(holes)), 60):
+                    ts = list(tpl)
+                    for i, c in zip(holes, fill_):
+                        ts[i] = (tpl[i][0], c) + tuple(tpl[i][2:])
+                    inst.append(tuple(ts))
+            ta = time.process_time()
+            hit = None
+            for ts in dict.fromkeys(inst):
+                if any(t[1] != "id" and t[1] not in full_lib for t in ts) or any(t[2] >= td.k for t in ts if len(t) > 2):
+                    continue
+                cand = attempt(ts, ind, sl, 0)
+                if cand is not None:
+                    hit = (cand, ts)
+                    break
+                if deadline():
+                    break
+            dt = time.process_time() - ta
+            cn, ct = DISC_COST.get((tpl, ind), (0, 0.0))
+            DISC_COST[(tpl, ind)] = (cn + 1, ct + dt)
+            for key in ((sig, tpl, ind), ("*", tpl, ind)):
+                s_, t_, c_ = stat(key)
+                DISC_STATS[key] = (s_ + (hit is not None), t_ + 1, c_ + dt)
+            if hit is not None:
+                st_rec["_counted"] = True
+                return finish(hit[0], hit[1], ind, "learned", sorted(srcs[(tpl, ind)]))
+    # 2. generic search: iterative deepening, doubling slices
+    frontier = {0: [()]}
+    rnd = 0
+    while not deadline():
+        dmax = min(rnd, DISC_DEPTH)
+        for d in range(dmax + 1):
+            if d not in frontier:
+                lev = []
+                for ts in frontier[d - 1]:
+                    if probe(ts) is None:
+                        continue
+                    for t in _children(td, None, full_lib, ts):
+                        if len(lev) >= DISC_CAP:
+                            cap_hit[0] = True; break
+                        if deadline():
+                            break
+                        nts = ts + (t,)
+                        if probe(nts) is not None:
+                            lev.append(nts)
+                frontier[d] = lev
+            for ts in frontier[d]:
+                for ind in INDUCERS:
+                    if deadline():
+                        break
+                    sl = nxt_slice.get((ts, ind), DISC_S0 * (4 ** max(0, rnd - d)))
+                    cand = attempt(ts, ind, sl, rnd)
+                    if cand is not None:
+                        return finish(cand, ts, ind, "search", [])
+        open_ = [k for k in nxt_slice if k not in done]
+        if rnd >= DISC_DEPTH and not open_:
+            break                                          # every strategy up to the depth bound has concluded
+        rnd += 1
+        if rnd > 12:
+            break
+    cause = (stop_note or "budget") if deadline() else ("strategy space exhausted to depth %d%s" % (DISC_DEPTH, ", view cap" if cap_hit[0] else ""))
+    st_rec.update(status="UNKNOWN", cause=cause)
+    return None, 0.0, time.process_time() - t0, "UNKNOWN"
+
+
 def module_id(expr_j, lib):
     import hashlib
     callees = sorted(set(_calls(expr_j if isinstance(expr_j, tuple) else expr_j)))
@@ -1332,6 +1831,9 @@ if __name__ == "__main__":
     ap.add_argument("--nfit", type=int, default=0)
     ap.add_argument("--concepts", type=int, default=0)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--disc", type=int, default=0)
+    ap.add_argument("--disc_learn", type=int, default=0)
+    ap.add_argument("--streams", default="")          # "ind:S|rep:S|fsm:S": phases solved in this order, one process
     a = ap.parse_args()
     lines = []
     def log(s):
@@ -1360,6 +1862,8 @@ if __name__ == "__main__":
     INVENT_CONVERTER = bool(a.convert)
     CODEC_ORDER = bool(a.convert)
     CONCEPTS = bool(a.concepts)
+    DISC = bool(a.disc)
+    DISC_LEARN = bool(a.disc_learn)
     USE_ACT = bool(a.act)
     MAX_TOTAL = a.max_total
     if a.contracts:
@@ -1395,69 +1899,99 @@ if __name__ == "__main__":
                     continue
                 seen_r.add(repr(sk)); ROLE_SCHEMAS.append((sk, nh, pn, family(pn)))
             log(f"mined {len(ROLE_SCHEMAS)} role schemas")
-    if a.indep:                                          # commit-reveal independent tasks
-        import indep
-        itasks, idesc = (indep.make_rep(a.indep[4:]) if a.indep.startswith("rep:") else
-                         indep.make_fsm(a.indep[4:]) if a.indep.startswith("fsm:") else indep.make(a.indep))
-        TASKS.update(itasks)
-        a.tasks = ",".join(itasks)
-        log(f"independent tasks from seed {a.indep}: " + ", ".join(f"{n}={d}" for n, d in idesc.items()))
-    names = a.tasks.split(","); random.Random(a.order).shuffle(names)
-    tds = {n: (ChainTask(n, n_fit=a.nfit, n_sel=50) if a.nfit else ChainTask(n)) for n in names}   # --nfit: data the solver asks for
+    import indep
+    def family_tasks(spec):
+        return (indep.make_rep(spec[4:]) if spec.startswith("rep:") else indep.make_fsm(spec[4:]) if spec.startswith("fsm:")
+                else indep.make_noise(spec[6:]) if spec.startswith("noise:") else indep.make(spec[4:] if spec.startswith("ind:") else spec))
+    phases, idesc = [], {}
+    if a.streams or a.indep:                             # commit-reveal independent tasks
+        for spec in (a.streams.split("|") if a.streams else [a.indep]):
+            itasks, d_ = family_tasks(spec)
+            TASKS.update(itasks); idesc.update(d_)
+            log(f"independent tasks from seed {spec}: " + ", ".join(f"{n}={d}" for n, d in d_.items()))
+            nm = list(itasks); random.Random(a.order).shuffle(nm)
+            phases.append((spec, nm))
+    else:
+        nm = a.tasks.split(","); random.Random(a.order).shuffle(nm)
+        phases.append(("tasks", nm))
+    names = [n for _, nm in phases for n in nm]
+    DISC_BASE = set(lib)
+    tds = {}
     exprs, solved, rounds = {}, {}, 0
-    while True:
-        rounds += 1; new = 0
-        for n in names:
-            if n in solved:
-                continue
-            log(f"[round {rounds}] {n} (library {len(lib)})")
-            tl0 = time.process_time()
+    phase_cpu = {}
+    for phase, pnames in phases:
+        DISC_DOMAIN = phase.split(":")[0]
+        tph = time.process_time()
+        import gc
+        for n in pnames:
             try:
-                e, acc, cpu, how = (solve_lean7 if a.lean3 and a.rep else solve_lean3 if a.lean3 else solve_lean2 if a.lean2 else solve_lean if a.lean else solve_meta if USE_META else solve)(tds[n], lib, log)
-            except MemoryError:
-                clear_memos(lib); import gc; gc.collect()
-                e, acc, cpu, how = None, 0.0, -1.0, "memory"
-                log("  memory limit reached")
-            TASK_CPU[n] = TASK_CPU.get(n, 0.0) + (time.process_time() - tl0)     # uniform: whole solve call
-            if e is None:
-                log(f"  unsolved ({cpu:.1f}s)"); continue
-            exprs[n] = e
-            solved[n] = {"expr": show(e), "size": size(e), "select": acc, "cpu": round(cpu, 4), "round": rounds,
-                         "how": how, "calls": sorted(set(_calls(e))), "expr_json": expr_json(e),
-                         "cpu_loop": round(TASK_CPU[n], 4)}
-            new += 1
-            if a.admit and USE_META and how in STRATEGIES:
-                sx = STRAT_EXP.setdefault(exp_key(tds[n]), {})
-                sx[how] = sx.get(how, 0) + 1
-            callees = set(_calls(e))
-            if a.admit and (n in lib or n in callees or not callees <= set(lib)):
-                log(f"  NOT ADMITTED: name exists, self-reference or unknown callee ({n})")   # N05/N06
-            elif a.admit:
-                ADMIT[n] = module_id(e, lib)
-                solved[n]["module_id"] = ADMIT[n]
-                solved[n]["evidence"] = {"status": "OBSERVED", "verified_examples": 48 if a.lean3 or a.lean2 else len(tds[n].sel_s),
-                                         "ood_judged_before_admission": False, "depends_on": sorted(callees)}
-                m = Module(module_from(tds[n], e), voc); lib[n] = m; LIB_CTX[n] = m
-                m._task_alpha = tuple(tds[n].symbols)
-                ex = EXPERIENCE.setdefault(exp_key(tds[n]), {})
-                for c in solved[n]["calls"]:
-                    ex[c] = ex.get(c, 0) + 1
-            log(f"  SOLVED round {rounds} cpu {cpu:.1f}s calls {solved[n]['calls']}")
-            json.dump({"partial": True, "solved": solved}, open(f"results/CHAIN/partial_admit{a.admit}_order{a.order}{a.tag}.json", "w"), indent=1)
-        if a.lean3 and new == 0 and not FALLBACK and len(solved) < len(names):
-            FALLBACK = True                               # one more sweep without OBSERVED pruning
-            log("[fallback sweep: OBSERVED pruning off]")
-            continue
-        if new == 0 or not a.admit:
-            break
+                tds[n] = ChainTask(n, n_fit=a.nfit, n_sel=50) if a.nfit else ChainTask(n)
+            except MemoryError:                       # free caches (all recomputable) and build the task again
+                clear_memos(lib)
+                for t_ in PL2.ATAB.values():
+                    t_.clear()
+                gc.collect()
+                tds[n] = ChainTask(n, n_fit=a.nfit, n_sel=50) if a.nfit else ChainTask(n)
+        FALLBACK = False
+        rounds = 0
+        while True:
+            rounds += 1; new = 0
+            DISC_ROUND = rounds
+            for n in pnames:
+                if n in solved or DISC_STATUS.get(n, {}).get("status") == "IMPOSSIBLE":
+                    continue
+                log(f"[{phase} round {rounds}] {n} (library {len(lib)})")
+                tl0 = time.process_time()
+                try:
+                    e, acc, cpu, how = (solve_disc if DISC else solve_lean7 if a.lean3 and a.rep else solve_lean3 if a.lean3 else solve_lean2 if a.lean2 else solve_lean if a.lean else solve_meta if USE_META else solve)(tds[n], lib, log)
+                except MemoryError:
+                    clear_memos(lib); import gc; gc.collect()
+                    e, acc, cpu, how = None, 0.0, -1.0, "memory"
+                    log("  memory limit reached")
+                TASK_CPU[n] = TASK_CPU.get(n, 0.0) + (time.process_time() - tl0)     # uniform: whole solve call
+                if e is None:
+                    log(f"  unsolved ({cpu:.1f}s) {how}"); continue
+                exprs[n] = e
+                solved[n] = {"expr": show(e), "size": size(e), "select": acc, "cpu": round(cpu, 4), "round": rounds,
+                             "how": how, "calls": sorted(set(_calls(e))), "expr_json": expr_json(e),
+                             "cpu_loop": round(TASK_CPU[n], 4), "phase": phase}
+                new += 1
+                if a.admit and USE_META and how in STRATEGIES:
+                    sx = STRAT_EXP.setdefault(exp_key(tds[n]), {})
+                    sx[how] = sx.get(how, 0) + 1
+                callees = set(_calls(e))
+                if a.admit and (n in lib or n in callees or not callees <= set(lib)):
+                    log(f"  NOT ADMITTED: name exists, self-reference or unknown callee ({n})")   # N05/N06
+                elif a.admit:
+                    ADMIT[n] = module_id(e, lib)
+                    solved[n]["module_id"] = ADMIT[n]
+                    solved[n]["evidence"] = {"status": "OBSERVED", "verified_examples": 48 if a.lean3 or a.lean2 else len(tds[n].sel_s),
+                                             "ood_judged_before_admission": False, "depends_on": sorted(callees)}
+                    m = Module(module_from(tds[n], e), voc); lib[n] = m; LIB_CTX[n] = m
+                    m._task_alpha = tuple(tds[n].symbols)
+                    ex = EXPERIENCE.setdefault(exp_key(tds[n]), {})
+                    for c in solved[n]["calls"]:
+                        ex[c] = ex.get(c, 0) + 1
+                log(f"  SOLVED round {rounds} cpu {cpu:.1f}s calls {solved[n]['calls']}")
+                json.dump({"partial": True, "solved": solved}, open(f"results/CHAIN/partial_admit{a.admit}_order{a.order}{a.tag}.json", "w"), indent=1)
+            if a.lean3 and not DISC and new == 0 and not FALLBACK and len([n for n in pnames if n in solved]) < len(pnames):
+                FALLBACK = True                               # one more sweep without OBSERVED pruning
+                log("[fallback sweep: OBSERVED pruning off]")
+                continue
+            if new == 0 or not a.admit:
+                break
+        phase_cpu[phase] = round(time.process_time() - tph, 3)
     for n in solved:
         solved[n]["judge"] = judge(tds[n], exprs[n], lib)
         log(f"judge {n}: {solved[n]['judge']}")
     res = {"admit": a.admit, "order": a.order, "order_names": names, "rounds": rounds, "solved": solved,
            "unsolved": [n for n in names if n not in solved], "cpu_total": round(time.process_time() - t0, 1),
            "task_cpu": {n: round(v, 4) for n, v in TASK_CPU.items()}, "task_cpu_sum": round(sum(TASK_CPU.values()), 4),
-           "tasks_desc": (idesc if a.indep else {}),
-           "concept_units": {n_: m_.spec for n_, m_ in LIB_CTX.items() if getattr(m_, "kind", "") == "fsm"}}
+           "tasks_desc": idesc,
+           "concept_units": {n_: m_.spec for n_, m_ in LIB_CTX.items() if getattr(m_, "kind", "") == "fsm"},
+           "phases": [[p, nm] for p, nm in phases], "phase_cpu": phase_cpu,
+           "disc_status": {n_: {k_: v_ for k_, v_ in r_.items() if not k_.startswith("_")} for n_, r_ in DISC_STATUS.items()},
+           "disc_memory": [dict(r_, t=[list(t_) for t_ in r_["t"]], tpl=[list(t_) for t_ in r_["tpl"]], sig=list(r_["sig"])) for r_ in DISC_MEM]}
     tag = f"chain_admit{a.admit}_order{a.order}_n{len(names)}_top{a.top}_contract{a.contracts}" + (f"_{a.tag}" if a.tag else "")
     json.dump(res, open(f"results/CHAIN/{tag}.json", "w"), indent=1)
     open(f"results/CHAIN/{tag}.log", "w").write("\n".join(lines))

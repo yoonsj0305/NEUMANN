@@ -208,3 +208,39 @@ def make_fsm(seed_text, n_per=6):
             tasks[name] = (make_gen(), (1, 8), (9, 10), [(30, 60), (100, 200)])
             desc[name] = f"{typ} hidden states {nmin} (of {Q}), inputs {len(A)}, outputs {len(O)}"
     return tasks, desc
+
+
+def make_noise(seed_text, n_per=4):
+    """metacognition controls (2026-12-04): tasks with no function behind the data. F: a hidden-state machine whose
+    output symbols are each flipped with probability 0.1 on every draw; N: a decimal polynomial whose value is off by
+    one on a fifth of the draws. The same input can come with two outputs, so no program of any language fits."""
+    import chain2 as C
+    seed = int(hashlib.sha256(("noise:" + seed_text).encode()).hexdigest(), 16)
+    r = random.Random(seed)
+    tasks, desc = {}, {}
+    for i in range(n_per):
+        Q, nmin, A, O, d, l = _rand_mealy(r)
+        def make_gen(A=A, O=O, d=d, l=l):
+            def g(rr, lo, hi):
+                x = [rr.choice(A) for _ in range(rr.randint(lo, hi))]
+                s, y = 0, []
+                for a in x:
+                    o = l[(s, a)]
+                    if rr.random() < 0.1:
+                        o = rr.choice([v for v in O if v != o])
+                    y.append(o); s = d[(s, a)]
+                return ["<bos>"] + x + ["="], y
+            return g
+        tasks[f"noi_F{i}"], desc[f"noi_F{i}"] = (make_gen(), (1, 8), (9, 10), [(30, 60), (100, 200)]), f"F noisy machine ({nmin} states)"
+    for i in range(n_per):
+        t = _poly(r, 1, 3, 3)
+        fn = (lambda t_: (lambda v: _ev(t_, (v,))))(t)
+        base_gen = C.t_fn(10, "", fn)
+        def g(rr, lo, hi, bg=base_gen):
+            p, y = bg(rr, lo, hi)
+            if rr.random() < 0.2:
+                v = int("".join(reversed(y))) + 1
+                y = list(reversed(str(v)))
+            return p, y
+        tasks[f"noi_N{i}"], desc[f"noi_N{i}"] = (g, (1, 2), (2, 3), [(4, 5), (6, 8)]), f"N {_show(t)} off by one on 1/5"
+    return tasks, desc

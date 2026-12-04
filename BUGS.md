@@ -6,3 +6,6 @@
 - 2026-11-26 · `stage3/e0.py`와 `stage2/e0.py`(E-0)가 모듈 이름이 같다. stage1·stage2를 sys.path 앞에 두고 `import e0`하면 E-0 모듈이 잡힌다. 스크립트로 실행할 때는 영향이 없다(3-E0 결과 영향 없음).
 - 2026-12-03 · CHAIN META: 조건 A·B·C가 같은 결과 파일 이름(partial_admit1_order8.json, chain_admit1_order8_n9_...json)을 써서 A의 프로그램이 B에 덮였다. A는 벽시계 9,000초 한도에 걸려 판정 전에 끝났다. chain2.py는 --tag로 이름을 나눈다.
 - 2026-12-04 · LEAN6: A2 seed f 첫 실행이 OOM으로 죽었다(내 REP 개발 실행과 동시 실행, 자원 규칙 위반). g·h 뒤에 다시 돌린다. 로그 l6A2_f_killed.
+- 2026-12-05 · ADDM dev: `plan2.op_kind`·`seq_faithful`·`learn_module`가 계산 전에 캐시 값을 먼저 쓴다(재귀 방지용). 하드 CPU 한도가 그 사이를 끊으면 반쯤 쓴 사실이 남아 bin_mul이 곱셈으로 인식되지 않았다(dev에서 WITHIN-ind 19/24). 인터럽트 시 새로 쓴 키를 지우는 래퍼로 고쳤다. 정상 실행의 의미는 같다.
+- 2026-12-05 · ADDM dev: SIGPROF 한도가 함수 반환 직후 finally 안에서 터져 실행이 죽었다(d6). 무장 플래그와 바깥 try로 고쳤다. 늦게 온 신호는 BUDGET으로 흡수된다.
+- 2026-12-05 · ADDM dev: 두 실행을 동시에 돌려 OOM으로 하나가 죽었다(7 GB 기계, 각 3.3 GB). 이후 순차 실행만 한다.

@@ -57,7 +57,7 @@ def rep(v, b):
     return tuple(out)
 
 
-def learn_module(name, m, b, rng, n=12):
+def _learn_module_unsafe(name, m, b, rng, n=12):
     """once per (module, base): is value mod M preserved?  and a rough length model (for pruning only)"""
     key = (name, b)
     if key in HOMO:
@@ -102,6 +102,20 @@ def learn_module(name, m, b, rng, n=12):
                                   for rp, s_ in zip(reps[q], small[q]) if s_ is not None}
     return HOMO[key]
 
+
+
+def learn_module(name, m, b, rng, n=12):
+    """interrupt-safe wrapper (2026-12-05): if a hard CPU slice interrupts the computation, the facts it was writing
+    are removed, so the next call recomputes them instead of reading a half-written value"""
+    b = locals().get("b")
+    before = [(d, k, k in d) for d, k in [(HOMO, (name, b)), (LENM, (name, b))] + [(ATAB, (name, b, q)) for q in mods_()]]
+    try:
+        return _learn_module_unsafe(name, m, b, rng, n)
+    except BaseException:
+        for d, k, had in before:
+            if not had:
+                d.pop(k, None)
+        raise
 
 def _len_lower(rows):
     """monotone lower bound of output length from input lengths: sum-type or max-type, whichever is tighter"""
@@ -153,7 +167,7 @@ def faithful(td, envp, b, p=7, n=600):
 OPK = {}         # (module name, base) -> "add" | "mul" | None : the ring operation the module realises, if any
 
 
-def op_kind(name, m, b, rng, n=24):
+def _op_kind_unsafe(name, m, b, rng, n=24):
     """once per binary module: is its abstract action u+v or u*v in Z/M?  (checked on random residues, from data)"""
     key = (name, b)
     if key in OPK:
@@ -177,6 +191,20 @@ def op_kind(name, m, b, rng, n=24):
     OPK[key] = kinds.pop() if len(kinds) == 1 else None
     return OPK[key]
 
+
+
+def op_kind(name, m, b, rng, n=24):
+    """interrupt-safe wrapper (2026-12-05): if a hard CPU slice interrupts the computation, the facts it was writing
+    are removed, so the next call recomputes them instead of reading a half-written value"""
+    b = locals().get("b")
+    before = [(d, k, k in d) for d, k in [(OPK, (name, b))]]
+    try:
+        return _op_kind_unsafe(name, m, b, rng, n)
+    except BaseException:
+        for d, k, had in before:
+            if not had:
+                d.pop(k, None)
+        raise
 
 def abs_call(name, m, b, arg_res_list, q=None):
     """abstract call on many residue tuples mod q; unknown entries computed concretely on representatives (batched)"""
@@ -428,7 +456,7 @@ def _expr_structural(x):
     return all(_expr_structural(y) for y in x[1:] if isinstance(y, tuple))
 
 
-def seq_faithful(name, m):
+def _seq_faithful_unsafe(name, m):
     """read from the stored program when there is one (no execution); probe only the base table modules"""
     if name in SEQF:
         return SEQF[name]
@@ -447,6 +475,20 @@ def seq_faithful(name, m):
     SEQF[name] = ok
     return ok
 
+
+
+def seq_faithful(name, m):
+    """interrupt-safe wrapper (2026-12-05): if a hard CPU slice interrupts the computation, the facts it was writing
+    are removed, so the next call recomputes them instead of reading a half-written value"""
+    b = locals().get("b")
+    before = [(d, k, k in d) for d, k in [(SEQF, name)]]
+    try:
+        return _seq_faithful_unsafe(name, m)
+    except BaseException:
+        for d, k, had in before:
+            if not had:
+                d.pop(k, None)
+        raise
 
 def plan_seq(td, act, envp, budget=10.0, max_size=9, E=4, verify_n=48, prune=True):
     """sequence tasks: abstract value = the exact output on a few examples whose tokens are all distinct (provenance is
