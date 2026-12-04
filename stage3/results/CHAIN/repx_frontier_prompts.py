@@ -4,7 +4,7 @@ import sys, json
 seed = sys.argv[1]; sys.argv = ["x"]
 sys.path.insert(0, ".")
 import chain2 as C, indep
-tasks, desc = (indep.make_fsm(seed[4:]) if seed.startswith("fsm:") else indep.make_rep(seed[4:] if seed.startswith("rep:") else seed))
+tasks, desc = (indep.make_fsm(seed[4:]) if seed.startswith("fsm:") else indep.make_rep(seed[4:]) if seed.startswith("rep:") else indep.make(seed))
 C.TASKS.update(tasks)
 out = []
 for n in tasks:
