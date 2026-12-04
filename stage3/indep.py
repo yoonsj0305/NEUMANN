@@ -142,3 +142,67 @@ def make_rep(seed_text, n_per=8):
         tasks[name], desc[name] = (gen, fit, sel, ood), d
         made[fam] += 1
     return tasks, desc
+
+
+def _rand_mealy(r):
+    """a random minimal Mealy machine: 2-6 hidden states, 2-4 input symbols, 2-3 output symbols"""
+    while True:
+        Q = r.randint(2, 6); A = [str(i) for i in range(r.choice([2, 3, 4]))]; O = [str(i) for i in range(r.choice([2, 3]))]
+        d = {(s, a): r.randrange(Q) for s in range(Q) for a in A}
+        l = {(s, a): r.choice(O) for s in range(Q) for a in A}
+        # reachable states
+        seen, st = {0}, [0]
+        while st:
+            s = st.pop()
+            for a in A:
+                if d[(s, a)] not in seen:
+                    seen.add(d[(s, a)]); st.append(d[(s, a)])
+        # minimise (Moore partition refinement on output rows), count classes
+        part = {s: tuple(l[(s, a)] for a in A) for s in seen}
+        while True:
+            new = {s: (part[s],) + tuple(part[d[(s, a)]] for a in A) for s in seen}
+            ids = {v: i for i, v in enumerate(sorted(set(new.values()), key=repr))}
+            new = {s: ids[v] for s, v in new.items()}
+            if len(set(new.values())) == len(set(part.values())):
+                break
+            part = new
+        nmin = len(set(part.values()))
+        if nmin >= 2:
+            return Q, nmin, A, O, d, l
+
+
+TYPES_FSM = ("P", "RI", "CA", "CB")
+
+
+def make_fsm(seed_text, n_per=6):
+    """hidden-state family (2026-12-04): the output depends on a hidden state that nobody names. Types: P (machine),
+    R (output reversed), I (machine reads the input from the right), RI (both)."""
+    import chain2 as C
+    seed = int(hashlib.sha256(("fsm:" + seed_text).encode()).hexdigest(), 16)
+    r = random.Random(seed)
+    tasks, desc = {}, {}
+    for typ in TYPES_FSM:
+        for i in range(n_per):
+            Q, nmin, A, O, d, l = _rand_mealy(r)
+            def make_gen(A=A, d=d, l=l, typ=typ):
+                def run(x):
+                    s, o = 0, []
+                    for a in x:
+                        o.append(l[(s, a)]); s = d[(s, a)]
+                    return o
+                def g(rr, lo, hi):
+                    x = [rr.choice(A) for _ in range(rr.randint(lo, hi))]
+                    xin = x[::-1] if "I" in typ else x
+                    y = run(xin)
+                    if "R" in typ:
+                        y = y[::-1]
+                    if typ == "CA":            # concept output, then the input itself
+                        y = y + x
+                    if typ == "CB":            # the input, then the concept output reversed
+                        y = x + y[::-1]
+                    return ["<bos>"] + x + ["="], y
+                return g
+            name = f"fsm_{typ}{i}"
+            tasks[name] = (make_gen(), (1, 8), (9, 10), [(30, 60), (100, 200)])
+            desc[name] = f"{typ} hidden states {nmin} (of {Q}), inputs {len(A)}, outputs {len(O)}"
+    return tasks, desc

@@ -988,6 +988,11 @@ def solve_lean7(td, full_lib, log):
         cand = _via_converter(td, full_lib, base_rows, t0, left, log)
         if cand is not None:
             return cand, 1.0, time.process_time() - t0, "convert"
+    # 2c. concept formation (L10): latent states formed from behavioural equivalence of prefixes, as a new unit
+    if CONCEPTS and td.k == 1:
+        cand = _via_concept(td, full_lib, t0, left, log)
+        if cand is not None:
+            return cand, 1.0, time.process_time() - t0, "concept"
     # 3a. new procedure, cheap: fold whose body is synthesised by the exact planner from body examples
     e3 = _exact_fold(td, full_lib, base_rows, t0, left, log)
     if e3 is not None:
@@ -1156,6 +1161,82 @@ def _via_converter(td, full_lib, base_rows, t0, left, log):
     return None
 
 
+CONCEPTS = False
+SAMPLE_PRIOR = []     # L10 learning-method record: how many examples concept formation needed on earlier problems
+
+
+def _via_concept(td, full_lib, t0, left, log):
+    rows = []
+    for p, y in td.fit_s[:3200]:
+        env = envp(p, td.kind, 1)
+        rows.append((tuple(env["x"]), tuple(y)))
+    e = _concept_rows(td, rows, full_lib, t0, left, log, "")
+    if e is not None:
+        return e
+    # goal decomposition: y = A(x).B or B.A(x) with A a known structural value of the input (x, reverse(x));
+    # the remainder B over all rows is a new sub-task, on which a concept is formed
+    for known, f in ((("x",), lambda x: x), (("call", "reverse", ("x",)), lambda x: x[::-1])):
+        for side in ("prefix", "suffix"):
+            sub = []
+            for x, y in rows:
+                a_ = f(x)
+                if side == "prefix" and y[:len(a_)] == a_:
+                    sub.append((x, y[len(a_):]))
+                elif side == "suffix" and len(y) >= len(a_) and y[len(y) - len(a_):] == a_:
+                    sub.append((x, y[:len(y) - len(a_)]))
+                else:
+                    sub = None
+                    break
+            if not sub:
+                continue
+            e = _concept_rows(td, sub, full_lib, t0, left, log, f"#{side}")
+            if e is not None:
+                cand = ("concat", known, e) if side == "prefix" else ("concat", e, known)
+                chk = td.fit_s[::max(1, len(td.fit_s) // 200)][:200]
+                outs = eval_expr(cand, [envp(p, td.kind, 1) for p, _ in chk], LIB_CTX)
+                if all(o is not None and tuple(o) == tuple(y) for o, (_, y) in zip(outs, chk)):
+                    log(f"  decomposed: known {side} {show(known)} + formed concept")
+                    return cand
+    return None
+
+
+def _concept_rows(td, rows, full_lib, t0, left, log, tag):
+    import fsm as FSM
+    if not rows or any(len(x) != len(y) for x, y in rows[:50]):
+        return None                                    # a Mealy concept emits one symbol per input symbol
+    # sample size chosen by the system: start where earlier problems succeeded, double until self-validation passes
+    start = sorted(SAMPLE_PRIOR)[len(SAMPLE_PRIOR) // 2] if SAMPLE_PRIOR else 100
+    for in_rev in (False, True):
+        for out_rev in (False, True):
+            n = min(start, len(rows))
+            while True:
+                if time.process_time() - t0 > left:
+                    return None
+                pairs = [((x[::-1] if in_rev else x), (y[::-1] if out_rev else y)) for x, y in rows[:n]]
+                m, k, trials = FSM.form_concept(pairs)
+                if m is not None:
+                    name = f"concept_{td.task}{tag}"
+                    unit = FSM.FSMModule(name, m)
+                    core = ("call", name, ("call", "reverse", ("x",)) if in_rev else ("x",))
+                    expr = ("call", "reverse", core) if out_rev else core
+                    full_lib[name] = unit; LIB_CTX[name] = unit
+                    # independent check on rows it did not learn from (evenly spaced)
+                    chk = rows[n::max(1, (len(rows) - n) // 200)][:200] if len(rows) > n else rows[:200]
+                    envs = [{"x": x, "X": (x,)} for x, _ in chk]
+                    outs = eval_expr(expr, envs, LIB_CTX)
+                    if all(o is not None and tuple(o) == tuple(y) for o, (_, y) in zip(outs, chk)):
+                        SAMPLE_PRIOR.append(n)
+                        ADMIT[name] = "fsm:" + str(abs(hash(str(FSM.to_json(m)))))
+                        log(f"  concept formed: {m['n_states']} latent states from {n} examples (view in_rev={in_rev}, "
+                            f"out_rev={out_rev}, evidence k={k}, trials {trials})")
+                        return expr
+                    del full_lib[name]; del LIB_CTX[name]
+                if n >= len(rows):
+                    break
+                n = min(2 * n, len(rows))                 # the last step uses all the data there is
+    return None
+
+
 def module_id(expr_j, lib):
     import hashlib
     callees = sorted(set(_calls(expr_j if isinstance(expr_j, tuple) else expr_j)))
@@ -1249,6 +1330,7 @@ if __name__ == "__main__":
     ap.add_argument("--unbiased", type=int, default=0)
     ap.add_argument("--convert", type=int, default=0)
     ap.add_argument("--nfit", type=int, default=0)
+    ap.add_argument("--concepts", type=int, default=0)
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     lines = []
@@ -1277,6 +1359,7 @@ if __name__ == "__main__":
     PL2.UNBIASED_VERIFY = bool(a.unbiased)
     INVENT_CONVERTER = bool(a.convert)
     CODEC_ORDER = bool(a.convert)
+    CONCEPTS = bool(a.concepts)
     USE_ACT = bool(a.act)
     MAX_TOTAL = a.max_total
     if a.contracts:
@@ -1314,7 +1397,8 @@ if __name__ == "__main__":
             log(f"mined {len(ROLE_SCHEMAS)} role schemas")
     if a.indep:                                          # commit-reveal independent tasks
         import indep
-        itasks, idesc = (indep.make_rep(a.indep[4:]) if a.indep.startswith("rep:") else indep.make(a.indep))
+        itasks, idesc = (indep.make_rep(a.indep[4:]) if a.indep.startswith("rep:") else
+                         indep.make_fsm(a.indep[4:]) if a.indep.startswith("fsm:") else indep.make(a.indep))
         TASKS.update(itasks)
         a.tasks = ",".join(itasks)
         log(f"independent tasks from seed {a.indep}: " + ", ".join(f"{n}={d}" for n, d in idesc.items()))

@@ -129,7 +129,7 @@ def one_task(spec):
     sys.argv = ["x"]
     import chain2 as C, indep
     seed, name = spec["seed"], spec["task"]
-    tasks, desc = (indep.make_rep(seed[4:]) if seed.startswith("rep:") else indep.make(seed))
+    tasks, desc = (indep.make_rep(seed[4:]) if seed.startswith("rep:") else indep.make_fsm(seed[4:]) if seed.startswith("fsm:") else indep.make(seed))
     C.TASKS.update(tasks)
     td = C.ChainTask(name, n_fit=600, n_sel=10)
     rows = []
@@ -199,7 +199,7 @@ if __name__ == "__main__":
     sys.path.insert(0, ROOT)
     import indep
     sys.argv = ["x"]
-    names = list((indep.make_rep(seed[4:]) if seed.startswith("rep:") else indep.make(seed))[0])
+    names = list((indep.make_rep(seed[4:]) if seed.startswith("rep:") else indep.make_fsm(seed[4:]) if seed.startswith("fsm:") else indep.make(seed))[0])
     results = []
     for n in names:
         before = resource.getrusage(resource.RUSAGE_CHILDREN)
