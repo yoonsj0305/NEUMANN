@@ -207,6 +207,8 @@ if __name__ == "__main__":
         # solved if either solves; its cost is the cheaper successful encoding (CPU of that process)
         per = {}
         for enc in ("INT", "STR"):
+            if enc == "STR" and per.get("INT", {}).get("judge") and min(per["INT"]["judge"].values()) >= 0.99:
+                continue                      # INT already exact out of distribution: STR could not change "solved"
             b0 = resource.getrusage(resource.RUSAGE_CHILDREN)
             try:
                 p = subprocess.run([sys.executable, os.path.abspath(__file__), "--one",
