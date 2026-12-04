@@ -1248,6 +1248,7 @@ if __name__ == "__main__":
     ap.add_argument("--rep", type=int, default=0)
     ap.add_argument("--unbiased", type=int, default=0)
     ap.add_argument("--convert", type=int, default=0)
+    ap.add_argument("--nfit", type=int, default=0)
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     lines = []
@@ -1318,7 +1319,7 @@ if __name__ == "__main__":
         a.tasks = ",".join(itasks)
         log(f"independent tasks from seed {a.indep}: " + ", ".join(f"{n}={d}" for n, d in idesc.items()))
     names = a.tasks.split(","); random.Random(a.order).shuffle(names)
-    tds = {n: ChainTask(n) for n in names}
+    tds = {n: (ChainTask(n, n_fit=a.nfit, n_sel=50) if a.nfit else ChainTask(n)) for n in names}   # --nfit: data the solver asks for
     exprs, solved, rounds = {}, {}, 0
     while True:
         rounds += 1; new = 0
