@@ -107,6 +107,14 @@ rec("V23", "the judge always completes", "REFUTED",
 rec("V24", "the family of a task (arithmetic/string) is discovered, not given", "REFUTED (role transfer only)",
     "family() uses the name prefix; used by role_stage only. L2-L4 decide by the data test V08.")
 
+rec("V25", "signature examples with all-distinct tokens identify a structural function", "REFUTED (observed in a run)",
+    "ind_str5 = rev(z).rev(y).rev(x).y on seed bb2e3a1:d: all four chosen examples had |z| = 1, so rev(z) and z had the "
+    "same signature and rev(z) was deduplicated away. L6 prefers examples where every input has length >= 2.")
+rec("V26", "recursive inversion only returns correct programs", "PROVEN (soundness), completeness bounded",
+    "every candidate built by inversion is accepted only after concrete verification on 48 examples (V12 applies); "
+    "completeness holds up to depth REC_DEPTH, inner size INNER and the work cap DEEP_CAP, past which the route "
+    "returns nothing (UNKNOWN), never a wrong answer.")
+
 # library checks (need modules)
 try:
     import chain2 as C, ext1

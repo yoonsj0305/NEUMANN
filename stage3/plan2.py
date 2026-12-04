@@ -17,6 +17,9 @@ from ext1 import eval_expr
 M = 7 * 11 * 13          # L2/L3. Audit 2026-12-03: lambda(1001)=60 so x^(a+60) == x^a (mod 1001) for every x; 28% of
                          # values are non-units; base-2 probes below M made the homomorphism test vacuous.
 PROBE_ABOVE_M = False    # L4: probes drawn from [M, M^2) so that "value mod M" is a real reduction
+REC_DEPTH = 1            # L6: recursive inversion depth (1 = invert only the last step, as L3-L5)
+INNER = 3                # L6: inner sub-goals are matched against values of size <= INNER
+DEEP_CAP = 400_000       # L6: at most this many inner inversions per plan call (then UNKNOWN for this route)
 MODS = None              # L5: several small primes > max degree, e.g. (257, 263, 269); None = (M,)
 
 
@@ -271,11 +274,63 @@ def plan_exact(td, act, envp, base, budget=10.0, max_size=9, E=8, verify_n=48, s
                     if verify(expr):
                         return expr
         return None
+    def inv(kind, need, asig):
+        if kind == "add":
+            return tuple((t - u) % q for t, u, (_, q) in zip(need, asig, SL))
+        if any(u % q == 0 for u, (_, q) in zip(asig, SL)):
+            return None
+        return tuple((t * pow(u, -1, q)) % q for t, u, (_, q) in zip(need, asig, SL))
+
+    work = [0]
+
+    def gen(need, depth):
+        """all ways to reach the abstract value `need`: a built value, or (if depth > 0) op(A, sub-goal)"""
+        hit = index.get(need)
+        if hit is not None:
+            yield hit
+        if depth <= 0:
+            return
+        for name, kind in ring:
+            for sa in range(1, INNER + 1):
+                for (ea, asig, _) in by_size.get(sa, []):
+                    work[0] += 1
+                    if work[0] > DEEP_CAP:
+                        return
+                    n2 = inv(kind, need, asig)
+                    if n2 is None:
+                        continue
+                    for sub in gen(n2, depth - 1):
+                        yield (1 + sa + sub[0], ("call", name, ea, sub[1]))
+
+    def close_deep(level):
+        """recursive inversion: T = A op (A' op' (... built value)); every candidate is verified concretely"""
+        tried = set()
+        for name, kind in ring:
+            for sa in range(1, level + 1):
+                for (ea, asig, _) in by_size.get(sa, []):
+                    n2 = inv(kind, tgt, asig)
+                    if n2 is None:
+                        continue
+                    for sub in gen(n2, REC_DEPTH - 1):
+                        expr = ("call", name, ea, sub[1])
+                        if expr in tried:
+                            continue
+                        tried.add(expr)
+                        if verify(expr):
+                            return expr
+                        if time.process_time() - t0 > budget or work[0] > DEEP_CAP:
+                            return None
+        return None
+
     for lf, sig, _ in by_size[1]:
         index.setdefault(sig, (1, lf))
     stats["closed"] = 0
     for s in range(2, max_size + 1):
         hit = close(s - 1)
+        if hit is None and REC_DEPTH > 1 and s - 1 >= INNER:
+            hit = close_deep(s - 1)
+            if hit is not None:
+                stats["deep"] = 1
         if hit is not None:
             stats["closed"] = 1
             stats["cpu"] = round(time.process_time() - t0, 3)
@@ -394,7 +449,9 @@ def plan_seq(td, act, envp, budget=10.0, max_size=9, E=4, verify_n=48, prune=Tru
         if len(e["X"]) == td.k:
             toks = [t for s_ in e["X"] for t in s_]
             exs.append((len(set(toks)) / max(1, len(toks)), len(toks), e, tuple(y)))
-    exs.sort(key=lambda r: (-r[0], -r[1]))
+    # identifiability (audit V25): an input of length 1 cannot show reversal, so prefer examples where every input
+    # has length >= 2, then all-distinct tokens, then length
+    exs.sort(key=lambda r: (-all(len(s_) >= 2 for s_ in r[2]["X"]), -r[0], -r[1]))
     sig_ex = [(r[2], r[3]) for r in exs[:E]]
     ver_ex = [(r[2], r[3]) for r in exs[:verify_n]]
     tgt = tuple(y for _, y in sig_ex)
@@ -435,8 +492,43 @@ def plan_seq(td, act, envp, budget=10.0, max_size=9, E=4, verify_n=48, prune=Tru
                             return expr
         return None
 
+    swork = [0]
+
+    def sgen(need, depth):
+        """ways to build the sequence value `need`: a built value, or concat(prefix value, sub-goal)"""
+        hit = index.get(need)
+        if hit is not None:
+            yield hit
+        if depth <= 0:
+            return
+        for sa in range(1, INNER + 1):
+            for ea, asig in by_size.get(sa, []):
+                swork[0] += 1
+                if swork[0] > DEEP_CAP:
+                    return
+                if all(0 < len(a) < len(t) and t[:len(a)] == a for a, t in zip(asig, need)):
+                    rest = tuple(t[len(a):] for a, t in zip(asig, need))
+                    for sub in sgen(rest, depth - 1):
+                        yield (1 + sa + sub[0], ("concat", ea, sub[1]))
+
+    def close_deep(level):
+        tried = set()
+        for sub in sgen(tgt, REC_DEPTH):
+            if sub[1] in tried:
+                continue
+            tried.add(sub[1])
+            if verify(sub[1]):
+                return sub[1]
+            if time.process_time() - t0 > budget or swork[0] > DEEP_CAP:
+                return None
+        return None
+
     for s in range(2, max_size + 1):
         hit = close(s - 1)
+        if hit is None and REC_DEPTH > 1 and s - 1 >= min(INNER, 2):
+            hit = close_deep(s - 1)
+            if hit is not None:
+                stats["deep"] = 1
         if hit is not None:
             stats["closed"] = 1
             return done(hit)
