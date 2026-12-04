@@ -22,5 +22,5 @@ for n in tasks:
             "Infer the rule and give the output for each test input, one per line, tokens separated by spaces.\n\n"
             + "\n".join(f"{a} -> {b}" for a, b in train) + "\n\nTest inputs:\n" + "\n".join(t for t, _ in tests))
     out.append({"task": n, "prompt": text, "answers": [y for _, y in tests]})
-json.dump(out, open(f"results/CHAIN/repx_frontier_{seed.replace(':', '_')[:12]}.json", "w"), indent=1)
+json.dump(out, open(f"results/CHAIN/repx_frontier_{seed[:7]}_{seed.split(':')[-1]}.json", "w"), indent=1)
 print(len(out), "prompts")
