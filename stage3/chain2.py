@@ -1456,7 +1456,8 @@ if __name__ == "__main__":
     res = {"admit": a.admit, "order": a.order, "order_names": names, "rounds": rounds, "solved": solved,
            "unsolved": [n for n in names if n not in solved], "cpu_total": round(time.process_time() - t0, 1),
            "task_cpu": {n: round(v, 4) for n, v in TASK_CPU.items()}, "task_cpu_sum": round(sum(TASK_CPU.values()), 4),
-           "tasks_desc": (idesc if a.indep else {})}
+           "tasks_desc": (idesc if a.indep else {}),
+           "concept_units": {n_: m_.spec for n_, m_ in LIB_CTX.items() if getattr(m_, "kind", "") == "fsm"}}
     tag = f"chain_admit{a.admit}_order{a.order}_n{len(names)}_top{a.top}_contract{a.contracts}" + (f"_{a.tag}" if a.tag else "")
     json.dump(res, open(f"results/CHAIN/{tag}.json", "w"), indent=1)
     open(f"results/CHAIN/{tag}.log", "w").write("\n".join(lines))

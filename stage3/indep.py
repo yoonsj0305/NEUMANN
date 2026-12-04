@@ -172,6 +172,7 @@ def _rand_mealy(r):
 
 
 TYPES_FSM = ("P", "RI", "CA", "CB")
+MACHINES = {}            # task name -> (inputs, delta, lambda, type): the ground truth, for equivalence proofs only
 
 
 def make_fsm(seed_text, n_per=6):
@@ -203,6 +204,7 @@ def make_fsm(seed_text, n_per=6):
                     return ["<bos>"] + x + ["="], y
                 return g
             name = f"fsm_{typ}{i}"
+            MACHINES[name] = (A, d, l, typ)
             tasks[name] = (make_gen(), (1, 8), (9, 10), [(30, 60), (100, 200)])
             desc[name] = f"{typ} hidden states {nmin} (of {Q}), inputs {len(A)}, outputs {len(O)}"
     return tasks, desc

@@ -47,24 +47,46 @@ for name, (gen, fit, sel, ood) in tasks.items():
         p, y = gen(r, *fit)
         pairs.append((tuple(p[1:-1]), tuple(y)))
     row = {"task": name, "desc": desc[name]}
-    for mode in ("raw", "portfolio"):
+    for mode in ("raw", "portfolio", "portfolio+decomp"):
         t0 = time.process_time()
         views = [(False, False)] if mode == "raw" else [(False, False), (False, True), (True, False), (True, True)]
         got = None
-        for ir, orv in views:
-            vp = [((x[::-1] if ir else x), (y[::-1] if orv else y)) for x, y in pairs]
+        # same goal decomposition as NEUMANN (fair comparison, 2026-12-04): y = A.B or B.A with A in {x, reverse(x)}
+        decomps = [(None, None)]
+        if mode == "portfolio+decomp":
+            decomps += [(kn, side) for kn in ("x", "rx") for side in ("prefix", "suffix")]
+        cand_sets = []
+        for kn, side in decomps:
+            if kn is None:
+                cand_sets.append((None, None, pairs)); continue
+            sub = []
+            for x, y in pairs:
+                a_ = x if kn == "x" else x[::-1]
+                if side == "prefix" and y[:len(a_)] == a_:
+                    sub.append((x, y[len(a_):]))
+                elif side == "suffix" and len(y) >= len(a_) and y[len(y) - len(a_):] == a_:
+                    sub.append((x, y[:len(y) - len(a_)]))
+                else:
+                    sub = None; break
+            if sub:
+                cand_sets.append((kn, side, sub))
+        for kn, side, base_pairs in cand_sets:
+          if got:
+            break
+          for ir, orv in views:
+            vp = [((x[::-1] if ir else x), (y[::-1] if orv else y)) for x, y in base_pairs]
             cut = int(0.8 * len(vp))
             m = learn(vp[:cut])
             if m is None or not all(run(m, x) == y for x, y in vp[cut:cut + 300]):
                 continue
             m = learn(vp)
             if m is not None:
-                got = (m, ir, orv)
+                got = (m, ir, orv, kn, side)
                 break
         cpu = time.process_time() - t0
         judge = None
         if got:
-            m, ir, orv = got
+            m, ir, orv, kn, side = got
             judge = {}
             for lo, hi in ood:
                 rr = random.Random(f"judge:{name}:{lo}")
@@ -75,13 +97,16 @@ for name, (gen, fit, sel, ood) in tasks.items():
                     o = run(m, x[::-1] if ir else x)
                     if o is not None and orv:
                         o = o[::-1]
+                    if o is not None and kn:
+                        a_ = x if kn == "x" else x[::-1]
+                        o = a_ + o if side == "prefix" else o + a_
                     good += o == tuple(y)
                 judge[f"{lo}-{hi}"] = good / 200
         row[mode] = {"solved": bool(judge and min(judge.values()) >= 0.99), "judge": judge, "cpu": round(cpu, 3),
                      "states": got[0].size if got else None}
     res.append(row)
     print(name, desc[name], "| raw", row["raw"]["solved"], row["raw"]["cpu"], "| portfolio", row["portfolio"]["solved"],
-          row["portfolio"]["cpu"], flush=True)
-summ = {m: {"solved": sum(r[m]["solved"] for r in res), "cpu": round(sum(r[m]["cpu"] for r in res), 2)} for m in ("raw", "portfolio")}
+          row["portfolio"]["cpu"], "| +decomp", row["portfolio+decomp"]["solved"], row["portfolio+decomp"]["cpu"], flush=True)
+summ = {m: {"solved": sum(r[m]["solved"] for r in res), "cpu": round(sum(r[m]["cpu"] for r in res), 2)} for m in ("raw", "portfolio", "portfolio+decomp")}
 json.dump({"seed": seed, "summary": summ, "results": res}, open(out, "w"), indent=1)
 print(summ)

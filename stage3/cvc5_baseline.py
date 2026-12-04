@@ -207,8 +207,10 @@ if __name__ == "__main__":
         # solved if either solves; its cost is the cheaper successful encoding (CPU of that process)
         per = {}
         for enc in ("INT", "STR"):
-            if enc == "STR" and per.get("INT", {}).get("judge") and min(per["INT"]["judge"].values()) >= 0.99:
-                continue                      # INT already exact out of distribution: STR could not change "solved"
+            # sequential portfolio; an encoding is accepted only by validation on TRAINING data (48 examples, inside
+            # the child). Out-of-distribution judging never influences which encoding runs or is chosen. (fix 2026-12-04)
+            if enc == "STR" and per.get("INT", {}).get("solution"):
+                continue
             b0 = resource.getrusage(resource.RUSAGE_CHILDREN)
             try:
                 p = subprocess.run([sys.executable, os.path.abspath(__file__), "--one",
@@ -220,18 +222,18 @@ if __name__ == "__main__":
             b1 = resource.getrusage(resource.RUSAGE_CHILDREN)
             rr["proc_cpu"] = round((b1.ru_utime + b1.ru_stime) - (b0.ru_utime + b0.ru_stime), 2)
             per[enc] = rr
-        good = [rr for rr in per.values() if rr.get("judge") and min(rr["judge"].values()) >= 0.99]
-        acc_ = [rr for rr in per.values() if rr.get("solution")]
-        pick = min(good, key=lambda x: x["proc_cpu"]) if good else (min(acc_, key=lambda x: x["proc_cpu"]) if acc_ else None)
+        acc_ = [per[e_] for e_ in ("INT", "STR") if e_ in per and per[e_].get("solution")]
+        pick = acc_[0] if acc_ else None                      # first training-validated encoding, in portfolio order
         r = dict(pick) if pick else {"task": n, "solution": None}
-        r["per_encoding"] = {k_: {"solved": bool(v.get("solution")), "proc_cpu": v["proc_cpu"], "judge": v.get("judge")} for k_, v in per.items()}
-        if not pick:
-            r["proc_cpu"] = round(sum(v["proc_cpu"] for v in per.values()) / 2, 2)   # parallel: both ran to their limit
-            r["cpu"] = 60.0
+        r["per_encoding"] = {k_: {"solved": bool(v.get("solution")), "proc_cpu": v["proc_cpu"], "solver_cpu": v.get("cpu", 60.0),
+                                  "judge": v.get("judge")} for k_, v in per.items()}
+        r["proc_cpu"] = round(sum(v["proc_cpu"] for v in per.values()), 2)                 # everything that ran
+        r["cpu"] = round(sum((v.get("cpu") if v.get("cpu") is not None else 60.0) for v in per.values()), 3)
         results.append(r)
         print(n, r.get("enc"), r.get("cpu"), r.get("proc_cpu"), (r.get("solution") or "")[:80], r.get("judge"), flush=True)
     ok = [r for r in results if r.get("judge") and min(r["judge"].values()) >= 0.99]
-    summary = {"seed": seed, "solved_ok": len(ok), "task_cpu_sum": round(sum(r.get("cpu") or 60 for r in results), 2),
+    summary = {"seed": seed, "solved_ok": len(ok), "accounting": "all encodings run, summed (fixed 2026-12-04)",
+               "task_cpu_sum": round(sum(r.get("cpu") or 60 for r in results), 2),
                "proc_cpu_sum": round(sum(r["proc_cpu"] for r in results), 2), "results": results}
     json.dump(summary, open(out, "w"), indent=1)
     print("solved_ok", len(ok), "task_cpu_sum", summary["task_cpu_sum"], "proc_cpu_sum", summary["proc_cpu_sum"])
