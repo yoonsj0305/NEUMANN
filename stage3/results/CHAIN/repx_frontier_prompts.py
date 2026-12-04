@@ -4,7 +4,7 @@ import sys, json
 seed = sys.argv[1]; sys.argv = ["x"]
 sys.path.insert(0, ".")
 import chain2 as C, indep
-tasks, desc = indep.make_rep(seed)
+tasks, desc = (indep.make_fsm(seed[4:]) if seed.startswith("fsm:") else indep.make_rep(seed[4:] if seed.startswith("rep:") else seed))
 C.TASKS.update(tasks)
 out = []
 for n in tasks:
@@ -22,5 +22,5 @@ for n in tasks:
             "Infer the rule and give the output for each test input, one per line, tokens separated by spaces.\n\n"
             + "\n".join(f"{a} -> {b}" for a, b in train) + "\n\nTest inputs:\n" + "\n".join(t for t, _ in tests))
     out.append({"task": n, "prompt": text, "answers": [y for _, y in tests]})
-json.dump(out, open(f"results/CHAIN/repx_frontier_{seed[:7]}_{seed.split(':')[-1]}.json", "w"), indent=1)
+json.dump(out, open(f"results/CHAIN/frontier_{seed.replace(':', '_')[:12]}_{seed.split(':')[-1]}.json", "w"), indent=1)
 print(len(out), "prompts")
