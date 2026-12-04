@@ -17,6 +17,7 @@ from ext1 import eval_expr
 M = 7 * 11 * 13          # L2/L3. Audit 2026-12-03: lambda(1001)=60 so x^(a+60) == x^a (mod 1001) for every x; 28% of
                          # values are non-units; base-2 probes below M made the homomorphism test vacuous.
 PROBE_ABOVE_M = False    # L4: probes drawn from [M, M^2) so that "value mod M" is a real reduction
+SEQ_PROVEN_EXIT = False  # L7: an output token absent from the input proves no structural program fits (V09)
 REC_DEPTH = 1            # L6: recursive inversion depth (1 = invert only the last step, as L3-L5)
 INNER = 3                # L6: inner sub-goals are matched against values of size <= INNER
 DEEP_CAP = 400_000       # L6: at most this many inner inversions per plan call (then UNKNOWN for this route)
@@ -456,6 +457,10 @@ def plan_seq(td, act, envp, budget=10.0, max_size=9, E=4, verify_n=48, prune=Tru
     ver_ex = [(r[2], r[3]) for r in exs[:verify_n]]
     tgt = tuple(y for _, y in sig_ex)
     tl = [len(y) for y in tgt]
+    if SEQ_PROVEN_EXIT and any(not set(y) <= {t for s_ in e["X"] for t in s_} for e, y in sig_ex):
+        stats["status"] = "UNKNOWN(proven: output token not in input)"
+        stats["cpu"] = round(time.process_time() - t0, 3)
+        return None, 0.0, stats
     leaves = [("x",)] if td.k <= 1 else [("X", i) for i in range(td.k)]
 
     def verify(expr):

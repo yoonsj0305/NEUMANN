@@ -5,3 +5,4 @@
 - 2026-11-18 · `stage1/record_run.py`는 재개 구간의 중단 사유를 "세션 백그라운드 2시간 한도"로 고정해 적는다. 컨테이너 재시작 같은 다른 사유도 같은 문구가 된다(값 영향 없음; RESULTS.md 정정 항목으로 바로잡음).
 - 2026-11-26 · `stage3/e0.py`와 `stage2/e0.py`(E-0)가 모듈 이름이 같다. stage1·stage2를 sys.path 앞에 두고 `import e0`하면 E-0 모듈이 잡힌다. 스크립트로 실행할 때는 영향이 없다(3-E0 결과 영향 없음).
 - 2026-12-03 · CHAIN META: 조건 A·B·C가 같은 결과 파일 이름(partial_admit1_order8.json, chain_admit1_order8_n9_...json)을 써서 A의 프로그램이 B에 덮였다. A는 벽시계 9,000초 한도에 걸려 판정 전에 끝났다. chain2.py는 --tag로 이름을 나눈다.
+- 2026-12-04 · LEAN6: A2 seed f 첫 실행이 OOM으로 죽었다(내 REP 개발 실행과 동시 실행, 자원 규칙 위반). g·h 뒤에 다시 돌린다. 로그 l6A2_f_killed.

@@ -280,6 +280,34 @@ AUDIT = {
     "aud_dec_mul3add": (t_fn(10, "*+", lambda a, b, c: a * (b * c) * (b + c)), (1, 2), (2, 3), [(4, 5), (6, 8)]),
 }
 TASKS.update(AUDIT)
+
+
+# representation family (2026-12-04, written before any run on it): the computation is in the language, the
+# representation is not (base change, most-significant-digit-first), plus two genuinely new folds
+def t_rep(in_base, out_base, k, fn, in_msb=False, out_msb=False, sep="+"):
+    def enc(x, b, msb):
+        d = lsb(x, b)
+        return d[::-1] if msb else d
+    def g(r, lo, hi):
+        v = [rnum(r, r.randint(lo, hi), in_base) for _ in range(k)]
+        p = ["<bos>"] + enc(v[0], in_base, in_msb)
+        for x in v[1:]:
+            p += [sep] + enc(x, in_base, in_msb)
+        return p + ["="], enc(fn(*v), out_base, out_msb)
+    return g
+
+
+REP = {
+    "rep_bin2dec": (t_rep(2, 10, 1, lambda a: a), (1, 6), (7, 9), [(12, 16), (20, 30)]),
+    "rep_dec2bin": (t_rep(10, 2, 1, lambda a: a), (1, 2), (3, 3), [(4, 5), (6, 8)]),
+    "rep_msb_mul": (t_rep(10, 10, 2, lambda a, b: a * b, True, True, "*"), (1, 2), (2, 3), [(4, 5), (6, 8)]),
+    "rep_msb_sq": (t_rep(2, 2, 1, lambda a: a * a, True, True), (1, 4), (5, 7), [(8, 14), (20, 30)]),
+    "rep_revmul": (t_rep(10, 10, 2, lambda a, b: a * b, False, True, "*"), (1, 2), (2, 3), [(4, 5), (6, 8)]),
+    "rep_bin2dec_sq": (t_rep(2, 10, 1, lambda a: a * a), (1, 6), (7, 9), [(12, 16), (20, 30)]),
+    "rep_digsum": (t_rep(10, 10, 1, lambda a: sum(int(c) for c in str(a))), (1, 4), (5, 6), [(10, 20), (40, 60)]),
+    "rep_popcount": (t_rep(2, 2, 1, lambda a: bin(a).count("1")), (1, 6), (7, 9), [(12, 20), (30, 50)]),
+}
+TASKS.update(REP)
 KIND = dict({d: "digit" for d in DIG}, **{"*": "op", "+": "op", "=": "=", "<bos>": "other"})
 
 
@@ -823,12 +851,19 @@ TASK_BUDGET = 0.0     # N07: cumulative budget per task over all rounds (0 = per
 ADMIT = {}            # N05: name -> content id (sha256 of program + callee ids); names are never rebound
 
 
+LEAN3_CAP = None      # L7: cap on the CPU solve_lean3 may use in this call (budget split in the fallback round)
+GENERIC_FOLD = False  # L7: off (kept for reference)
+REREP_SEEN = {}       # L7: (task, codec, out_rev) -> already tried (a failed re-representation is not retried)
+
+
 def solve_lean3(td, full_lib, log):
     """L2 + invariant repairs: OBSERVED pruning only defers (second pass without it), cumulative per-task budget,
     memory cap, explicit UNKNOWN"""
     clear_memos(full_lib)
     t0 = time.process_time()
     left = (TASK_BUDGET - TASK_CPU.get(td.task, 0.0)) if TASK_BUDGET else LEAN_BUDGET
+    if LEAN3_CAP is not None:
+        left = min(left, LEAN3_CAP)
     if left <= 0:
         log("  UNKNOWN(task budget spent)")
         return None, 0.0, 0.0, "UNKNOWN(task budget)"
@@ -856,6 +891,173 @@ def solve_lean3(td, full_lib, log):
                 break
     how = "plan2" if e is not None else st.get("status", "UNKNOWN")
     return e, (acc if e is not None else 0.0), time.process_time() - t0, how
+
+
+class _View:
+    """the same task seen through a re-encoding of its inputs (and optionally of its output)"""
+    def __init__(self, td, fit_s):
+        self.task, self.kind, self.k, self.fmt = td.task + "#view", td.kind, td.k, td.fmt
+        self.fit_s, self.sel_s = fit_s, fit_s[:50]
+        self.symbols = sorted({t for p, y in fit_s for t in list(p) + list(y)} - {"<bos>", "=", "+", "*", "-"})
+
+
+def _subst(e, codec):
+    if isinstance(e, tuple) and e and e[0] in ("x", "X"):
+        return ("call", codec, e)
+    if isinstance(e, tuple):
+        return tuple(_subst(v, codec) if isinstance(v, tuple) else v for v in e)
+    return e
+
+
+def _base_of(symbols):
+    digs = [int(t) for t in symbols if t.isdigit()]
+    return 2 if digs and max(digs) <= 1 else 10
+
+
+def solve_lean7(td, full_lib, log):
+    """L6, then re-representation (a unary module of the library applied to every input, output optionally reversed,
+    chosen by the faithfulness test), then a new procedure by data-driven fold discovery; one cumulative budget"""
+    global LEAN3_CAP
+    t0 = time.process_time()
+    left0 = (TASK_BUDGET - TASK_CPU.get(td.task, 0.0)) if TASK_BUDGET else LEAN_BUDGET
+    LEAN3_CAP = left0 / 3 if FALLBACK else None          # fallback: the unpruned sweep gets a third, folds the rest
+    try:
+        e, acc, cpu, how = solve_lean3(td, full_lib, log)
+    finally:
+        LEAN3_CAP = None
+    if e is not None:
+        return e, acc, time.process_time() - t0, "plan2"
+    left = (TASK_BUDGET - TASK_CPU.get(td.task, 0.0)) if TASK_BUDGET else LEAN_BUDGET
+    left -= time.process_time() - t0
+    # 2. re-representation (a codec is tried on a small sample first)
+    n = 120
+    base_rows = []
+    for p, y in td.fit_s[:n]:
+        env = envp(p, td.kind, td.k)
+        if len(env["X"]) == td.k:
+            base_rows.append((p, env, tuple(y)))
+    unary = [c for c, m in sorted(full_lib.items()) if m.arity == 1]
+    for codec in unary:
+        if time.process_time() - t0 > left:
+            break
+        m = full_lib[codec]
+        try:
+            segs = [list(env["X"]) if td.k > 1 else [env["x"]] for _, env, _ in base_rows]
+            flat = m.call_many([(s_,) for ss in segs for s_ in ss])
+        except Exception:
+            continue
+        if any(o is None for o in flat):
+            continue
+        for out_rev in (False, True):
+            if (td.task, codec, out_rev) in REREP_SEEN:
+                continue
+            REREP_SEEN[(td.task, codec, out_rev)] = True
+            rows, i = [], 0
+            for (p, env, y), ss in zip(base_rows, segs):
+                enc = flat[i:i + len(ss)]; i += len(ss)
+                ops = [t for t in p if t in ("+", "*", "-")]
+                q = ["<bos>"] + list(enc[0])
+                for op, x in zip(ops, enc[1:]):
+                    q += [op] + list(x)
+                rows.append((q + ["="], (y[::-1] if out_rev else y)))
+            view = _View(td, rows)
+            b = _base_of(view.symbols)
+            if not PL2.faithful(view, envp, b):
+                continue
+            rest = left - (time.process_time() - t0)
+            if rest <= 0:
+                break
+            e2, acc2, st = PL2.plan_exact(view, full_lib, envp, b, budget=rest)
+            log(f"  re-represented by {codec}{' + reversed output' if out_rev else ''}: {st.get('status')} {e2 is not None}")
+            if e2 is None:
+                continue
+            cand = _subst(e2, codec)
+            if out_rev:
+                cand = ("call", "reverse", cand)
+            envs = [env for _, env, _ in base_rows[:48]]
+            outs = eval_expr(cand, envs, LIB_CTX)
+            if all(o is not None and tuple(o) == y for o, (_, _, y) in zip(outs, base_rows[:48])):
+                return cand, 1.0, time.process_time() - t0, "rerep"
+    # 3a. new procedure, cheap: fold whose body is synthesised by the exact planner from body examples
+    e3 = _exact_fold(td, full_lib, base_rows, t0, left, log)
+    if e3 is not None:
+        return e3, 1.0, time.process_time() - t0, "fold-exact"
+    # 3b. generic fold enumeration: deleted in L7 (exact folds cover it here; it overran the budget, V15)
+    if not GENERIC_FOLD or not FALLBACK:
+        return None, 0.0, time.process_time() - t0, "UNKNOWN(deferred)"
+    F.DEADLINE = t0 + left
+    try:
+        for ms in range(5, 9):
+            for name, j, mode in F.list_sources(td.k):
+                if time.process_time() - t0 > left:
+                    raise TimeoutError
+                bex = F.body_examples(td, j, mode, max_ex=200)
+                if len(bex) < 20:
+                    continue
+                try:
+                    bdy = F.enumerate_body_cegis(bex, full_lib, td.symbols, td.k, max_size=ms, stats={})
+                except MemoryError:
+                    clear_memos(full_lib); bdy = None
+                if bdy is None:
+                    continue
+                envs = [env for _, env, _ in base_rows[:48]]
+                for init in [("const", c) for c in td.symbols] + [("X", i) for i in range(td.k)]:
+                    cand = ("fold", bdy, init, F.list_expr(j, mode))
+                    outs = eval_expr(cand, envs, LIB_CTX)
+                    if all(o is not None and tuple(o) == y for o, (_, _, y) in zip(outs, base_rows[:48])):
+                        return cand, 1.0, time.process_time() - t0, "fold"
+    except TimeoutError:
+        pass
+    finally:
+        F.DEADLINE = None
+    return None, 0.0, time.process_time() - t0, "UNKNOWN"
+
+
+class _BodyView:
+    def __init__(self, td, rows):
+        self.task, self.kind, self.k, self.fmt = td.task + "#body", td.kind, 2, td.fmt
+        self.fit_s, self.sel_s = rows, rows[:20]
+        self.symbols = sorted({t for env, y in rows for t in list(env["X"][0]) + list(env["X"][1]) + list(y)})
+
+
+def _ren(e):
+    if isinstance(e, tuple) and e and e[0] == "X":
+        return ("acc",) if e[1] == 0 else ("e",)
+    if isinstance(e, tuple):
+        return tuple(_ren(v) if isinstance(v, tuple) else v for v in e)
+    return e
+
+
+def _exact_fold(td, full_lib, base_rows, t0, left, log):
+    """y = fold(body, init, list): body examples (acc, e) -> acc' come from sub-inputs that occur in the data; the body
+    is a two-input task, solved by the exact planner (residues + ring inversion) when it is faithful"""
+    envs = [env for _, env, _ in base_rows[:48]]
+    for name, j, mode in F.list_sources(td.k):
+        if time.process_time() - t0 > left:
+            return None
+        bex = F.body_examples(td, j, mode, max_ex=400)
+        if len(bex) < 20:
+            continue
+        rows = [({"X": (tuple(env["acc"]), tuple(env["e"])), "x": tuple(env["acc"])}, tuple(y)) for env, y in bex]
+        view = _BodyView(td, rows)
+        b = _base_of(view.symbols)
+        ident = lambda p, kind, k: p
+        if not PL2.faithful(view, ident, b):
+            continue
+        body, _, st = PL2.plan_exact(view, full_lib, ident, b, budget=max(0.5, left - (time.process_time() - t0)))
+        log(f"  exact fold body over {name}: {st.get('status')} {body is not None}")
+        if body is None:
+            continue
+        body = _ren(body)
+        for init in [("const", c) for c in td.symbols] + [("X", i) for i in range(td.k)]:
+            cand = ("fold", body, init, F.list_expr(j, mode))
+            try:
+                outs = eval_expr(cand, envs, LIB_CTX)
+            except Exception:
+                continue
+            if all(o is not None and tuple(o) == y for o, (_, _, y) in zip(outs, base_rows[:48])):
+                return cand
+    return None
 
 
 def module_id(expr_j, lib):
@@ -947,6 +1149,7 @@ if __name__ == "__main__":
     ap.add_argument("--modulus", type=int, default=1001)
     ap.add_argument("--primes", default="")
     ap.add_argument("--depth", type=int, default=1)
+    ap.add_argument("--rep", type=int, default=0)
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     lines = []
@@ -971,6 +1174,7 @@ if __name__ == "__main__":
     PL2.PROBE_ABOVE_M = a.modulus != 1001
     PL2.MODS = tuple(int(v) for v in a.primes.split(",")) if a.primes else None
     PL2.REC_DEPTH = a.depth
+    PL2.SEQ_PROVEN_EXIT = bool(a.rep)
     USE_ACT = bool(a.act)
     MAX_TOTAL = a.max_total
     if a.contracts:
@@ -1008,7 +1212,7 @@ if __name__ == "__main__":
             log(f"mined {len(ROLE_SCHEMAS)} role schemas")
     if a.indep:                                          # commit-reveal independent tasks
         import indep
-        itasks, idesc = indep.make(a.indep)
+        itasks, idesc = (indep.make_rep(a.indep[4:]) if a.indep.startswith("rep:") else indep.make(a.indep))
         TASKS.update(itasks)
         a.tasks = ",".join(itasks)
         log(f"independent tasks from seed {a.indep}: " + ", ".join(f"{n}={d}" for n, d in idesc.items()))
@@ -1023,7 +1227,7 @@ if __name__ == "__main__":
             log(f"[round {rounds}] {n} (library {len(lib)})")
             tl0 = time.process_time()
             try:
-                e, acc, cpu, how = (solve_lean3 if a.lean3 else solve_lean2 if a.lean2 else solve_lean if a.lean else solve_meta if USE_META else solve)(tds[n], lib, log)
+                e, acc, cpu, how = (solve_lean7 if a.lean3 and a.rep else solve_lean3 if a.lean3 else solve_lean2 if a.lean2 else solve_lean if a.lean else solve_meta if USE_META else solve)(tds[n], lib, log)
             except MemoryError:
                 clear_memos(lib); import gc; gc.collect()
                 e, acc, cpu, how = None, 0.0, -1.0, "memory"
