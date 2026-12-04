@@ -18,6 +18,8 @@ M = 7 * 11 * 13          # L2/L3. Audit 2026-12-03: lambda(1001)=60 so x^(a+60) 
                          # values are non-units; base-2 probes below M made the homomorphism test vacuous.
 PROBE_ABOVE_M = False    # L4: probes drawn from [M, M^2) so that "value mod M" is a real reduction
 SEQ_PROVEN_EXIT = False  # L7: an output token absent from the input proves no structural program fits (V09)
+UNBIASED_VERIFY = False  # L8 (audit V27): verify on an evenly spaced sample of the data, not on the examples sorted
+                         # for informativeness (that sample was biased: short binary inputs where y == x)
 REC_DEPTH = 1            # L6: recursive inversion depth (1 = invert only the last step, as L3-L5)
 INNER = 3                # L6: inner sub-goals are matched against values of size <= INNER
 DEEP_CAP = 400_000       # L6: at most this many inner inversions per plan call (then UNKNOWN for this route)
@@ -209,6 +211,13 @@ def plan_exact(td, act, envp, base, budget=10.0, max_size=9, E=8, verify_n=48, s
     # examples with distinct, non-trivial inputs make the residue signature sharp
     exs.sort(key=lambda ey: (any(parse(s_, b) == 0 for s_ in ey[0]["X"]), -sum(len(s) for s in ey[0]["X"])))
     sig_ex, ver_ex = exs[:E], exs[:verify_n]
+    if UNBIASED_VERIFY:
+        pool = []
+        for p, y in td.fit_s[::max(1, len(td.fit_s) // verify_n)][:verify_n]:
+            e_ = envp(p, td.kind, td.k)
+            if len(e_["X"]) == td.k:
+                pool.append((e_, tuple(y)))
+        ver_ex = sig_ex + pool
     if len(sig_ex) < E or not mods:
         stats["cpu"] = round(time.process_time() - t0, 3)
         return None, 0.0, stats
@@ -455,6 +464,13 @@ def plan_seq(td, act, envp, budget=10.0, max_size=9, E=4, verify_n=48, prune=Tru
     exs.sort(key=lambda r: (-all(len(s_) >= 2 for s_ in r[2]["X"]), -r[0], -r[1]))
     sig_ex = [(r[2], r[3]) for r in exs[:E]]
     ver_ex = [(r[2], r[3]) for r in exs[:verify_n]]
+    if UNBIASED_VERIFY:
+        pool = []
+        for p, y in td.fit_s[::max(1, len(td.fit_s) // verify_n)][:verify_n]:
+            e_ = envp(p, td.kind, td.k)
+            if len(e_["X"]) == td.k:
+                pool.append((e_, tuple(y)))
+        ver_ex = sig_ex + pool
     tgt = tuple(y for _, y in sig_ex)
     tl = [len(y) for y in tgt]
     if SEQ_PROVEN_EXIT and any(not set(y) <= {t for s_ in e["X"] for t in s_} for e, y in sig_ex):

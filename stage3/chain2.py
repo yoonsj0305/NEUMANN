@@ -937,6 +937,9 @@ def solve_lean7(td, full_lib, log):
         if len(env["X"]) == td.k:
             base_rows.append((p, env, tuple(y)))
     unary = [c for c, m in sorted(full_lib.items()) if m.arity == 1]
+    if CODEC_ORDER:      # cheapest structural codecs, then representations invented in this run (newest first), then the rest
+        newest = {n: i for i, n in enumerate(ADMIT)}
+        unary.sort(key=lambda c: (c not in ("reverse", "copy"), c not in newest, -newest.get(c, 0), c))
     for codec in unary:
         if time.process_time() - t0 > left:
             break
@@ -978,6 +981,13 @@ def solve_lean7(td, full_lib, log):
             outs = eval_expr(cand, envs, LIB_CTX)
             if all(o is not None and tuple(o) == y for o, (_, _, y) in zip(outs, base_rows[:48])):
                 return cand, 1.0, time.process_time() - t0, "rerep"
+    # 2b. mixed representation (L9): inputs read in one base, output in another; if the task is faithful under that
+    # reading, the system writes its own converter examples (same number in both numerals), synthesises the converter
+    # by an exact fold, admits it, and re-represents the task with it
+    if INVENT_CONVERTER:
+        cand = _via_converter(td, full_lib, base_rows, t0, left, log)
+        if cand is not None:
+            return cand, 1.0, time.process_time() - t0, "convert"
     # 3a. new procedure, cheap: fold whose body is synthesised by the exact planner from body examples
     e3 = _exact_fold(td, full_lib, base_rows, t0, left, log)
     if e3 is not None:
@@ -1057,6 +1067,92 @@ def _exact_fold(td, full_lib, base_rows, t0, left, log):
                 continue
             if all(o is not None and tuple(o) == y for o, (_, _, y) in zip(outs, base_rows[:48])):
                 return cand
+    return None
+
+
+INVENT_CONVERTER = False
+CODEC_ORDER = False
+CONVERTERS = {}       # (b_in, b_out) -> module name, invented once and kept
+
+
+class _ConvTask:
+    """self-generated data: the same number written in base b_in (input) and base b_out (output)"""
+    def __init__(self, td, b_in, b_out, n=3000, seed=0):
+        import random as _r
+        r = _r.Random(seed)
+        self.task, self.kind, self.k = f"conv{b_in}to{b_out}", td.kind, 1
+        rows = []
+        for _ in range(n):
+            v = r.randrange(0, b_in ** r.randint(1, 7))
+            rows.append((["<bos>"] + list(PL2.rep(v, b_in)) + ["="],
+                         list(PL2.rep(v, b_out))))
+        self.fit_s, self.sel_s = rows[:2500], rows[2500:]
+        self.symbols = sorted({t for p, y in rows for t in list(p[1:-1]) + list(y)})
+        self.fmt = ext1.module_format([list(p) for p, _ in self.fit_s[:2000]], KIND)
+
+
+def _faithful_mixed(rows, k, b_in, b_out, p=7):
+    tab, conf, tot = {}, 0, 0
+    for _, env, y in rows:
+        xs = [PL2.parse(s_, b_in) for s_ in (env["X"] if k > 1 else [env["x"]])]
+        py = PL2.parse(y, b_out)
+        if py is None or None in xs:
+            return False
+        key = tuple(v % p for v in xs)
+        if key in tab:
+            tot += 1; conf += tab[key] != py % p
+        else:
+            tab[key] = py % p
+    return tot > 20 and conf <= 0.01 * tot
+
+
+def _via_converter(td, full_lib, base_rows, t0, left, log):
+    ins = {t for _, env, _ in base_rows for s_ in env["X"] for t in s_}
+    outs = {t for _, _, y in base_rows for t in y}
+    b_in, b_out = _base_of(ins), _base_of(outs | ins if False else outs)
+    if b_in == b_out or not _faithful_mixed(base_rows, td.k, b_in, b_out):
+        return None
+    name = CONVERTERS.get((b_in, b_out))
+    if name is False:
+        return None
+    if name is None:
+        ct = _ConvTask(td, b_in, b_out)
+        rows = [(p, envp(p, ct.kind, 1), tuple(y)) for p, y in ct.fit_s[:120]]
+        body = _exact_fold(ct, full_lib, rows, t0, left, log)
+        log(f"  converter {b_in}->{b_out} from self-generated examples: {show(body) if body else None}")
+        if body is None:
+            CONVERTERS[(b_in, b_out)] = False         # a failed invention is not retried
+            return None
+        name = ct.task
+        if name in full_lib:
+            return None
+        m = Module(module_from(ct, body), VOC)
+        full_lib[name] = m; LIB_CTX[name] = m; CONVERTERS[(b_in, b_out)] = name
+        ADMIT[name] = module_id(body, full_lib)
+    # re-represent with the converter, then plan in the output base
+    codec = name; m = full_lib[codec]
+    segs = [list(env["X"]) if td.k > 1 else [env["x"]] for _, env, _ in base_rows]
+    flat = m.call_many([(s_,) for ss in segs for s_ in ss])
+    if any(o is None for o in flat):
+        return None
+    rows, i = [], 0
+    for (p, env, y), ss in zip(base_rows, segs):
+        enc = flat[i:i + len(ss)]; i += len(ss)
+        ops = [t for t in p if t in ("+", "*", "-")]
+        q = ["<bos>"] + list(enc[0])
+        for op, x in zip(ops, enc[1:]):
+            q += [op] + list(x)
+        rows.append((q + ["="], y))
+    view = _View(td, rows)
+    e2, _, st = PL2.plan_exact(view, full_lib, envp, b_out, budget=max(0.5, left - (time.process_time() - t0)))
+    log(f"  re-represented by invented {codec}: {st.get('status')} {e2 is not None}")
+    if e2 is None:
+        return None
+    cand = _subst(e2, codec)
+    envs = [env for _, env, _ in base_rows[:48]]
+    outs_ = eval_expr(cand, envs, LIB_CTX)
+    if all(o is not None and tuple(o) == y for o, (_, _, y) in zip(outs_, base_rows[:48])):
+        return cand
     return None
 
 
@@ -1150,6 +1246,8 @@ if __name__ == "__main__":
     ap.add_argument("--primes", default="")
     ap.add_argument("--depth", type=int, default=1)
     ap.add_argument("--rep", type=int, default=0)
+    ap.add_argument("--unbiased", type=int, default=0)
+    ap.add_argument("--convert", type=int, default=0)
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     lines = []
@@ -1175,6 +1273,9 @@ if __name__ == "__main__":
     PL2.MODS = tuple(int(v) for v in a.primes.split(",")) if a.primes else None
     PL2.REC_DEPTH = a.depth
     PL2.SEQ_PROVEN_EXIT = bool(a.rep)
+    PL2.UNBIASED_VERIFY = bool(a.unbiased)
+    INVENT_CONVERTER = bool(a.convert)
+    CODEC_ORDER = bool(a.convert)
     USE_ACT = bool(a.act)
     MAX_TOTAL = a.max_total
     if a.contracts:
