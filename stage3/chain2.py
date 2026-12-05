@@ -309,6 +309,8 @@ REP = {
 }
 TASKS.update(REP)
 KIND = dict({d: "digit" for d in DIG}, **{"*": "op", "+": "op", "=": "=", "<bos>": "other"})
+KIND.update({t: "op" for t in ("-", "(", ")", "x", "<eq_in>", "<pop>", "<push0>", "<push1>")})   # external suite tokens
+KIND.update({t: "other" for t in ("<missing>", "<empty>")})
 
 
 class ChainTask:
@@ -319,7 +321,8 @@ class ChainTask:
         self.task, self.gen, self.kind = name, gen, KIND
         self.fit_s = [tuple(map(tuple, gen(r, *fit_r))) for _ in range(n_fit)]
         self.sel_s = [tuple(map(tuple, gen(r, *sel_r))) for _ in range(n_sel)]
-        self.k = max(1, len(segments(self.fit_s[0][0][1:-1], KIND)))
+        from collections import Counter
+        self.k = max(1, Counter(len(segments(p[1:-1], KIND)) for p, _ in self.fit_s[:2000]).most_common(1)[0][0])
         self.symbols = sorted({t for p, _ in self.fit_s[:2000] for t in p if KIND.get(t) == "digit"})
         self.fmt = ext1.module_format([list(p) for p, _ in self.fit_s[:2000]], KIND)
 
@@ -1317,6 +1320,39 @@ def _mod_many(lib, c, seqs):
 
 def _tf_apply(t, rows, lib):
     kind = t[0]
+    if kind in ("PREX", "SUFX"):                         # invented: a known part of the output, as found in a solution
+        envs = [{"X": tuple(segs), "x": segs[0]} for segs, _, _ in rows]
+        try:
+            known = eval_expr(t[1], envs, LIB_CTX)
+        except Exception:
+            return None
+        if any(a is None for a in known) or all(len(a) == 0 for a in known):
+            return None
+        new = []
+        for (segs, ops, y), a in zip(rows, known):
+            a = tuple(a)
+            if kind == "PREX":
+                if y[:len(a)] != a:
+                    return None
+                new.append((segs, ops, y[len(a):]))
+            else:
+                if len(y) < len(a) or y[len(y) - len(a):] != a:
+                    return None
+                new.append((segs, ops, y[:len(y) - len(a)]))
+        return new
+    if kind == "UNDO":                                   # invented: an operation found outermost in a solution;
+        ys = [y for _, _, y in rows]                     # undo it with any library module d such that c(d(y)) = y
+        for d in [t[1]] + [u for u in _unary(lib) if u != t[1]]:
+            o3 = _mod_many(lib, d, ys[:3])                  # three rows first: most modules fail at once
+            if o3 is None or o3 == ys[:3] or _mod_many(lib, t[1], o3) != ys[:3]:
+                continue
+            out = _mod_many(lib, d, ys)
+            if out is None or out == ys:
+                continue
+            back = _mod_many(lib, t[1], out)
+            if back is not None and back == ys:
+                return [(segs, ops, o) for (segs, ops, _), o in zip(rows, out)]
+        return None
     if kind == "IN":
         flat = [s for segs, _, _ in rows for s in segs]
         out = _mod_many(lib, t[1], flat)
@@ -1354,6 +1390,12 @@ def _tf_apply(t, rows, lib):
 
 def _lift(t, e):
     kind = t[0]
+    if kind in ("PREX", "SUFX"):
+        if e is None:
+            return t[1]
+        return ("concat", t[1], e) if kind == "PREX" else ("concat", e, t[1])
+    if kind == "UNDO":
+        return ("call", t[1], e) if e is not None else None
     if kind == "IN":
         return _subst(e, t[1]) if e is not None else None
     if kind == "OUT":
@@ -1465,15 +1507,122 @@ def _signature(td, raw):
 
 
 def _abstract(ts):
-    return tuple((t[0], t[1] if t[1] in DISC_BASE or t[1] == "id" else "?") + tuple(t[2:]) for t in ts)
+    return tuple(t if t[0] in ("PREX", "SUFX", "UNDO") else
+                 (t[0], t[1] if t[1] in DISC_BASE or t[1] == "id" else "?") + tuple(t[2:]) for t in ts)
+
+
+# ------------------------------------------------------------------ INV (2026-12-05): methods invented from solutions
+# No transform kind is given. After every solution the engine reads its own program and turns every way of splitting
+# it into "known context + rest" into a method for later problems (goal regression over its own solutions):
+#   concat(K, R) with K computed from the input alone   -> PREX(K): an output that starts with K(x): solve the rest
+#   concat(R, K)                                        -> SUFX(K)
+#   c(R) with c a one-argument module                   -> UNDO(c): undo c with any module d with c(d(y)) = y
+#   c(X_j) with c a one-argument module                 -> IN(c): read the input through c
+# Given by a person: this one splitting rule and the inverse of concat (cut a known prefix or suffix). Not given: which
+# methods exist; they come only from programs the engine itself found.
+INV = False
+METHODS = {}            # method -> {"from": [domains], "tasks": [tasks]}
+
+
+def _xonly(e):
+    if not isinstance(e, tuple) or not e:
+        return True
+    if e[0] in ("acc", "e", "fold", "map"):
+        return False
+    return all(_xonly(v) for v in e[1:] if isinstance(v, tuple))
+
+
+def _norm_x(e):
+    if isinstance(e, tuple) and e == ("x",):
+        return ("X", 0)
+    if isinstance(e, tuple):
+        return tuple(_norm_x(v) if isinstance(v, tuple) else v for v in e)
+    return e
+
+
+def extract_methods(expr, lib):
+    out = set()
+
+    def walk(e):
+        if not isinstance(e, tuple) or not e:
+            return
+        if e[0] == "concat" and len(e) == 3:
+            if _xonly(e[1]):
+                out.add(("PREX", e[1]))
+            if _xonly(e[2]):
+                out.add(("SUFX", e[2]))
+        if e[0] == "call" and len(e) == 3 and getattr(lib.get(e[1]), "arity", 0) == 1:
+            out.add(("UNDO", e[1]))
+            if isinstance(e[2], tuple) and e[2][0] == "X" and e[1] != "copy":
+                out.add(("IN", e[1]))
+        for v in e[1:]:
+            if isinstance(v, tuple):
+                walk(v)
+    walk(_norm_x(expr))
+    return out
+
+
+def _show_safe(e):
+    if not isinstance(e, tuple):
+        return e
+    try:
+        return show(e)
+    except Exception:
+        return repr(e)
+
+
+def generalize_methods(dom):
+    """anti-unification over invented methods: two methods of one kind that differ only in the module become a method
+    with a hole ('?') for any one-argument module"""
+    new = []
+    for kind in ("IN", "UNDO"):
+        mods = sorted({m[1] for m in METHODS if m[0] == kind and m[1] != "?"})
+        if len(mods) >= 2 and (kind, "?") not in METHODS:
+            new.append(((kind, "?"), mods))
+    for kind in ("PREX", "SUFX"):
+        by_j = {}
+        for m in METHODS:
+            if m[0] == kind and m[1][0] == "call" and len(m[1]) == 3 and m[1][2][0] == "X" and m[1][1] != "?":
+                by_j.setdefault(m[1][2], set()).add(m[1][1])
+        for xj, mods in by_j.items():
+            key = (kind, ("call", "?", xj))
+            if len(mods) >= 2 and key not in METHODS:
+                new.append((key, sorted(mods)))
+    for key, mods in new:
+        METHODS[key] = {"from": [dom], "tasks": [], "abstracted_from": mods[:12]}
+    return [k for k, _ in new]
+
+
+def _max_x(e):
+    if not isinstance(e, tuple) or not e:
+        return -1
+    if e[0] == "X":
+        return e[1]
+    return max([_max_x(v) for v in e[1:] if isinstance(v, tuple)] + [-1])
 
 
 def _unary(lib):
     return sorted(c for c, m in lib.items() if getattr(m, "arity", 0) == 1 and not c.startswith("concept_"))
 
 
-def _children(td, rows60, lib, ts):
+def _children(td, rows60, lib, ts, tier=1):
     """generic transforms applicable to a view, in a fixed order (kind, module name, segment)"""
+    if INV:                                              # only methods the engine invented, in order of invention;
+        un = _unary(lib)                                 # an abstracted method ('?') stands for every unary module;
+        out, gen = [], []                                # specific methods first, then the abstracted ones
+        # specific methods ordered by how many of the engine's own solutions contain them (then invention order)
+        for m in sorted(METHODS, key=lambda m_: -len(METHODS[m_]["tasks"])):
+            if m[0] in ("UNDO", "IN"):
+                if m[1] == "?":
+                    gen += [(m[0], c) for c in un if c != "copy"]
+                elif m[1] in lib:
+                    out.append(m)
+            elif m[1][0] == "call" and m[1][1] == "?":
+                if m[1][2][1] < td.k:
+                    gen += [(m[0], ("call", c, m[1][2])) for c in un if c != "copy"]
+            elif _max_x(m[1]) < td.k:
+                out.append(m)
+        return list(dict.fromkeys(out + (gen if tier else [])))
     un = _unary(lib)
     out = []
     for kind in ("PRE", "SUF", "OUT", "IN"):
@@ -1487,6 +1636,36 @@ def _children(td, rows60, lib, ts):
                     continue
                 out.append((kind, c))
     return out
+
+
+def _self_extrapolates(cand, chk, chk_env, k, n=20):
+    """metacognitive self-check (2026-12-05): a program that fits the training lengths must still run on longer
+    inputs the engine makes itself (each segment = three training segments joined), and must keep the training data's
+    exact output-length law (len(y) = a * len(x) + b, if the training data obey one). No labels are needed."""
+    lx = [sum(len(s_) for s_ in env["X"]) for env in chk_env]
+    ly = [len(y) for _, y in chk]
+    law = None
+    for a_ in range(5):
+        b_ = ly[0] - a_ * lx[0]
+        if all(y_ == a_ * x_ + b_ for x_, y_ in zip(lx, ly)):
+            law = (a_, b_); break
+    rng = random.Random(0)
+    envs = []
+    for _ in range(n):
+        parts = [chk_env[rng.randrange(len(chk_env))] for _ in range(3)]
+        X = tuple(tuple(t for pe in parts for t in pe["X"][j]) for j in range(k))
+        envs.append({"X": X, "x": X[0]})
+    try:
+        outs = _run_sliced(lambda: (eval_expr(cand, envs, LIB_CTX), ""), 2.0)[0]
+    except Exception:
+        return False
+    if outs is None or any(o is None for o in outs):
+        return False
+    if law is not None:
+        for env, o in zip(envs, outs):
+            if len(o) != law[0] * sum(len(s_) for s_ in env["X"]) + law[1]:
+                return False
+    return True
 
 
 def solve_disc(td, full_lib, log):
@@ -1514,7 +1693,7 @@ def solve_disc(td, full_lib, log):
         if len(env["X"]) != td.k:
             continue
         raw.append((tuple(tuple(s_) for s_ in env["X"]), tuple(t for t in p if t in ("+", "*", "-")), tuple(y)))
-    chk = td.fit_s[::max(1, len(td.fit_s) // 200)][:200]
+    chk = [(p, y) for p, y in td.fit_s[::max(1, len(td.fit_s) // 200)] if len(envp(p, td.kind, td.k)["X"]) == td.k][:200]
     chk_env = [envp(p, td.kind, td.k) for p, _ in chk]
     views = {(): raw}                                   # transform sequence -> rows
     sigs = {_sig(raw): ()}
@@ -1564,7 +1743,7 @@ def solve_disc(td, full_lib, log):
         if rows is None:
             done[key] = "NA"; return None
         st_rec["attempts"] += 1
-        tag = "".join(f"{t[0]}{t[1]}{t[2] if len(t) > 2 else ''}" for t in ts) + ind
+        tag = "".join(f"{t[0]}{t[1] if isinstance(t[1], str) else abs(hash(t[1])) % 10**6}{t[2] if len(t) > 2 else ''}" for t in ts) + ind
         st_rec["_last"] = 0.0
         if all(len(y) == 0 for _, _, y in rows):
             e, status = None, "SOLVED-EMPTY"
@@ -1593,6 +1772,10 @@ def solve_disc(td, full_lib, log):
                 ok = all(o is not None and tuple(o) == tuple(y) for o, (_, y) in zip(outs, chk))
             except Exception:
                 ok = False
+            if ok and not _self_extrapolates(cand, chk, chk_env, td.k):
+                ok = False
+                st_rec["self_check_rejects"] = st_rec.get("self_check_rejects", 0) + 1
+                log(f"    rejected by self-check on longer self-made inputs: {show(cand)[:80]}")
             if ok:
                 if unit is not None:
                     ADMIT[unit.name] = "fsm:" + str(abs(hash(str(unit.spec))))
@@ -1609,6 +1792,13 @@ def solve_disc(td, full_lib, log):
 
     def finish(cand, ts, ind, how, src):
         tsj = [list(t) for t in ts]
+        if INV:                                       # which invented method each step came from, and where it was invented
+            used = []
+            for t in ts:
+                key = t if t in METHODS else ((t[0], "?") if t[0] in ("IN", "UNDO") else (t[0], ("call", "?", t[1][2])))
+                rec_ = METHODS.get(key, {})
+                used.append([t[0], _show_safe(t[1]), _show_safe(key[1]), (rec_.get("from") or ["?"])[0]])
+            st_rec["methods_used"] = used
         if how == "search":
             for key in ((sig, _abstract(ts), ind), ("*", _abstract(ts), ind)):
                 s_, t_, c_ = DISC_STATS.get(key, (0, 0, 0.0))
@@ -1680,7 +1870,8 @@ def solve_disc(td, full_lib, log):
             ta = time.process_time()
             hit = None
             for ts in dict.fromkeys(inst):
-                if any(t[1] != "id" and t[1] not in full_lib for t in ts) or any(t[2] >= td.k for t in ts if len(t) > 2):
+                if any((_max_x(t[1]) >= td.k) if t[0] in ("PREX", "SUFX") else
+                       (t[1] != "id" and t[1] not in full_lib) for t in ts) or any(t[2] >= td.k for t in ts if len(t) > 2):
                     continue
                 cand = attempt(ts, ind, sl, 0)
                 if cand is not None:
@@ -1697,40 +1888,43 @@ def solve_disc(td, full_lib, log):
             if hit is not None:
                 st_rec["_counted"] = True
                 return finish(hit[0], hit[1], ind, "learned", sorted(srcs[(tpl, ind)]))
-    # 2. generic search: iterative deepening, doubling slices
-    frontier = {0: [()]}
-    rnd = 0
-    while not deadline():
-        dmax = min(rnd, DISC_DEPTH)
-        for d in range(dmax + 1):
-            if d not in frontier:
-                lev = []
-                for ts in frontier[d - 1]:
-                    if probe(ts) is None:
-                        continue
-                    for t in _children(td, None, full_lib, ts):
-                        if len(lev) >= DISC_CAP:
-                            cap_hit[0] = True; break
-                        if deadline():
+    # 2. generic search: iterative deepening, doubling slices. With invented methods, a first pass uses the specific
+    # methods only (to full depth, one slice per round), then a second pass adds the abstracted ones.
+    t_split = time.process_time() + 0.5 * max(0.0, left - (time.process_time() - t0))   # specific methods: half the time
+    for tier in ((0, 1) if INV else (1,)):
+        frontier = {0: [()]}
+        rnd = 0
+        while not deadline() and not (tier == 0 and time.process_time() > t_split):
+            dmax = min(rnd, DISC_DEPTH)
+            for d in range(dmax + 1):
+                if d not in frontier:
+                    lev = []
+                    for ts in frontier[d - 1]:
+                        if probe(ts) is None:
+                            continue
+                        for t in _children(td, None, full_lib, ts, tier):
+                            if len(lev) >= DISC_CAP:
+                                cap_hit[0] = True; break
+                            if deadline():
+                                break
+                            nts = ts + (t,)
+                            if probe(nts) is not None:
+                                lev.append(nts)
+                    frontier[d] = lev
+                for ts in frontier[d]:
+                    for ind in INDUCERS:
+                        if deadline() or (tier == 0 and time.process_time() > t_split):
                             break
-                        nts = ts + (t,)
-                        if probe(nts) is not None:
-                            lev.append(nts)
-                frontier[d] = lev
-            for ts in frontier[d]:
-                for ind in INDUCERS:
-                    if deadline():
-                        break
-                    sl = nxt_slice.get((ts, ind), DISC_S0 * (4 ** max(0, rnd - d)))
-                    cand = attempt(ts, ind, sl, rnd)
-                    if cand is not None:
-                        return finish(cand, ts, ind, "search", [])
-        open_ = [k for k in nxt_slice if k not in done]
-        if rnd >= DISC_DEPTH and not open_:
-            break                                          # every strategy up to the depth bound has concluded
-        rnd += 1
-        if rnd > 12:
-            break
+                        sl = nxt_slice.get((ts, ind), DISC_S0 * (4 ** max(0, rnd - d)))
+                        cand = attempt(ts, ind, sl, rnd)
+                        if cand is not None:
+                            return finish(cand, ts, ind, "search", [])
+            open_ = [k for k in nxt_slice if k not in done]
+            if rnd >= DISC_DEPTH and (tier == 0 or not open_):
+                break                                      # every strategy up to the depth bound has concluded
+            rnd += 1
+            if rnd > 12:
+                break
     cause = (stop_note or "budget") if deadline() else ("strategy space exhausted to depth %d%s" % (DISC_DEPTH, ", view cap" if cap_hit[0] else ""))
     st_rec.update(status="UNKNOWN", cause=cause)
     return None, 0.0, time.process_time() - t0, "UNKNOWN"
@@ -1833,7 +2027,8 @@ if __name__ == "__main__":
     ap.add_argument("--tag", default="")
     ap.add_argument("--disc", type=int, default=0)
     ap.add_argument("--disc_learn", type=int, default=0)
-    ap.add_argument("--streams", default="")          # "ind:S|rep:S|fsm:S": phases solved in this order, one process
+    ap.add_argument("--streams", default="")
+    ap.add_argument("--inv", type=int, default=0)        # 1: invent methods from solutions; 2: no methods at all          # "ind:S|rep:S|fsm:S": phases solved in this order, one process
     a = ap.parse_args()
     lines = []
     def log(s):
@@ -1864,6 +2059,7 @@ if __name__ == "__main__":
     CONCEPTS = bool(a.concepts)
     DISC = bool(a.disc)
     DISC_LEARN = bool(a.disc_learn)
+    INV = bool(a.inv)
     USE_ACT = bool(a.act)
     MAX_TOTAL = a.max_total
     if a.contracts:
@@ -1902,7 +2098,8 @@ if __name__ == "__main__":
     import indep
     def family_tasks(spec):
         return (indep.make_rep(spec[4:]) if spec.startswith("rep:") else indep.make_fsm(spec[4:]) if spec.startswith("fsm:")
-                else indep.make_noise(spec[6:]) if spec.startswith("noise:") else indep.make(spec[4:] if spec.startswith("ind:") else spec))
+                else indep.make_noise(spec[6:]) if spec.startswith("noise:") else indep.make_del() if spec.startswith("del")
+                else indep.make(spec[4:] if spec.startswith("ind:") else spec))
     phases, idesc = [], {}
     if a.streams or a.indep:                             # commit-reveal independent tasks
         for spec in (a.streams.split("|") if a.streams else [a.indep]):
@@ -1952,6 +2149,14 @@ if __name__ == "__main__":
                 if e is None:
                     log(f"  unsolved ({cpu:.1f}s) {how}"); continue
                 exprs[n] = e
+                if INV and a.inv == 1:
+                    for m_ in extract_methods(e, lib):
+                        rec_ = METHODS.setdefault(m_, {"from": [], "tasks": []})
+                        if DISC_DOMAIN not in rec_["from"]:
+                            rec_["from"].append(DISC_DOMAIN)
+                        rec_["tasks"].append(n)
+                    for m_ in generalize_methods(DISC_DOMAIN):
+                        log(f"  method abstracted: {m_[0]} {show(m_[1]) if isinstance(m_[1], tuple) and m_[1][1] != '?' else m_[1]}")
                 solved[n] = {"expr": show(e), "size": size(e), "select": acc, "cpu": round(cpu, 4), "round": rounds,
                              "how": how, "calls": sorted(set(_calls(e))), "expr_json": expr_json(e),
                              "cpu_loop": round(TASK_CPU[n], 4), "phase": phase}
@@ -1990,6 +2195,7 @@ if __name__ == "__main__":
            "tasks_desc": idesc,
            "concept_units": {n_: m_.spec for n_, m_ in LIB_CTX.items() if getattr(m_, "kind", "") == "fsm"},
            "phases": [[p, nm] for p, nm in phases], "phase_cpu": phase_cpu,
+           "methods": [{"method": [m_[0], _show_safe(m_[1])], **r_} for m_, r_ in METHODS.items()],
            "disc_status": {n_: {k_: v_ for k_, v_ in r_.items() if not k_.startswith("_")} for n_, r_ in DISC_STATUS.items()},
            "disc_memory": [dict(r_, t=[list(t_) for t_ in r_["t"]], tpl=[list(t_) for t_ in r_["tpl"]], sig=list(r_["sig"])) for r_ in DISC_MEM]}
     tag = f"chain_admit{a.admit}_order{a.order}_n{len(names)}_top{a.top}_contract{a.contracts}" + (f"_{a.tag}" if a.tag else "")

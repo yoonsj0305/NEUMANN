@@ -244,3 +244,15 @@ def make_noise(seed_text, n_per=4):
             return p, y
         tasks[f"noi_N{i}"], desc[f"noi_N{i}"] = (g, (1, 2), (2, 3), [(4, 5), (6, 8)]), f"N {_show(t)} off by one on 1/5"
     return tasks, desc
+
+
+def make_del():
+    """the 15 tasks of Deletang et al. (ICLR 2023) as ported in e_tasks.py (3-E0): an external benchmark never used
+    in developing the CHAIN engines. Training lengths 1-10, judged at 11-20 / 21-30 / 31-40 (the benchmark's split)."""
+    import e_tasks as E
+    tasks, desc = {}, {}
+    for t in E.SUITE:
+        g = (lambda tt: (lambda rr, lo, hi: tuple(E.draw(tt, rr, lo, hi)[:2])))(t)
+        tasks[f"del_{t}"] = (g, (1, 10), (1, 10), [(11, 20), (21, 30), (31, 40)])
+        desc[f"del_{t}"] = f"{E.LEVEL[t]} {t}"
+    return tasks, desc
