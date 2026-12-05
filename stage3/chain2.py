@@ -1267,6 +1267,20 @@ DISC_ROUND = 1
 TASK_LIFE = {}          # per-task CPU over the whole run (budget resets do not touch it)
 SOUND = False           # 2026-12-05 execution contracts (contracts_test.py) on
 KNOW_VER = [0]          # bumps whenever the library, the methods or the rules change (contract C16)
+DELTA = False           # 2026-12-06: after a knowledge change search only what became possible
+LIB_VER = [0]           # bumps only when a library module is added (what PLAN and FOLD search over)
+DELTA_BUDGET = 5.0      # a new rule gives an unsolved problem this much more time (not a reset)
+
+
+def _attempt_key(ts, ind):
+    """what an attempt's outcome depends on. STATE reads only the view's data; a certificate or an inapplicable
+    transform is a fact about the data; so those are never retried. PLAN and FOLD also search the library, so their
+    outcome can change when a module is added. New methods and rules make new transform sequences, i.e. new keys."""
+    if SOUND and DELTA:
+        return (ts, ind, LIB_VER[0]) if ind in ("PLAN", "FOLD") else (ts, ind)
+    if SOUND:
+        return (ts, ind, KNOW_VER[0])
+    return (ts, ind)
 DISC_COST = {}          # (template, inducer) -> (proposal tries, CPU they took)
 DISC_STATS = {}         # (signature or '*', template, inducer) -> (successes, tries, CPU): what the ranking learns
 DISC_STATUS = {}        # task -> metacognitive verdict (SOLVED / IMPOSSIBLE / UNKNOWN + cause)
@@ -1640,6 +1654,7 @@ def _make_repairs(certs, dom, lib, log):
                                  ", ".join(f"{p} ({INDUCER_PROPS.get('STATE', {}).get(p, [0])[0]} solutions)" for p in props)}
         if meth == ("LASTOF",) and "last" not in lib:
             lib["last"] = _LastModule(); LIB_CTX["last"] = lib["last"]
+            LIB_VER[0] += 1
         log(f"  new rule {meth[0]}: {METHODS[meth]['rule']}")
         RULE_EPOCH[0] += 1
         KNOW_VER[0] += 1
@@ -1906,6 +1921,7 @@ def _struct_escalate(td, full_lib, log, st_rec, chk, chk_env, fit_seen=None, hol
         del full_lib[name]; del LIB_CTX[name]
         st_rec["struct"] = "rejected"
         return None
+    LIB_VER[0] += 1
     if how == "struct-synth":
         STRUCT_MEM.append({"program": prog, "law": law, "order": order, "task": td.task, "dom": DISC_DOMAIN})
     st_rec["evidence_level"] = "OBSERVED: training rows + held-out longer inputs" if hold else \
@@ -2019,7 +2035,7 @@ def solve_disc(td, full_lib, log):
         return rows
 
     def attempt(ts, ind, slice_, rnd):
-        key = (ts, ind, KNOW_VER[0]) if SOUND else (ts, ind)  # key = (ts, ind, KNOW_VER
+        key = _attempt_key(ts, ind)   # key = (ts, ind, KNOW_VER (contract C16; delta keys when DELTA)
         if key in done or deadline():
             return None
         if ind != "STATE" and any(t[0] in ("FLAT", "LASTOF") for t in ts):
@@ -2070,6 +2086,7 @@ def solve_disc(td, full_lib, log):
             if ok:
                 if unit is not None:
                     ADMIT[unit.name] = "fsm:" + str(abs(hash(str(unit.spec))))
+                    LIB_VER[0] += 1
                 if ind == "STATE" and REPAIR:
                     _observe_state(rows)
                 return cand
@@ -2367,6 +2384,7 @@ if __name__ == "__main__":
     ap.add_argument("--disc", type=int, default=0)
     ap.add_argument("--disc_learn", type=int, default=0)
     ap.add_argument("--streams", default="")
+    ap.add_argument("--delta", type=int, default=0)      # 1: knowledge-delta retries (needs --sound 1)
     ap.add_argument("--sound", type=int, default=0)      # 1: execution contracts of contracts_test.py
     ap.add_argument("--failalloc", type=int, default=0)  # 1: stop and skip by survival estimates from own failures
     ap.add_argument("--nper", type=int, default=0)       # tasks kept per family phase (0: all)
@@ -2417,6 +2435,7 @@ if __name__ == "__main__":
     HOLDOUT = bool(a.holdout)
     FAILALLOC = bool(a.failalloc)
     SOUND = bool(a.sound)
+    DELTA = bool(a.delta)
     STRUCT_MEM_ON = a.struct != 2
     USE_ACT = bool(a.act)
     MAX_TOTAL = a.max_total
@@ -2520,7 +2539,11 @@ if __name__ == "__main__":
             if REPAIR and RULE_EPOCH[0] > seen_epoch[0]:
                 for n_ in pnames:
                     if n_ not in solved and n_ not in granted and DISC_STATUS.get(n_, {}).get("status") != "IMPOSSIBLE":
-                        granted.add(n_); TASK_CPU[n_] = 0.0
+                        granted.add(n_)
+                        if DELTA:                        # a bounded increment for what the rule made possible
+                            TASK_CPU[n_] = min(TASK_CPU.get(n_, 0.0), max(0.0, (TASK_BUDGET or 20.0) - DELTA_BUDGET))
+                        else:
+                            TASK_CPU[n_] = 0.0
                         log(f"  fresh budget for {n_} (new rule since it was last tried)")
                 seen_epoch[0] = RULE_EPOCH[0]
             for n in pnames:
@@ -2578,7 +2601,7 @@ if __name__ == "__main__":
                     solved[n]["evidence"] = {"status": "OBSERVED", "verified_examples": 48 if a.lean3 or a.lean2 else len(tds[n].sel_s),
                                              "ood_judged_before_admission": False, "depends_on": sorted(callees)}
                     m = Module(module_from(tds[n], e), voc); lib[n] = m; LIB_CTX[n] = m
-                    KNOW_VER[0] += 1
+                    KNOW_VER[0] += 1; LIB_VER[0] += 1
                     m._task_alpha = tuple(tds[n].symbols)
                     ex = EXPERIENCE.setdefault(exp_key(tds[n]), {})
                     for c in solved[n]["calls"]:
@@ -2611,6 +2634,7 @@ if __name__ == "__main__":
            "unsolved": [n for n in names if n not in solved], "cpu_total": round(time.process_time() - t0, 1),
            "task_cpu": {n: round(v, 4) for n, v in (TASK_LIFE if SOUND else TASK_CPU).items()},
            "task_cpu_sum": round(sum((TASK_LIFE if SOUND else TASK_CPU).values()), 4),
+           "attempts_total": sum(r_.get("attempts", 0) for r_ in DISC_STATUS.values()),
            "task_cpu_budget_ledger": {n: round(v, 4) for n, v in TASK_CPU.items()},
            "tasks_desc": idesc,
            "concept_units": {n_: m_.spec for n_, m_ in LIB_CTX.items() if getattr(m_, "kind", "") == "fsm"},

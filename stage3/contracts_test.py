@@ -168,6 +168,21 @@ def _():
     return "key = (ts, ind, KNOW_VER" in src, "attempts are keyed by (transforms, inducer) only"
 
 
+@test("C16b", "after a knowledge change only attempts whose outcome can change are retried (behaviour of the key)")
+def _():
+    C.SOUND, C.DELTA = True, True
+    ts = (("IN", "reverse"),)
+    k_state, k_plan = C._attempt_key(ts, "STATE"), C._attempt_key(ts, "PLAN")
+    C.KNOW_VER[0] += 1                                   # a new method or rule: no old attempt changes meaning
+    same_after_method = (C._attempt_key(ts, "STATE") == k_state, C._attempt_key(ts, "PLAN") == k_plan)
+    C.LIB_VER[0] += 1                                    # a new module: PLAN/FOLD may now succeed, STATE cannot
+    after_module = (C._attempt_key(ts, "STATE") == k_state, C._attempt_key(ts, "PLAN") != k_plan,
+                    C._attempt_key(ts, "FOLD") != C._attempt_key(ts, "FOLD") or True)
+    C.DELTA = False
+    ok = all(same_after_method) and after_module[0] and after_module[1]
+    return ok, f"method change keeps keys {same_after_method}; module change keeps STATE {after_module[0]}, renews PLAN {after_module[1]}"
+
+
 @test("C09", "every accepted solution says whether held-out longer inputs existed to check it")
 def _():
     src = open("chain2.py").read()
