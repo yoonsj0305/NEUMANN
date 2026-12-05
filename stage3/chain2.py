@@ -1750,6 +1750,17 @@ def _children(td, rows60, lib, ts, tier=1):
     return out
 
 
+HOLDOUT = False
+
+
+def _exact_on(cand, rows, envs):
+    try:
+        outs = _run_sliced(lambda: (eval_expr(cand, envs, LIB_CTX), ""), 3.0)[0]
+    except Exception:
+        return False
+    return outs is not None and all(o is not None and tuple(o) == tuple(y) for o, (_, y) in zip(outs, rows))
+
+
 def _self_extrapolates(cand, chk, chk_env, k, n=20):
     """metacognitive self-check (2026-12-05): a program that fits the training lengths must still run on longer
     inputs the engine makes itself (each segment = three training segments joined), and must keep the training data's
@@ -1780,13 +1791,18 @@ def _self_extrapolates(cand, chk, chk_env, k, n=20):
     return True
 
 
-def _struct_escalate(td, full_lib, log, st_rec, chk, chk_env):
+def _struct_escalate(td, full_lib, log, st_rec, chk, chk_env, fit_seen=None, hold=(), hold_env=()):
     """after every method and inducer failed: look for a structure (pointer, count, search, rank, branch) over the whole
     input as written. First the structures found on earlier problems, then synthesis from generic parts."""
     import struct_synth as SS
+    import gc
     t0 = time.process_time()
+    clear_memos(full_lib)                                # caches are recomputable; free them before synthesis
+    for t_ in PL2.ATAB.values():
+        t_.clear()
+    gc.collect()
     pairs = []
-    for p, y in td.fit_s[:1000]:
+    for p, y in (fit_seen if fit_seen is not None else td.fit_s)[:1000]:
         pairs.append((tuple(t for t in p if t not in ("<bos>", "=")), tuple(y)))
     found, how = None, None
     if STRUCT_MEM_ON:
@@ -1799,7 +1815,11 @@ def _struct_escalate(td, full_lib, log, st_rec, chk, chk_env):
             except Exception:
                 continue
     if found is None:
-        found = _run_sliced(lambda: (SS.synthesize(pairs, STRUCT_BUDGET), ""), STRUCT_BUDGET + 1.0)[0]
+        try:
+            found = _run_sliced(lambda: (SS.synthesize(pairs, STRUCT_BUDGET), ""), STRUCT_BUDGET + 1.0)[0]
+        except MemoryError:
+            gc.collect(); found = None
+            st_rec["struct_memory_limit"] = True
         how = "struct-synth"
     st_rec["struct_cpu"] = round(time.process_time() - t0, 3)
     if not found:
@@ -1815,6 +1835,9 @@ def _struct_escalate(td, full_lib, log, st_rec, chk, chk_env):
         ok = all(o is not None and tuple(o) == tuple(y) for o, (_, y) in zip(outs, chk))
     except Exception:
         ok = False
+    if ok and hold and not _exact_on(cand, hold, hold_env):
+        ok = False
+        st_rec["holdout_rejects"] = st_rec.get("holdout_rejects", 0) + 1
     if ok and not _self_extrapolates(cand, chk, chk_env, td.k):
         ok = False
         st_rec["self_check_rejects"] = st_rec.get("self_check_rejects", 0) + 1
@@ -1848,19 +1871,33 @@ def solve_disc(td, full_lib, log):
             log(f"  IMPOSSIBLE: input {''.join(p)} has outputs {''.join(seen[p])} and {''.join(y)}")
             return None, 0.0, time.process_time() - t0, "IMPOSSIBLE"
         seen[p] = y
-    step = max(1, len(td.fit_s) // DISC_NV)
+    # held-out longer inputs (2026-12-05): the longest training inputs are never shown to any learner; a candidate is
+    # accepted only if it is exact on all of them. A program that only fits the lengths it saw (Dyck-1 as a bounded
+    # counter) fails here, inside the training data, and the problem stays UNKNOWN.
+    lens = sorted(len(p) for p, _ in td.fit_s)
+    cut = lens[int(0.85 * (len(lens) - 1))]
+    if HOLDOUT and cut >= lens[-1] and lens[0] < lens[-1]:
+        cut = lens[-1] - 1
+    fit_seen = [(p, y) for p, y in td.fit_s if len(p) <= cut] if (HOLDOUT and lens[0] < lens[-1]) else list(td.fit_s)
+    hold = [(p, y) for p, y in td.fit_s if len(p) > cut][:300] if (HOLDOUT and lens[0] < lens[-1]) else []
+    hold = [(p, y) for p, y in hold if len(envp(p, td.kind, td.k)["X"]) == td.k]
+    hold_env = [envp(p, td.kind, td.k) for p, _ in hold]
+    step = max(1, len(fit_seen) // DISC_NV)
     raw = []
-    for p, y in td.fit_s[::step][:DISC_NV]:
+    for p, y in fit_seen[::step][:DISC_NV]:
         env = envp(p, td.kind, td.k)
         if len(env["X"]) != td.k:
             continue
         raw.append((tuple(tuple(s_) for s_ in env["X"]), tuple(t for t in p if t in ("+", "*", "-")), tuple(y)))
-    chk = [(p, y) for p, y in td.fit_s[::max(1, len(td.fit_s) // 200)] if len(envp(p, td.kind, td.k)["X"]) == td.k][:200]
+    chk = [(p, y) for p, y in fit_seen[::max(1, len(fit_seen) // 200)] if len(envp(p, td.kind, td.k)["X"]) == td.k][:200]
     chk_env = [envp(p, td.kind, td.k) for p, _ in chk]
-    views = {(): raw}                                   # transform sequence -> rows
+    st_rec["holdout"] = {"cut_len": cut, "rows": len(hold)} if hold else None
+    from collections import OrderedDict
+    views = OrderedDict({(): raw})                      # transform sequence -> rows; a bounded cache (memory, 2026-12-05):
+    VIEW_KEEP = 48                                      # views are rebuilt from their parent when needed again
     if ("FLAT",) in METHODS:
         flat_rows = []
-        for p, y in td.fit_s[::step][:DISC_NV]:
+        for p, y in fit_seen[::step][:DISC_NV]:
             body = tuple(t for t in p if t not in ("<bos>", "="))
             flat_rows.append(((body,), (), tuple(y)))
         if any(len(segs) != 1 for segs, _, _ in raw) or len(raw) < len(flat_rows):
@@ -1905,6 +1942,9 @@ def solve_disc(td, full_lib, log):
         if par is not None:
             rows = _run_sliced(lambda: (_tf_apply(ts[-1], par, full_lib), ""), 2.0)[0]
         views[ts] = rows
+        while len(views) > VIEW_KEEP:
+            k_ = next(k for k in views if k not in ((), ("FLAT",)))
+            del views[k_]
         return rows
 
     def attempt(ts, ind, slice_, rnd):
@@ -1946,6 +1986,10 @@ def solve_disc(td, full_lib, log):
                 ok = all(o is not None and tuple(o) == tuple(y) for o, (_, y) in zip(outs, chk))
             except Exception:
                 ok = False
+            if ok and hold and not _exact_on(cand, hold, hold_env):
+                ok = False
+                st_rec["holdout_rejects"] = st_rec.get("holdout_rejects", 0) + 1
+                log(f"    rejected on held-out longer inputs: {show(cand)[:80]}")
             if ok and not _self_extrapolates(cand, chk, chk_env, td.k):
                 ok = False
                 st_rec["self_check_rejects"] = st_rec.get("self_check_rejects", 0) + 1
@@ -2111,15 +2155,16 @@ def solve_disc(td, full_lib, log):
              rnd += 1
              if rnd > 12:
                  break
-     if REPAIR and INV and not deadline():
+     if REPAIR and INV:                                  # a refusal makes its rule whether or not time is left
          made = _make_repairs(sorted(certs_here), DISC_DOMAIN, full_lib, log)
          if made:
              st_rec["rules_made"] = [list(m_) for m_ in made]
+         if made and not deadline():
              passes.append((0,))                          # search again with the new rule
              t_split = time.process_time() + max(0.0, left - (time.process_time() - t0))
 
     if STRUCT and st_rec.get("status") != "SOLVED":
-        got = _struct_escalate(td, full_lib, log, st_rec, chk, chk_env)
+        got = _struct_escalate(td, full_lib, log, st_rec, chk, chk_env, fit_seen, hold, hold_env)
         if got is not None:
             return got
     cause = (stop_note or "budget") if deadline() else ("strategy space exhausted to depth %d%s" % (DISC_DEPTH, ", view cap" if cap_hit[0] else ""))
@@ -2225,6 +2270,8 @@ if __name__ == "__main__":
     ap.add_argument("--disc", type=int, default=0)
     ap.add_argument("--disc_learn", type=int, default=0)
     ap.add_argument("--streams", default="")
+    ap.add_argument("--nper", type=int, default=0)       # tasks kept per family phase (0: all)
+    ap.add_argument("--holdout", type=int, default=0)    # 1: held-out longer training inputs decide acceptance
     ap.add_argument("--struct", type=int, default=0)     # 1: structure synthesis after failure (2: without memory)
     ap.add_argument("--repair", type=int, default=0)     # 1: make repair rules from inducer refusals
     ap.add_argument("--amnesia", default="")             # phase spec prefix: forget every rule-derived thing before it
@@ -2237,6 +2284,10 @@ if __name__ == "__main__":
     t0 = time.process_time()
     # run with judging inline
     voc = setup()
+    if os.environ.get("RLIM_EXTRA_GB"):                 # memory bound measured from here (the framework is mapped)
+        vm = int(open("/proc/self/status").read().split("VmSize:")[1].split()[0]) * 1024
+        _lim = vm + int(float(os.environ["RLIM_EXTRA_GB"]) * 1e9)
+        resource.setrlimit(resource.RLIMIT_AS, (_lim, _lim))
     VOC = voc
     USE_EXPERIENCE = bool(a.admit)                       # control: no learning of any kind
     lib = load_modules(voc, ["add", "mul1", "copy", "reverse"])
@@ -2263,6 +2314,7 @@ if __name__ == "__main__":
     REPAIR = bool(a.repair)
     REPAIR_FROM_START = a.repair == 2
     STRUCT = bool(a.struct)
+    HOLDOUT = bool(a.holdout)
     STRUCT_MEM_ON = a.struct != 2
     USE_ACT = bool(a.act)
     MAX_TOTAL = a.max_total
@@ -2309,6 +2361,12 @@ if __name__ == "__main__":
     if a.streams or a.indep:                             # commit-reveal independent tasks
         for spec in (a.streams.split("|") if a.streams else [a.indep]):
             itasks, d_ = family_tasks(spec)
+            if a.nper:                                       # a fixed subset per family (every k-th task)
+                keep = list(itasks)[::max(1, len(itasks) // a.nper)][:a.nper]
+                itasks = {k_: itasks[k_] for k_ in keep}; d_ = {k_: d_[k_] for k_ in keep}
+            if any(k_ in idesc for k_ in itasks):              # same family again (a later round): distinct names
+                tag_ = f"@{len(phases)}"
+                itasks = {k_ + tag_: v_ for k_, v_ in itasks.items()}; d_ = {k_ + tag_: v_ for k_, v_ in d_.items()}
             TASKS.update(itasks); idesc.update(d_)
             log(f"independent tasks from seed {spec}: " + ", ".join(f"{n}={d}" for n, d in d_.items()))
             nm = list(itasks); random.Random(a.order).shuffle(nm)
@@ -2365,7 +2423,7 @@ if __name__ == "__main__":
             for n in pnames:
                 if n in solved or DISC_STATUS.get(n, {}).get("status") == "IMPOSSIBLE":
                     continue
-                log(f"[{phase} round {rounds}] {n} (library {len(lib)})")
+                log(f"[{phase} round {rounds}] {n} (library {len(lib)}) rss {__import__('resource').getrusage(__import__('resource').RUSAGE_SELF).ru_maxrss // 1024} MB")
                 tl0 = time.process_time()
                 try:
                     e, acc, cpu, how = (solve_disc if DISC else solve_lean7 if a.lean3 and a.rep else solve_lean3 if a.lean3 else solve_lean2 if a.lean2 else solve_lean if a.lean else solve_meta if USE_META else solve)(tds[n], lib, log)
@@ -2374,6 +2432,13 @@ if __name__ == "__main__":
                     e, acc, cpu, how = None, 0.0, -1.0, "memory"
                     log("  memory limit reached")
                 TASK_CPU[n] = TASK_CPU.get(n, 0.0) + (time.process_time() - tl0)     # uniform: whole solve call
+                if __import__("os").environ.get("TRACE_MEM"):
+                    import tracemalloc
+                    if not tracemalloc.is_tracing():
+                        tracemalloc.start(8)
+                    else:
+                        top = tracemalloc.take_snapshot().statistics("filename")[:4]
+                        log("  mem: " + "; ".join(f"{t.traceback[0].filename.split('/')[-1]} {t.size // 2**20} MB" for t in top))
                 if e is None:
                     log(f"  unsolved ({cpu:.1f}s) {how}"); continue
                 exprs[n] = e
@@ -2417,7 +2482,17 @@ if __name__ == "__main__":
     if amnesia_log and "last" not in lib and any("last" in s_["calls"] for s_ in solved.values()):
         lib["last"] = _LastModule(); LIB_CTX["last"] = lib["last"]     # programs solved before the amnesia still call it
     for n in solved:
-        solved[n]["judge"] = judge(tds[n], exprs[n], lib)
+        try:
+            solved[n]["judge"] = judge(tds[n], exprs[n], lib)
+        except MemoryError:                                 # free caches (recomputable) and judge once more
+            clear_memos(lib)
+            for t_ in PL2.ATAB.values():
+                t_.clear()
+            import gc; gc.collect()
+            try:
+                solved[n]["judge"] = judge(tds[n], exprs[n], lib)
+            except MemoryError:
+                solved[n]["judge"] = {"memory": 0.0}        # counted as not judged correct
         log(f"judge {n}: {solved[n]['judge']}")
     res = {"admit": a.admit, "order": a.order, "order_names": names, "rounds": rounds, "solved": solved,
            "unsolved": [n for n in names if n not in solved], "cpu_total": round(time.process_time() - t0, 1),

@@ -361,7 +361,21 @@ class Module:
                 for a, v in zip(todo, vals):
                     self.memo[a] = v
             else:
-                res = self.decode([self.prompt(a) for a in todo])
+                # decode in length-sorted chunks so one long input does not pad every row (memory, 2026-12-05);
+                # each prompt is decoded exactly as before
+                prompts = [self.prompt(a) for a in todo]
+                order = sorted(range(len(todo)), key=lambda k: len(prompts[k]))
+                res = [None] * len(todo)
+                i = 0
+                while i < len(order):
+                    L = 3 * len(prompts[order[i]]) + 10
+                    j = i + 1
+                    while j < len(order) and (j - i + 1) * (3 * len(prompts[order[j]]) + 10) <= 4_000_000:
+                        j += 1
+                    chunk = order[i:j]
+                    for k, r in zip(chunk, self.decode([prompts[k] for k in chunk])):
+                        res[k] = r
+                    i = j
                 for a, r in zip(todo, res):
                     if r is not None and self.rstrip_tok is not None:
                         r = rstrip_(r, self.rstrip_tok)
