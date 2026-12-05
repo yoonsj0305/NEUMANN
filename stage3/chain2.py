@@ -2346,6 +2346,8 @@ if __name__ == "__main__":
             if (new == 0 and not (REPAIR and RULE_EPOCH[0] > seen_epoch[0])) or not a.admit:
                 break
         phase_cpu[phase] = round(time.process_time() - tph, 3)
+    if amnesia_log and "last" not in lib and any("last" in s_["calls"] for s_ in solved.values()):
+        lib["last"] = _LastModule(); LIB_CTX["last"] = lib["last"]     # programs solved before the amnesia still call it
     for n in solved:
         solved[n]["judge"] = judge(tds[n], exprs[n], lib)
         log(f"judge {n}: {solved[n]['judge']}")
