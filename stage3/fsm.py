@@ -192,7 +192,7 @@ def form_concept(pairs, rng_seed=0, candidates=(1, 2, 3, 5, 8)):
 def agrees(m, x, y):
     """the machine reproduces every observed output (None = not observed)"""
     r = run(m, x)
-    return r is not None and all(b is None or a == b for a, b in zip(r, y))
+    return r is not None and len(r) == len(y) and all(b is None or a == b for a, b in zip(r, y))   # contract C06
 
 
 def form_concept_partial(pairs, rng_seed=0, candidates=(1, 2, 3, 5, 8)):

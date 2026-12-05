@@ -369,8 +369,8 @@ class Module:
                 i = 0
                 while i < len(order):
                     L = 3 * len(prompts[order[i]]) + 10
-                    j = i + 1
-                    while j < len(order) and (j - i + 1) * (3 * len(prompts[order[j]]) + 10) <= 4_000_000:
+                    j = i + 1                    # exact length groups: each prompt gets its own output limit
+                    while j < len(order) and len(prompts[order[j]]) == len(prompts[order[i]]) and (j - i + 1) * L <= 4_000_000:
                         j += 1
                     chunk = order[i:j]
                     for k, r in zip(chunk, self.decode([prompts[k] for k in chunk])):

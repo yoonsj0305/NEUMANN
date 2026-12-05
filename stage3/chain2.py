@@ -1264,6 +1264,9 @@ DISC_CAP = 400          # views kept per depth (reaching it is recorded as a cau
 DISC_MEM = []           # strategy records
 DISC_DOMAIN = ""        # provenance label only (written into records, never read by the search)
 DISC_ROUND = 1
+TASK_LIFE = {}          # per-task CPU over the whole run (budget resets do not touch it)
+SOUND = False           # 2026-12-05 execution contracts (contracts_test.py) on
+KNOW_VER = [0]          # bumps whenever the library, the methods or the rules change (contract C16)
 DISC_COST = {}          # (template, inducer) -> (proposal tries, CPU they took)
 DISC_STATS = {}         # (signature or '*', template, inducer) -> (successes, tries, CPU): what the ranking learns
 DISC_STATUS = {}        # task -> metacognitive verdict (SOLVED / IMPOSSIBLE / UNKNOWN + cause)
@@ -1335,6 +1338,8 @@ def _tf_apply(t, rows, lib):
     if kind == "LASTOF":                                 # repair: the answer is the last output of a sequence whose
         if any(len(segs) != 1 or len(y) != 1 for segs, _, y in rows):   # earlier outputs are the answers to the
             return None                                  # examples that are prefixes of this one (unknown: None)
+        if any(len(segs[0]) == 0 for segs, _, _ in rows):
+            return None                                  # contract C05: last() of an empty sequence is undefined
         lab = {segs[0]: y[0] for segs, _, y in rows}
         new = []
         for segs, ops, y in rows:
@@ -1447,7 +1452,12 @@ def _lift_all(ts, e):
 
 
 def _sig(rows, n=60):
-    return hash(tuple((segs, y) for segs, _, y in rows[:n]))
+    return hash(tuple((segs, ops, y) for segs, ops, y in rows[:n]))     # operators included (contract C01)
+
+
+def _same_view(a, b):
+    """two views are interchangeable for every learner only if they are equal on every row (contract C02)"""
+    return a is not None and b is not None and len(a) == len(b) and all(r1 == r2 for r1, r2 in zip(a, b))
 
 
 class _RowView:
@@ -1595,9 +1605,11 @@ def _observe_state(rows):
             x = segs[0]
             for i in range(1, len(x)):
                 if x[:i] in lab:
-                    checked += 1
-                    if any(a is not None and b is not None and a != b for a, b in zip(lab[x[:i]], y[:i])):
-                        bad += 1
+                    pairs_ = [(a, b) for a, b in zip(lab[x[:i]], y[:i]) if a is not None and b is not None]
+                    if pairs_:                           # contract C19: only comparisons with both labels known
+                        checked += 1
+                        if any(a != b for a, b in pairs_):
+                            bad += 1
         if checked:
             res["prefix_closed"] = bad == 0
     for p, v in res.items():
@@ -1625,11 +1637,12 @@ def _make_repairs(certs, dom, lib, log):
             continue
         METHODS[meth] = {"from": [dom], "tasks": [],
                          "rule": f"repair of {cert}: state-inducer solutions so far all had " +
-                                 ", ".join(f"{p} ({INDUCER_PROPS['STATE'][p][0]} solutions)" for p in props)}
+                                 ", ".join(f"{p} ({INDUCER_PROPS.get('STATE', {}).get(p, [0])[0]} solutions)" for p in props)}
         if meth == ("LASTOF",) and "last" not in lib:
             lib["last"] = _LastModule(); LIB_CTX["last"] = lib["last"]
         log(f"  new rule {meth[0]}: {METHODS[meth]['rule']}")
         RULE_EPOCH[0] += 1
+        KNOW_VER[0] += 1
         new.append(meth)
     return new            # method -> {"from": [domains], "tasks": [tasks]}
 
@@ -1758,6 +1771,8 @@ def _exact_on(cand, rows, envs):
         outs = _run_sliced(lambda: (eval_expr(cand, envs, LIB_CTX), ""), 3.0)[0]
     except Exception:
         return False
+    if SOUND and (outs is None or len(rows) == 0 or len(outs) != len(rows) or len(envs) != len(rows)):
+        return False                                     # contract C08: nothing missing, something checked
     return outs is not None and all(o is not None and tuple(o) == tuple(y) for o, (_, y) in zip(outs, rows))
 
 
@@ -1877,6 +1892,8 @@ def _struct_escalate(td, full_lib, log, st_rec, chk, chk_env, fit_seen=None, hol
     try:
         outs = eval_expr(cand, chk_env, LIB_CTX)
         ok = all(o is not None and tuple(o) == tuple(y) for o, (_, y) in zip(outs, chk))
+        if SOUND and (not chk or len(outs) != len(chk)):
+            ok = False                                   # contract C08
     except Exception:
         ok = False
     if ok and hold and not _exact_on(cand, hold, hold_env):
@@ -1891,6 +1908,8 @@ def _struct_escalate(td, full_lib, log, st_rec, chk, chk_env, fit_seen=None, hol
         return None
     if how == "struct-synth":
         STRUCT_MEM.append({"program": prog, "law": law, "order": order, "task": td.task, "dom": DISC_DOMAIN})
+    st_rec["evidence_level"] = "OBSERVED: training rows + held-out longer inputs" if hold else \
+        "OBSERVED: training rows only (no longer inputs to hold out)"
     st_rec.update(status="SOLVED", strategy={"transforms": [], "inducer": "STRUCT", "found_by": how,
                                               "program": repr(prog)})
     log(f"  structure ({how}): {prog}")
@@ -1969,11 +1988,19 @@ def solve_disc(td, full_lib, log):
         if r60 is not None:
             s = _sig(r60)
             if s in sigs and sigs[s] != ts:
-                r60 = None                               # observationally equal to a view already held
+                # equal on the probe: drop only if equal on every row (contract C02), else keep both
+                if SOUND and not _same_view(materialise_full(ts), materialise(sigs[s])):
+                    pass
+                else:
+                    r60 = None                           # observationally equal to a view already held
             else:
                 sigs[s] = ts
         probes[ts] = r60
         return r60
+
+    def materialise_full(ts):
+        par = materialise(ts[:-1])
+        return None if par is None else _run_sliced(lambda: (_tf_apply(ts[-1], par, full_lib), ""), 2.0)[0]
 
     def materialise(ts):
         """full rows of a view, computed only when an inducer is about to run on it"""
@@ -1992,7 +2019,7 @@ def solve_disc(td, full_lib, log):
         return rows
 
     def attempt(ts, ind, slice_, rnd):
-        key = (ts, ind)
+        key = (ts, ind, KNOW_VER[0]) if SOUND else (ts, ind)  # key = (ts, ind, KNOW_VER
         if key in done or deadline():
             return None
         if ind != "STATE" and any(t[0] in ("FLAT", "LASTOF") for t in ts):
@@ -2028,6 +2055,8 @@ def solve_disc(td, full_lib, log):
             try:
                 outs = eval_expr(cand, chk_env, LIB_CTX)
                 ok = all(o is not None and tuple(o) == tuple(y) for o, (_, y) in zip(outs, chk))
+                if SOUND and (not chk or len(outs) != len(chk)):
+                    ok = False                           # contract C08
             except Exception:
                 ok = False
             if ok and hold and not _exact_on(cand, hold, hold_env):
@@ -2059,6 +2088,8 @@ def solve_disc(td, full_lib, log):
 
     def finish(cand, ts, ind, how, src):
         tsj = [list(t) for t in ts]
+        st_rec["evidence_level"] = "OBSERVED: training rows + held-out longer inputs" if hold else \
+            "OBSERVED: training rows only (no longer inputs to hold out)"
         if INV:                                       # which invented method each step came from, and where it was invented
             used = []
             for t in ts:
@@ -2228,6 +2259,8 @@ def solve_disc(td, full_lib, log):
             st_rec["struct"] = "skipped: " + why_e
     if STRUCT and st_rec.get("status") != "SOLVED" and esc_skip is None:
         got = _struct_escalate(td, full_lib, log, st_rec, chk, chk_env, fit_seen, hold, hold_env)
+        if got is not None:
+            got = (got[0], got[1], time.process_time() - t0, got[3])   # whole call, not the escalation only
         ESC_REC.append({"fp": fp, "sig": sig, "solved": got is not None, "t": st_rec.get("struct_cpu", 0.0)})
         if got is not None:
             return got
@@ -2334,6 +2367,7 @@ if __name__ == "__main__":
     ap.add_argument("--disc", type=int, default=0)
     ap.add_argument("--disc_learn", type=int, default=0)
     ap.add_argument("--streams", default="")
+    ap.add_argument("--sound", type=int, default=0)      # 1: execution contracts of contracts_test.py
     ap.add_argument("--failalloc", type=int, default=0)  # 1: stop and skip by survival estimates from own failures
     ap.add_argument("--nper", type=int, default=0)       # tasks kept per family phase (0: all)
     ap.add_argument("--holdout", type=int, default=0)    # 1: held-out longer training inputs decide acceptance
@@ -2368,7 +2402,8 @@ if __name__ == "__main__":
     PL2.PROBE_ABOVE_M = a.modulus != 1001
     PL2.MODS = tuple(int(v) for v in a.primes.split(",")) if a.primes else None
     PL2.REC_DEPTH = a.depth
-    PL2.SEQ_PROVEN_EXIT = bool(a.rep)
+    PL2.SEQ_PROVEN_EXIT = bool(a.rep) and not a.sound    # contract C30: the exit is not a proof (library calls
+                                                          # can emit tokens absent from the input)
     PL2.UNBIASED_VERIFY = bool(a.unbiased)
     INVENT_CONVERTER = bool(a.convert)
     CODEC_ORDER = bool(a.convert)
@@ -2381,6 +2416,7 @@ if __name__ == "__main__":
     STRUCT = bool(a.struct)
     HOLDOUT = bool(a.holdout)
     FAILALLOC = bool(a.failalloc)
+    SOUND = bool(a.sound)
     STRUCT_MEM_ON = a.struct != 2
     USE_ACT = bool(a.act)
     MAX_TOTAL = a.max_total
@@ -2499,6 +2535,7 @@ if __name__ == "__main__":
                     e, acc, cpu, how = None, 0.0, -1.0, "memory"
                     log("  memory limit reached")
                 TASK_CPU[n] = TASK_CPU.get(n, 0.0) + (time.process_time() - tl0)     # uniform: whole solve call
+                TASK_LIFE[n] = TASK_LIFE.get(n, 0.0) + (time.process_time() - tl0)   # contract C14: never reset
                 if DISC and FP_NOW[0] is not None:
                     cz = DISC_STATUS.get(n, {}).get("cause") or ""
                     early = ("learned stop" in cz or "deferred" in cz) and TASK_CPU[n] < (TASK_BUDGET or 1e9) - 0.5
@@ -2517,6 +2554,8 @@ if __name__ == "__main__":
                 exprs[n] = e
                 if INV and a.inv == 1:
                     for m_ in extract_methods(e, lib):
+                        if m_ not in METHODS:
+                            KNOW_VER[0] += 1
                         rec_ = METHODS.setdefault(m_, {"from": [], "tasks": []})
                         if DISC_DOMAIN not in rec_["from"]:
                             rec_["from"].append(DISC_DOMAIN)
@@ -2539,6 +2578,7 @@ if __name__ == "__main__":
                     solved[n]["evidence"] = {"status": "OBSERVED", "verified_examples": 48 if a.lean3 or a.lean2 else len(tds[n].sel_s),
                                              "ood_judged_before_admission": False, "depends_on": sorted(callees)}
                     m = Module(module_from(tds[n], e), voc); lib[n] = m; LIB_CTX[n] = m
+                    KNOW_VER[0] += 1
                     m._task_alpha = tuple(tds[n].symbols)
                     ex = EXPERIENCE.setdefault(exp_key(tds[n]), {})
                     for c in solved[n]["calls"]:
@@ -2569,7 +2609,9 @@ if __name__ == "__main__":
         log(f"judge {n}: {solved[n]['judge']}")
     res = {"admit": a.admit, "order": a.order, "order_names": names, "rounds": rounds, "solved": solved,
            "unsolved": [n for n in names if n not in solved], "cpu_total": round(time.process_time() - t0, 1),
-           "task_cpu": {n: round(v, 4) for n, v in TASK_CPU.items()}, "task_cpu_sum": round(sum(TASK_CPU.values()), 4),
+           "task_cpu": {n: round(v, 4) for n, v in (TASK_LIFE if SOUND else TASK_CPU).items()},
+           "task_cpu_sum": round(sum((TASK_LIFE if SOUND else TASK_CPU).values()), 4),
+           "task_cpu_budget_ledger": {n: round(v, 4) for n, v in TASK_CPU.items()},
            "tasks_desc": idesc,
            "concept_units": {n_: m_.spec for n_, m_ in LIB_CTX.items() if getattr(m_, "kind", "") == "fsm"},
            "phases": [[p, nm] for p, nm in phases], "phase_cpu": phase_cpu,

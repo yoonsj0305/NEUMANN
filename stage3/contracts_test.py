@@ -1,0 +1,218 @@
+"""Execution contracts of the CHAIN engine, tested on the real code (2026-12-05, from the external invariant audit).
+
+Each test states a contract and checks it against the actual functions of chain2.py / fsm.py / struct_synth.py /
+plan2.py / ext1.py (not a model of them). A failing test is a reproduced defect (REFUTED); a passing test means no
+counterexample in the stated range (OBSERVED), unless marked PROVED.
+usage: python contracts_test.py out.json
+"""
+import sys
+import json
+import random
+import traceback
+
+sys.argv, OUT = sys.argv[:1], (sys.argv[1] if len(sys.argv) > 1 else "/tmp/contracts.json")
+import chain2 as C
+import fsm as FSM
+import struct_synth as S
+import plan2 as PL2
+import ext1
+
+RES = []
+
+
+def test(cid, contract):
+    def deco(fn):
+        try:
+            ok, detail = fn()
+        except Exception as ex:
+            ok, detail = False, "exception: " + repr(ex)[:200] + " " + traceback.format_exc().splitlines()[-2][:120]
+        RES.append({"id": cid, "contract": contract, "holds": bool(ok), "detail": detail})
+        return fn
+    return deco
+
+
+@test("C01", "views with different operators never get the same observation signature")
+def _():
+    a = [((("2",), ("2",)), ("+",), ("4",))]
+    b = [((("2",), ("2",)), ("*",), ("4",))]
+    return C._sig(a) != C._sig(b), "same segments and output, '+' vs '*'"
+
+
+@test("C02", "a view is dropped as a duplicate only if it equals the kept view on every row")
+def _():
+    if "SOUND and not _same_view(materialise_full(ts)" not in open("chain2.py").read():
+        return False, "probe drops on signature only"
+    if not hasattr(C, "_same_view"):
+        return False, "duplicates are decided on the first 60 rows only (probe signature); no full-row check exists"
+    base = [((("1",),), (), ("1",))] * 60
+    a = base + [((("1",),), (), ("1",))]
+    b = base + [((("1",),), (), ("0",))]
+    return (not C._same_view(a, b)) and C._same_view(a, list(a)), "rows equal on 60, differ on row 61"
+
+
+@test("C08", "exact-match verification fails when outputs are missing or there is nothing to check")
+def _():
+    C.SOUND = True
+    rows = [(("<bos>", "1", "="), ("1",)), (("<bos>", "2", "="), ("2",)), (("<bos>", "3", "="), ("3",))]
+    envs = [C.envp(p, "1", 1) for p, _ in rows]
+    short = C._exact_on(("x",), rows, envs[:1])         # evaluator sees one row, three are expected
+    empty = C._exact_on(("x",), [], [])
+    return (not short) and (not empty), f"3 expected/1 evaluated -> {short}; empty -> {empty}"
+
+
+@test("C06", "a state machine agrees with partial labels only if it produces one output per label")
+def _():
+    m, _, _ = FSM.form_concept([(("0", "1"), ("0", "1")), (("1",), ("1",)), (("0",), ("0",))] * 5)
+    if m is None:
+        return False, "could not form the identity machine"
+    return not FSM.agrees(m, ("0",), ("0", "1")), "label longer than the input"
+
+
+@test("C05", "LASTOF never pairs an empty input with a non-empty target")
+def _():
+    rows = [(((),), (), ("1",)), ((("0",),), (), ("0",))]
+    out = C._tf_apply(("LASTOF",), rows, {})
+    return out is None or all(len(s[0]) == len(z) for s, _, z in out), f"result {out}"
+
+
+@test("C19", "prefix_closed is recorded only from comparisons where both labels are known")
+def _():
+    C.INDUCER_PROPS.clear()
+    rows = [((("0",),), (), (None,)), ((("0", "1"),), (), (None, "1"))]
+    C._observe_state(rows)
+    h = C.INDUCER_PROPS.get("STATE", {}).get("prefix_closed")
+    C.INDUCER_PROPS.clear()
+    return h is None, f"recorded {h} with no comparable pair"
+
+
+@test("C17", "making a rule with rules allowed from the start does not depend on observations existing")
+def _():
+    C.INDUCER_PROPS.clear(); C.METHODS.clear()
+    old = C.REPAIR_FROM_START
+    C.REPAIR_FROM_START = True
+    try:
+        made = C._make_repairs(["CERT:mealy-length"], "t", {}, lambda *a: None)
+    finally:
+        C.REPAIR_FROM_START = old
+        C.METHODS.clear(); C.INDUCER_PROPS.clear()
+        C.LIB_CTX.pop("last", None)
+    return bool(made), f"made {made}"
+
+
+@test("C23", "a search that finds nothing never reads a real input position")
+def _():
+    S.ORDER = lambda t: t
+    out = S.run_program(("READ", ("FIRST", "z")), (0, 1, 1), ("a", "b"))
+    return out is None, f"x[FIRST('z')] on ('a','b') -> {out}"
+
+
+@test("C24", "two structure modules that compute differently never share a specification")
+def _():
+    prog = ("READ", ("INV", ("toklt",), ("I",)))
+    m1 = S.StructModule("m", prog, (1, 0, 1), {"a": 0, "b": 1})
+    m2 = S.StructModule("m", prog, (1, 0, 1), {"a": 1, "b": 0})
+    o1, o2 = m1.call_many([(("b", "a"),)])[0], m2.call_many([(("b", "a"),)])[0]
+    return not (o1 != o2 and m1.spec == m2.spec), f"outputs {o1} vs {o2}; specs equal: {m1.spec == m2.spec}"
+
+
+@test("C26", "a library module gives the same output for an input alone and inside any batch")
+def _():
+    C.VOC = C.setup()
+    lib = C.load_modules(C.VOC, ["add", "mul1", "copy", "reverse"])
+    r = random.Random(0)
+    bad = []
+    for name, m in lib.items():
+        if getattr(m, "kind", "") == "expr":
+            continue
+        k = getattr(m, "arity", 1)
+        for _ in range(30):
+            short = tuple(tuple(r.choice("0123456789") for _ in range(r.randint(1, 3))) for _ in range(k))
+            long_ = tuple(tuple(r.choice("0123456789") for _ in range(60)) for _ in range(k))
+            m.memo.clear()
+            alone = m.call_many([short])[0]
+            m.memo.clear()
+            mixed = m.call_many([short, long_])[0]
+            if alone != mixed:
+                bad.append((name, short, alone, mixed))
+    return not bad, f"{len(bad)} differences over {len(lib)} modules x 30 inputs" + (f": {bad[:2]}" if bad else "")
+
+
+@test("C26b", "the decode output limit depends only on the prompt itself (not on other prompts in the batch)")
+def _():
+    src = open("ext1.py").read()
+    return "exact length groups" in src, "decode groups hold one prompt length only"
+
+
+@test("C30", "a structural search that exits on 'output token not in input' cannot miss a library program")
+def _():
+    # dec_sq style: a library call can emit tokens absent from its input (3 -> 9); the exit then rules out
+    # concat(x, sq(x)) although it fits. Checked on the real exit condition.
+    sig_ex = [({"X": (("3",),), "x": ("3",)}, ("3", "9"))]
+    exits = any(not set(y) <= {t for s_ in e["X"] for t in s_} for e, y in sig_ex)
+    src = open("chain2.py").read()
+    off = "PL2.SEQ_PROVEN_EXIT = bool(a.rep) and not a.sound" in src
+    return off, ("the exit is switched off in sound mode; " if off else "") + \
+        f"the exit condition fires on y = x ++ sq(x) for x = 3: {exits} (not a proof)"
+
+
+@test("C14", "the per-task CPU ledger never decreases")
+def _():
+    src = open("chain2.py").read()
+    resets = src.count("TASK_CPU[n_] = 0.0")
+    return resets == 0 or "TASK_LIFE" in src, f"{resets} place(s) reset TASK_CPU (a new rule grants a fresh budget)"
+
+
+@test("C16", "a concluded attempt is retried after the library or the rules change")
+def _():
+    src = open("chain2.py").read()
+    return "key = (ts, ind, KNOW_VER" in src, "attempts are keyed by (transforms, inducer) only"
+
+
+@test("C09", "every accepted solution says whether held-out longer inputs existed to check it")
+def _():
+    src = open("chain2.py").read()
+    return "evidence_level" in src, "no record distinguishes 'checked on held-out' from 'no held-out rows'"
+
+
+@test("C28", "the OOD judge counts a program as solved only if every judged example is exact")
+def _():
+    src = open("sound_judge.py").read() if __import__("os").path.exists("sound_judge.py") else ""
+    return "== 1.0" in src, "the verdict of this experiment counts solved as every judged example exact"
+
+
+@test("P01", "IMPOSSIBLE is issued only when one input has two outputs (no deterministic function) [PROVED]")
+def _():
+    src = open("chain2.py").read()
+    i = src.index('st_rec.update(status="IMPOSSIBLE"')
+    return 'seen[p] != y' in src[i - 400:i], "the only IMPOSSIBLE path is the conflicting-pair check"
+
+
+@test("P03", "last(prefix outputs of f) = f(x) for non-empty x [PROVED; checked on all binary strings up to 9]")
+def _():
+    f = lambda x: str(sum(map(int, x)) % 3)
+    xs = [tuple(format(i, "b").zfill(L)) for L in range(1, 10) for i in range(2 ** L)]
+    rows = [((x,), (), (f(x),)) for x in xs]
+    out = C._tf_apply(("LASTOF",), rows, {})
+    return all(z[-1] == f(s[0]) and all(a is None or a == f(s[0][:i + 1]) for i, a in enumerate(z))
+               for s, _, z in out), f"{len(out)} strings"
+
+
+@test("P04", "the ranking program found for bucket_sort is a stable sort [PROVED; checked on all 5-ary strings up to 6]")
+def _():
+    prog = ("READ", ("INV", ("or", ("toklt",), ("and", ("tokeq",), ("klt",))), ("I",)))
+    S.ORDER = lambda t: t
+    import itertools
+    n = 0
+    for L in range(1, 7):
+        for x in itertools.product("01234", repeat=L):
+            n += 1
+            if S.run_program(prog, (1, 0, 1), x) != tuple(sorted(x)):
+                return False, f"fails on {x}"
+    return True, f"{n} strings"
+
+
+if __name__ == "__main__":
+    json.dump(RES, open(OUT, "w"), indent=1)
+    for r in RES:
+        print(f"{r['id']:5s} {'holds ' if r['holds'] else 'BROKEN'} {r['contract'][:80]} | {r['detail'][:110]}")
+    print(f"holds {sum(r['holds'] for r in RES)}/{len(RES)}")

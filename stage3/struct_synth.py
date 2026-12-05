@@ -21,7 +21,8 @@ class Over(Exception):
     pass
 
 
-MAX_FEATS = 6000                                    # integer features kept (smallest first); bounds memory
+MAX_FEATS = 6000
+NOTFOUND = -10 ** 6       # contract C23: a failed search is no position (stays out of range under the arithmetic)                                    # integer features kept (smallest first); bounds memory
 
 
 def _law(rows):
@@ -125,7 +126,7 @@ class Synth:
         for c in (0, 1, 2):
             add(("C", c), np.full((R, LM), c), 1)
         for a, k in self.tid.items():
-            f = np.array([int(np.argmax(self.X[r] == k)) if (self.X[r] == k).any() else -1 for r in range(R)])
+            f = np.array([int(np.argmax(self.X[r] == k)) if (self.X[r] == k).any() else NOTFOUND for r in range(R)])
             add(("FIRST", a), np.broadcast_to(f[:, None], (R, LM)), 1)
         # counts with the output position as self (token at i when i < n)
         qt = np.where(I < N, np.take_along_axis(self.X, np.minimum(I, self.NM - 1), 1), -1)
@@ -236,20 +237,24 @@ def _ival(e, x, i, tid):
     if op == "C":
         return e[1]
     if op == "FIRST":
-        return x.index(e[1]) if e[1] in x else -1
+        return x.index(e[1]) if e[1] in x else None          # contract C23: not found is undefined
     if op == "CNT":
         return sum(1 for k in range(n) if _pval(e[1], x, k, i))
     a = _ival(e[1], x, i, tid)
+    if a is None:
+        return None
     if op == "half":
         return a // 2
     if op == "dbl":
         return 2 * a
     b = _ival(e[2], x, i, tid)
+    if b is None:
+        return None
     return a + b if op == "add" else a - b
 
 
 def _tok(x, p):
-    return x[p] if -len(x) <= p < len(x) else None
+    return x[p] if p is not None and -len(x) <= p < len(x) else None
 
 
 def _pval(p, x, k, s):
@@ -283,10 +288,15 @@ def _oval(o, x, i):
         return o[1]
     if op == "IF":
         c = o[1]
-        return _oval(o[2] if _ival(c[1], x, i, None) < _ival(c[2], x, i, None) else o[3], x, i)
+        a, b = _ival(c[1], x, i, None), _ival(c[2], x, i, None)
+        if a is None or b is None:
+            return None
+        return _oval(o[2] if a < b else o[3], x, i)
     e = o[1]
     if e[0] == "INV":
         target = _ival(e[2], x, i, None)
+        if target is None:
+            return None
         for j in range(len(x)):
             if sum(1 for k in range(len(x)) if _pval(e[1], x, k, j)) == target:
                 return x[j]
@@ -306,7 +316,8 @@ class StructModule:
     def __init__(self, name, prog, law, order):
         self.name, self.prog, self.law, self.order = name, prog, law, dict(order)
         self.arity, self.kind, self.memo = 1, "struct", {}
-        self.spec = {"name": name, "kind": "struct", "program": repr(prog), "law": law}
+        self.spec = {"name": name, "kind": "struct", "program": repr(prog), "law": law,
+                     "token_order": sorted(self.order.items(), key=lambda kv: kv[1])}     # contract C24
 
     def call_many(self, args):
         global ORDER
