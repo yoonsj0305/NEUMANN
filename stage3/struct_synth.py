@@ -21,6 +21,9 @@ class Over(Exception):
     pass
 
 
+MAX_FEATS = 6000                                    # integer features kept (smallest first); bounds memory
+
+
 def _law(rows):
     for c in (1, 2):
         for a in (0, 1, 2):
@@ -111,6 +114,9 @@ class Synth:
         feats, seen = [], set()
 
         def add(name, v, size):
+            if len(feats) >= MAX_FEATS:                     # memory bound (diverse data make many distinct values)
+                return
+            v = np.asarray(v, dtype=np.int32)
             key = hash(np.where(self.qmask, v, -99999).tobytes())
             if key in seen:
                 return
@@ -164,7 +170,7 @@ class Synth:
             good = (out == target) | ~q
             if good.all():
                 return name
-            cands.append((size, name, good, out))
+            cands.append((size, name, good))
             return None
         for c in self.outv:
             hit = check(("CONST", c), 1, np.full_like(target, self.oid[c]))
