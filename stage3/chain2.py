@@ -2361,7 +2361,8 @@ if __name__ == "__main__":
     if a.streams or a.indep:                             # commit-reveal independent tasks
         for spec in (a.streams.split("|") if a.streams else [a.indep]):
             itasks, d_ = family_tasks(spec)
-            if a.nper:                                       # a fixed subset per family (every k-th task)
+            if a.nper and ":" in spec:                       # a fixed subset per seeded family (every k-th task);
+                                                             # the fixed external sets (del, rasp) stay whole
                 keep = list(itasks)[::max(1, len(itasks) // a.nper)][:a.nper]
                 itasks = {k_: itasks[k_] for k_ in keep}; d_ = {k_: d_[k_] for k_ in keep}
             if any(k_ in idesc for k_ in itasks):              # same family again (a later round): distinct names
