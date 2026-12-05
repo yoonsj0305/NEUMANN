@@ -30,7 +30,11 @@ def summary(tag):
     if r is None:
         return None
     if not final:
-        return {"final": False, "solved_unjudged": sorted(r["solved"]), "process": proc(tag)}
+        # solving finished, final judging died: accepted programs per phase (unjudged), phases from the twin run
+        twin, _ = load(tag.replace("nostruct", "struct"))
+        ph = {spec.split(":")[0]: {"solved": [n for n in names if n in r["solved"]], "false_accept": [], "task_cpu": None,
+                                   "unsolved_cpu": None, "judged": False} for spec, names in twin["phases"]}
+        return {"final": False, "phases": ph, "process": proc(tag), "structures": []}
     out = {"final": True, "process": proc(tag), "phases": {}, "structures": []}
     for spec, names in r["phases"]:
         dom = spec.split(":")[0]
@@ -62,14 +66,15 @@ rasp_new = {X: sorted(set(R[f"struct_{X}"]["phases"]["rasp"]["solved"]) - set(R[
 crit["2_unseen_external_2"] = all(len(v) >= 2 for v in rasp_new.values())
 crit["3_nostruct_none"] = all(not (set(R[f"nostruct_{X}"]["phases"]["del"]["solved"]) & set(extra[X])) for X in "xy")
 fa = sum(len(ph["false_accept"]) for v in R.values() if v and v.get("final") for ph in v["phases"].values())
+fa_list = sorted({(t, n) for t, v in R.items() if v and v.get("final") for ph in v["phases"].values() for n in ph["false_accept"]})
 crit["4_no_false_accept"] = fa == 0
 out = {"criteria": crit, "answer": "예" if all(crit.values()) else "아니오", "deletang_extra": extra,
-       "rasp_struct_only": rasp_new, "false_accepts": fa, "runs": R}
+       "rasp_struct_only": rasp_new, "false_accepts": fa, "false_accept_list": fa_list, "runs": R}
 json.dump(out, open(sys.argv[1], "w"), indent=1)
-print(json.dumps({k: out[k] for k in ("criteria", "answer", "deletang_extra", "rasp_struct_only", "false_accepts")}, indent=1))
+print(json.dumps({k: out[k] for k in ("criteria", "answer", "deletang_extra", "rasp_struct_only", "false_accepts", "false_accept_list")}, indent=1))
 for t, v in R.items():
-    if v and v.get("final"):
-        print(t, {d: (len(ph["solved"]), ph["task_cpu"], ph["unsolved_cpu"]) for d, ph in v["phases"].items()}, v["process"])
+    if v and v.get("final") is not None:
+        print(t, "" if v.get("final") else "(unjudged: final judging died)", {d: (len(ph["solved"]), ph["task_cpu"], ph["unsolved_cpu"]) for d, ph in v["phases"].items()}, v["process"])
         print("   rasp solved:", v["phases"]["rasp"]["solved"])
     else:
         print(t, v)
