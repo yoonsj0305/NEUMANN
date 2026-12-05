@@ -256,3 +256,37 @@ def make_del():
         tasks[f"del_{t}"] = (g, (1, 10), (1, 10), [(11, 20), (21, 30), (31, 40)])
         desc[f"del_{t}"] = f"{E.LEVEL[t]} {t}"
     return tasks, desc
+
+
+def make_fin(seed_text, n_per=8):
+    """a hidden family for reuse checks (2026-12-05): classification by a hidden state machine (the class is the
+    machine's output after the last symbol). F1: one string; F2: two strings joined by '+', read as written; F3: one
+    string, the class read after the string reversed. Machines and lengths are drawn from the seed only."""
+    seed = int(hashlib.sha256(("fin:" + seed_text).encode()).hexdigest(), 16)
+    r = random.Random(seed)
+    tasks, desc = {}, {}
+    for kind in ("F1", "F2", "F3"):
+        for i in range(n_per):
+            Q, nmin, A, O, d, l = _rand_mealy(r)
+            A2 = A + (["+"] if kind == "F2" else [])
+            if kind == "F2":                                  # the separator is read by the machine too
+                for q in range(Q):
+                    d[(q, "+")] = r.randrange(Q); l[(q, "+")] = r.choice(O)
+            def make_gen(kind=kind, A=A, O=O, d=d, l=l):
+                def g(rr, lo, hi):
+                    if kind == "F2":
+                        x1 = [rr.choice(A) for _ in range(rr.randint(1, max(1, hi // 2)))]
+                        x2 = [rr.choice(A) for _ in range(rr.randint(1, max(1, hi // 2)))]
+                        seq, prompt = x1 + ["+"] + x2, ["<bos>"] + x1 + ["+"] + x2 + ["="]
+                    else:
+                        x = [rr.choice(A) for _ in range(rr.randint(lo, hi))]
+                        seq, prompt = (x[::-1] if kind == "F3" else x), ["<bos>"] + x + ["="]
+                    s, o = 0, None
+                    for a in seq:
+                        o = l[(s, a)]; s = d[(s, a)]
+                    return prompt, [o]
+                return g
+            name = f"fin_{kind}{i}"
+            tasks[name] = (make_gen(), (1, 10), (1, 10), [(11, 20), (21, 30), (31, 40)])
+            desc[name] = f"{kind} class = last output of a hidden machine ({nmin} states, {len(A)} inputs, {len(O)} outputs)"
+    return tasks, desc

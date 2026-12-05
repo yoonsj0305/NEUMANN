@@ -1320,6 +1320,28 @@ def _mod_many(lib, c, seqs):
 
 def _tf_apply(t, rows, lib):
     kind = t[0]
+    if kind == "FLAT":                                   # repair: the input as written, one sequence
+        if all(len(segs) == 1 for segs, _, _ in rows):
+            return None
+        new = []
+        for segs, ops, y in rows:
+            if len(ops) != len(segs) - 1:
+                return None
+            body = list(segs[0])
+            for op, s_ in zip(ops, segs[1:]):
+                body += [op] + list(s_)
+            new.append(((tuple(body),), (), y))
+        return new
+    if kind == "LASTOF":                                 # repair: the answer is the last output of a sequence whose
+        if any(len(segs) != 1 or len(y) != 1 for segs, _, y in rows):   # earlier outputs are the answers to the
+            return None                                  # examples that are prefixes of this one (unknown: None)
+        lab = {segs[0]: y[0] for segs, _, y in rows}
+        new = []
+        for segs, ops, y in rows:
+            x = segs[0]
+            z = tuple(lab.get(x[:i + 1]) for i in range(len(x) - 1)) + (y[0],)
+            new.append((segs, ops, z))
+        return new
     if kind in ("PREX", "SUFX"):                         # invented: a known part of the output, as found in a solution
         envs = [{"X": tuple(segs), "x": segs[0]} for segs, _, _ in rows]
         try:
@@ -1388,8 +1410,20 @@ def _tf_apply(t, rows, lib):
     return new
 
 
+def _subst_body(e):
+    if isinstance(e, tuple) and e and e[0] in ("x", "X"):
+        return ("x",)
+    if isinstance(e, tuple):
+        return tuple(_subst_body(v) if isinstance(v, tuple) else v for v in e)
+    return e
+
+
 def _lift(t, e):
     kind = t[0]
+    if kind == "FLAT":
+        return _subst_body(e) if e is not None else None
+    if kind == "LASTOF":
+        return ("call", "last", e) if e is not None else None
     if kind in ("PREX", "SUFX"):
         if e is None:
             return t[1]
@@ -1449,9 +1483,10 @@ def _ind_plan(td, rows, lib, budget, rnd, log, tag):
 
 def _ind_state(td, rows, lib, budget, rnd, log, tag):
     import fsm as FSM
-    if td.k != 1:
+    if any(len(segs) != 1 for segs, _, _ in rows):
         return None, "CERT:arity"
     pairs_all = [(segs[0], y) for segs, _, y in rows]
+    partial = any(o is None for _, y in pairs_all for o in y)
     if any(len(x) != len(y) for x, y in pairs_all):
         return None, "CERT:mealy-length"              # a Mealy machine emits exactly one symbol per input symbol
     t0 = time.process_time()
@@ -1460,12 +1495,12 @@ def _ind_state(td, rows, lib, budget, rnd, log, tag):
     while True:
         if time.process_time() - t0 > budget:
             return None, "BUDGET"
-        m, k, trials = FSM.form_concept(pairs_all[:n])
+        m, k, trials = (FSM.form_concept_partial if partial else FSM.form_concept)(pairs_all[:n])
         if m is not None:
             name = f"concept_{td.task}#{tag}"
             unit = FSM.FSMModule(name, m)
             chk = pairs_all[n::max(1, (len(pairs_all) - n) // 200)][:200] if len(pairs_all) > n else pairs_all[:200]
-            if all(FSM.run(m, x) == tuple(y) for x, y in chk):
+            if all(FSM.agrees(m, x, y) for x, y in chk):
                 if DISC_LEARN:
                     SAMPLE_PRIOR.append(n)
                 return ("unit", name, unit), "SOLVED"
@@ -1507,7 +1542,7 @@ def _signature(td, raw):
 
 
 def _abstract(ts):
-    return tuple(t if t[0] in ("PREX", "SUFX", "UNDO") else
+    return tuple(t if t[0] in ("PREX", "SUFX", "UNDO", "FLAT", "LASTOF") else
                  (t[0], t[1] if t[1] in DISC_BASE or t[1] == "id" else "?") + tuple(t[2:]) for t in ts)
 
 
@@ -1521,7 +1556,73 @@ def _abstract(ts):
 # Given by a person: this one splitting rule and the inverse of concat (cut a known prefix or suffix). Not given: which
 # methods exist; they come only from programs the engine itself found.
 INV = False
-METHODS = {}            # method -> {"from": [domains], "tasks": [tasks]}
+METHODS = {}            # invented method -> {"from": [domains], "tasks": [tasks]}
+REPAIR = False
+RULE_EPOCH = [0]        # count of rules made; a problem left unsolved before a new rule gets one fresh budget
+INDUCER_PROPS = {}      # inducer -> property -> [held, violated]: what the engine observed about its own solutions
+FAIL_CERTS = {}         # inducer certificate -> count: why inducers refused problems
+# repair rules (2026-12-05): a refused precondition of an inducer, whose observed properties make the refusal
+# repairable, becomes a new method. Given by a person: the three properties checked on solutions, and for each refusal
+# the property it needs and the data change that meets it. Not given: whether the properties hold (the engine checks
+# its own solutions), when a rule is made (only after it has seen the refusal), and where rules are used.
+REPAIRS = {"CERT:arity": (("FLAT",), ("one_seq",)), "CERT:mealy-length": (("LASTOF",), ("len_eq", "prefix_closed"))}
+
+
+class _LastModule:
+    """the selector of the LASTOF repair: the last symbol of a sequence"""
+    def __init__(self):
+        self.name, self.arity, self.kind, self.memo = "last", 1, "prim", {}
+        self.spec = {"name": "last", "kind": "prim", "rule": "LASTOF"}
+
+    def call_many(self, args):
+        return [(tuple(a[0])[-1],) if a[0] is not None and len(a[0]) else None for a in args]
+
+
+def _observe_state(rows):
+    """properties of a state-inducer solution, read from its data"""
+    pr = INDUCER_PROPS.setdefault("STATE", {})
+    one = all(len(segs) == 1 for segs, _, _ in rows)
+    eq = one and all(len(segs[0]) == len(y) for segs, _, y in rows)
+    res = {"one_seq": one, "len_eq": eq}
+    if one:
+        lab = {segs[0]: y for segs, _, y in rows}
+        checked, bad = 0, 0
+        for segs, _, y in rows:
+            x = segs[0]
+            for i in range(1, len(x)):
+                if x[:i] in lab:
+                    checked += 1
+                    if any(a is not None and b is not None and a != b for a, b in zip(lab[x[:i]], y[:i])):
+                        bad += 1
+        if checked:
+            res["prefix_closed"] = bad == 0
+    for p, v in res.items():
+        h = pr.setdefault(p, [0, 0])
+        h[0 if v else 1] += 1
+
+
+def _learned(prop):
+    h = INDUCER_PROPS.get("STATE", {}).get(prop, [0, 0])
+    return h[0] >= 3 and h[1] == 0
+
+
+def _make_repairs(certs, dom, lib, log):
+    new = []
+    for cert in certs:
+        if cert not in REPAIRS:
+            continue
+        meth, props = REPAIRS[cert]
+        if meth in METHODS or not all(_learned(p) for p in props):
+            continue
+        METHODS[meth] = {"from": [dom], "tasks": [],
+                         "rule": f"repair of {cert}: state-inducer solutions so far all had " +
+                                 ", ".join(f"{p} ({INDUCER_PROPS['STATE'][p][0]} solutions)" for p in props)}
+        if meth == ("LASTOF",) and "last" not in lib:
+            lib["last"] = _LastModule(); LIB_CTX["last"] = lib["last"]
+        log(f"  new rule {meth[0]}: {METHODS[meth]['rule']}")
+        RULE_EPOCH[0] += 1
+        new.append(meth)
+    return new            # method -> {"from": [domains], "tasks": [tasks]}
 
 
 def _xonly(e):
@@ -1611,8 +1712,10 @@ def _children(td, rows60, lib, ts, tier=1):
         un = _unary(lib)                                 # an abstracted method ('?') stands for every unary module;
         out, gen = [], []                                # specific methods first, then the abstracted ones
         # specific methods ordered by how many of the engine's own solutions contain them (then invention order)
-        for m in sorted(METHODS, key=lambda m_: -len(METHODS[m_]["tasks"])):
-            if m[0] in ("UNDO", "IN"):
+        for m in sorted(METHODS, key=lambda m_: (len(m_) > 1, -len(METHODS[m_]["tasks"]))):   # repair rules first
+            if len(m) == 1:
+                out.append(m)
+            elif m[0] in ("UNDO", "IN"):
                 if m[1] == "?":
                     gen += [(m[0], c) for c in un if c != "copy"]
                 elif m[1] in lib:
@@ -1696,15 +1799,25 @@ def solve_disc(td, full_lib, log):
     chk = [(p, y) for p, y in td.fit_s[::max(1, len(td.fit_s) // 200)] if len(envp(p, td.kind, td.k)["X"]) == td.k][:200]
     chk_env = [envp(p, td.kind, td.k) for p, _ in chk]
     views = {(): raw}                                   # transform sequence -> rows
+    if ("FLAT",) in METHODS:
+        flat_rows = []
+        for p, y in td.fit_s[::step][:DISC_NV]:
+            body = tuple(t for t in p if t not in ("<bos>", "="))
+            flat_rows.append(((body,), (), tuple(y)))
+        if any(len(segs) != 1 for segs, _, _ in raw) or len(raw) < len(flat_rows):
+            views[("FLAT",)] = flat_rows
     sigs = {_sig(raw): ()}
     done = st_rec.setdefault("_done", {})               # (ts, inducer) -> concluded status (kept across rounds)
     nxt_slice = st_rec.setdefault("_slice", {})
     cap_hit = [False]
+    certs_here = set()
 
     def deadline():
         return time.process_time() - t0 > left
 
     probes = {(): raw[:60]}                             # transform sequence -> 60-row probe (cheap, for search)
+    if ("FLAT",) in views:
+        probes[("FLAT",)] = views[("FLAT",)][:60]
 
     def probe(ts):
         if ts in probes:
@@ -1739,11 +1852,13 @@ def solve_disc(td, full_lib, log):
         key = (ts, ind)
         if key in done or deadline():
             return None
+        if ind != "STATE" and any(t[0] in ("FLAT", "LASTOF") for t in ts):
+            done[key] = "NA"; return None
         rows = materialise(ts)
         if rows is None:
             done[key] = "NA"; return None
         st_rec["attempts"] += 1
-        tag = "".join(f"{t[0]}{t[1] if isinstance(t[1], str) else abs(hash(t[1])) % 10**6}{t[2] if len(t) > 2 else ''}" for t in ts) + ind
+        tag = "".join(f"{t[0]}{'' if len(t) < 2 else t[1] if isinstance(t[1], str) else abs(hash(t[1])) % 10**6}{t[2] if len(t) > 2 else ''}" for t in ts) + ind
         st_rec["_last"] = 0.0
         if all(len(y) == 0 for _, _, y in rows):
             e, status = None, "SOLVED-EMPTY"
@@ -1779,10 +1894,15 @@ def solve_disc(td, full_lib, log):
             if ok:
                 if unit is not None:
                     ADMIT[unit.name] = "fsm:" + str(abs(hash(str(unit.spec))))
+                if ind == "STATE" and REPAIR:
+                    _observe_state(rows)
                 return cand
             if unit is not None:
                 del full_lib[unit.name]; del LIB_CTX[unit.name]
             status = "EXHAUSTED"                          # solved the view but the lift fails the check
+        if ind == "STATE" and status.startswith("CERT:"):
+            FAIL_CERTS[status] = FAIL_CERTS.get(status, 0) + 1
+            certs_here.add(status)
         if status == "BUDGET":
             nxt_slice[key] = slice_ * 4
         else:
@@ -1795,6 +1915,10 @@ def solve_disc(td, full_lib, log):
         if INV:                                       # which invented method each step came from, and where it was invented
             used = []
             for t in ts:
+                if len(t) == 1:
+                    rec_ = METHODS.get(t, {})
+                    used.append([t[0], "", "", (rec_.get("from") or ["?"])[0]])
+                    continue
                 key = t if t in METHODS else ((t[0], "?") if t[0] in ("IN", "UNDO") else (t[0], ("call", "?", t[1][2])))
                 rec_ = METHODS.get(key, {})
                 used.append([t[0], _show_safe(t[1]), _show_safe(key[1]), (rec_.get("from") or ["?"])[0]])
@@ -1847,7 +1971,7 @@ def solve_disc(td, full_lib, log):
                 # cost of trying it: what proposal tries of it actually took; before any, the number of concrete
                 # strategies it expands to (a '?' expands to every unary module) times a small unit
                 cn, ct = DISC_COST.get((tpl, ind), (0, 0.0))
-                n_inst = len(set(map(tuple, exact[tpl]))) + (min(60, len(un) ** sum(t[1] == "?" for t in tpl)) if any(t[1] == "?" for t in tpl) else 0)
+                n_inst = len(set(map(tuple, exact[tpl]))) + (min(60, len(un) ** sum((len(t) > 1 and t[1] == "?") for t in tpl)) if any((len(t) > 1 and t[1] == "?") for t in tpl) else 0)
                 c = (ct / cn) if cn else 0.01 * n_inst
                 cands.append((p / (c + 0.01), p, tpl, ind))
         cands.sort(key=lambda v: -v[0])
@@ -1860,7 +1984,7 @@ def solve_disc(td, full_lib, log):
             recs = [r["cpu"] for r in DISC_MEM if r["tpl"] == tpl]
             sl = max(DISC_S0, 4 * sorted(recs)[len(recs) // 2])
             inst = list(dict.fromkeys(tuple(t) for t in exact[tpl]))
-            holes = [i for i, t in enumerate(tpl) if t[1] == "?"]
+            holes = [i for i, t in enumerate(tpl) if (len(t) > 1 and t[1] == "?")]
             if holes:
                 for fill_ in itertools.islice(itertools.product(un, repeat=len(holes)), 60):
                     ts = list(tpl)
@@ -1870,7 +1994,7 @@ def solve_disc(td, full_lib, log):
             ta = time.process_time()
             hit = None
             for ts in dict.fromkeys(inst):
-                if any((_max_x(t[1]) >= td.k) if t[0] in ("PREX", "SUFX") else
+                if any(False if len(t) < 2 else (_max_x(t[1]) >= td.k) if t[0] in ("PREX", "SUFX") else
                        (t[1] != "id" and t[1] not in full_lib) for t in ts) or any(t[2] >= td.k for t in ts if len(t) > 2):
                     continue
                 cand = attempt(ts, ind, sl, 0)
@@ -1891,40 +2015,50 @@ def solve_disc(td, full_lib, log):
     # 2. generic search: iterative deepening, doubling slices. With invented methods, a first pass uses the specific
     # methods only (to full depth, one slice per round), then a second pass adds the abstracted ones.
     t_split = time.process_time() + 0.5 * max(0.0, left - (time.process_time() - t0))   # specific methods: half the time
-    for tier in ((0, 1) if INV else (1,)):
-        frontier = {0: [()]}
-        rnd = 0
-        while not deadline() and not (tier == 0 and time.process_time() > t_split):
-            dmax = min(rnd, DISC_DEPTH)
-            for d in range(dmax + 1):
-                if d not in frontier:
-                    lev = []
-                    for ts in frontier[d - 1]:
-                        if probe(ts) is None:
-                            continue
-                        for t in _children(td, None, full_lib, ts, tier):
-                            if len(lev) >= DISC_CAP:
-                                cap_hit[0] = True; break
-                            if deadline():
-                                break
-                            nts = ts + (t,)
-                            if probe(nts) is not None:
-                                lev.append(nts)
-                    frontier[d] = lev
-                for ts in frontier[d]:
-                    for ind in INDUCERS:
-                        if deadline() or (tier == 0 and time.process_time() > t_split):
-                            break
-                        sl = nxt_slice.get((ts, ind), DISC_S0 * (4 ** max(0, rnd - d)))
-                        cand = attempt(ts, ind, sl, rnd)
-                        if cand is not None:
-                            return finish(cand, ts, ind, "search", [])
-            open_ = [k for k in nxt_slice if k not in done]
-            if rnd >= DISC_DEPTH and (tier == 0 or not open_):
-                break                                      # every strategy up to the depth bound has concluded
-            rnd += 1
-            if rnd > 12:
-                break
+    passes = [((0, 1) if INV else (1,))]
+    while passes:
+     tiers = passes.pop()
+     for tier in tiers:
+         frontier = {0: [()]}
+         rnd = 0
+         while not deadline() and not (tier == 0 and time.process_time() > t_split):
+             dmax = min(rnd, DISC_DEPTH)
+             for d in range(dmax + 1):
+                 if d not in frontier:
+                     lev = []
+                     for ts in frontier[d - 1]:
+                         if probe(ts) is None:
+                             continue
+                         for t in _children(td, None, full_lib, ts, tier):
+                             if len(lev) >= DISC_CAP:
+                                 cap_hit[0] = True; break
+                             if deadline():
+                                 break
+                             nts = ts + (t,)
+                             if probe(nts) is not None:
+                                 lev.append(nts)
+                     frontier[d] = lev
+                 for ts in frontier[d]:
+                     for ind in INDUCERS:
+                         if deadline() or (tier == 0 and time.process_time() > t_split):
+                             break
+                         sl = nxt_slice.get((ts, ind), DISC_S0 * (4 ** max(0, rnd - d)))
+                         cand = attempt(ts, ind, sl, rnd)
+                         if cand is not None:
+                             return finish(cand, ts, ind, "search", [])
+             open_ = [k for k in nxt_slice if k not in done]
+             if rnd >= DISC_DEPTH and (tier == 0 or not open_):
+                 break                                      # every strategy up to the depth bound has concluded
+             rnd += 1
+             if rnd > 12:
+                 break
+     if REPAIR and INV and not deadline():
+         made = _make_repairs(sorted(certs_here), DISC_DOMAIN, full_lib, log)
+         if made:
+             st_rec["rules_made"] = [list(m_) for m_ in made]
+             passes.append((0,))                          # search again with the new rule
+             t_split = time.process_time() + max(0.0, left - (time.process_time() - t0))
+
     cause = (stop_note or "budget") if deadline() else ("strategy space exhausted to depth %d%s" % (DISC_DEPTH, ", view cap" if cap_hit[0] else ""))
     st_rec.update(status="UNKNOWN", cause=cause)
     return None, 0.0, time.process_time() - t0, "UNKNOWN"
@@ -2028,6 +2162,8 @@ if __name__ == "__main__":
     ap.add_argument("--disc", type=int, default=0)
     ap.add_argument("--disc_learn", type=int, default=0)
     ap.add_argument("--streams", default="")
+    ap.add_argument("--repair", type=int, default=0)     # 1: make repair rules from inducer refusals
+    ap.add_argument("--amnesia", default="")             # phase spec prefix: forget every rule-derived thing before it
     ap.add_argument("--inv", type=int, default=0)        # 1: invent methods from solutions; 2: no methods at all          # "ind:S|rep:S|fsm:S": phases solved in this order, one process
     a = ap.parse_args()
     lines = []
@@ -2060,6 +2196,7 @@ if __name__ == "__main__":
     DISC = bool(a.disc)
     DISC_LEARN = bool(a.disc_learn)
     INV = bool(a.inv)
+    REPAIR = bool(a.repair)
     USE_ACT = bool(a.act)
     MAX_TOTAL = a.max_total
     if a.contracts:
@@ -2098,7 +2235,7 @@ if __name__ == "__main__":
     import indep
     def family_tasks(spec):
         return (indep.make_rep(spec[4:]) if spec.startswith("rep:") else indep.make_fsm(spec[4:]) if spec.startswith("fsm:")
-                else indep.make_noise(spec[6:]) if spec.startswith("noise:") else indep.make_del() if spec.startswith("del")
+                else indep.make_noise(spec[6:]) if spec.startswith("noise:") else indep.make_del() if spec.startswith("del") else indep.make_fin(spec[4:]) if spec.startswith("fin:")
                 else indep.make(spec[4:] if spec.startswith("ind:") else spec))
     phases, idesc = [], {}
     if a.streams or a.indep:                             # commit-reveal independent tasks
@@ -2116,8 +2253,25 @@ if __name__ == "__main__":
     tds = {}
     exprs, solved, rounds = {}, {}, 0
     phase_cpu = {}
+    amnesia_log = []
+    granted, seen_epoch = set(), [0]
     for phase, pnames in phases:
         DISC_DOMAIN = phase.split(":")[0]
+        if a.amnesia and phase.startswith(a.amnesia):
+            # control: forget only what the repair rules brought (the rules, what they were made from, the strategies
+            # that used them, the selector module); the library and all other experience stay as they are
+            gone = [m_ for m_ in METHODS if len(m_) == 1]
+            for m_ in gone:
+                del METHODS[m_]
+            DISC_MEM[:] = [r_ for r_ in DISC_MEM if not any(t_[0] in ("FLAT", "LASTOF") for t_ in r_["t"])]
+            for k_ in [k_ for k_ in DISC_STATS if any(t_[0] in ("FLAT", "LASTOF") for t_ in k_[1])]:
+                del DISC_STATS[k_]
+            for k_ in [k_ for k_ in DISC_COST if any(t_[0] in ("FLAT", "LASTOF") for t_ in k_[0])]:
+                del DISC_COST[k_]
+            INDUCER_PROPS.clear(); FAIL_CERTS.clear()
+            lib.pop("last", None); LIB_CTX.pop("last", None)
+            amnesia_log.append({"phase": phase, "forgot_rules": [list(m_) for m_ in gone]})
+            log(f"[amnesia before {phase}: forgot {gone}]")
         tph = time.process_time()
         import gc
         for n in pnames:
@@ -2134,6 +2288,12 @@ if __name__ == "__main__":
         while True:
             rounds += 1; new = 0
             DISC_ROUND = rounds
+            if REPAIR and RULE_EPOCH[0] > seen_epoch[0]:
+                for n_ in pnames:
+                    if n_ not in solved and n_ not in granted and DISC_STATUS.get(n_, {}).get("status") != "IMPOSSIBLE":
+                        granted.add(n_); TASK_CPU[n_] = 0.0
+                        log(f"  fresh budget for {n_} (new rule since it was last tried)")
+                seen_epoch[0] = RULE_EPOCH[0]
             for n in pnames:
                 if n in solved or DISC_STATUS.get(n, {}).get("status") == "IMPOSSIBLE":
                     continue
@@ -2183,7 +2343,7 @@ if __name__ == "__main__":
                 FALLBACK = True                               # one more sweep without OBSERVED pruning
                 log("[fallback sweep: OBSERVED pruning off]")
                 continue
-            if new == 0 or not a.admit:
+            if (new == 0 and not (REPAIR and RULE_EPOCH[0] > seen_epoch[0])) or not a.admit:
                 break
         phase_cpu[phase] = round(time.process_time() - tph, 3)
     for n in solved:
@@ -2195,7 +2355,8 @@ if __name__ == "__main__":
            "tasks_desc": idesc,
            "concept_units": {n_: m_.spec for n_, m_ in LIB_CTX.items() if getattr(m_, "kind", "") == "fsm"},
            "phases": [[p, nm] for p, nm in phases], "phase_cpu": phase_cpu,
-           "methods": [{"method": [m_[0], _show_safe(m_[1])], **r_} for m_, r_ in METHODS.items()],
+           "methods": [{"method": [m_[0], _show_safe(m_[1]) if len(m_) > 1 else ""], **r_} for m_, r_ in METHODS.items()],
+           "inducer_props": INDUCER_PROPS, "fail_certs": FAIL_CERTS, "amnesia": amnesia_log,
            "disc_status": {n_: {k_: v_ for k_, v_ in r_.items() if not k_.startswith("_")} for n_, r_ in DISC_STATUS.items()},
            "disc_memory": [dict(r_, t=[list(t_) for t_ in r_["t"]], tpl=[list(t_) for t_ in r_["tpl"]], sig=list(r_["sig"])) for r_ in DISC_MEM]}
     tag = f"chain_admit{a.admit}_order{a.order}_n{len(names)}_top{a.top}_contract{a.contracts}" + (f"_{a.tag}" if a.tag else "")

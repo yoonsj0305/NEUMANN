@@ -24,8 +24,11 @@ def pta(pairs):
         s = 0
         for a, o in zip(x, y):
             if a in ch[s]:
-                if out[s][a] != o:
+                o0 = out[s][a]
+                if o0 is not None and o is not None and o0 != o:     # None = output not observed (partial labels)
                     return None
+                if o0 is None:
+                    out[s][a] = o
                 s = ch[s][a]
             else:
                 ch.append({}); out.append({})
@@ -65,9 +68,13 @@ def learn(pairs, k_evidence=1, cap=200_000):
         ro = overlay_out.get(r, dout.get(r, {}))
         for a, bn in ch[b].items():
             if a in rc:
-                if ro[a] != out[b][a]:
-                    return -1
-                ev += 1
+                if ro[a] is not None and out[b][a] is not None:
+                    if ro[a] != out[b][a]:
+                        return -1
+                    ev += 1
+                elif ro[a] is None and out[b][a] is not None:     # learn the unobserved output from the merged node
+                    nc = dict(rc); no = dict(ro); no[a] = out[b][a]
+                    overlay_ch[r] = nc; overlay_out[r] = no; rc, ro = nc, no
                 tgt = rc[a]
                 tgt = find(tgt) if tgt in dch or rep[tgt] != tgt else tgt
                 if tgt in dch:
@@ -90,9 +97,10 @@ def learn(pairs, k_evidence=1, cap=200_000):
             return -1
         for a, bn in ch[t2].items():
             if a in ch[t1]:
-                if out[t1][a] != out[t2][a]:
+                o1, o2 = out[t1][a], out[t2][a]
+                if o1 is not None and o2 is not None and o1 != o2:
                     return -1
-                ev = fold_tree(ch[t1][a], bn, ev + 1)
+                ev = fold_tree(ch[t1][a], bn, ev + (o1 is not None and o2 is not None))
                 if ev < 0:
                     return -1
         return ev
@@ -176,6 +184,33 @@ def form_concept(pairs, rng_seed=0, candidates=(1, 2, 3, 5, 8)):
         if all(run(m, x) == tuple(y) for x, y in va):
             full = learn(pairs, k)
             if full is not None and all(run(full, x) == tuple(y) for x, y in pairs):
+                EVIDENCE_PRIOR[k] = EVIDENCE_PRIOR.get(k, 0) + 1
+                return full, k, trials
+    return None, None, trials
+
+
+def agrees(m, x, y):
+    """the machine reproduces every observed output (None = not observed)"""
+    r = run(m, x)
+    return r is not None and all(b is None or a == b for a, b in zip(r, y))
+
+
+def form_concept_partial(pairs, rng_seed=0, candidates=(1, 2, 3, 5, 8)):
+    """form_concept for partially observed outputs (2026-12-05): same self-validated threshold choice"""
+    r = random.Random(rng_seed)
+    idx = list(range(len(pairs))); r.shuffle(idx)
+    cut = int(0.8 * len(idx))
+    tr = [pairs[i] for i in idx[:cut]]; va = [pairs[i] for i in idx[cut:]]
+    order = sorted(candidates, key=lambda k: (-EVIDENCE_PRIOR.get(k, 0), k))
+    trials = 0
+    for k in order:
+        trials += 1
+        m = learn(tr, k)
+        if m is None:
+            continue
+        if all(agrees(m, x, y) for x, y in va):
+            full = learn(pairs, k)
+            if full is not None and all(agrees(full, x, y) for x, y in pairs):
                 EVIDENCE_PRIOR[k] = EVIDENCE_PRIOR.get(k, 0) + 1
                 return full, k, trials
     return None, None, trials
