@@ -1,0 +1,590 @@
+{
+ "admit": 1,
+ "order": 11,
+ "order_names": [
+  "del_duplicate_string",
+  "del_reverse_string",
+  "del_modular_arithmetic",
+  "del_parity_check",
+  "del_compute_sqrt",
+  "del_modular_arithmetic_brackets",
+  "del_stack_manipulation",
+  "del_even_pairs",
+  "del_cycle_navigation",
+  "del_binary_addition",
+  "del_odds_first",
+  "del_bucket_sort",
+  "del_missing_duplicate_string",
+  "del_binary_multiplication",
+  "del_solve_equation"
+ ],
+ "rounds": 2,
+ "solved": {
+  "del_duplicate_string": {
+   "expr": "concat(x, x)",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.2846,
+   "round": 1,
+   "how": "disc:search",
+   "calls": [],
+   "expr_json": [
+    "concat",
+    [
+     "x"
+    ],
+    [
+     "x"
+    ]
+   ],
+   "cpu_loop": 0.2847,
+   "phase": "del",
+   "module_id": "88ff65922cac4a47",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": []
+   },
+   "judge": {
+    "11-20": 1.0,
+    "21-30": 1.0,
+    "31-40": 1.0
+   }
+  },
+  "del_reverse_string": {
+   "expr": "reverse(x)",
+   "size": 2,
+   "select": 1.0,
+   "cpu": 0.008,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "x"
+    ]
+   ],
+   "cpu_loop": 0.008,
+   "phase": "del",
+   "module_id": "00ac528d13543491",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "reverse"
+    ]
+   },
+   "judge": {
+    "11-20": 1.0,
+    "21-30": 1.0,
+    "31-40": 1.0
+   }
+  },
+  "del_binary_addition": {
+   "expr": "binary_addition(X1, X2)",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.008,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "binary_addition"
+   ],
+   "expr_json": [
+    "call",
+    "binary_addition",
+    [
+     "X",
+     0
+    ],
+    [
+     "X",
+     1
+    ]
+   ],
+   "cpu_loop": 0.008,
+   "phase": "del",
+   "module_id": "1d320ba9254e1842",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "binary_addition"
+    ]
+   },
+   "judge": {
+    "11-20": 1.0,
+    "21-30": 1.0,
+    "31-40": 1.0
+   }
+  },
+  "del_binary_multiplication": {
+   "expr": "bin_mul(X1, X2)",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.02,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "bin_mul"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "X",
+     0
+    ],
+    [
+     "X",
+     1
+    ]
+   ],
+   "cpu_loop": 0.02,
+   "phase": "del",
+   "module_id": "c2f81b093bea955d",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mul"
+    ]
+   },
+   "judge": {
+    "11-20": 1.0,
+    "21-30": 1.0,
+    "31-40": 1.0
+   }
+  }
+ },
+ "unsolved": [
+  "del_modular_arithmetic",
+  "del_parity_check",
+  "del_compute_sqrt",
+  "del_modular_arithmetic_brackets",
+  "del_stack_manipulation",
+  "del_even_pairs",
+  "del_cycle_navigation",
+  "del_odds_first",
+  "del_bucket_sort",
+  "del_missing_duplicate_string",
+  "del_solve_equation"
+ ],
+ "cpu_total": 66.9,
+ "task_cpu": {
+  "del_duplicate_string": 0.2847,
+  "del_reverse_string": 0.008,
+  "del_modular_arithmetic": 0.0121,
+  "del_parity_check": 0.7276,
+  "del_compute_sqrt": 20.2159,
+  "del_modular_arithmetic_brackets": 0.0043,
+  "del_stack_manipulation": 0.0144,
+  "del_even_pairs": 0.0159,
+  "del_cycle_navigation": 20.0569,
+  "del_binary_addition": 0.008,
+  "del_odds_first": 21.9544,
+  "del_bucket_sort": 1.4319,
+  "del_missing_duplicate_string": 0.008,
+  "del_binary_multiplication": 0.02,
+  "del_solve_equation": 0.0118
+ },
+ "task_cpu_sum": 64.7738,
+ "tasks_desc": {
+  "del_modular_arithmetic": "regular modular_arithmetic",
+  "del_parity_check": "regular parity_check",
+  "del_even_pairs": "regular even_pairs",
+  "del_cycle_navigation": "regular cycle_navigation",
+  "del_modular_arithmetic_brackets": "dcf modular_arithmetic_brackets",
+  "del_reverse_string": "dcf reverse_string",
+  "del_stack_manipulation": "dcf stack_manipulation",
+  "del_solve_equation": "dcf solve_equation",
+  "del_missing_duplicate_string": "cs missing_duplicate_string",
+  "del_compute_sqrt": "cs compute_sqrt",
+  "del_duplicate_string": "cs duplicate_string",
+  "del_odds_first": "cs odds_first",
+  "del_binary_addition": "cs binary_addition",
+  "del_binary_multiplication": "cs binary_multiplication",
+  "del_bucket_sort": "cs bucket_sort"
+ },
+ "concept_units": {},
+ "phases": [
+  [
+   "del",
+   [
+    "del_duplicate_string",
+    "del_reverse_string",
+    "del_modular_arithmetic",
+    "del_parity_check",
+    "del_compute_sqrt",
+    "del_modular_arithmetic_brackets",
+    "del_stack_manipulation",
+    "del_even_pairs",
+    "del_cycle_navigation",
+    "del_binary_addition",
+    "del_odds_first",
+    "del_bucket_sort",
+    "del_missing_duplicate_string",
+    "del_binary_multiplication",
+    "del_solve_equation"
+   ]
+  ]
+ ],
+ "phase_cpu": {
+  "del": 64.984
+ },
+ "methods": [
+  {
+   "method": [
+    "PREX",
+    "X1"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_duplicate_string"
+   ]
+  },
+  {
+   "method": [
+    "SUFX",
+    "X1"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_duplicate_string"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "reverse"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_reverse_string"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "reverse"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_reverse_string"
+   ]
+  }
+ ],
+ "disc_status": {
+  "del_duplicate_string": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [],
+   "signature": [
+    1,
+    "x2",
+    true
+   ],
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "search"
+   }
+  },
+  "del_reverse_string": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [
+    "del"
+   ],
+   "signature": [
+    1,
+    "eq",
+    true
+   ],
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "del_modular_arithmetic": {
+   "attempts": 3,
+   "concluded": {
+    "EXHAUSTED": 2,
+    "CERT": 1
+   },
+   "transfer_from": [],
+   "signature": [
+    4,
+    "other",
+    true
+   ],
+   "status": "UNKNOWN",
+   "cause": "strategy space exhausted to depth 3"
+  },
+  "del_parity_check": {
+   "attempts": 6,
+   "concluded": {
+    "EXHAUSTED": 4,
+    "CERT": 2
+   },
+   "transfer_from": [],
+   "signature": [
+    1,
+    "other",
+    true
+   ],
+   "status": "UNKNOWN",
+   "cause": "strategy space exhausted to depth 3"
+  },
+  "del_compute_sqrt": {
+   "attempts": 15,
+   "concluded": {
+    "EXHAUSTED": 7,
+    "CERT": 4
+   },
+   "transfer_from": [],
+   "signature": [
+    1,
+    "other",
+    true
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget"
+  },
+  "del_modular_arithmetic_brackets": {
+   "attempts": 3,
+   "concluded": {
+    "EXHAUSTED": 2,
+    "CERT": 1
+   },
+   "transfer_from": [],
+   "signature": [
+    4,
+    "other",
+    true
+   ],
+   "status": "UNKNOWN",
+   "cause": "strategy space exhausted to depth 3"
+  },
+  "del_stack_manipulation": {
+   "attempts": 12,
+   "concluded": {
+    "EXHAUSTED": 8,
+    "CERT": 4
+   },
+   "transfer_from": [],
+   "signature": [
+    2,
+    "other",
+    true
+   ],
+   "status": "UNKNOWN",
+   "cause": "strategy space exhausted to depth 3"
+  },
+  "del_even_pairs": {
+   "attempts": 6,
+   "concluded": {
+    "EXHAUSTED": 4,
+    "CERT": 2
+   },
+   "transfer_from": [],
+   "signature": [
+    1,
+    "other",
+    true
+   ],
+   "status": "UNKNOWN",
+   "cause": "strategy space exhausted to depth 3"
+  },
+  "del_cycle_navigation": {
+   "attempts": 9,
+   "concluded": {
+    "EXHAUSTED": 3,
+    "CERT": 2
+   },
+   "transfer_from": [],
+   "signature": [
+    1,
+    "other",
+    false
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget"
+  },
+  "del_binary_addition": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [
+    "del"
+   ],
+   "signature": [
+    2,
+    "other",
+    true
+   ],
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "del_odds_first": {
+   "attempts": 15,
+   "concluded": {
+    "EXHAUSTED": 11
+   },
+   "transfer_from": [],
+   "signature": [
+    1,
+    "eq",
+    true
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget"
+  },
+  "del_bucket_sort": {
+   "attempts": 13,
+   "concluded": {
+    "EXHAUSTED": 12
+   },
+   "transfer_from": [],
+   "signature": [
+    1,
+    "eq",
+    true
+   ],
+   "status": "UNKNOWN",
+   "cause": "strategy space exhausted to depth 3"
+  },
+  "del_missing_duplicate_string": {
+   "attempts": 3,
+   "concluded": {
+    "EXHAUSTED": 2,
+    "CERT": 1
+   },
+   "transfer_from": [],
+   "signature": [
+    1,
+    "other",
+    true
+   ],
+   "status": "UNKNOWN",
+   "cause": "strategy space exhausted to depth 3"
+  },
+  "del_binary_multiplication": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [
+    "del"
+   ],
+   "signature": [
+    2,
+    "other",
+    true
+   ],
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "del_solve_equation": {
+   "attempts": 3,
+   "concluded": {
+    "EXHAUSTED": 2,
+    "CERT": 1
+   },
+   "transfer_from": [],
+   "signature": [
+    1,
+    "other",
+    true
+   ],
+   "status": "UNKNOWN",
+   "cause": "strategy space exhausted to depth 3"
+  }
+ },
+ "disc_memory": [
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "cpu": 0.2823,
+   "task_cpu": 0.2846,
+   "task": "del_duplicate_string",
+   "dom": "del"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "cpu": 0.0034,
+   "task_cpu": 0.008,
+   "task": "del_reverse_string",
+   "dom": "del"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "cpu": 0.0039,
+   "task_cpu": 0.008,
+   "task": "del_binary_addition",
+   "dom": "del"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "cpu": 0.012,
+   "task_cpu": 0.02,
+   "task": "del_binary_multiplication",
+   "dom": "del"
+  }
+ ]
+}

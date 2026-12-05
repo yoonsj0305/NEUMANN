@@ -1,0 +1,40 @@
+{
+ "partial": true,
+ "solved": {
+  "bin_mul": {
+   "expr": "fold(\u03bbacc,e. binary_addition(acc, binary_addition(acc, mul1(X2, e))), const(\"0\"), rev_list(tokens(X1)))",
+   "size": 12,
+   "select": 1.0,
+   "cpu": 5.8,
+   "round": 1,
+   "how": "fold",
+   "calls": [
+    "binary_addition",
+    "mul1"
+   ]
+  },
+  "pal1": {
+   "expr": "concat(x, reverse(x))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "reverse"
+   ]
+  },
+  "dec_mul": {
+   "expr": "fold(\u03bbacc,e. add(mul1(X2, e), concat(const(\"0\"), acc)), const(\"0\"), rev_list(tokens(X1)))",
+   "size": 12,
+   "select": 1.0,
+   "cpu": 241.4,
+   "round": 1,
+   "how": "fold",
+   "calls": [
+    "add",
+    "mul1"
+   ]
+  }
+ }
+}

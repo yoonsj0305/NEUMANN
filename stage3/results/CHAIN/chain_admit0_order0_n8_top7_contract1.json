@@ -1,0 +1,109 @@
+{
+ "admit": 0,
+ "order": 0,
+ "order_names": [
+  "dec_quad",
+  "str_trip",
+  "bin_cube",
+  "str_rev_dup",
+  "bin_dpoly",
+  "str_pal_rev",
+  "dec_poly",
+  "dec_sq"
+ ],
+ "rounds": 1,
+ "solved": {
+  "str_trip": {
+   "expr": "concat(x, concat(x, x))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0,
+   "round": 1,
+   "how": "top",
+   "calls": [],
+   "expr_json": [
+    "concat",
+    [
+     "x"
+    ],
+    [
+     "concat",
+     [
+      "x"
+     ],
+     [
+      "x"
+     ]
+    ]
+   ],
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "str_rev_dup": {
+   "expr": "reverse(concat(x, x))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "concat",
+     [
+      "x"
+     ],
+     [
+      "x"
+     ]
+    ]
+   ],
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "str_pal_rev": {
+   "expr": "concat(reverse(x), x)",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "reverse",
+     [
+      "x"
+     ]
+    ],
+    [
+     "x"
+    ]
+   ],
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  }
+ },
+ "unsolved": [
+  "dec_quad",
+  "bin_cube",
+  "bin_dpoly",
+  "dec_poly",
+  "dec_sq"
+ ],
+ "cpu_total": 765.1
+}
