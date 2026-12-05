@@ -1,0 +1,106 @@
+contract add: trims trailing ['0']
+contract mul1: trims trailing ['0']
+preloaded 33 programs from results/CHAIN/chain_admit1_order3_n18_top7_contract1.json,results/CHAIN/chain_admit1_order4_n9_top7_contract1.json,results/CHAIN/chain_admit1_order5_n9_top7_contract1.json,results/CHAIN/chain_admit1_order6_n5_top7_contract1.json
+independent tasks from seed del: del_modular_arithmetic=regular modular_arithmetic, del_parity_check=regular parity_check, del_even_pairs=regular even_pairs, del_cycle_navigation=regular cycle_navigation, del_modular_arithmetic_brackets=dcf modular_arithmetic_brackets, del_reverse_string=dcf reverse_string, del_stack_manipulation=dcf stack_manipulation, del_solve_equation=dcf solve_equation, del_missing_duplicate_string=cs missing_duplicate_string, del_compute_sqrt=cs compute_sqrt, del_duplicate_string=cs duplicate_string, del_odds_first=cs odds_first, del_binary_addition=cs binary_addition, del_binary_multiplication=cs binary_multiplication, del_bucket_sort=cs bucket_sort
+independent tasks from seed rasp: rasp_w_reverse=w_reverse, rasp_w_hist=w_hist, rasp_w_double_hist=w_double_hist, rasp_w_sort=w_sort, rasp_w_most_freq=w_most_freq, rasp_w_dyck1=w_dyck1, rasp_w_dyck2=w_dyck2, rasp_z_mode=z_mode, rasp_z_copy=z_copy
+[del round 1] del_duplicate_string (library 38) rss 605 MB
+  strategy [] -> PLAN (search)
+  SOLVED round 1 cpu 0.4s calls []
+[del round 1] del_reverse_string (library 39) rss 661 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.0s calls ['reverse']
+[del round 1] del_modular_arithmetic (library 40) rss 662 MB
+  unsolved (15.3s) UNKNOWN
+[del round 1] del_parity_check (library 40) rss 1177 MB
+  unsolved (1.3s) UNKNOWN
+[del round 1] del_compute_sqrt (library 40) rss 1177 MB
+  unsolved (1.2s) UNKNOWN
+[del round 1] del_modular_arithmetic_brackets (library 40) rss 1177 MB
+  unsolved (15.3s) UNKNOWN
+[del round 1] del_stack_manipulation (library 40) rss 1533 MB
+  unsolved (0.2s) UNKNOWN
+[del round 1] del_even_pairs (library 40) rss 1533 MB
+  unsolved (0.4s) UNKNOWN
+[del round 1] del_cycle_navigation (library 40) rss 1533 MB
+  unsolved (21.0s) UNKNOWN
+[del round 1] del_binary_addition (library 40) rss 1533 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.0s calls ['binary_addition']
+[del round 1] del_odds_first (library 41) rss 1533 MB
+  structure (struct-synth): ('IF', ('lt', ('I',), ('half', ('N',))), ('READ', ('sub', ('I',), ('CNT', ('kgt',)))), ('READ', ('dbl', ('sub', ('I',), ('half', ('N',))))))
+  method abstracted: IN ?
+  method abstracted: UNDO ?
+  SOLVED round 1 cpu 1.8s calls ['struct_del_odds_first']
+[del round 1] del_bucket_sort (library 43) rss 1943 MB
+  structure (struct-synth): ('READ', ('INV', ('or', ('toklt',), ('and', ('tokeq',), ('klt',))), ('I',)))
+  SOLVED round 1 cpu 5.0s calls ['struct_del_bucket_sort']
+[del round 1] del_missing_duplicate_string (library 45) rss 1943 MB
+  structure (struct-synth): ('IF', ('lt', ('FIRST', '<missing>'), ('half', ('N',))), ('READ', ('add', ('half', ('N',)), ('FIRST', '<missing>'))), ('READ', ('sub', ('FIRST', '<missing>'), ('half', ('N',)))))
+  SOLVED round 1 cpu 1.2s calls ['struct_del_missing_duplicate_string']
+[del round 1] del_binary_multiplication (library 47) rss 1943 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.1s calls ['bin_mul']
+[del round 1] del_solve_equation (library 48) rss 1943 MB
+  unsolved (36.0s) UNKNOWN
+[del round 2] del_modular_arithmetic (library 48) rss 1943 MB
+  unsolved (20.0s) UNKNOWN
+[del round 2] del_parity_check (library 48) rss 1943 MB
+  unsolved (19.2s) UNKNOWN
+[del round 2] del_compute_sqrt (library 48) rss 1943 MB
+  unsolved (20.1s) UNKNOWN
+[del round 2] del_modular_arithmetic_brackets (library 48) rss 1943 MB
+  unsolved (20.4s) UNKNOWN
+[del round 2] del_stack_manipulation (library 48) rss 1943 MB
+  unsolved (20.1s) UNKNOWN
+[del round 2] del_even_pairs (library 48) rss 1943 MB
+  unsolved (20.5s) UNKNOWN
+[del round 2] del_cycle_navigation (library 48) rss 1943 MB
+  unsolved (0.9s) UNKNOWN
+[del round 2] del_solve_equation (library 48) rss 1943 MB
+  unsolved (15.0s) UNKNOWN
+[rasp round 1] rasp_w_double_hist (library 48) rss 1943 MB
+  unsolved (33.9s) UNKNOWN
+[rasp round 1] rasp_w_dyck2 (library 48) rss 1943 MB
+  unsolved (36.8s) UNKNOWN
+[rasp round 1] rasp_w_reverse (library 48) rss 1943 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.0s calls ['del_reverse_string']
+[rasp round 1] rasp_w_hist (library 49) rss 1943 MB
+  unsolved (32.9s) UNKNOWN
+[rasp round 1] rasp_w_dyck1 (library 49) rss 1943 MB
+    rejected on held-out longer inputs: concept_rasp_w_dyck1#STATE(X1)
+  unsolved (22.4s) UNKNOWN
+[rasp round 1] rasp_w_most_freq (library 49) rss 1943 MB
+  unsolved (20.6s) UNKNOWN
+[rasp round 1] rasp_w_sort (library 49) rss 1943 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.1s calls ['del_bucket_sort']
+[rasp round 1] rasp_z_copy (library 50) rss 1943 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.0s calls []
+[rasp round 1] rasp_z_mode (library 51) rss 1943 MB
+  unsolved (26.9s) UNKNOWN
+[rasp round 2] rasp_w_double_hist (library 51) rss 1943 MB
+  unsolved (15.2s) UNKNOWN
+[rasp round 2] rasp_w_dyck2 (library 51) rss 1943 MB
+  unsolved (15.2s) UNKNOWN
+[rasp round 2] rasp_w_hist (library 51) rss 1943 MB
+  unsolved (12.6s) UNKNOWN
+[rasp round 2] rasp_w_dyck1 (library 51) rss 1943 MB
+  unsolved (1.3s) UNKNOWN
+[rasp round 2] rasp_w_most_freq (library 51) rss 1943 MB
+  unsolved (0.1s) UNKNOWN
+[rasp round 2] rasp_z_mode (library 51) rss 1943 MB
+  unsolved (3.8s) UNKNOWN
+judge del_duplicate_string: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge del_reverse_string: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge del_binary_addition: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge del_odds_first: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge del_bucket_sort: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge del_missing_duplicate_string: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge del_binary_multiplication: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge rasp_w_reverse: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge rasp_w_sort: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge rasp_z_copy: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+{"admit": 1, "order": 11, "order_names": ["del_duplicate_string", "del_reverse_string", "del_modular_arithmetic", "del_parity_check", "del_compute_sqrt", "del_modular_arithmetic_brackets", "del_stack_manipulation", "del_even_pairs", "del_cycle_navigation", "del_binary_addition", "del_odds_first", "del_bucket_sort", "del_missing_duplicate_string", "del_binary_multiplication", "del_solve_equation", "rasp_w_double_hist", "rasp_w_dyck2", "rasp_w_reverse", "rasp_w_hist", "rasp_w_dyck1", "rasp_w_most_freq", "rasp_w_sort", "rasp_z_copy", "rasp_z_mode"], "rounds": 2, "unsolved": ["del_modular_arithmetic", "del_parity_check", "del_compute_sqrt", "del_modular_arithmetic_brackets", "del_stack_manipulation", "del_even_pairs", "del_cycle_navigation", "del_solve_equation", "rasp_w_double_hist", "rasp_w_dyck2", "rasp_w_hist", "rasp_w_dyck1", "rasp_w_most_freq", "rasp_z_mode"], "cpu_total": 519.0, "task_cpu": {"del_duplicate_string": 0.4341, "del_reverse_string": 0.0198, "del_modular_arithmetic": 35.2952, "del_parity_check": 20.477, "del_compute_sqrt": 21.2909, "del_modular_arithmetic_brackets": 35.7258, "del_stack_manipulation": 20.2639, "del_even_pairs": 20.8728, "del_cycle_navigation": 21.8735, "del_binary_addition": 0.0139, "del_odds_first": 21.8555, "del_bucket_sort": 25.0178, "del_missing_duplicate_string": 12.7981, "del_binary_multiplication": 0.062, "del_solve_equation": 50.9357, "rasp_w_double_hist": 49.1354, "rasp_w_dyck2": 51.977, "rasp_w_reverse": 0.0163, "rasp_w_hist": 45.4153, "rasp_w_dyck1": 23.7346, "rasp_w_most_freq": 20.7667, "rasp_w_sort": 0.1476, "rasp_z_copy": 0.0087, "rasp_z_mode": 30.667}, "task_cpu_sum": 508.8048, "tasks_desc": {"del_modular_arithmetic": "regular modular_arithmetic", "del_parity_check": "regular parity_check", "del_even_pairs": "regular even_pairs", "del_cycle_navigation": "regular cycle_navigation", "del_modular_arithmetic_brackets": "dcf modular_arithmetic_brackets", "del_reverse_string": "dcf reverse_string", "del_stack_manipulation": "dcf stack_manipulation", "del_solve_equation": "dcf solve_equation", "del_missing_duplicate_string": "cs missing_duplicate_string", "del_compute_sqrt": "cs compute_sqrt", "del_duplicate_string": "cs duplicate_string", "del_odds_first": "cs odds_first", "del_binary_addition": "cs binary_addition", "del_binary_multiplication": "cs binary_multiplication", "del_bucket_sort": "cs bucket_sort", "rasp_w_reverse": "w_reverse", "rasp_w_hist": "w_hist", "rasp_w_double_hist": "w_double_hist", "rasp_w_sort": "w_sort", "rasp_w_most_freq": "w_most_freq", "rasp_w_dyck1": "w_dyck1", "rasp_w_dyck2": "w_dyck2", "rasp_z_mode": "z_mode", "rasp_z_copy": "z_copy"}, "concept_units": {}, "phases": [["del", ["del_duplicate_string", "del_reverse_string", "del_modular_arithmetic", "del_parity_check", "del_compute_sqrt", "del_modular_arithmetic_brackets", "del_stack_manipulation", "del_even_pairs", "del_cycle_navigation", "del_binary_addition", "del_odds_first", "del_bucket_sort", "del_missing_duplicate_string", "del_binary_multiplication", "del_solve_equation"]], ["rasp", ["rasp_w_double_hist", "rasp_w_dyck2", "rasp_w_reverse", "rasp_w_hist", "rasp_w_dyck1", "rasp_w_most_freq", "rasp_w_sort", "rasp_z_copy", "rasp_z_mode"]]], "phase_cpu": {"del": 287.212, "rasp": 222.02}, "methods": [{"method": ["PREX", "X1"], "from": ["del"], "tasks": ["del_duplicate_string"]}, {"method": ["SUFX", "X1"], "from": ["del"], "tasks": ["del_duplicate_string"]}, {"method": ["IN", "reverse"], "from": ["del"], "tasks": ["del_reverse_string"]}, {"method": ["UNDO", "reverse"], "from": ["del"], "tasks": ["del_reverse_string"]}, {"method": ["IN", "struct_del_odds_first"], "from": ["del"], "tasks": ["del_odds_first"]}, {"method": ["UNDO", "struct_del_odds_first"], "from": ["del"], "tasks": ["del_odds_first"]}, {"method": ["IN", "?"], "from": ["del"], "tasks": [], "abstracted_from": ["reverse", "struct_del_odds_first"]}, {"method": ["UNDO", "?"], "from": ["del"], "tasks": [], "abstracted_from": ["reverse", "struct_del_odds_first"]}, {"method": ["IN", "struct_del_bucket_sort"], "from": ["del"], "tasks": ["del_bucket_sort"]}, {"method": ["UNDO", "struct_del_bucket_sort"], "from": ["del"], "tasks": ["del_bucket_sort"]}, {"method": ["IN", "struct_del_missing_duplicate_string"], "from": ["del"], "tasks": ["del_missing_duplicate_string"]}, {"method": ["UNDO", "struct_del_missing_duplicate_string"], "from": ["del"], "tasks": ["del_missing_duplicate_string"]}, {"method": ["UNDO", "del_reverse_string"], "from": ["rasp"], "tasks": ["rasp_w_reverse"]}, {"method": ["IN", "del_reverse_string"], "from": ["rasp"], "tasks": ["rasp_w_reverse"]}, {"method": ["IN", "del_bucket_sort"], "from": ["rasp"], "tasks": ["rasp_w_sort"]}, {"method": ["UNDO", "del_bucket_sort"], "from": ["rasp"], "tasks": ["rasp_w_sort"]}], "struct_memory": [{"program": "('IF', ('lt', ('I',), ('half', ('N',))), ('READ', ('sub', ('I',), ('CNT', ('kgt',)))), ('READ', ('dbl', ('sub', ('I',), ('half', ('N',))))))", "law": [1, 0, 1], "order": {"0": 0, "1": 1}, "task": "del_odds_first", "dom": "del"}, {"program": "('READ', ('INV', ('or', ('toklt',), ('and', ('tokeq',), ('klt',))), ('I',)))", "law": [1, 0, 1], "order": {"0": 0, "1": 1, "2": 2, "3": 3, "4": 4}, "task": "del_bucket_sort", "dom": "del"}, {"program": "('IF', ('lt', ('FIRST', '<missing>'), ('half', ('N',))), ('READ', ('add', ('half', ('N',)), ('FIRST', '<missing>'))), ('READ', ('sub', ('FIRST', '<missing>'), ('half', ('N',)))))", "law": [0, 1, 1], "order": {"0": 0, "1": 1, "<empty>": 2, "<missing>": 3}, "task": "del_missing_duplicate_string", "dom": "del"}], "inducer_props": {}, "fail_certs": {"CERT:mealy-length": 484, "CERT:arity": 361}, "amnesia": [], "disc_status": {"del_duplicate_string": {"attempts": 4, "concluded": {"CERT": 1, "EXHAUSTED": 1}, "transfer_from": [], "holdout": {"cut_len": 11, "rows": 281}, "signature": [1, "x2", true], "methods_used": [], "status": "SOLVED", "strategy": {"transforms": [], "inducer": "PLAN", "found_by": "search"}}, "del_reverse_string": {"attempts": 1, "concluded": {}, "transfer_from": ["del"], "holdout": {"cut_len": 11, "rows": 300}, "signature": [1, "eq", true], "methods_used": [], "status": "SOLVED", "strategy": {"transforms": [], "inducer": "PLAN", "found_by": "learned"}}, "del_modular_arithmetic": {"attempts": 160, "concluded": {"EXHAUSTED": 100, "CERT": 53}, "transfer_from": [], "holdout": null, "signature": [4, "other", true], "struct_cpu": 15.248, "struct": "none", "status": "UNKNOWN", "cause": "budget"}, "del_parity_check": {"attempts": 102, "concluded": {"EXHAUSTED": 52, "CERT": 28}, "transfer_from": [], "holdout": {"cut_len": 11, "rows": 300}, "signature": [1, "other", true], "struct_cpu": 0.398, "struct": "none", "status": "UNKNOWN", "cause": "budget"}, "del_compute_sqrt": {"attempts": 117, "concluded": {"EXHAUSTED": 63, "CERT": 37}, "transfer_from": [], "holdout": {"cut_len": 11, "rows": 300}, "signature": [1, "other", true], "struct_cpu": 1.207, "struct": "none", "status": "UNKNOWN", "cause": "budget"}, "del_modular_arithmetic_brackets": {"attempts": 186, "concluded": {"EXHAUSTED": 124, "CERT": 62}, "transfer_from": [], "holdout": null, "signature": [4, "other", true], "struct_cpu": 15.444, "struct": "none", "status": "UNKNOWN", "cause": "budget"}, "del_stack_manipulation": {"attempts": 739, "concluded": {"EXHAUSTED": 493, "CERT": 246}, "transfer_from": [], "holdout": {"cut_len": 11, "rows": 34}, "signature": [2, "other", true], "struct_cpu": 0.26, "struct": "none", "status": "UNKNOWN", "cause": "budget"}, "del_even_pairs": {"attempts": 103, "concluded": {"EXHAUSTED": 60, "CERT": 28}, "transfer_from": [], "holdout": {"cut_len": 11, "rows": 300}, "signature": [1, "other", true], "struct_cpu": 0.399, "struct": "none", "status": "UNKNOWN", "cause": "budget"}, "del_cycle_navigation": {"attempts": 9, "concluded": {"EXHAUSTED": 2, "CERT": 2}, "transfer_from": [], "holdout": {"cut_len": 11, "rows": 300}, "signature": [1, "other", false], "struct_cpu": 0.854, "struct": "none", "status": "UNKNOWN", "cause": "budget"}, "del_binary_addition": {"attempts": 1, "concluded": {}, "transfer_from": ["del"], "holdout": {"cut_len": 11, "rows": 277}, "signature": [2, "other", true], "methods_used": [], "status": "SOLVED", "strategy": {"transforms": [], "inducer": "PLAN", "found_by": "learned"}}, "del_odds_first": {"attempts": 15, "concluded": {"EXHAUSTED": 11}, "transfer_from": [], "holdout": {"cut_len": 11, "rows": 278}, "signature": [1, "eq", true], "struct_cpu": 1.784, "status": "SOLVED", "strategy": {"transforms": [], "inducer": "STRUCT", "found_by": "struct-synth", "program": "('IF', ('lt', ('I',), ('half', ('N',))), ('READ', ('sub', ('I',), ('CNT', ('kgt',)))), ('READ', ('dbl', ('sub', ('I',), ('half', ('N',))))))"}}, "del_bucket_sort": {"attempts": 94, "concluded": {"EXHAUSTED": 62, "CERT": 12}, "transfer_from": [], "holdout": {"cut_len": 11, "rows": 300}, "signature": [1, "eq", true], "struct_cpu": 4.808, "status": "SOLVED", "strategy": {"transforms": [], "inducer": "STRUCT", "found_by": "struct-synth", "program": "('READ', ('INV', ('or', ('toklt',), ('and', ('tokeq',), ('klt',))), ('I',)))"}}, "del_missing_duplicate_string": {"attempts": 159, "concluded": {"EXHAUSTED": 106, "CERT": 53}, "transfer_from": [], "holdout": {"cut_len": 11, "rows": 281}, "signature": [1, "other", true], "struct_cpu": 1.179, "status": "SOLVED", "strategy": {"transforms": [], "inducer": "STRUCT", "found_by": "struct-synth", "program": "('IF', ('lt', ('FIRST', '<missing>'), ('half', ('N',))), ('READ', ('add', ('half', ('N',)), ('FIRST', '<missing>'))), ('READ', ('sub', ('FIRST', '<missing>'), ('half', ('N',)))))"}}, "del_binary_multiplication": {"attempts": 1, "concluded": {}, "transfer_from": ["del"], "holdout": {"cut_len": 11, "rows": 300}, "signature": [2, "other", true], "methods_used": [], "status": "SOLVED", "strategy": {"transforms": [], "inducer": "PLAN", "found_by": "learned"}}, "del_solve_equation": {"attempts": 132, "concluded": {"EXHAUSTED": 87, "CERT": 39}, "transfer_from": [], "holdout": {"cut_len": 11, "rows": 290}, "signature": [1, "other", true], "struct_memory_limit": true, "struct_cpu": 14.962, "struct": "none", "status": "UNKNOWN", "cause": "budget"}, "rasp_w_double_hist": {"attempts": 91, "concluded": {"EXHAUSTED": 72, "CERT": 17}, "transfer_from": [], "holdout": {"cut_len": 11, "rows": 300}, "signature": [1, "eq", false], "struct_memory_limit": true, "struct_cpu": 15.204, "struct": "none", "status": "UNKNOWN", "cause": "budget"}, "rasp_w_dyck2": {"attempts": 375, "concluded": {"EXHAUSTED": 267, "CERT": 108}, "transfer_from": [], "holdout": {"cut_len": 11, "rows": 300}, "signature": [1, "eq", false], "struct_cpu": 15.178, "struct": "none", "status": "UNKNOWN", "cause": "budget"}, "rasp_w_reverse": {"attempts": 1, "concluded": {}, "transfer_from": ["del"], "holdout": {"cut_len": 11, "rows": 277}, "signature": [1, "eq", true], "methods_used": [], "status": "SOLVED", "strategy": {"transforms": [], "inducer": "PLAN", "found_by": "learned"}}, "rasp_w_hist": {"attempts": 76, "concluded": {"EXHAUSTED": 50, "CERT": 11}, "transfer_from": [], "holdout": {"cut_len": 11, "rows": 284}, "signature": [1, "eq", false], "struct_memory_limit": true, "struct_cpu": 12.557, "struct": "none", "status": "UNKNOWN", "cause": "budget"}, "rasp_w_dyck1": {"attempts": 319, "concluded": {"EXHAUSTED": 230, "CERT": 89}, "transfer_from": [], "holdout": {"cut_len": 11, "rows": 284}, "signature": [1, "eq", false], "holdout_rejects": 1, "struct_cpu": 1.327, "struct": "none", "status": "UNKNOWN", "cause": "budget"}, "rasp_w_most_freq": {"attempts": 103, "concluded": {"EXHAUSTED": 57, "CERT": 32}, "transfer_from": [], "holdout": {"cut_len": 11, "rows": 300}, "signature": [1, "other", true], "struct_cpu": 0.122, "struct": "none", "status": "UNKNOWN", "cause": "budget"}, "rasp_w_sort": {"attempts": 1, "concluded": {}, "transfer_from": ["del", "rasp"], "holdout": {"cut_len": 11, "rows": 300}, "signature": [1, "eq", true], "methods_used": [], "status": "SOLVED", "strategy": {"transforms": [], "inducer": "PLAN", "found_by": "learned"}}, "rasp_z_copy": {"attempts": 1, "concluded": {}, "transfer_from": ["del", "rasp"], "holdout": {"cut_len": 11, "rows": 296}, "signature": [1, "eq", true], "methods_used": [], "status": "SOLVED", "strategy": {"transforms": [], "inducer": "PLAN", "found_by": "learned"}}, "rasp_z_mode": {"attempts": 103, "concluded": {"EXHAUSTED": 58, "CERT": 27}, "transfer_from": [], "holdout": {"cut_len": 11, "rows": 268}, "signature": [1, "other", true], "struct_cpu": 3.77, "struct": "none", "status": "UNKNOWN", "cause": "budget"}}, "disc_memory": [{"t": [], "tpl": [], "ind": "PLAN", "sig": [1, "x2", true], "cpu": 0.108, "task_cpu": 0.4341, "task": "del_duplicate_string", "dom": "del"}, {"t": [], "tpl": [], "ind": "PLAN", "sig": [1, "eq", true], "cpu": 0.0085, "task_cpu": 0.0198, "task": "del_reverse_string", "dom": "del"}, {"t": [], "tpl": [], "ind": "PLAN", "sig": [2, "other", true], "cpu": 0.0048, "task_cpu": 0.0139, "task": "del_binary_addition", "dom": "del"}, {"t": [], "tpl": [], "ind": "PLAN", "sig": [2, "other", true], "cpu": 0.0458, "task_cpu": 0.062, "task": "del_binary_multiplication", "dom": "del"}, {"t": [], "tpl": [], "ind": "PLAN", "sig": [1, "eq", true], "cpu": 0.0038, "task_cpu": 0.0163, "task": "rasp_w_reverse", "dom": "rasp"}, {"t": [], "tpl": [], "ind": "PLAN", "sig": [1, "eq", true], "cpu": 0.0071, "task_cpu": 0.1476, "task": "rasp_w_sort", "dom": "rasp"}, {"t": [], "tpl": [], "ind": "PLAN", "sig": [1, "eq", true], "cpu": 0.0038, "task_cpu": 0.0087, "task": "rasp_z_copy", "dom": "rasp"}]}
+PEAK_RSS_MB 2016.1 WALL_S 524.6 PROC_CPU_S 520.19
