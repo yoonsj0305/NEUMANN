@@ -290,3 +290,55 @@ def make_fin(seed_text, n_per=8):
             tasks[name] = (make_gen(), (1, 10), (1, 10), [(11, 20), (21, 30), (31, 40)])
             desc[name] = f"{kind} class = last output of a hidden machine ({nmin} states, {len(A)} inputs, {len(O)} outputs)"
     return tasks, desc
+
+
+def make_rasp():
+    """an external set never run before the REPAIR-STRUCT test (2026-12-05): the sequence tasks of Weiss et al. 2021
+    (Thinking Like Transformers, RASP) and of Zhou et al. 2023 (What Algorithms can Transformers Learn?, RASP-L) that
+    are not already in Deletang's suite, as defined in those papers, written here from their definitions. Training
+    lengths 1-10, judged at 11-20 / 21-30 / 31-40. Choices of ours: alphabet 0-4 (Dyck: 0='(', 1=')', 2='[', 3=']'),
+    sort with repeated tokens (Weiss sorts distinct keys; a 5-token alphabet cannot give long distinct inputs),
+    counts written as numerals, Dyck outputs T/P/F per prefix, most-frequent ties by first occurrence, mode ties by
+    smallest token."""
+    from collections import Counter
+
+    def gen(f, alpha=("0", "1", "2", "3", "4")):
+        def g(rr, lo, hi):
+            x = [rr.choice(alpha) for _ in range(rr.randint(lo, hi))]
+            return ["<bos>"] + x + ["="], f(x)
+        return g
+
+    def dyck(x, pairs):
+        st, out, broken = [], [], False
+        for t in x:
+            if not broken:
+                if t in pairs:
+                    st.append(t)
+                elif st and pairs[st[-1]] == t:
+                    st.pop()
+                else:
+                    broken = True
+            out.append("F" if broken else ("T" if not st else "P"))
+        return out
+
+    def hist(x):
+        c = Counter(x); return [str(c[t]) for t in x]
+
+    def double_hist(x):
+        c = Counter(x); return [str(sum(1 for u in c if c[u] == c[t])) for t in x]
+
+    def most_freq(x):
+        c = Counter(x); first = {}
+        for i, t in enumerate(x):
+            first.setdefault(t, i)
+        return sorted(c, key=lambda t: (-c[t], first[t]))
+
+    def mode(x):
+        c = Counter(x); return [min(c, key=lambda t: (-c[t], t))]
+    T = {"w_reverse": gen(lambda x: x[::-1]), "w_hist": gen(hist), "w_double_hist": gen(double_hist),
+         "w_sort": gen(sorted), "w_most_freq": gen(most_freq),
+         "w_dyck1": gen(lambda x: dyck(x, {"0": "1"}), ("0", "1")),
+         "w_dyck2": gen(lambda x: dyck(x, {"0": "1", "2": "3"}), ("0", "1", "2", "3")),
+         "z_mode": gen(mode), "z_copy": gen(lambda x: list(x))}
+    tasks = {f"rasp_{k}": (g, (1, 10), (1, 10), [(11, 20), (21, 30), (31, 40)]) for k, g in T.items()}
+    return tasks, {k: k[5:] for k in tasks}

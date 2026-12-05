@@ -1558,6 +1558,10 @@ def _abstract(ts):
 INV = False
 METHODS = {}            # invented method -> {"from": [domains], "tasks": [tasks]}
 REPAIR = False
+STRUCT = False          # escalation after failure: synthesise an execution structure from generic parts (struct_synth.py)
+STRUCT_MEM_ON = True    # reuse structures found before (memory) before synthesising
+STRUCT_BUDGET = 15.0
+STRUCT_MEM = []         # [{"program", "law", "order", "task", "dom"}]
 RULE_EPOCH = [0]        # count of rules made; a problem left unsolved before a new rule gets one fresh budget
 INDUCER_PROPS = {}      # inducer -> property -> [held, violated]: what the engine observed about its own solutions
 FAIL_CERTS = {}         # inducer certificate -> count: why inducers refused problems
@@ -1601,7 +1605,12 @@ def _observe_state(rows):
         h[0 if v else 1] += 1
 
 
+REPAIR_FROM_START = False   # control: rules allowed without any observation
+
+
 def _learned(prop):
+    if REPAIR_FROM_START:
+        return True
     h = INDUCER_PROPS.get("STATE", {}).get(prop, [0, 0])
     return h[0] >= 3 and h[1] == 0
 
@@ -1757,7 +1766,7 @@ def _self_extrapolates(cand, chk, chk_env, k, n=20):
     for _ in range(n):
         parts = [chk_env[rng.randrange(len(chk_env))] for _ in range(3)]
         X = tuple(tuple(t for pe in parts for t in pe["X"][j]) for j in range(k))
-        envs.append({"X": X, "x": X[0]})
+        envs.append({"X": X, "x": tuple(t for pe in parts for t in pe["x"])})
     try:
         outs = _run_sliced(lambda: (eval_expr(cand, envs, LIB_CTX), ""), 2.0)[0]
     except Exception:
@@ -1769,6 +1778,56 @@ def _self_extrapolates(cand, chk, chk_env, k, n=20):
             if len(o) != law[0] * sum(len(s_) for s_ in env["X"]) + law[1]:
                 return False
     return True
+
+
+def _struct_escalate(td, full_lib, log, st_rec, chk, chk_env):
+    """after every method and inducer failed: look for a structure (pointer, count, search, rank, branch) over the whole
+    input as written. First the structures found on earlier problems, then synthesis from generic parts."""
+    import struct_synth as SS
+    t0 = time.process_time()
+    pairs = []
+    for p, y in td.fit_s[:1000]:
+        pairs.append((tuple(t for t in p if t not in ("<bos>", "=")), tuple(y)))
+    found, how = None, None
+    if STRUCT_MEM_ON:
+        for rec in STRUCT_MEM:
+            SS.ORDER = lambda t, o=rec["order"]: o.get(t, len(o))
+            try:
+                if all(SS.run_program(rec["program"], rec["law"], x) == y for x, y in pairs[:300]):
+                    found, how = (rec["program"], rec["law"], rec["order"]), f"struct-reused:{rec['task']}"
+                    break
+            except Exception:
+                continue
+    if found is None:
+        found = _run_sliced(lambda: (SS.synthesize(pairs, STRUCT_BUDGET), ""), STRUCT_BUDGET + 1.0)[0]
+        how = "struct-synth"
+    st_rec["struct_cpu"] = round(time.process_time() - t0, 3)
+    if not found:
+        st_rec["struct"] = "none"
+        return None
+    prog, law, order = found
+    name = f"struct_{td.task}"
+    m = SS.StructModule(name, prog, law, order)
+    full_lib[name] = m; LIB_CTX[name] = m
+    cand = ("call", name, ("x",))
+    try:
+        outs = eval_expr(cand, chk_env, LIB_CTX)
+        ok = all(o is not None and tuple(o) == tuple(y) for o, (_, y) in zip(outs, chk))
+    except Exception:
+        ok = False
+    if ok and not _self_extrapolates(cand, chk, chk_env, td.k):
+        ok = False
+        st_rec["self_check_rejects"] = st_rec.get("self_check_rejects", 0) + 1
+    if not ok:
+        del full_lib[name]; del LIB_CTX[name]
+        st_rec["struct"] = "rejected"
+        return None
+    if how == "struct-synth":
+        STRUCT_MEM.append({"program": prog, "law": law, "order": order, "task": td.task, "dom": DISC_DOMAIN})
+    st_rec.update(status="SOLVED", strategy={"transforms": [], "inducer": "STRUCT", "found_by": how,
+                                              "program": repr(prog)})
+    log(f"  structure ({how}): {prog}")
+    return cand, 1.0, time.process_time() - t0, how
 
 
 def solve_disc(td, full_lib, log):
@@ -2059,6 +2118,10 @@ def solve_disc(td, full_lib, log):
              passes.append((0,))                          # search again with the new rule
              t_split = time.process_time() + max(0.0, left - (time.process_time() - t0))
 
+    if STRUCT and st_rec.get("status") != "SOLVED":
+        got = _struct_escalate(td, full_lib, log, st_rec, chk, chk_env)
+        if got is not None:
+            return got
     cause = (stop_note or "budget") if deadline() else ("strategy space exhausted to depth %d%s" % (DISC_DEPTH, ", view cap" if cap_hit[0] else ""))
     st_rec.update(status="UNKNOWN", cause=cause)
     return None, 0.0, time.process_time() - t0, "UNKNOWN"
@@ -2162,6 +2225,7 @@ if __name__ == "__main__":
     ap.add_argument("--disc", type=int, default=0)
     ap.add_argument("--disc_learn", type=int, default=0)
     ap.add_argument("--streams", default="")
+    ap.add_argument("--struct", type=int, default=0)     # 1: structure synthesis after failure (2: without memory)
     ap.add_argument("--repair", type=int, default=0)     # 1: make repair rules from inducer refusals
     ap.add_argument("--amnesia", default="")             # phase spec prefix: forget every rule-derived thing before it
     ap.add_argument("--inv", type=int, default=0)        # 1: invent methods from solutions; 2: no methods at all          # "ind:S|rep:S|fsm:S": phases solved in this order, one process
@@ -2197,6 +2261,9 @@ if __name__ == "__main__":
     DISC_LEARN = bool(a.disc_learn)
     INV = bool(a.inv)
     REPAIR = bool(a.repair)
+    REPAIR_FROM_START = a.repair == 2
+    STRUCT = bool(a.struct)
+    STRUCT_MEM_ON = a.struct != 2
     USE_ACT = bool(a.act)
     MAX_TOTAL = a.max_total
     if a.contracts:
@@ -2236,6 +2303,7 @@ if __name__ == "__main__":
     def family_tasks(spec):
         return (indep.make_rep(spec[4:]) if spec.startswith("rep:") else indep.make_fsm(spec[4:]) if spec.startswith("fsm:")
                 else indep.make_noise(spec[6:]) if spec.startswith("noise:") else indep.make_del() if spec.startswith("del") else indep.make_fin(spec[4:]) if spec.startswith("fin:")
+                else indep.make_rasp() if spec.startswith("rasp")
                 else indep.make(spec[4:] if spec.startswith("ind:") else spec))
     phases, idesc = [], {}
     if a.streams or a.indep:                             # commit-reveal independent tasks
@@ -2358,6 +2426,7 @@ if __name__ == "__main__":
            "concept_units": {n_: m_.spec for n_, m_ in LIB_CTX.items() if getattr(m_, "kind", "") == "fsm"},
            "phases": [[p, nm] for p, nm in phases], "phase_cpu": phase_cpu,
            "methods": [{"method": [m_[0], _show_safe(m_[1]) if len(m_) > 1 else ""], **r_} for m_, r_ in METHODS.items()],
+           "struct_memory": [{k_: (repr(v_) if k_ == "program" else v_) for k_, v_ in r_.items()} for r_ in STRUCT_MEM],
            "inducer_props": INDUCER_PROPS, "fail_certs": FAIL_CERTS, "amnesia": amnesia_log,
            "disc_status": {n_: {k_: v_ for k_, v_ in r_.items() if not k_.startswith("_")} for n_, r_ in DISC_STATUS.items()},
            "disc_memory": [dict(r_, t=[list(t_) for t_ in r_["t"]], tpl=[list(t_) for t_ in r_["tpl"]], sig=list(r_["sig"])) for r_ in DISC_MEM]}
