@@ -1791,6 +1791,50 @@ def _self_extrapolates(cand, chk, chk_env, k, n=20):
     return True
 
 
+FAILALLOC = False
+FAIL_REC = []           # {"fp", "solved": True/False/None (None = stopped early, censored), "t": CPU spent}
+ESC_REC = []            # structure escalations: {"fp", "solved", "t"}
+FP_NOW = [None]
+
+
+def _fingerprint(td, raw):
+    """a finer shape of the data, from the examples only: arity, exact output-length law, alphabet sizes, whether the
+    output alphabet is inside the input's, whether every output is a rearrangement of its input"""
+    from collections import Counter
+    xs = [tuple(t for s_ in segs for t in s_) for segs, _, _ in raw[:300]]
+    ys = [y for _, _, y in raw[:300]]
+    law = None
+    for c in (1, 2):
+        for a_ in (0, 1, 2):
+            for b_ in (-1, 0, 1, 2):
+                if law is None and xs and all(len(y) == (a_ * len(x) + b_) // c for x, y in zip(xs, ys)):
+                    law = (a_, b_, c)
+    ain = {t for x in xs for t in x}
+    aout = {t for y in ys for t in y}
+    perm = bool(xs) and all(Counter(x) == Counter(y) for x, y in zip(xs, ys))
+    return (td.k, law, len(ain), len(aout), aout <= ain, perm)
+
+
+def _learned_stop(recs, fp, spent, rnd, checkpoints=(0.5, 1, 2, 4, 8, 16), eps=0.1, nmin=3, key="fp"):
+    """conditional survival from the engine's own records of problems with the same fingerprint: the first checkpoint
+    t after which fewer than eps of the problems still unsolved at t were ever solved. A stop leaves the problem UNKNOWN;
+    later rounds of the fixpoint double the checkpoints, so new knowledge gets new time."""
+    same = [r for r in recs if r.get(key) == fp and r["solved"] is not None]     # stopped-early outcomes are unknown
+    if len(same) < nmin:
+        return None, None
+    scale = 2 ** max(0, rnd - 1)
+    for t in checkpoints:
+        t = t * scale
+        if t < spent:
+            continue
+        alive = [r for r in same if r["t"] >= t or (r["solved"] is True and r["t"] >= t)]
+        later = [r for r in alive if r["solved"] is True]
+        if len(alive) >= nmin and len(later) < eps * len(alive):
+            return t, (f"learned stop at {t:.2f}s: of {len(alive)} earlier problems with this data fingerprint still "
+                       f"unsolved at {t:.2f}s, {len(later)} were solved later")
+    return None, None
+
+
 def _struct_escalate(td, full_lib, log, st_rec, chk, chk_env, fit_seen=None, hold=(), hold_env=()):
     """after every method and inducer failed: look for a structure (pointer, count, search, rank, branch) over the whole
     input as written. First the structures found on earlier problems, then synthesis from generic parts."""
@@ -2044,6 +2088,17 @@ def solve_disc(td, full_lib, log):
     # try. Only the 12 best are tried before the generic search; failures teach the ranking as much as successes.
     sig = _signature(td, raw)
     st_rec["signature"] = list(sig)
+    fp = _fingerprint(td, raw)
+    st_rec["fingerprint"] = list(fp)
+    FP_NOW[0] = (fp, sig)
+    if FAILALLOC:
+        spent = TASK_CPU.get(td.task, 0.0)
+        t_stop, why = _learned_stop(FAIL_REC, fp, spent, DISC_ROUND)
+        if t_stop is None:                              # too little experience with this fingerprint: the coarser
+            t_stop, why = _learned_stop(FAIL_REC, sig, spent, DISC_ROUND, eps=0.05, nmin=5, key="sig")   # shape, stricter
+        if t_stop is not None and t_stop - spent < left - (time.process_time() - t0):
+            left = (time.process_time() - t0) + max(0.0, t_stop - spent)
+            stop_note = why
     same = sorted(r["task_cpu"] for r in DISC_MEM if r.get("sig") == sig)
     if DISC_LEARN and len(same) >= 5:
         # learned allocation, per data shape: how long solved problems of this shape took decides how long to search
@@ -2163,8 +2218,17 @@ def solve_disc(td, full_lib, log):
              passes.append((0,))                          # search again with the new rule
              t_split = time.process_time() + max(0.0, left - (time.process_time() - t0))
 
-    if STRUCT and st_rec.get("status") != "SOLVED":
+    esc_skip = None
+    if FAILALLOC and STRUCT:
+        # only the fine fingerprint: a structure is often the first of its kind, so a coarse shape full of failures
+        # (dev: the hidden-state tasks) must not stop it
+        t_e, why_e = _learned_stop(ESC_REC, fp, 0.0, DISC_ROUND, checkpoints=(0.0,))
+        if t_e is not None:
+            esc_skip = why_e
+            st_rec["struct"] = "skipped: " + why_e
+    if STRUCT and st_rec.get("status") != "SOLVED" and esc_skip is None:
         got = _struct_escalate(td, full_lib, log, st_rec, chk, chk_env, fit_seen, hold, hold_env)
+        ESC_REC.append({"fp": fp, "sig": sig, "solved": got is not None, "t": st_rec.get("struct_cpu", 0.0)})
         if got is not None:
             return got
     cause = (stop_note or "budget") if deadline() else ("strategy space exhausted to depth %d%s" % (DISC_DEPTH, ", view cap" if cap_hit[0] else ""))
@@ -2270,6 +2334,7 @@ if __name__ == "__main__":
     ap.add_argument("--disc", type=int, default=0)
     ap.add_argument("--disc_learn", type=int, default=0)
     ap.add_argument("--streams", default="")
+    ap.add_argument("--failalloc", type=int, default=0)  # 1: stop and skip by survival estimates from own failures
     ap.add_argument("--nper", type=int, default=0)       # tasks kept per family phase (0: all)
     ap.add_argument("--holdout", type=int, default=0)    # 1: held-out longer training inputs decide acceptance
     ap.add_argument("--struct", type=int, default=0)     # 1: structure synthesis after failure (2: without memory)
@@ -2315,6 +2380,7 @@ if __name__ == "__main__":
     REPAIR_FROM_START = a.repair == 2
     STRUCT = bool(a.struct)
     HOLDOUT = bool(a.holdout)
+    FAILALLOC = bool(a.failalloc)
     STRUCT_MEM_ON = a.struct != 2
     USE_ACT = bool(a.act)
     MAX_TOTAL = a.max_total
@@ -2433,6 +2499,12 @@ if __name__ == "__main__":
                     e, acc, cpu, how = None, 0.0, -1.0, "memory"
                     log("  memory limit reached")
                 TASK_CPU[n] = TASK_CPU.get(n, 0.0) + (time.process_time() - tl0)     # uniform: whole solve call
+                if DISC and FP_NOW[0] is not None:
+                    cz = DISC_STATUS.get(n, {}).get("cause") or ""
+                    early = ("learned stop" in cz or "deferred" in cz) and TASK_CPU[n] < (TASK_BUDGET or 1e9) - 0.5
+                    FAIL_REC.append({"fp": FP_NOW[0][0], "sig": FP_NOW[0][1], "solved": True if e is not None else (None if early else False),
+                                     "t": round(TASK_CPU[n], 4), "task": n})
+                    FP_NOW[0] = None
                 if __import__("os").environ.get("TRACE_MEM"):
                     import tracemalloc
                     if not tracemalloc.is_tracing():
@@ -2502,6 +2574,8 @@ if __name__ == "__main__":
            "concept_units": {n_: m_.spec for n_, m_ in LIB_CTX.items() if getattr(m_, "kind", "") == "fsm"},
            "phases": [[p, nm] for p, nm in phases], "phase_cpu": phase_cpu,
            "methods": [{"method": [m_[0], _show_safe(m_[1]) if len(m_) > 1 else ""], **r_} for m_, r_ in METHODS.items()],
+           "fail_records": [dict(r_, fp=list(r_["fp"]), sig=list(r_["sig"])) for r_ in FAIL_REC],
+           "esc_records": [dict(r_, fp=list(r_["fp"]), sig=list(r_["sig"])) for r_ in ESC_REC],
            "struct_memory": [{k_: (repr(v_) if k_ == "program" else v_) for k_, v_ in r_.items()} for r_ in STRUCT_MEM],
            "inducer_props": INDUCER_PROPS, "fail_certs": FAIL_CERTS, "amnesia": amnesia_log,
            "disc_status": {n_: {k_: v_ for k_, v_ in r_.items() if not k_.startswith("_")} for n_, r_ in DISC_STATUS.items()},
