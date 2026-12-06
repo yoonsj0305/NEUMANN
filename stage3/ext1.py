@@ -32,6 +32,7 @@ import random
 import subprocess
 import sys
 import time
+import wclock
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -354,6 +355,8 @@ class Module:
 
     def call_many(self, arg_list):
         """[(seq, ...)] -> [tuple of str or None]"""
+        wclock.tick("call_row", len(arg_list))
+        wclock.tick("call_tok", sum(len(a[0]) if a and isinstance(a[0], (tuple, list, str)) else 1 for a in arg_list))
         todo = [a for a in dict.fromkeys(arg_list) if a not in self.memo]
         if todo:
             if self.kind == "expr":
@@ -383,6 +386,7 @@ class Module:
         return [self.memo[a] for a in arg_list]
 
     def decode(self, prompts, max_new=None):
+        wclock.tick("decode")
         T, voc = self.voc.T, self.voc
         ids, ok = [], []
         TOK = T.TOK

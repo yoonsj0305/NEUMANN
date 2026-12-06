@@ -11,6 +11,7 @@ worked, trying the most successful first on the next problem.
 """
 import random
 import time
+import wclock
 
 EVIDENCE_PRIOR = {}          # evidence threshold -> successes so far (learned across problems)
 
@@ -62,6 +63,7 @@ def learn(pairs, k_evidence=1, cap=200_000):
     def fold_check(r, b, overlay_ch, overlay_out, ev):
         """fold tree node b into machine state r (read-only, with an overlay); return evidence or -1 on conflict"""
         work[0] += 1
+        wclock.tick("fold_check")
         if work[0] > cap:
             return -1
         rc = overlay_ch.get(r, dch.get(r, {}))

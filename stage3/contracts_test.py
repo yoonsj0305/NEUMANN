@@ -283,7 +283,7 @@ def _():
             y = tuple(None if rr.random() < 0.3 else f(x[:t + 1]) for t in range(len(x)))
             rows.append(((x,), (), y))
         ok, _w = C._contract_ok("STATE", rows)
-        if not ok:
+        if ok != "OK":
             bad += 1; continue
         lam = {}                                                # the prefix-tree machine: state = prefix read so far
         for (x,), _, y in rows:
@@ -302,7 +302,27 @@ def _():
     r2 = [((("1", "a"),), (), ("1", "2"))]
     r3 = [((("0", "1"),), (), ("x", "y")), ((("0", "0"),), (), ("z", "y"))]
     got = (C._contract_ok("PLAN", r1), C._contract_ok("FOLD", r2), C._contract_ok("STATE", r3), C._contract_ok("STATE", r3[:1]))
-    return [g[0] for g in got] == [False, False, False, True], f"{got}"
+    return [g[0] for g in got] == ["VIOLATED", "VIOLATED", "VIOLATED", "OK"], f"{got}"
+
+
+@test("C31", "functional check merges known partial labels: (x: None), (x: 0), (x: 1) is a conflict")
+def _():
+    rows = [((("x",),), (), (None,)), ((("x",),), (), ("0",)), ((("x",),), (), ("1",))]
+    ok = [((("x",),), (), (None, "1")), ((("x",),), (), ("0", None))]
+    return C._c_functional(rows) is False and C._c_functional(ok) is True, f"{C._c_functional(rows)}, {C._c_functional(ok)}"
+
+
+@test("C33", "a contract check that crashes or runs out of memory is not a refusal: ERROR / UNKNOWN_RESOURCE")
+def _():
+    old = C.CONTRACTS["FOLD"]
+    def boom(rows): raise ValueError("bug")
+    def oom(rows): raise MemoryError()
+    try:
+        C.CONTRACTS["FOLD"] = [("boom", boom, "test")]; a1 = C._contract_ok("FOLD", [((("1",),), (), ("1",))])
+        C.CONTRACTS["FOLD"] = [("oom", oom, "test")]; a2 = C._contract_ok("FOLD", [((("1",),), (), ("1",))])
+    finally:
+        C.CONTRACTS["FOLD"] = old
+    return a1[0] == "ERROR" and a2[0] == "UNKNOWN_RESOURCE", f"{a1}, {a2}"
 
 
 @test("C09", "every accepted solution says whether held-out longer inputs existed to check it")

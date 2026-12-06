@@ -9,6 +9,7 @@ value vector.  Then init is chosen from small candidates and the whole fold is c
 """
 import sys
 import time
+import wclock
 import itertools
 from collections import defaultdict
 
@@ -39,6 +40,7 @@ def list_expr(j, mode):
 
 def body_examples(td, j, mode, max_ex=400):
     """concrete (env with acc, e) -> target, from fit examples whose sub-inputs occur in the training data"""
+    wclock.tick("body_examples")
     table = {}
     for p, y in td.fit_s + td.sel_s:
         env = env_of_prompt(p, td.kind, td.k)

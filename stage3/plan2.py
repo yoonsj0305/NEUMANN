@@ -10,6 +10,7 @@ a matching plan is checked on concrete data before it is accepted.
 import itertools
 import random
 import time
+import wclock
 
 import ext1
 from ext1 import eval_expr
@@ -313,6 +314,7 @@ def plan_exact(td, act, envp, base, budget=10.0, max_size=9, E=8, verify_n=48, s
                         return expr
         return None
     def inv(kind, need, asig):
+        wclock.tick("plan_node")
         if kind == "add":
             return tuple((t - u) % q for t, u, (_, q) in zip(need, asig, SL))
         if any(u % q == 0 for u, (_, q) in zip(asig, SL)):
@@ -493,6 +495,7 @@ def seq_faithful(name, m):
 def plan_seq(td, act, envp, budget=10.0, max_size=9, E=4, verify_n=48, prune=True):
     """sequence tasks: abstract value = the exact output on a few examples whose tokens are all distinct (provenance is
     then visible); the free monoid operation (concat) is inverted: T = A.B with A a prefix of T => look up B = rest"""
+    wclock.tick("plan_seq")
     t0 = time.process_time()
     stats = {"nodes": 0, "closed": 0, "prune": prune, "status": "UNKNOWN(exhausted)"}
     exs = []

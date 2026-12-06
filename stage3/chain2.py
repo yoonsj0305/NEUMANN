@@ -10,6 +10,8 @@ Judged on much longer inputs than were ever seen (exact match per example).
 import sys
 import json
 import time
+import wclock
+import wclock
 import random
 import argparse
 import itertools
@@ -385,6 +387,7 @@ def apply_contracts(lib, voc, log=print):
         orig = m.call_many
 
         def call_many(arg_list, orig=orig, strip=strip):
+            wclock.tick("call_row", len(arg_list))
             norm = []
             for args in arg_list:
                 na = []
@@ -1229,7 +1232,7 @@ def _concept_rows(td, rows, full_lib, t0, left, log, tag):
                     outs = eval_expr(expr, envs, LIB_CTX)
                     if all(o is not None and tuple(o) == tuple(y) for o, (_, y) in zip(outs, chk)):
                         SAMPLE_PRIOR.append(n)
-                        ADMIT[name] = "fsm:" + str(abs(hash(str(FSM.to_json(m)))))
+                        ADMIT[name] = "fsm:" + str(_stable_id(str(FSM.to_json(m))))
                         log(f"  concept formed: {m['n_states']} latent states from {n} examples (view in_rev={in_rev}, "
                             f"out_rev={out_rev}, evidence k={k}, trials {trials})")
                         return expr
@@ -1270,6 +1273,12 @@ KNOW_VER = [0]          # bumps whenever the library, the methods or the rules c
 DELTA = False           # 2026-12-06: after a knowledge change search only what became possible
 LIB_VER = [0]           # bumps only when a library module is added (what PLAN and FOLD search over)
 DELTA_BUDGET = 5.0      # a new rule gives an unsolved problem this much more time (not a reset)
+
+
+def _stable_id(obj):
+    """a content identifier that is the same in every process (Python's hash() of str is salted per process)"""
+    import zlib
+    return zlib.crc32(repr(obj).encode())
 
 
 C16C_MODE = 1           # 1: number of one-argument modules (frozen 7ca8662); 2: their identities (2026-12-06, review:
@@ -1334,13 +1343,18 @@ def _run_sliced(fn, slice_, *args):
     try:
         try:
             _ARMED[0] = True
-            signal.setitimer(signal.ITIMER_PROF, max(0.01, slice_ + 0.05))
+            if wclock.ON[0]:                             # deterministic: the slice ends at a counted point
+                wclock.arm(max(0.01, slice_ + 0.05), _SliceOver)
+            else:
+                signal.setitimer(signal.ITIMER_PROF, max(0.01, slice_ + 0.05))
             out = fn(*args)
         finally:
             _ARMED[0] = False
+            wclock.disarm()
             signal.setitimer(signal.ITIMER_PROF, 0)
     except _SliceOver:
         _ARMED[0] = False
+        wclock.disarm()
         signal.setitimer(signal.ITIMER_PROF, 0)
         out = (None, "BUDGET")
     signal.signal(signal.SIGPROF, old)
@@ -1361,6 +1375,7 @@ def _mod_many(lib, c, seqs):
 
 def _tf_apply(t, rows, lib):
     kind = t[0]
+    wclock.tick("probe_row", len(rows))
     if kind == "FLAT":                                   # repair: the input as written, one sequence
         if all(len(segs) == 1 for segs, _, _ in rows):
             return None
@@ -2114,16 +2129,24 @@ GOAL_NODES = 20000
 
 
 def _c_functional(rows):
-    """no two rows with the same view input and conflicting known outputs (unknown labels, None, conflict with nothing)"""
+    """no two rows with the same view input and conflicting known outputs. Known labels of one input are merged
+    cumulatively (contract C31: None, 0, 1 at one position is a conflict between the 2nd and 3rd row)"""
     seen = {}
     for segs, ops, y in rows:
         k = (segs, ops)
         z = seen.get(k)
         if z is None:
-            seen[k] = y
+            seen[k] = list(y)
             continue
-        if len(z) != len(y) or any(a is not None and b is not None and a != b for a, b in zip(z, y)):
+        if len(z) != len(y):
             return False
+        for i, b in enumerate(y):
+            if b is None:
+                continue
+            if z[i] is None:
+                z[i] = b
+            elif z[i] != b:
+                return False
     return True
 
 
@@ -2150,15 +2173,19 @@ CONTRACT_TARGETS = ("STATE", "FOLD")        # learners whose contract says more 
 
 
 def _contract_ok(ind, rows):
+    """(status, contract): OK; VIOLATED (a stated necessary condition fails on these rows: evidence); ERROR or
+    UNKNOWN_RESOURCE (the check itself failed: no evidence either way - contract C33)"""
     if not rows:
-        return False, "empty"
+        return "VIOLATED", "empty"
     for name, chk, _ in CONTRACTS["*"] + CONTRACTS.get(ind, []):
         try:
             if not chk(rows):
-                return False, name
+                return "VIOLATED", name
+        except MemoryError:
+            return "UNKNOWN_RESOURCE", name
         except Exception:
-            return False, name
-    return True, None
+            return "ERROR", name
+    return "OK", None
 
 
 def _state_pre(rows):
@@ -2261,6 +2288,7 @@ def _akd(a, phase, pnames, solve_one, solved, log, dom=None):
             + f" goal={DISC_STATUS.get(n, {}).get('goal_views')}")
 
 
+CALIB = []              # per solve call: real CPU, virtual seconds, work counts (calibration of the work clock)
 FORK_CPU = [0.0]        # CPU of controlled-experiment children (not in this process's own CPU time)
 
 
@@ -2556,7 +2584,7 @@ def solve_disc(td, full_lib, log):
         if rows is None:
             done[key] = "NA"; return None
         st_rec["attempts"] += 1
-        tag = "".join(f"{t[0]}{'' if len(t) < 2 else t[1] if isinstance(t[1], str) else abs(hash(t[1])) % 10**6}{t[2] if len(t) > 2 else ''}" for t in ts) + ind
+        tag = "".join(f"{t[0]}{'' if len(t) < 2 else t[1] if isinstance(t[1], str) else _stable_id(t[1]) % 10**6}{t[2] if len(t) > 2 else ''}" for t in ts) + ind
         st_rec["_last"] = 0.0
         if all(len(y) == 0 for _, _, y in rows):
             e, status = None, "SOLVED-EMPTY"
@@ -2597,7 +2625,7 @@ def solve_disc(td, full_lib, log):
                 log(f"    rejected by self-check on longer self-made inputs: {show(cand)[:80]}")
             if ok:
                 if unit is not None:
-                    ADMIT[unit.name] = "fsm:" + str(abs(hash(str(unit.spec))))
+                    ADMIT[unit.name] = "fsm:" + str(_stable_id(str(unit.spec)))
                     LIB_VER[0] += 1
                 if ind == "STATE" and REPAIR:
                     _observe_state(rows)
@@ -2735,7 +2763,7 @@ def solve_disc(td, full_lib, log):
     # (60 probe rows); the learner is not. Breadth-first over the transform vocabulary, shortest depth with any passing
     # view; then the learner on those views only.
     if _VOCAB and GOAL_SEARCH and any(i_ in INDUCERS for i_ in CONTRACT_TARGETS):
-        found, frontier, nodes, tg0, acc = [], [()], 0, time.process_time(), {}
+        found, frontier, nodes, tg0, acc, unk, cstat = [], [()], 0, time.process_time(), {}, [], {}
         g_end = tg0 + 0.5 * max(0.0, left - (tg0 - t0))         # half for finding views, half for the learner
         g_dead = lambda: deadline() or time.process_time() > g_end
         for d_ in range(1, DISC_DEPTH + 1):
@@ -2752,22 +2780,30 @@ def solve_disc(td, full_lib, log):
                     nxt.append(nts)
                     for ind_ in CONTRACT_TARGETS:
                         if ind_ in INDUCERS:
-                            ok_ = _contract_ok(ind_, r_)[0]
-                            h_ = acc.setdefault(ind_, [0, 0]); h_[0] += ok_; h_[1] += 1
-                            if ok_:
+                            st_ = _contract_ok(ind_, r_)[0]
+                            h_ = acc.setdefault(ind_, [0, 0]); h_[0] += st_ == "OK"; h_[1] += 1
+                            if st_ == "OK":
                                 found.append((nts, ind_))
+                            elif st_ != "VIOLATED":              # no evidence: kept, after the rest (C33)
+                                unk.append((nts, ind_)); cstat[st_] = cstat.get(st_, 0) + 1
             frontier = nxt
             rate = {i_: h_[0] / h_[1] for i_, h_ in acc.items() if h_[1]}
             if any(rate.get(i_, 1.0) <= 0.1 for _, i_ in found) or g_dead():
                 break                                          # a selective contract was met at this depth
-        # a contract that most views meet says little about this problem: only selective ones guide the learner,
-        # most selective first (the ordinary search still covers the rest)
+        # selectivity orders the attempts, nothing more (C32: rarity is not usefulness): every view that meets a
+        # contract stays a candidate; then views whose check could not be completed
         rate = {i_: h_[0] / h_[1] for i_, h_ in acc.items() if h_[1]}
-        found = sorted([f_ for f_ in found if rate.get(f_[1], 1.0) <= 0.5], key=lambda f_: rate[f_[1]])
+        found = sorted(found, key=lambda f_: rate.get(f_[1], 1.0)) + unk
         st_rec["goal_views"] = {"nodes": nodes, "cpu": round(time.process_time() - tg0, 3),
                                 "acceptance": {i_: [h_[0], h_[1]] for i_, h_ in acc.items()},
                                 "passing": [[ind_] + [list(map(str, t)) for t in ts] for ts, ind_ in found[:8]]}
+        st_rec["goal_views"]["check_status"] = cstat
         for ts, ind_ in found:
+            full = materialise(ts)                         # the probe had 60 rows; the learner gets all of them:
+            fs_ = _contract_ok(ind_, full)[0] if full is not None else "VIOLATED"   # the contract must hold there too
+            if fs_ == "VIOLATED":
+                st_rec["goal_views"].setdefault("learner", []).append([ind_, "CONTRACT-VIOLATED-ON-ALL-ROWS"])
+                continue
             cand = attempt(ts, ind_, max(0.5, left - (time.process_time() - t0)), 0)
             st_rec["goal_views"].setdefault("learner", []).append([ind_, done.get(_attempt_key(ts, ind_))])
             if cand is not None:
@@ -2954,6 +2990,7 @@ if __name__ == "__main__":
     ap.add_argument("--vocab_rules", type=int, default=1)
     ap.add_argument("--akd_x", type=float, default=10.0) # extra CPU per experiment (control: 4x per problem)
     ap.add_argument("--akd_oracle", type=float, default=120.0)
+    ap.add_argument("--det", type=int, default=0)        # 1: deterministic (fixed hash seed, work-clock budgets)
     ap.add_argument("--c16c", type=int, default=1)       # 0 off (control), 1 count, 2 module identities
     ap.add_argument("--defer_keep", type=int, default=0) # 1: the fixpoint does not end while a deferred problem has budget
     ap.add_argument("--delta", type=int, default=0)      # 1: knowledge-delta retries (needs --sound 1)
@@ -2966,6 +3003,11 @@ if __name__ == "__main__":
     ap.add_argument("--amnesia", default="")             # phase spec prefix: forget every rule-derived thing before it
     ap.add_argument("--inv", type=int, default=0)        # 1: invent methods from solutions; 2: no methods at all          # "ind:S|rep:S|fsm:S": phases solved in this order, one process
     a = ap.parse_args()
+    if a.det:
+        if os.environ.get("PYTHONHASHSEED") != "0":         # str hashes are salted per process: set iteration order
+            os.environ["PYTHONHASHSEED"] = "0"              # would differ between runs
+            os.execv(sys.executable, [sys.executable] + sys.argv)
+        wclock.on()
     lines = []
     def log(s):
         print(s, flush=True); lines.append(s)
@@ -3109,12 +3151,15 @@ if __name__ == "__main__":
         def solve_one(n, rounds):
             log(f"[{phase} round {rounds}] {n} (library {len(lib)}) rss {__import__('resource').getrusage(__import__('resource').RUSAGE_SELF).ru_maxrss // 1024} MB")
             tl0 = time.process_time()
+            tr0, c0 = wclock.REAL(), dict(wclock.COUNTS)
             try:
                 e, acc, cpu, how = (solve_disc if DISC else solve_lean7 if a.lean3 and a.rep else solve_lean3 if a.lean3 else solve_lean2 if a.lean2 else solve_lean if a.lean else solve_meta if USE_META else solve)(tds[n], lib, log)
             except MemoryError:
                 clear_memos(lib); import gc; gc.collect()
                 e, acc, cpu, how = None, 0.0, -1.0, "memory"
                 log("  memory limit reached")
+            CALIB.append({"task": n, "real": round(wclock.REAL() - tr0, 5), "virtual": round(time.process_time() - tl0, 5),
+                          "counts": {k_: v_ - c0.get(k_, 0) for k_, v_ in wclock.COUNTS.items() if v_ != c0.get(k_, 0)}})
             TASK_CPU[n] = TASK_CPU.get(n, 0.0) + (time.process_time() - tl0)     # uniform: whole solve call
             TASK_LIFE[n] = TASK_LIFE.get(n, 0.0) + (time.process_time() - tl0)   # contract C14: never reset
             if DISC and FP_NOW[0] is not None:
@@ -3231,6 +3276,8 @@ if __name__ == "__main__":
            "task_cpu": {n: round(v, 4) for n, v in (TASK_LIFE if SOUND else TASK_CPU).items()},
            "task_cpu_sum": round(sum((TASK_LIFE if SOUND else TASK_CPU).values()), 4),
            "schedule": SCHEDULE_LOG, "akd": AKD_LOG,
+           "wclock": {"det": bool(a.det), "virtual_s": round(wclock.V[0], 3), "real_cpu_s": round(wclock.REAL(), 3),
+                      "counts": wclock.COUNTS, "weights": wclock.W}, "calib": CALIB,
            "attempts_total": sum(r_.get("attempts", 0) for r_ in DISC_STATUS.values()),
            "task_cpu_budget_ledger": {n: round(v, 4) for n, v in TASK_CPU.items()},
            "tasks_desc": idesc,

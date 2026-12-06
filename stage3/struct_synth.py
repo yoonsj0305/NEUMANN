@@ -13,6 +13,7 @@ equivalence (programs equal on the data are kept once). Excluded on purpose: num
 no development task needed.
 """
 import time
+import wclock
 import itertools
 import numpy as np
 
@@ -168,6 +169,7 @@ class Synth:
         cands = []                                         # (size, program, correctness bitmap)
 
         def check(name, size, out):
+            wclock.tick("struct_check"); wclock.tick("struct_cell", out.size)
             good = (out == target) | ~q
             if good.all():
                 return name
