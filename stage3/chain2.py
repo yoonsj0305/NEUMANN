@@ -1328,9 +1328,15 @@ class _SliceOver(BaseException):          # not an Exception: inducers' broad ex
 _ARMED = [False]
 
 
+_WATCH = [False]
+WATCHDOG = []           # (task context) every time the real-CPU watchdog ended a slice in deterministic mode
+
+
 def _on_prof(signum, frame):
     if _ARMED[0]:
         _ARMED[0] = False
+        if _WATCH[0]:
+            WATCHDOG.append(round(wclock.V[0], 3))
         raise _SliceOver()
 
 
@@ -1345,11 +1351,14 @@ def _run_sliced(fn, slice_, *args):
             _ARMED[0] = True
             if wclock.ON[0]:                             # deterministic: the slice ends at a counted point
                 wclock.arm(max(0.01, slice_ + 0.05), _SliceOver)
-            else:
+                _WATCH[0] = True                         # safety net for work nobody counts: a real-CPU watchdog at
+                signal.setitimer(signal.ITIMER_PROF, 10 * max(0.01, slice_ + 0.05) + 5.0)   # 10x the slice; if it
+            else:                                        # fires, the run is no longer deterministic (counted, reported)
                 signal.setitimer(signal.ITIMER_PROF, max(0.01, slice_ + 0.05))
             out = fn(*args)
         finally:
             _ARMED[0] = False
+            _WATCH[0] = False
             wclock.disarm()
             signal.setitimer(signal.ITIMER_PROF, 0)
     except _SliceOver:
@@ -3277,7 +3286,7 @@ if __name__ == "__main__":
            "task_cpu_sum": round(sum((TASK_LIFE if SOUND else TASK_CPU).values()), 4),
            "schedule": SCHEDULE_LOG, "akd": AKD_LOG,
            "wclock": {"det": bool(a.det), "virtual_s": round(wclock.V[0], 3), "real_cpu_s": round(wclock.REAL(), 3),
-                      "counts": wclock.COUNTS, "weights": wclock.W}, "calib": CALIB,
+                      "counts": wclock.COUNTS, "weights": wclock.W, "watchdog": WATCHDOG}, "calib": CALIB,
            "attempts_total": sum(r_.get("attempts", 0) for r_ in DISC_STATUS.values()),
            "task_cpu_budget_ledger": {n: round(v, 4) for n, v in TASK_CPU.items()},
            "tasks_desc": idesc,

@@ -299,6 +299,7 @@ def _oval(o, x, i):
         target = _ival(e[2], x, i, None)
         if target is None:
             return None
+        wclock.tick("struct_inv", len(x) * len(x))
         for j in range(len(x)):
             if sum(1 for k in range(len(x)) if _pval(e[1], x, k, j)) == target:
                 return x[j]
@@ -309,6 +310,7 @@ def _oval(o, x, i):
 def run_program(prog, law, x):
     x = tuple(x)
     L = _L(law, len(x))
+    wclock.tick("struct_elem", L)
     out = tuple(_oval(prog, x, i) for i in range(L))
     return None if any(t is None for t in out) else out
 

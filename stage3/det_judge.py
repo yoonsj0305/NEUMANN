@@ -36,7 +36,9 @@ for k in range(1, 6):
                "per_task": {n: [n in r["solved"], s.get("attempts")] for n, s in sorted(r["disc_status"].items())},
                "counts": r["wclock"]["counts"], **peak(t)}
 ref = runs["DT_acc_1"]
-same = all(v["strict"] == ref["strict"] and v["attempts"] == ref["attempts"] and v["virtual_s"] == ref["virtual_s"]
+for t in runs:
+    runs[t]["watchdog"] = load(t)["wclock"].get("watchdog", [])
+same = all(v["watchdog"] == ref["watchdog"] for v in runs.values()) and all(v["strict"] == ref["strict"] and v["attempts"] == ref["attempts"] and v["virtual_s"] == ref["virtual_s"]
            and v["per_task"] == ref["per_task"] for v in runs.values())
 dq = verdicts(load("DQ_acc"))["strict"]
 contracts = json.load(open("results/CHAIN/contracts_det.json"))
@@ -51,6 +53,6 @@ out = {"criteria": crit, "answer": "예" if all(crit.values()) else "아니오",
        "virtual_s": [v["virtual_s"] for v in runs.values()], "real_cpu_s": cpu,
        "real_cpu_mean": round(sum(cpu) / len(cpu), 1), "lost_vs_DQ": sorted(dq - set(ref["strict"])),
        "gained_vs_DQ": sorted(set(ref["strict"]) - dq), "unverified": {t: v["UNVERIFIED_RESOURCE"] for t, v in runs.items()},
-       "peak_rss_mb": [v.get("peak_rss_mb") for v in runs.values()], "counts_run1": ref["counts"]}
+       "peak_rss_mb": [v.get("peak_rss_mb") for v in runs.values()], "watchdog": [v["watchdog"] for v in runs.values()], "counts_run1": ref["counts"]}
 json.dump(out, open(sys.argv[1], "w"), indent=1, ensure_ascii=False)
 print(json.dumps(out, indent=1, ensure_ascii=False))
