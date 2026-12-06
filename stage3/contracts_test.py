@@ -210,21 +210,44 @@ def _():
     return (not changed) or k0 != k1, f"UNDO applicable before/after: {before is not None}/{after is not None}; STATE key renewed: {k0 != k1}"
 
 
-@test("C16d", "a STATE refusal after exhausting all data does not depend on the learned priors [OBSERVED]")
+@test("C16e", "a replaced module with the same number of modules renews the key of attempts that depend on it")
 def _():
-    rows = [((tuple(x),), (), tuple(y)) for x, y in [("01", "10"), ("10", "01"), ("0", "1"), ("1", "1"),
-                                                      ("00", "11"), ("11", "00"), ("010", "101"), ("0", "0")]]
-    outs = []
-    for sp, ep in (([], {}), ([400, 800], {8: 5, 1: 0}), ([100], {2: 9})):
-        C.SAMPLE_PRIOR[:] = sp; FSM.EVIDENCE_PRIOR.clear(); FSM.EVIDENCE_PRIOR.update(ep)
-        old = C.DISC_LEARN; C.DISC_LEARN = True
-        try:
-            e, st = C._ind_state(type("T", (), {"task": "t", "k": 1})(), rows, {}, 10.0, 0, lambda *a: None, "t")
-        finally:
-            C.DISC_LEARN = old
-        outs.append(st)
+    C.SOUND, C.DELTA = True, True
+    old_mode = C.C16C_MODE; C.C16C_MODE = 2
+    rotl, rotr, rot2 = _Rot("rotl", 1), _Rot("rotr", -1), _Rot("rotr", 2)
+    ts = (("UNDO", "rotl"),)
+    C.LIB_CTX.clear(); C.LIB_CTX.update({"rotl": rotl, "rotr": rotr})
+    k0, p0 = C._attempt_key(ts, "STATE"), C._attempt_key((), "PLAN")
+    C.LIB_CTX["rotr"] = rot2                                    # same names, same count, different content
+    k1, p1 = C._attempt_key(ts, "STATE"), C._attempt_key((), "PLAN")
+    C.LIB_CTX["rotr"] = rotr
+    k2 = C._attempt_key(ts, "STATE")
+    C.LIB_CTX.clear(); C.DELTA = False; C.C16C_MODE = old_mode
+    return k0 != k1 and p0 != p1 and k0 == k2, f"UNDO-STATE key renewed: {k0 != k1}; PLAN key renewed: {p0 != p1}; restored: {k0 == k2}"
+
+
+@test("C16d", "STATE's verdict (solved / refused) on consistent data does not depend on the learned priors [OBSERVED, 2 datasets]")
+def _():
+    xs = [format(i, "b").zfill(L) for L in range(1, 9) for i in range(2 ** L)]
+    par = lambda x: "".join(str(sum(map(int, x[:t + 1])) % 2) for t in range(len(x)))       # 2-state Mealy
+    bal = lambda x: "".join("1" if 2 * x[:t + 1].count("1") == t + 1 else "0" for t in range(len(x)))   # unbounded counter
+    res = {}
+    for nm, f in (("parity", par), ("balanced", bal)):
+        rows = [((tuple(x),), (), tuple(f(x))) for x in xs]
+        assert len({r[0] for r in rows}) == len(rows)            # consistent: one output per input
+        outs = []
+        for sp, ep in (([], {}), ([400, 800], {8: 5, 1: 0}), ([100], {2: 9})):
+            C.SAMPLE_PRIOR[:] = sp; FSM.EVIDENCE_PRIOR.clear(); FSM.EVIDENCE_PRIOR.update(ep)
+            old = C.DISC_LEARN; C.DISC_LEARN = True
+            try:
+                e, st = C._ind_state(type("T", (), {"task": "t", "k": 1})(), rows, {}, 10.0, 0, lambda *a: None, "t")
+            finally:
+                C.DISC_LEARN = old
+            outs.append((e is not None, st))
+        res[nm] = outs
     C.SAMPLE_PRIOR[:] = []; FSM.EVIDENCE_PRIOR.clear()
-    return len(set(outs)) == 1, f"statuses under three priors: {outs}"
+    ok = all(len(set(v)) == 1 for v in res.values()) and res["parity"][0][0] and not res["balanced"][0][0]
+    return ok, f"(found, status) under three priors: {res}"
 
 
 @test("C09", "every accepted solution says whether held-out longer inputs existed to check it")

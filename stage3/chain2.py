@@ -1272,6 +1272,24 @@ LIB_VER = [0]           # bumps only when a library module is added (what PLAN a
 DELTA_BUDGET = 5.0      # a new rule gives an unsolved problem this much more time (not a reset)
 
 
+C16C_MODE = 1           # 1: number of one-argument modules (frozen 7ca8662); 2: their identities (2026-12-06, review:
+                        # the same count with a replaced module is a different view); 0: off (control)
+DEFER_KEEP = False      # 2026-12-06: a deferred problem keeps getting rounds until its budget is used
+_SERIAL = {}            # id(module) -> (module, serial): holding the module keeps its id from being reused
+
+
+def _serial(m):
+    e = _SERIAL.get(id(m))
+    if e is None or e[0] is not m:
+        e = _SERIAL[id(m)] = (m, len(_SERIAL) + 1)
+    return e[1]
+
+
+def _lib_sig(mods):
+    """the identity of a set of modules: same names bound to the same objects (a replaced module changes it)"""
+    return hash(frozenset((n, _serial(m)) for n, m in mods.items()))
+
+
 def _attempt_key(ts, ind):
     """what an attempt's outcome depends on. STATE reads only the view's data; a certificate or an inapplicable
     transform is a fact about the data; so those are never retried. PLAN and FOLD also search the library, so their
@@ -1279,9 +1297,10 @@ def _attempt_key(ts, ind):
     if SOUND and DELTA:
         key = (ts, ind)
         if ind in ("PLAN", "FOLD"):
-            key += (LIB_VER[0],)                         # the learner searches the library
-        if any(t[0] == "UNDO" for t in ts):
-            key += (len(_unary(LIB_CTX)),)               # the view itself: UNDO looks for an inverse among all
+            key += ((_lib_sig(LIB_CTX),) if C16C_MODE == 2 else (LIB_VER[0],))   # the learner searches the library
+        if C16C_MODE and any(t[0] == "UNDO" for t in ts):
+            un = _unary(LIB_CTX)
+            key += ((_lib_sig({n: LIB_CTX[n] for n in un}),) if C16C_MODE == 2 else (len(un),))   # the view itself: UNDO looks for an inverse among all
         return key                                       # one-argument modules (contract C16c)
     if SOUND:
         return (ts, ind, KNOW_VER[0])
@@ -2045,6 +2064,82 @@ def _schedule(a, phase, pnames, solve_one, solved, tasks_desc_all, log):
 
 
 SCHEDULE_LOG = []
+ALLOC_OFF = False        # AKD knob: no learned allocation / learned stop (the problem uses its whole allowance)
+AKD_LOG = []
+
+
+# AKD-0 (2026-12-06): why did a problem fail? Every limit that can end a search is a knob of the engine (time, view cap,
+# transform depth, structure-synthesis allowance); the engine records which limit ended each search (its stop cause). Hypotheses are "knob k excluded the solution" for every knob,
+# plus two that no knob can test: the representation cannot express it (H_repr) and the data do not determine it (H_data,
+# supported when candidates fit the training rows but failed the held-out longer ones). An experiment relaxes one knob
+# with the same extra CPU; the first knob tried is the one the stop cause names, then the rest by cost.
+def _knobs():
+    g = globals()
+    return {"time": {"ALLOC_OFF": True},                               # only more CPU (allocation cannot cut it)
+            "depth": {"DISC_DEPTH": g["DISC_DEPTH"] + 1},
+            "cap": {"DISC_CAP": g["DISC_CAP"] * 4},
+            "struct": {"STRUCT_BUDGET": None}}                         # structure synthesis gets the whole allowance
+
+
+def _first_knob(cause):
+    c = str(cause or "")
+    if "view cap" in c:
+        return "cap"
+    if c.startswith("strategy space exhausted"):
+        return "depth"
+    return "time"                                          # the deadline (budget, deferral, learned stop) ended it
+
+
+def _akd(a, phase, pnames, solve_one, solved, log):
+    global STRUCT_BUDGET, DISC_ROUND
+    g = globals()
+    rec = {"phase": phase, "mode": a.akd, "tasks": {}}
+    AKD_LOG.append(rec)
+    opened = [n for n in pnames if n not in solved and DISC_STATUS.get(n, {}).get("status") != "IMPOSSIBLE"]
+    for n in opened:
+        if n in solved:                                    # solved meanwhile by transfer from another experiment
+            rec["tasks"][n] = {"solved_before_experiments": True}
+            continue
+        st = DISC_STATUS.get(n, {})
+        r = {"stop_cause": st.get("cause"), "holdout_rejects": st.get("holdout_rejects", 0),
+             "certs": list(st.get("certs") or []), "experiments": []}
+        if a.akd == 1:
+            first = _first_knob(st.get("cause"))
+            order = [first] + [k for k in ("time", "cap", "depth", "struct") if k != first]
+            r["hypotheses"] = ["knob:" + k for k in order] + ["repr", "data"]
+            plan = [(k, a.akd_x) for k in order]
+        elif a.akd == 2:                                   # control: the same extra CPU, default knobs, one call
+            plan = [("time", a.akd_x * 4)]
+        else:                                              # oracle: everything relaxed, a large allowance
+            plan = [("all", a.akd_oracle)]
+        for k, x in plan:
+            sets = {"ALLOC_OFF": True}                     # every experiment may use its whole allowance
+            for kk in (_knobs() if k == "all" else {k: _knobs()[k]}).values():
+                sets.update(kk)
+            old = {v: g[v] for v in sets}
+            for v, val in sets.items():
+                g[v] = (x if val is None else val)
+            TASK_CPU[n] = (TASK_BUDGET or 20.0) - x
+            if "STRUCT_BUDGET" not in sets:
+                STRUCT_BUDGET = max(0.5, min(15.0, x / 2))
+            DISC_ROUND = 1
+            t_ = TASK_LIFE.get(n, 0.0)
+            try:
+                ok = solve_one(n, 90)
+            finally:
+                for v, val in old.items():
+                    g[v] = val
+            r["experiments"].append({"knob": k, "allowance": x, "cpu": round(TASK_LIFE.get(n, 0.0) - t_, 3),
+                                     "solved": bool(ok), "cause_after": DISC_STATUS.get(n, {}).get("cause")})
+            if ok:
+                break
+        if a.akd == 1:
+            hit = [e_["knob"] for e_ in r["experiments"] if e_["solved"]]
+            hr = DISC_STATUS.get(n, {}).get("holdout_rejects", 0)
+            r["diagnosis"] = ("knob:" + hit[0]) if hit else ("data" if hr > 0 else "repr")
+            r["holdout_rejects_after"] = hr
+        rec["tasks"][n] = r
+        log(f"  [akd {a.akd}] {n}: " + (r.get("diagnosis") or str([e_["solved"] for e_ in r["experiments"]])))
 
 
 def solve_disc(td, full_lib, log):
@@ -2254,7 +2349,7 @@ def solve_disc(td, full_lib, log):
     fp = _fingerprint(td, raw)
     st_rec["fingerprint"] = list(fp)
     FP_NOW[0] = (fp, sig)
-    if FAILALLOC:
+    if FAILALLOC and not ALLOC_OFF:
         spent = TASK_CPU.get(td.task, 0.0)
         t_stop, why = _learned_stop(FAIL_REC, fp, spent, DISC_ROUND)
         if t_stop is None:                              # too little experience with this fingerprint: the coarser
@@ -2263,7 +2358,7 @@ def solve_disc(td, full_lib, log):
             left = (time.process_time() - t0) + max(0.0, t_stop - spent)
             stop_note = why
     same = sorted(r["task_cpu"] for r in DISC_MEM if r.get("sig") == sig)
-    if DISC_LEARN and len(same) >= 5:
+    if DISC_LEARN and len(same) >= 5 and not ALLOC_OFF:
         # learned allocation, per data shape: how long solved problems of this shape took decides how long to search
         # before deferring (x4 per round of the fixpoint); a shape seen fewer than 5 times gets the whole budget
         q = same[int(0.9 * (len(same) - 1))]
@@ -2507,6 +2602,11 @@ if __name__ == "__main__":
     ap.add_argument("--big", type=float, default=8.0)
     ap.add_argument("--small", type=float, default=2.0)
     ap.add_argument("--reps", type=int, default=2)
+    ap.add_argument("--akd", type=int, default=0)        # 1 diagnose by knob experiments, 2 control (budget), 3 oracle
+    ap.add_argument("--akd_x", type=float, default=10.0) # extra CPU per experiment (control: 4x per problem)
+    ap.add_argument("--akd_oracle", type=float, default=120.0)
+    ap.add_argument("--c16c", type=int, default=1)       # 0 off (control), 1 count, 2 module identities
+    ap.add_argument("--defer_keep", type=int, default=0) # 1: the fixpoint does not end while a deferred problem has budget
     ap.add_argument("--delta", type=int, default=0)      # 1: knowledge-delta retries (needs --sound 1)
     ap.add_argument("--sound", type=int, default=0)      # 1: execution contracts of contracts_test.py
     ap.add_argument("--failalloc", type=int, default=0)  # 1: stop and skip by survival estimates from own failures
@@ -2559,6 +2659,8 @@ if __name__ == "__main__":
     FAILALLOC = bool(a.failalloc)
     SOUND = bool(a.sound)
     DELTA = bool(a.delta)
+    C16C_MODE = a.c16c
+    DEFER_KEEP = bool(a.defer_keep)
     STRUCT_MEM_ON = a.struct != 2
     USE_ACT = bool(a.act)
     MAX_TOTAL = a.max_total
@@ -2741,8 +2843,15 @@ if __name__ == "__main__":
                 FALLBACK = True                               # one more sweep without OBSERVED pruning
                 log("[fallback sweep: OBSERVED pruning off]")
                 continue
+            if DEFER_KEEP and new == 0 and a.admit and rounds < 12 and any(
+                    n_ not in solved and str(DISC_STATUS.get(n_, {}).get("cause", "")).startswith("deferred")
+                    and TASK_CPU.get(n_, 0.0) < (TASK_BUDGET or 20.0) - 0.05 for n_ in pnames):
+                log("  [deferred problems still have budget: one more round]")
+                continue                                       # a deferral is a postponement, not an abandonment
             if (new == 0 and not (REPAIR and RULE_EPOCH[0] > seen_epoch[0])) or not a.admit:
                 break
+        if a.akd and not a.policy:
+            _akd(a, phase, pnames, solve_one, solved, log)
         phase_cpu[phase] = round(time.process_time() - tph, 3)
     if amnesia_log and "last" not in lib and any("last" in s_["calls"] for s_ in solved.values()):
         lib["last"] = _LastModule(); LIB_CTX["last"] = lib["last"]     # programs solved before the amnesia still call it
@@ -2763,7 +2872,7 @@ if __name__ == "__main__":
            "unsolved": [n for n in names if n not in solved], "cpu_total": round(time.process_time() - t0, 1),
            "task_cpu": {n: round(v, 4) for n, v in (TASK_LIFE if SOUND else TASK_CPU).items()},
            "task_cpu_sum": round(sum((TASK_LIFE if SOUND else TASK_CPU).values()), 4),
-           "schedule": SCHEDULE_LOG,
+           "schedule": SCHEDULE_LOG, "akd": AKD_LOG,
            "attempts_total": sum(r_.get("attempts", 0) for r_ in DISC_STATUS.values()),
            "task_cpu_budget_ledger": {n: round(v, 4) for n, v in TASK_CPU.items()},
            "tasks_desc": idesc,
