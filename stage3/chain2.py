@@ -2318,6 +2318,7 @@ def _mem_policy(lib, n, log):
         log(f"  caches emptied at {ent} entries (deterministic memory policy)")
 
 
+MEMERR = []
 CALIB = []              # per solve call: real CPU, virtual seconds, work counts (calibration of the work clock)
 FORK_CPU = [0.0]        # CPU of controlled-experiment children (not in this process's own CPU time)
 
@@ -3038,13 +3039,25 @@ if __name__ == "__main__":
         DET_ENV = {"PYTHONHASHSEED": "0",                  # str hashes are salted per process: set order would differ
                    "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1",   # no worker threads:
                    "MALLOC_ARENA_MAX": "1"}                 # their stacks and malloc arenas made the address space (and so
-        if any(os.environ.get(k_) != v_ for k_, v_ in DET_ENV.items()):   # MemoryError under RLIMIT_AS) differ
-            os.environ.update(DET_ENV)
-            os.execv(sys.executable, [sys.executable] + sys.argv)
+        import ctypes
+        _libc = ctypes.CDLL(None)
+        _pers = _libc.personality(0xffffffff)
+        if any(os.environ.get(k_) != v_ for k_, v_ in DET_ENV.items()) or not (_pers & 0x0040000):   # MemoryError
+            os.environ.update(DET_ENV)                      # under RLIMIT_AS) differ. Address randomization off:
+            _libc.personality(_pers | 0x0040000)            # array alignment (SIMD summation order in the neural
+            os.execv(sys.executable, [sys.executable] + sys.argv)   # decoder, ties in argmax) is then the same
         try:
             import torch; torch.set_num_threads(1); torch.set_num_interop_threads(1)
         except Exception:
             pass
+        if os.environ.get("DET_TRACE_MEM"):               # diagnostic: where do MemoryErrors happen?
+            _mon = sys.monitoring
+            _mon.use_tool_id(3, "memtrace")
+            def _on_raise(code, off, exc):
+                if isinstance(exc, MemoryError):
+                    MEMERR.append([round(wclock.V[0], 4), code.co_filename.split("/")[-1], code.co_name, code.co_firstlineno])
+            _mon.register_callback(3, _mon.events.RAISE, _on_raise)
+            _mon.set_events(3, _mon.events.RAISE)
         wclock.on()
     if a.memo_cap:
         MEMO_CAP = a.memo_cap
@@ -3318,7 +3331,7 @@ if __name__ == "__main__":
            "task_cpu_sum": round(sum((TASK_LIFE if SOUND else TASK_CPU).values()), 4),
            "schedule": SCHEDULE_LOG, "akd": AKD_LOG,
            "wclock": {"det": bool(a.det), "virtual_s": round(wclock.V[0], 3), "real_cpu_s": round(wclock.REAL(), 3),
-                      "counts": wclock.COUNTS, "weights": wclock.W, "watchdog": WATCHDOG}, "calib": CALIB, "memo_log": MEMO_LOG,
+                      "counts": wclock.COUNTS, "weights": wclock.W, "watchdog": WATCHDOG}, "calib": CALIB, "memo_log": MEMO_LOG, "memerr": MEMERR,
            "attempts_total": sum(r_.get("attempts", 0) for r_ in DISC_STATUS.values()),
            "task_cpu_budget_ledger": {n: round(v, 4) for n, v in TASK_CPU.items()},
            "tasks_desc": idesc,

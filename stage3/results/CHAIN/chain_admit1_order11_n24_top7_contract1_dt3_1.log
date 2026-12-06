@@ -1,0 +1,129 @@
+contract add: trims trailing ['0']
+contract mul1: trims trailing ['0']
+preloaded 33 programs from results/CHAIN/chain_admit1_order3_n18_top7_contract1.json,results/CHAIN/chain_admit1_order4_n9_top7_contract1.json,results/CHAIN/chain_admit1_order5_n9_top7_contract1.json,results/CHAIN/chain_admit1_order6_n5_top7_contract1.json
+independent tasks from seed ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1: ind_dec0=((a*(b*a))*b), ind_dec2=(a*(c+b)), ind_dec4=(((a*a)+a)+(b+c)), ind_dec6=(b*(c*a)), ind_bin0=(a+(c*b)), ind_bin2=((a*b)*(b*b)), ind_bin4=((b*(b+b))*(b*a)), ind_bin6=((b*a)*(a+a)), ind_str0=yryrx, ind_str2=yyxx, ind_str4=R(xryryx), ind_str6=zxy
+independent tasks from seed rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1: rind_C0=C b2 s with s = digit sum, rind_C2=C b10 s*s with s = digit sum, rind_B0=B 2->10 a, rind_C4=C b2 s*s with s = digit sum, rind_C5=C b10 s*s+s with s = digit sum, rind_A1=A b10 M->L (a*(b*(a*a))), rind_C6=C b2 s+s with s = digit sum, rind_B3=B 10->2 (a*(a*a)), rind_A4=A b2 M->M ((b*a)*b), rind_A6=A b2 M->M ((a*b)+(b*b)), rind_B5=B 2->10 ((a*a)+a), rind_B7=B 2->10 ((a*a)*b)
+[ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] ind_dec4 (library 38) rss 622 MB
+    rejected by self-check on longer self-made inputs: add(add(X1, X2), dec_sqplus(X1, X3))
+  unsolved (0.6s) UNKNOWN
+[ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] ind_bin2 (library 38) rss 676 MB
+  strategy [] -> PLAN (search)
+  SOLVED round 1 cpu 2.8s calls ['bin_cube', 'bin_mul']
+[ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] ind_dec0 (library 39) rss 685 MB
+  strategy [] -> PLAN (learned)
+  method abstracted: IN ?
+  method abstracted: UNDO ?
+  SOLVED round 1 cpu 0.1s calls ['dec_mul', 'dec_sq']
+[ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] ind_bin4 (library 40) rss 687 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.5s calls ['binary_addition', 'ind_bin2']
+[ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] ind_str4 (library 41) rss 690 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.1s calls ['reverse']
+[ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] ind_bin0 (library 42) rss 691 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.1s calls ['bin_mul', 'binary_addition']
+[ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] ind_dec2 (library 43) rss 691 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.1s calls ['add', 'dec_mul']
+[ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] ind_dec6 (library 44) rss 693 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.1s calls ['dec_mul']
+[ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] ind_str2 (library 45) rss 694 MB
+  strategy [] -> PLAN (learned)
+  method abstracted: SUFX ('call', '?', ('X', 0))
+  SOLVED round 1 cpu 0.0s calls ['str_dup']
+[ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] ind_str6 (library 46) rss 695 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.0s calls []
+[ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] ind_str0 (library 47) rss 695 MB
+  strategy [] -> PLAN (learned)
+  method abstracted: PREX ('call', '?', ('X', 1))
+  SOLVED round 1 cpu 0.0s calls ['pal1', 'reverse']
+[ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] ind_bin6 (library 48) rss 696 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.1s calls ['bin_mul', 'bin_sumsq']
+[ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 2] ind_dec4 (library 49) rss 696 MB
+    rejected by self-check on longer self-made inputs: add(add(X1, X2), dec_sqplus(X1, X3))
+  unsolved (19.4s) UNKNOWN
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] rind_B0 (library 49) rss 1934 MB
+  strategy [] -> FOLD (learned)
+  SOLVED round 1 cpu 0.1s calls ['add']
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] rind_A1 (library 50) rss 1934 MB
+  strategy [['IN', 'reverse']] -> PLAN (search)
+  SOLVED round 1 cpu 0.7s calls ['dec_mul', 'dec_sq', 'reverse']
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] rind_C0 (library 51) rss 1934 MB
+  strategy [] -> FOLD (search)
+  SOLVED round 1 cpu 0.8s calls ['binary_addition']
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] rind_C6 (library 52) rss 1934 MB
+  strategy [] -> FOLD (learned)
+  SOLVED round 1 cpu 0.1s calls ['binary_addition', 'ind_bin6']
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] rind_B5 (library 53) rss 1934 MB
+  strategy [['IN', 'rind_B0']] -> PLAN (search)
+  SOLVED round 1 cpu 14.4s calls ['add', 'dec_sq', 'rind_B0']
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] rind_C5 (library 54) rss 1934 MB
+  unsolved (20.0s) UNKNOWN
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] rind_C2 (library 54) rss 1934 MB
+  unsolved (20.1s) UNKNOWN
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] rind_C4 (library 54) rss 1934 MB
+  strategy [['IN', 'rind_C0']] -> PLAN (learned)
+  SOLVED round 1 cpu 0.3s calls ['bin_mul', 'rind_C0']
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] rind_A6 (library 55) rss 1934 MB
+  unsolved (2.0s) UNKNOWN
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] rind_B7 (library 55) rss 1934 MB
+  strategy [['IN', 'rind_B0']] -> PLAN (learned)
+  SOLVED round 1 cpu 0.2s calls ['dec_mul', 'dec_sq', 'rind_B0']
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] rind_A4 (library 56) rss 1934 MB
+  unsolved (2.0s) UNKNOWN
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 1] rind_B3 (library 56) rss 1934 MB
+  memory limit reached
+  unsolved (-1.0s) memory
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 2] rind_C5 (library 56) rss 1934 MB
+  unsolved (0.0s) UNKNOWN
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 2] rind_C2 (library 56) rss 1934 MB
+  unsolved (0.0s) UNKNOWN
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 2] rind_A6 (library 56) rss 1934 MB
+  unsolved (8.1s) UNKNOWN
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 2] rind_A4 (library 56) rss 1934 MB
+  unsolved (8.2s) UNKNOWN
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 2] rind_B3 (library 56) rss 1934 MB
+  unsolved (9.1s) UNKNOWN
+  [deferred problems still have budget: one more round]
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 3] rind_C5 (library 56) rss 1934 MB
+  unsolved (0.0s) UNKNOWN
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 3] rind_C2 (library 56) rss 1934 MB
+  unsolved (0.0s) UNKNOWN
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 3] rind_A6 (library 56) rss 1934 MB
+  unsolved (9.8s) UNKNOWN
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 3] rind_A4 (library 56) rss 1934 MB
+  strategy [['IN', 'reverse'], ['UNDO', 'reverse']] -> PLAN (search)
+  SOLVED round 3 cpu 4.5s calls ['bin_mul', 'reverse']
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 3] rind_B3 (library 57) rss 1934 MB
+  unsolved (0.0s) UNKNOWN
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 4] rind_C5 (library 57) rss 1934 MB
+  unsolved (0.0s) UNKNOWN
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 4] rind_C2 (library 57) rss 1934 MB
+  unsolved (0.0s) UNKNOWN
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 4] rind_A6 (library 57) rss 1934 MB
+  unsolved (0.0s) UNKNOWN
+[rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1 round 4] rind_B3 (library 57) rss 1934 MB
+  unsolved (0.0s) UNKNOWN
+judge ind_bin2: {'8-14': 1.0, '20-30': 1.0}
+judge ind_dec0: {'4-5': 1.0, '6-8': 1.0}
+judge ind_bin4: {'8-14': 1.0, '20-30': 1.0}
+judge ind_str4: {'20-40': 1.0, '80-120': 1.0}
+judge ind_bin0: {'8-14': 1.0, '20-30': 1.0}
+judge ind_dec2: {'4-5': 1.0, '6-8': 1.0}
+judge ind_dec6: {'4-5': 1.0, '6-8': 1.0}
+judge ind_str2: {'20-40': 1.0, '80-120': 1.0}
+judge ind_str6: {'20-40': 1.0, '80-120': 1.0}
+judge ind_str0: {'20-40': 1.0, '80-120': 1.0}
+judge ind_bin6: {'8-14': 1.0, '20-30': 1.0}
+judge rind_B0: {'12-16': 1.0, '20-30': 1.0}
+judge rind_A1: {'4-5': 1.0, '6-8': 1.0}
+judge rind_C0: {'12-20': 1.0, '30-50': 1.0}
+judge rind_C6: {'12-20': 1.0, '30-50': 1.0}
+judge rind_B5: {'12-16': 1.0, '20-30': 1.0}
+judge rind_C4: {'12-20': 1.0, '30-50': 1.0}
+judge rind_B7: {'12-16': 1.0, '20-30': 1.0}
+judge rind_A4: {'8-14': 1.0, '20-30': 1.0}
