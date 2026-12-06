@@ -1277,7 +1277,12 @@ def _attempt_key(ts, ind):
     transform is a fact about the data; so those are never retried. PLAN and FOLD also search the library, so their
     outcome can change when a module is added. New methods and rules make new transform sequences, i.e. new keys."""
     if SOUND and DELTA:
-        return (ts, ind, LIB_VER[0]) if ind in ("PLAN", "FOLD") else (ts, ind)
+        key = (ts, ind)
+        if ind in ("PLAN", "FOLD"):
+            key += (LIB_VER[0],)                         # the learner searches the library
+        if any(t[0] == "UNDO" for t in ts):
+            key += (len(_unary(LIB_CTX)),)               # the view itself: UNDO looks for an inverse among all
+        return key                                       # one-argument modules (contract C16c)
     if SOUND:
         return (ts, ind, KNOW_VER[0])
     return (ts, ind)
@@ -1932,6 +1937,116 @@ def _struct_escalate(td, full_lib, log, st_rec, chk, chk_env, fit_seen=None, hol
     return cand, 1.0, time.process_time() - t0, how
 
 
+HUMAN_PRIORITY = {            # the HUMAN condition: a person's choice of what to study first, by true task type
+    "CA": 0, "CB": 0, "RI": 0, "P": 3,          # hidden-state: the decompositions unlock the rest
+    "F2": 0, "F1": 1, "F3": 1,                  # classification by a machine: the flattened two-part form first
+    "A": 0, "C": 1, "B": 2,                     # representations: orientation, then digit folds, then base changes
+    "str": 0, "dec": 1, "bin": 1}
+
+
+def _schedule(a, phase, pnames, solve_one, solved, tasks_desc_all, log):
+    """one phase under a fixed total CPU budget (a.phase_budget x tasks), shared out by a policy (2026-12-06):
+    direct     cycle through the unsolved problems in their order
+    random     give the next slice to a random unsolved problem
+    human      groups = true task types (from the task descriptions, which the engine never reads otherwise), studied
+               in a person's priority order: one representative gets a large slice; if it is solved the rest of its
+               group gets small slices (the knowledge it produced is already in the library, methods, rules)
+    autonomous the same, but the groups are the engine's own failure causes after the probe pass: the certificates
+               with which its learners refused the problem and the coarse data shape (arity, length law); largest group
+               first, simplest instance (alphabet sizes) first inside a group
+    random_sweep  ablation: random, plus the sweep below
+    v2 (2026-12-06, after dev1): human and autonomous sweep every open problem with a small slice after any admission
+    All policies start with the same probe pass and end by cycling the remaining budget like direct."""
+    global STRUCT_BUDGET, DISC_ROUND
+    B = a.phase_budget * len(pnames)
+    rng = random.Random(f"{a.order}:{phase}:{a.policy}")
+    spent = lambda: sum(TASK_LIFE.get(n, 0.0) for n in pnames)
+    sched = {"policy": a.policy, "budget": B, "steps": []}
+    SCHEDULE_LOG.append(sched)
+
+    def open_():
+        return [n for n in pnames if n not in solved and DISC_STATUS.get(n, {}).get("status") != "IMPOSSIBLE"]
+
+    def give(n, allowance, rnd):
+        global STRUCT_BUDGET, DISC_ROUND
+        left = B - spent()
+        if n in solved or left <= 0.05:
+            return False
+        allowance = min(allowance, left)
+        TASK_CPU[n] = (TASK_BUDGET or 20.0) - allowance          # budget ledger: this call may use `allowance`
+        STRUCT_BUDGET = max(0.5, allowance / 2)
+        DISC_ROUND = rnd
+        t_ = spent()
+        ok = solve_one(n, rnd)
+        sched["steps"].append([n, round(allowance, 2), round(spent() - t_, 3), bool(ok)])
+        return ok
+    sweep_on = a.policy in ("human", "autonomous", "random_sweep")
+
+    def sweep(first):
+        """after an admission the library, methods and rules have changed: every open problem gets a small slice,
+        the members of the solved problem's group first (only the new part of the search is new work under DELTA)"""
+        changed = True
+        while changed and spent() < B - 0.05:
+            changed = False
+            for m in sorted(open_(), key=lambda m: (m not in first,)):
+                if give(m, a.small, rnd):
+                    changed = True
+
+    def try_(n, allowance, group=()):
+        ok = give(n, allowance, rnd)
+        if ok and sweep_on:
+            sweep(set(group))
+        return ok
+    for n in pnames:                                           # probe pass, identical for every policy
+        give(n, a.probe, 1)                                    # (the probe pass itself visits everyone)
+    rnd = 2
+    if a.policy in ("human", "autonomous"):
+        groups = {}
+        for n in open_():
+            st = DISC_STATUS.get(n, {})
+            fp = st.get("fingerprint") or []
+            if a.policy == "human":
+                key = (tasks_desc_all.get(n, "?").split()[0],)
+            else:                                              # the shared deficit: why the learners refused, and
+                key = (tuple(st.get("certs") or []), str(fp[:2]))    # the coarse shape (arity, length law)
+            groups.setdefault(key, []).append(n)
+        size = lambda n: (lambda fp: (fp[2] * fp[3]) if len(fp) >= 4 else 99)(DISC_STATUS.get(n, {}).get("fingerprint") or [])
+        if a.policy == "human":
+            order = sorted(groups, key=lambda k: (HUMAN_PRIORITY.get(k[0], 5), -len(groups[k])))
+        else:
+            order = sorted(groups, key=lambda k: -len(groups[k]))
+            for k in order:                                    # simplest instance of a deficit first (alphabet sizes)
+                groups[k].sort(key=size)
+        sched["groups"] = [[list(map(str, k)), groups[k]] for k in order]
+        for k in order:
+            for rep in [m for m in groups[k] if m not in solved][:a.reps]:
+                if spent() >= B:
+                    break
+                if try_(rep, a.big, groups[k]):
+                    break
+        rnd += 1
+        cyc = [m for k in order for m in groups[k]]
+    else:
+        cyc = list(pnames)
+    stall = 0
+    while spent() < B - 0.05 and open_() and rnd < 40:
+        before = spent()
+        if a.policy in ("random", "random_sweep"):
+            try_(rng.choice(open_()), a.slice)
+        else:
+            for n in [m for m in cyc if m in open_()]:
+                try_(n, a.slice)
+        rnd += 1
+        stall = stall + 1 if spent() - before < 0.05 else 0
+        if stall >= 3:
+            break
+    sched["spent"] = round(spent(), 2)
+    log(f"[schedule {a.policy}: spent {spent():.1f}s of {B:.0f}s, solved {sum(n in solved for n in pnames)}/{len(pnames)}]")
+
+
+SCHEDULE_LOG = []
+
+
 def solve_disc(td, full_lib, log):
     t0 = time.process_time()
     left = (TASK_BUDGET - TASK_CPU.get(td.task, 0.0)) if TASK_BUDGET else LEAN_BUDGET
@@ -2281,6 +2396,7 @@ def solve_disc(td, full_lib, log):
         ESC_REC.append({"fp": fp, "sig": sig, "solved": got is not None, "t": st_rec.get("struct_cpu", 0.0)})
         if got is not None:
             return got
+    st_rec["certs"] = sorted(set(st_rec.get("certs", [])) | certs_here)   # why learners refused this problem
     cause = (stop_note or "budget") if deadline() else ("strategy space exhausted to depth %d%s" % (DISC_DEPTH, ", view cap" if cap_hit[0] else ""))
     st_rec.update(status="UNKNOWN", cause=cause)
     return None, 0.0, time.process_time() - t0, "UNKNOWN"
@@ -2384,6 +2500,13 @@ if __name__ == "__main__":
     ap.add_argument("--disc", type=int, default=0)
     ap.add_argument("--disc_learn", type=int, default=0)
     ap.add_argument("--streams", default="")
+    ap.add_argument("--policy", default="")              # direct | random | human | autonomous (budgeted phases)
+    ap.add_argument("--phase_budget", type=float, default=5.0)   # CPU s per problem, shared within a phase
+    ap.add_argument("--probe", type=float, default=1.0)
+    ap.add_argument("--slice", type=float, default=4.0)
+    ap.add_argument("--big", type=float, default=8.0)
+    ap.add_argument("--small", type=float, default=2.0)
+    ap.add_argument("--reps", type=int, default=2)
     ap.add_argument("--delta", type=int, default=0)      # 1: knowledge-delta retries (needs --sound 1)
     ap.add_argument("--sound", type=int, default=0)      # 1: execution contracts of contracts_test.py
     ap.add_argument("--failalloc", type=int, default=0)  # 1: stop and skip by survival estimates from own failures
@@ -2531,9 +2654,72 @@ if __name__ == "__main__":
                     t_.clear()
                 gc.collect()
                 tds[n] = ChainTask(n, n_fit=a.nfit, n_sel=50) if a.nfit else ChainTask(n)
+        def solve_one(n, rounds):
+            log(f"[{phase} round {rounds}] {n} (library {len(lib)}) rss {__import__('resource').getrusage(__import__('resource').RUSAGE_SELF).ru_maxrss // 1024} MB")
+            tl0 = time.process_time()
+            try:
+                e, acc, cpu, how = (solve_disc if DISC else solve_lean7 if a.lean3 and a.rep else solve_lean3 if a.lean3 else solve_lean2 if a.lean2 else solve_lean if a.lean else solve_meta if USE_META else solve)(tds[n], lib, log)
+            except MemoryError:
+                clear_memos(lib); import gc; gc.collect()
+                e, acc, cpu, how = None, 0.0, -1.0, "memory"
+                log("  memory limit reached")
+            TASK_CPU[n] = TASK_CPU.get(n, 0.0) + (time.process_time() - tl0)     # uniform: whole solve call
+            TASK_LIFE[n] = TASK_LIFE.get(n, 0.0) + (time.process_time() - tl0)   # contract C14: never reset
+            if DISC and FP_NOW[0] is not None:
+                cz = DISC_STATUS.get(n, {}).get("cause") or ""
+                early = ("learned stop" in cz or "deferred" in cz) and TASK_CPU[n] < (TASK_BUDGET or 1e9) - 0.5
+                FAIL_REC.append({"fp": FP_NOW[0][0], "sig": FP_NOW[0][1], "solved": True if e is not None else (None if early else False),
+                                 "t": round(TASK_CPU[n], 4), "task": n})
+                FP_NOW[0] = None
+            if __import__("os").environ.get("TRACE_MEM"):
+                import tracemalloc
+                if not tracemalloc.is_tracing():
+                    tracemalloc.start(8)
+                else:
+                    top = tracemalloc.take_snapshot().statistics("filename")[:4]
+                    log("  mem: " + "; ".join(f"{t.traceback[0].filename.split('/')[-1]} {t.size // 2**20} MB" for t in top))
+            if e is None:
+                log(f"  unsolved ({cpu:.1f}s) {how}"); return False
+            exprs[n] = e
+            if INV and a.inv == 1:
+                for m_ in extract_methods(e, lib):
+                    if m_ not in METHODS:
+                        KNOW_VER[0] += 1
+                    rec_ = METHODS.setdefault(m_, {"from": [], "tasks": []})
+                    if DISC_DOMAIN not in rec_["from"]:
+                        rec_["from"].append(DISC_DOMAIN)
+                    rec_["tasks"].append(n)
+                for m_ in generalize_methods(DISC_DOMAIN):
+                    log(f"  method abstracted: {m_[0]} {show(m_[1]) if isinstance(m_[1], tuple) and m_[1][1] != '?' else m_[1]}")
+            solved[n] = {"expr": show(e), "size": size(e), "select": acc, "cpu": round(cpu, 4), "round": rounds,
+                         "how": how, "calls": sorted(set(_calls(e))), "expr_json": expr_json(e),
+                         "cpu_loop": round(TASK_CPU[n], 4), "phase": phase}
+            if a.admit and USE_META and how in STRATEGIES:
+                sx = STRAT_EXP.setdefault(exp_key(tds[n]), {})
+                sx[how] = sx.get(how, 0) + 1
+            callees = set(_calls(e))
+            if a.admit and (n in lib or n in callees or not callees <= set(lib)):
+                log(f"  NOT ADMITTED: name exists, self-reference or unknown callee ({n})")   # N05/N06
+            elif a.admit:
+                ADMIT[n] = module_id(e, lib)
+                solved[n]["module_id"] = ADMIT[n]
+                solved[n]["evidence"] = {"status": "OBSERVED", "verified_examples": 48 if a.lean3 or a.lean2 else len(tds[n].sel_s),
+                                         "ood_judged_before_admission": False, "depends_on": sorted(callees)}
+                m = Module(module_from(tds[n], e), voc); lib[n] = m; LIB_CTX[n] = m
+                KNOW_VER[0] += 1; LIB_VER[0] += 1
+                m._task_alpha = tuple(tds[n].symbols)
+                ex = EXPERIENCE.setdefault(exp_key(tds[n]), {})
+                for c in solved[n]["calls"]:
+                    ex[c] = ex.get(c, 0) + 1
+            log(f"  SOLVED round {rounds} cpu {cpu:.1f}s calls {solved[n]['calls']}")
+            json.dump({"partial": True, "solved": solved}, open(f"results/CHAIN/partial_admit{a.admit}_order{a.order}{a.tag}.json", "w"), indent=1)
+            return True
+
         FALLBACK = False
         rounds = 0
-        while True:
+        if a.policy:
+            _schedule(a, phase, pnames, solve_one, solved, tasks_desc_all=(idesc if a.policy == "human" else None), log=log)
+        while not a.policy:
             rounds += 1; new = 0
             DISC_ROUND = rounds
             if REPAIR and RULE_EPOCH[0] > seen_epoch[0]:
@@ -2549,65 +2735,8 @@ if __name__ == "__main__":
             for n in pnames:
                 if n in solved or DISC_STATUS.get(n, {}).get("status") == "IMPOSSIBLE":
                     continue
-                log(f"[{phase} round {rounds}] {n} (library {len(lib)}) rss {__import__('resource').getrusage(__import__('resource').RUSAGE_SELF).ru_maxrss // 1024} MB")
-                tl0 = time.process_time()
-                try:
-                    e, acc, cpu, how = (solve_disc if DISC else solve_lean7 if a.lean3 and a.rep else solve_lean3 if a.lean3 else solve_lean2 if a.lean2 else solve_lean if a.lean else solve_meta if USE_META else solve)(tds[n], lib, log)
-                except MemoryError:
-                    clear_memos(lib); import gc; gc.collect()
-                    e, acc, cpu, how = None, 0.0, -1.0, "memory"
-                    log("  memory limit reached")
-                TASK_CPU[n] = TASK_CPU.get(n, 0.0) + (time.process_time() - tl0)     # uniform: whole solve call
-                TASK_LIFE[n] = TASK_LIFE.get(n, 0.0) + (time.process_time() - tl0)   # contract C14: never reset
-                if DISC and FP_NOW[0] is not None:
-                    cz = DISC_STATUS.get(n, {}).get("cause") or ""
-                    early = ("learned stop" in cz or "deferred" in cz) and TASK_CPU[n] < (TASK_BUDGET or 1e9) - 0.5
-                    FAIL_REC.append({"fp": FP_NOW[0][0], "sig": FP_NOW[0][1], "solved": True if e is not None else (None if early else False),
-                                     "t": round(TASK_CPU[n], 4), "task": n})
-                    FP_NOW[0] = None
-                if __import__("os").environ.get("TRACE_MEM"):
-                    import tracemalloc
-                    if not tracemalloc.is_tracing():
-                        tracemalloc.start(8)
-                    else:
-                        top = tracemalloc.take_snapshot().statistics("filename")[:4]
-                        log("  mem: " + "; ".join(f"{t.traceback[0].filename.split('/')[-1]} {t.size // 2**20} MB" for t in top))
-                if e is None:
-                    log(f"  unsolved ({cpu:.1f}s) {how}"); continue
-                exprs[n] = e
-                if INV and a.inv == 1:
-                    for m_ in extract_methods(e, lib):
-                        if m_ not in METHODS:
-                            KNOW_VER[0] += 1
-                        rec_ = METHODS.setdefault(m_, {"from": [], "tasks": []})
-                        if DISC_DOMAIN not in rec_["from"]:
-                            rec_["from"].append(DISC_DOMAIN)
-                        rec_["tasks"].append(n)
-                    for m_ in generalize_methods(DISC_DOMAIN):
-                        log(f"  method abstracted: {m_[0]} {show(m_[1]) if isinstance(m_[1], tuple) and m_[1][1] != '?' else m_[1]}")
-                solved[n] = {"expr": show(e), "size": size(e), "select": acc, "cpu": round(cpu, 4), "round": rounds,
-                             "how": how, "calls": sorted(set(_calls(e))), "expr_json": expr_json(e),
-                             "cpu_loop": round(TASK_CPU[n], 4), "phase": phase}
-                new += 1
-                if a.admit and USE_META and how in STRATEGIES:
-                    sx = STRAT_EXP.setdefault(exp_key(tds[n]), {})
-                    sx[how] = sx.get(how, 0) + 1
-                callees = set(_calls(e))
-                if a.admit and (n in lib or n in callees or not callees <= set(lib)):
-                    log(f"  NOT ADMITTED: name exists, self-reference or unknown callee ({n})")   # N05/N06
-                elif a.admit:
-                    ADMIT[n] = module_id(e, lib)
-                    solved[n]["module_id"] = ADMIT[n]
-                    solved[n]["evidence"] = {"status": "OBSERVED", "verified_examples": 48 if a.lean3 or a.lean2 else len(tds[n].sel_s),
-                                             "ood_judged_before_admission": False, "depends_on": sorted(callees)}
-                    m = Module(module_from(tds[n], e), voc); lib[n] = m; LIB_CTX[n] = m
-                    KNOW_VER[0] += 1; LIB_VER[0] += 1
-                    m._task_alpha = tuple(tds[n].symbols)
-                    ex = EXPERIENCE.setdefault(exp_key(tds[n]), {})
-                    for c in solved[n]["calls"]:
-                        ex[c] = ex.get(c, 0) + 1
-                log(f"  SOLVED round {rounds} cpu {cpu:.1f}s calls {solved[n]['calls']}")
-                json.dump({"partial": True, "solved": solved}, open(f"results/CHAIN/partial_admit{a.admit}_order{a.order}{a.tag}.json", "w"), indent=1)
+                if solve_one(n, rounds):
+                    new += 1
             if a.lean3 and not DISC and new == 0 and not FALLBACK and len([n for n in pnames if n in solved]) < len(pnames):
                 FALLBACK = True                               # one more sweep without OBSERVED pruning
                 log("[fallback sweep: OBSERVED pruning off]")
@@ -2634,6 +2763,7 @@ if __name__ == "__main__":
            "unsolved": [n for n in names if n not in solved], "cpu_total": round(time.process_time() - t0, 1),
            "task_cpu": {n: round(v, 4) for n, v in (TASK_LIFE if SOUND else TASK_CPU).items()},
            "task_cpu_sum": round(sum((TASK_LIFE if SOUND else TASK_CPU).values()), 4),
+           "schedule": SCHEDULE_LOG,
            "attempts_total": sum(r_.get("attempts", 0) for r_ in DISC_STATUS.values()),
            "task_cpu_budget_ledger": {n: round(v, 4) for n, v in TASK_CPU.items()},
            "tasks_desc": idesc,

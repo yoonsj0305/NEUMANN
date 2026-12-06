@@ -183,6 +183,50 @@ def _():
     return ok, f"method change keeps keys {same_after_method}; module change keeps STATE {after_module[0]}, renews PLAN {after_module[1]}"
 
 
+class _Rot:
+    def __init__(self, name, k):
+        self.name, self.k, self.arity, self.kind, self.memo = name, k, 1, "test", {}
+
+    def call_many(self, args):
+        return [tuple(a[0][self.k:] + a[0][:self.k]) if a[0] else tuple(a[0]) for a in args]
+
+
+@test("C16c", "an attempt whose input view depends on the library (UNDO's inverse search) is retried when the library grows")
+def _():
+    C.SOUND, C.DELTA = True, True
+    rotl, rotr = _Rot("rotl", 1), _Rot("rotr", -1)
+    rows = [((tuple("abc"),), (), tuple("bca")), ((tuple("abcd"),), (), tuple("bcda"))]
+    lib0 = {"rotl": rotl}
+    lib1 = {"rotl": rotl, "rotr": rotr}
+    before = C._tf_apply(("UNDO", "rotl"), rows, lib0)          # no inverse yet: not applicable
+    after = C._tf_apply(("UNDO", "rotl"), rows, lib1)           # the new module inverts rotl
+    ts = (("UNDO", "rotl"),)
+    C.LIB_CTX.clear(); C.LIB_CTX.update(lib0)
+    k0 = C._attempt_key(ts, "STATE")
+    C.LIB_CTX.update(lib1); C.LIB_VER[0] += 1
+    k1 = C._attempt_key(ts, "STATE")
+    C.LIB_CTX.clear(); C.DELTA = False
+    changed = before is None and after is not None
+    return (not changed) or k0 != k1, f"UNDO applicable before/after: {before is not None}/{after is not None}; STATE key renewed: {k0 != k1}"
+
+
+@test("C16d", "a STATE refusal after exhausting all data does not depend on the learned priors [OBSERVED]")
+def _():
+    rows = [((tuple(x),), (), tuple(y)) for x, y in [("01", "10"), ("10", "01"), ("0", "1"), ("1", "1"),
+                                                      ("00", "11"), ("11", "00"), ("010", "101"), ("0", "0")]]
+    outs = []
+    for sp, ep in (([], {}), ([400, 800], {8: 5, 1: 0}), ([100], {2: 9})):
+        C.SAMPLE_PRIOR[:] = sp; FSM.EVIDENCE_PRIOR.clear(); FSM.EVIDENCE_PRIOR.update(ep)
+        old = C.DISC_LEARN; C.DISC_LEARN = True
+        try:
+            e, st = C._ind_state(type("T", (), {"task": "t", "k": 1})(), rows, {}, 10.0, 0, lambda *a: None, "t")
+        finally:
+            C.DISC_LEARN = old
+        outs.append(st)
+    C.SAMPLE_PRIOR[:] = []; FSM.EVIDENCE_PRIOR.clear()
+    return len(set(outs)) == 1, f"statuses under three priors: {outs}"
+
+
 @test("C09", "every accepted solution says whether held-out longer inputs existed to check it")
 def _():
     src = open("chain2.py").read()
