@@ -250,6 +250,26 @@ def _():
     return ok, f"(found, status) under three priors: {res}"
 
 
+@test("P05", "the causality certificate never refuses data produced by a Mealy machine [PROVED; checked on 300 random machines]")
+def _():
+    rr = __import__("random").Random(5)
+    bad = 0
+    for _k in range(300):
+        Q, A, O = rr.randint(1, 6), "012"[:rr.randint(2, 3)], "abc"[:rr.randint(2, 3)]
+        d = {(q, a): rr.randrange(Q) for q in range(Q) for a in A}
+        l = {(q, a): rr.choice(O) for q in range(Q) for a in A}
+        pairs = []
+        for _r in range(60):
+            x = tuple(rr.choice(A) for _ in range(rr.randint(1, 9)))
+            q, y = 0, []
+            for a in x:
+                y.append(l[(q, a)]); q = d[(q, a)]
+            y = [None if rr.random() < 0.3 else o for o in y]          # partial labels too
+            pairs.append((x, tuple(y)))
+        bad += not C._causal(pairs)
+    return bad == 0, f"refused {bad} of 300 machine-generated datasets"
+
+
 @test("C09", "every accepted solution says whether held-out longer inputs existed to check it")
 def _():
     src = open("chain2.py").read()

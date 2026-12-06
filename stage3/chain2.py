@@ -1529,6 +1529,29 @@ def _ind_plan(td, rows, lib, budget, rnd, log, tag):
     return None, ("BUDGET" if "budget" in s_ or "memory" in s_ else "EXHAUSTED")
 
 
+CAUSAL = False
+
+
+def _causal(pairs):
+    """a necessary condition for any Mealy machine (2026-12-06, AKD): from a fixed start state the machine emits
+    y_t = lam(delta*(q0, x_1..x_t), x_t), a function of the input prefix x_1..x_t. So two rows with the same prefix
+    x_1..x_t and different known y_t admit no machine at all. One pass over a trie of input prefixes."""
+    root = {}
+    for x, y in pairs:
+        node = root
+        for xt, yt in zip(x, y):
+            nxt = node.get(xt)
+            if nxt is None:
+                nxt = node[xt] = [{}, None]
+            if yt is not None:
+                if nxt[1] is None:
+                    nxt[1] = yt
+                elif nxt[1] != yt:
+                    return False
+            node = nxt[0]
+    return True
+
+
 def _ind_state(td, rows, lib, budget, rnd, log, tag):
     import fsm as FSM
     if any(len(segs) != 1 for segs, _, _ in rows):
@@ -1537,6 +1560,8 @@ def _ind_state(td, rows, lib, budget, rnd, log, tag):
     partial = any(o is None for _, y in pairs_all for o in y)
     if any(len(x) != len(y) for x, y in pairs_all):
         return None, "CERT:mealy-length"              # a Mealy machine emits exactly one symbol per input symbol
+    if CAUSAL and not _causal(pairs_all):
+        return None, "CERT:non-causal"                # y_t depends on input after position t (proof in _causal)
     t0 = time.process_time()
     start = sorted(SAMPLE_PRIOR)[len(SAMPLE_PRIOR) // 2] if (SAMPLE_PRIOR and DISC_LEARN) else 100
     n = min(start, len(pairs_all))
@@ -2066,6 +2091,7 @@ def _schedule(a, phase, pnames, solve_one, solved, tasks_desc_all, log):
 SCHEDULE_LOG = []
 ALLOC_OFF = False        # AKD knob: no learned allocation / learned stop (the problem uses its whole allowance)
 AKD_LOG = []
+AKD_PRE, AKD_BORN = set(), set()       # methods known before / first made during the engine's own experiments
 
 
 # AKD-0 (2026-12-06): why did a problem fail? Every limit that can end a search is a knob of the engine (time, view cap,
@@ -2078,7 +2104,24 @@ def _knobs():
     return {"time": {"ALLOC_OFF": True},                               # only more CPU (allocation cannot cut it)
             "depth": {"DISC_DEPTH": g["DISC_DEPTH"] + 1},
             "cap": {"DISC_CAP": g["DISC_CAP"] * 4},
-            "struct": {"STRUCT_BUDGET": None}}                         # structure synthesis gets the whole allowance
+            "struct": {"STRUCT_BUDGET": None},                        # structure synthesis gets the whole allowance
+            "vocab": {"_VOCAB": True, "DISC_CAP": g["DISC_CAP"] * 4}}                                # every one-argument module as a view (below)
+
+
+_VOCAB = False
+GOAL_SEARCH = True      # with _VOCAB: search views for the state learner's necessary conditions first
+GOAL_NODES = 20000
+
+
+def _state_pre(rows):
+    """the state learner's necessary conditions on a view: one input sequence, one output symbol per input symbol,
+    and outputs that depend only on the input so far (_causal)"""
+    if not rows or any(len(segs) != 1 for segs, _, _ in rows):
+        return False
+    pairs = [(segs[0], y) for segs, _, y in rows]
+    return all(len(x) == len(y) for x, y in pairs) and _causal(pairs)
+VOCAB_KEYS = ([("IN", "?"), ("UNDO", "?")] + [(k_, ("call", "?", ("X", j_))) for k_ in ("PREX", "SUFX") for j_ in range(4)]
+              + [(k_, ("X", j_)) for k_ in ("PREX", "SUFX") for j_ in range(4)])
 
 
 def _first_knob(cause):
@@ -2090,35 +2133,46 @@ def _first_knob(cause):
     return "time"                                          # the deadline (budget, deferral, learned stop) ended it
 
 
-def _akd(a, phase, pnames, solve_one, solved, log):
-    global STRUCT_BUDGET, DISC_ROUND
+def _akd(a, phase, pnames, solve_one, solved, log, dom=None):
+    global STRUCT_BUDGET, DISC_ROUND, DISC_DOMAIN
     g = globals()
     rec = {"phase": phase, "mode": a.akd, "tasks": {}}
     AKD_LOG.append(rec)
     opened = [n for n in pnames if n not in solved and DISC_STATUS.get(n, {}).get("status") != "IMPOSSIBLE"]
+    for m_ in METHODS:                                     # what the engine learned outside its own experiments
+        if m_ not in AKD_BORN:
+            AKD_PRE.add(m_)
+    pre = AKD_PRE
     for n in opened:
         if n in solved:                                    # solved meanwhile by transfer from another experiment
             rec["tasks"][n] = {"solved_before_experiments": True}
             continue
         st = DISC_STATUS.get(n, {})
+        if dom:
+            DISC_DOMAIN = dom[n]
         r = {"stop_cause": st.get("cause"), "holdout_rejects": st.get("holdout_rejects", 0),
              "certs": list(st.get("certs") or []), "experiments": []}
         if a.akd == 1:
             first = _first_knob(st.get("cause"))
             order = [first] + [k for k in ("time", "cap", "depth", "struct") if k != first]
-            r["hypotheses"] = ["knob:" + k for k in order] + ["repr", "data"]
-            plan = [(k, a.akd_x) for k in order]
+            r["hypotheses"] = ["limit:" + k for k in order] + ["repr", "learner", "data"]
+            plan = [(k, a.akd_x) for k in order] + [("vocab", a.akd_x)]   # repr standing: its learning goal
         elif a.akd == 2:                                   # control: the same extra CPU, default knobs, one call
-            plan = [("time", a.akd_x * 4)]
+            plan = [("time", a.akd_x * 5)]
         else:                                              # oracle: everything relaxed, a large allowance
-            plan = [("all", a.akd_oracle)]
+            plan = [("all", a.akd_oracle)]                 # every limit relaxed, the vocabulary not extended
         for k, x in plan:
             sets = {"ALLOC_OFF": True}                     # every experiment may use its whole allowance
-            for kk in (_knobs() if k == "all" else {k: _knobs()[k]}).values():
+            for kk in ({q: v for q, v in _knobs().items() if q != "vocab"} if k == "all" else {k: _knobs()[k]}).values():
                 sets.update(kk)
             old = {v: g[v] for v in sets}
             for v, val in sets.items():
                 g[v] = (x if val is None else val)
+            added = []
+            if g.get("_VOCAB"):                            # the representation hypothesis' learning goal: a view
+                for key in VOCAB_KEYS:                     # from any existing one-argument module, without waiting
+                    if key not in METHODS:                 # for two solutions to abstract it from
+                        METHODS[key] = {"from": ["akd"], "tasks": [], "abstracted_from": []}; added.append(key)
             TASK_CPU[n] = (TASK_BUDGET or 20.0) - x
             if "STRUCT_BUDGET" not in sets:
                 STRUCT_BUDGET = max(0.5, min(15.0, x / 2))
@@ -2129,6 +2183,11 @@ def _akd(a, phase, pnames, solve_one, solved, log):
             finally:
                 for v, val in old.items():
                     g[v] = val
+                for key in added:                          # the hole goes; a concrete method found with it stays
+                    METHODS.pop(key, None)                 # (extracted from the solution as usual)
+            for m_ in METHODS:
+                if m_ not in AKD_PRE:
+                    AKD_BORN.add(m_)
             r["experiments"].append({"knob": k, "allowance": x, "cpu": round(TASK_LIFE.get(n, 0.0) - t_, 3),
                                      "solved": bool(ok), "cause_after": DISC_STATUS.get(n, {}).get("cause")})
             if ok:
@@ -2136,10 +2195,21 @@ def _akd(a, phase, pnames, solve_one, solved, log):
         if a.akd == 1:
             hit = [e_["knob"] for e_ in r["experiments"] if e_["solved"]]
             hr = DISC_STATUS.get(n, {}).get("holdout_rejects", 0)
-            r["diagnosis"] = ("knob:" + hit[0]) if hit else ("data" if hr > 0 else "repr")
+            gv = DISC_STATUS.get(n, {}).get("goal_views") or {}
+            lrn = [str(x_) for x_ in (gv.get("learner") or [])]
+            used = [tuple(t_) for t_ in (DISC_STATUS.get(n, {}).get("strategy") or {}).get("transforms", [])] if hit else []
+            born = [t_ for t_ in used if t_ not in pre and t_ in METHODS]
+            if born:
+                r["uses_methods_born_in_experiments"] = [list(map(str, t_)) for t_ in born]
+            r["diagnosis"] = (("repr:repaired by vocab" if hit[0] == "vocab" else
+                               "transfer:from experiments" if born else "limit:" + hit[0]) if hit
+                              else "data" if hr > 0
+                              else ("learner:" + ("budget" if any("BUDGET" in x_ for x_ in lrn) else "refused"))
+                              if gv.get("passing") else "repr")   # a view meets the learner's conditions: the learner failed
             r["holdout_rejects_after"] = hr
         rec["tasks"][n] = r
-        log(f"  [akd {a.akd}] {n}: " + (r.get("diagnosis") or str([e_["solved"] for e_ in r["experiments"]])))
+        log(f"  [akd {a.akd}] {n}: " + (r.get("diagnosis") or str([e_["solved"] for e_ in r["experiments"]]))
+            + f" goal={DISC_STATUS.get(n, {}).get('goal_views')}")
 
 
 def solve_disc(td, full_lib, log):
@@ -2324,7 +2394,8 @@ def solve_disc(td, full_lib, log):
                     rec_ = METHODS.get(t, {})
                     used.append([t[0], "", "", (rec_.get("from") or ["?"])[0]])
                     continue
-                key = t if t in METHODS else ((t[0], "?") if t[0] in ("IN", "UNDO") else (t[0], ("call", "?", t[1][2])))
+                key = t if t in METHODS else ((t[0], "?") if t[0] in ("IN", "UNDO") else
+                                              (t[0], ("call", "?", t[1][2])) if (isinstance(t[1], tuple) and len(t[1]) > 2) else t)
                 rec_ = METHODS.get(key, {})
                 used.append([t[0], _show_safe(t[1]), _show_safe(key[1]), (rec_.get("from") or ["?"])[0]])
             st_rec["methods_used"] = used
@@ -2428,6 +2499,38 @@ def solve_disc(td, full_lib, log):
             if hit is not None:
                 st_rec["_counted"] = True
                 return finish(hit[0], hit[1], ind, "learned", sorted(srcs[(tpl, ind)]))
+    # 1b. AKD learning goal (2026-12-06): a view on which the state learner's necessary conditions hold. Views are cheap
+    # (60 probe rows); the learner is not. Breadth-first over the transform vocabulary, shortest depth with any passing
+    # view; then the learner on those views only.
+    if _VOCAB and GOAL_SEARCH and "STATE" in INDUCERS:
+        found, frontier, nodes, tg0 = [], [()], 0, time.process_time()
+        g_end = tg0 + 0.5 * max(0.0, left - (tg0 - t0))         # half for finding views, half for the learner
+        g_dead = lambda: deadline() or time.process_time() > g_end
+        for d_ in range(1, DISC_DEPTH + 1):
+            nxt = []
+            for ts in frontier:
+                if g_dead() or nodes > GOAL_NODES:
+                    break
+                for t in _children(td, None, full_lib, ts, 1):
+                    nts = ts + (t,)
+                    nodes += 1
+                    r_ = probe(nts)
+                    if r_ is None:
+                        continue
+                    nxt.append(nts)
+                    if _state_pre(r_):
+                        found.append(nts)
+            frontier = nxt
+            if found or g_dead():
+                break
+        st_rec["goal_views"] = {"nodes": nodes, "cpu": round(time.process_time() - tg0, 3), "passing": [[list(map(str, t)) for t in ts] for ts in found[:8]]}
+        for ts in found:
+            cand = attempt(ts, "STATE", max(0.5, left - (time.process_time() - t0)), 0)
+            st_rec["goal_views"].setdefault("learner", []).append(done.get(_attempt_key(ts, "STATE")))
+            if cand is not None:
+                return finish(cand, ts, "STATE", "goal", [])
+            if deadline():
+                break
     # 2. generic search: iterative deepening, doubling slices. With invented methods, a first pass uses the specific
     # methods only (to full depth, one slice per round), then a second pass adds the abstracted ones.
     t_split = time.process_time() + 0.5 * max(0.0, left - (time.process_time() - t0))   # specific methods: half the time
@@ -2602,6 +2705,7 @@ if __name__ == "__main__":
     ap.add_argument("--big", type=float, default=8.0)
     ap.add_argument("--small", type=float, default=2.0)
     ap.add_argument("--reps", type=int, default=2)
+    ap.add_argument("--causal", type=int, default=0)     # 1: STATE refuses data that no Mealy machine can produce
     ap.add_argument("--akd", type=int, default=0)        # 1 diagnose by knob experiments, 2 control (budget), 3 oracle
     ap.add_argument("--akd_x", type=float, default=10.0) # extra CPU per experiment (control: 4x per problem)
     ap.add_argument("--akd_oracle", type=float, default=120.0)
@@ -2660,6 +2764,7 @@ if __name__ == "__main__":
     SOUND = bool(a.sound)
     DELTA = bool(a.delta)
     C16C_MODE = a.c16c
+    CAUSAL = bool(a.causal)
     DEFER_KEEP = bool(a.defer_keep)
     STRUCT_MEM_ON = a.struct != 2
     USE_ACT = bool(a.act)
@@ -2850,9 +2955,12 @@ if __name__ == "__main__":
                 continue                                       # a deferral is a postponement, not an abandonment
             if (new == 0 and not (REPAIR and RULE_EPOCH[0] > seen_epoch[0])) or not a.admit:
                 break
-        if a.akd and not a.policy:
-            _akd(a, phase, pnames, solve_one, solved, log)
         phase_cpu[phase] = round(time.process_time() - tph, 3)
+    if a.akd and not a.policy and phases:                 # after the whole curriculum: the engine studies its failures
+        tak = time.process_time()                          # (the same base run for every AKD mode)
+        _akd(a, "end", [n for _, nm in phases for n in nm], solve_one, solved, log,
+             dom={n: ph.split(":")[0] for ph, nm in phases for n in nm})
+        phase_cpu["akd"] = round(time.process_time() - tak, 3)
     if amnesia_log and "last" not in lib and any("last" in s_["calls"] for s_ in solved.values()):
         lib["last"] = _LastModule(); LIB_CTX["last"] = lib["last"]     # programs solved before the amnesia still call it
     for n in solved:
