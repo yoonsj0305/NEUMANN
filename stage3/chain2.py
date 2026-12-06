@@ -2297,6 +2297,27 @@ def _akd(a, phase, pnames, solve_one, solved, log, dom=None):
             + f" goal={DISC_STATUS.get(n, {}).get('goal_views')}")
 
 
+MEMO_CAP = None         # deterministic memory policy (2026-12-07): cache entries counted at task boundaries
+MEMO_LOG = []
+
+
+def _mem_policy(lib, n, log):
+    """caches are recomputable; the address-space limit is not deterministic (a MemoryError depends on the exact heap).
+    So at every task boundary the counted cache size decides, the same way in every run, whether caches are emptied."""
+    ent = sum(len(m.memo) for m in lib.values()) + sum(len(t_) for t_ in PL2.ATAB.values())
+    try:
+        vm = int(open("/proc/self/status").read().split("VmSize:")[1].split()[0]) // 1024
+    except Exception:
+        vm = -1
+    MEMO_LOG.append((n, ent, vm))
+    if MEMO_CAP is not None and ent > MEMO_CAP:
+        clear_memos(lib)
+        for t_ in PL2.ATAB.values():
+            t_.clear()
+        import gc; gc.collect()
+        log(f"  caches emptied at {ent} entries (deterministic memory policy)")
+
+
 CALIB = []              # per solve call: real CPU, virtual seconds, work counts (calibration of the work clock)
 FORK_CPU = [0.0]        # CPU of controlled-experiment children (not in this process's own CPU time)
 
@@ -2999,6 +3020,7 @@ if __name__ == "__main__":
     ap.add_argument("--vocab_rules", type=int, default=1)
     ap.add_argument("--akd_x", type=float, default=10.0) # extra CPU per experiment (control: 4x per problem)
     ap.add_argument("--akd_oracle", type=float, default=120.0)
+    ap.add_argument("--memo_cap", type=int, default=0)   # >0: empty caches at a task boundary above this many entries
     ap.add_argument("--det", type=int, default=0)        # 1: deterministic (fixed hash seed, work-clock budgets)
     ap.add_argument("--c16c", type=int, default=1)       # 0 off (control), 1 count, 2 module identities
     ap.add_argument("--defer_keep", type=int, default=0) # 1: the fixpoint does not end while a deferred problem has budget
@@ -3013,10 +3035,19 @@ if __name__ == "__main__":
     ap.add_argument("--inv", type=int, default=0)        # 1: invent methods from solutions; 2: no methods at all          # "ind:S|rep:S|fsm:S": phases solved in this order, one process
     a = ap.parse_args()
     if a.det:
-        if os.environ.get("PYTHONHASHSEED") != "0":         # str hashes are salted per process: set iteration order
-            os.environ["PYTHONHASHSEED"] = "0"              # would differ between runs
+        DET_ENV = {"PYTHONHASHSEED": "0",                  # str hashes are salted per process: set order would differ
+                   "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1",   # no worker threads:
+                   "MALLOC_ARENA_MAX": "1"}                 # their stacks and malloc arenas made the address space (and so
+        if any(os.environ.get(k_) != v_ for k_, v_ in DET_ENV.items()):   # MemoryError under RLIMIT_AS) differ
+            os.environ.update(DET_ENV)
             os.execv(sys.executable, [sys.executable] + sys.argv)
+        try:
+            import torch; torch.set_num_threads(1); torch.set_num_interop_threads(1)
+        except Exception:
+            pass
         wclock.on()
+    if a.memo_cap:
+        MEMO_CAP = a.memo_cap
     lines = []
     def log(s):
         print(s, flush=True); lines.append(s)
@@ -3161,6 +3192,7 @@ if __name__ == "__main__":
             log(f"[{phase} round {rounds}] {n} (library {len(lib)}) rss {__import__('resource').getrusage(__import__('resource').RUSAGE_SELF).ru_maxrss // 1024} MB")
             tl0 = time.process_time()
             tr0, c0 = wclock.REAL(), dict(wclock.COUNTS)
+            _mem_policy(lib, n, log)
             try:
                 e, acc, cpu, how = (solve_disc if DISC else solve_lean7 if a.lean3 and a.rep else solve_lean3 if a.lean3 else solve_lean2 if a.lean2 else solve_lean if a.lean else solve_meta if USE_META else solve)(tds[n], lib, log)
             except MemoryError:
@@ -3286,7 +3318,7 @@ if __name__ == "__main__":
            "task_cpu_sum": round(sum((TASK_LIFE if SOUND else TASK_CPU).values()), 4),
            "schedule": SCHEDULE_LOG, "akd": AKD_LOG,
            "wclock": {"det": bool(a.det), "virtual_s": round(wclock.V[0], 3), "real_cpu_s": round(wclock.REAL(), 3),
-                      "counts": wclock.COUNTS, "weights": wclock.W, "watchdog": WATCHDOG}, "calib": CALIB,
+                      "counts": wclock.COUNTS, "weights": wclock.W, "watchdog": WATCHDOG}, "calib": CALIB, "memo_log": MEMO_LOG,
            "attempts_total": sum(r_.get("attempts", 0) for r_ in DISC_STATUS.values()),
            "task_cpu_budget_ledger": {n: round(v, 4) for n, v in TASK_CPU.items()},
            "tasks_desc": idesc,
