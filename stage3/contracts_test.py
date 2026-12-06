@@ -270,6 +270,41 @@ def _():
     return bad == 0, f"refused {bad} of 300 machine-generated datasets"
 
 
+@test("P06", "one_seq + len_eq + causal are sufficient for a consistent Mealy machine on the observed rows (prefix tree) [PROVED; checked on 300 datasets]")
+def _():
+    rr = __import__("random").Random(6)
+    bad = 0
+    for _k in range(300):
+        A = "012"[:rr.randint(2, 3)]
+        f = lambda p: str(hash(p) % 3)                          # causal by construction, not finite-state
+        rows = []
+        for _r in range(50):
+            x = tuple(rr.choice(A) for _ in range(rr.randint(1, 9)))
+            y = tuple(None if rr.random() < 0.3 else f(x[:t + 1]) for t in range(len(x)))
+            rows.append(((x,), (), y))
+        ok, _w = C._contract_ok("STATE", rows)
+        if not ok:
+            bad += 1; continue
+        lam = {}                                                # the prefix-tree machine: state = prefix read so far
+        for (x,), _, y in rows:
+            for t in range(len(x)):
+                if y[t] is not None:
+                    lam.setdefault(x[:t + 1], y[t])
+        for (x,), _, y in rows:                                 # it reproduces every observed label
+            if any(y[t] is not None and lam[x[:t + 1]] != y[t] for t in range(len(x))):
+                bad += 1; break
+    return bad == 0, f"contract refused or prefix-tree machine disagreed on {bad} of 300"
+
+
+@test("C28", "the contract table refuses what it must: two outputs for one view input (all learners), non-digits (FOLD), non-causal (STATE)")
+def _():
+    r1 = [((("1", "0"),), (), ("a", "b")), ((("1", "0"),), (), ("a", "c"))]
+    r2 = [((("1", "a"),), (), ("1", "2"))]
+    r3 = [((("0", "1"),), (), ("x", "y")), ((("0", "0"),), (), ("z", "y"))]
+    got = (C._contract_ok("PLAN", r1), C._contract_ok("FOLD", r2), C._contract_ok("STATE", r3), C._contract_ok("STATE", r3[:1]))
+    return [g[0] for g in got] == [False, False, False, True], f"{got}"
+
+
 @test("C09", "every accepted solution says whether held-out longer inputs existed to check it")
 def _():
     src = open("chain2.py").read()

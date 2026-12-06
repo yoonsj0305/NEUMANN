@@ -2113,6 +2113,54 @@ GOAL_SEARCH = True      # with _VOCAB: search views for the state learner's nece
 GOAL_NODES = 20000
 
 
+def _c_functional(rows):
+    """no two rows with the same view input and conflicting known outputs (unknown labels, None, conflict with nothing)"""
+    seen = {}
+    for segs, ops, y in rows:
+        k = (segs, ops)
+        z = seen.get(k)
+        if z is None:
+            seen[k] = y
+            continue
+        if len(z) != len(y) or any(a is not None and b is not None and a != b for a, b in zip(z, y)):
+            return False
+    return True
+
+
+def _c_digits(rows):
+    return all(all(str(t).isdigit() for s_ in segs for t in s_) and all(t is not None and str(t).isdigit() for t in y)
+               for segs, _, y in rows)
+
+
+# AKD-1 (2026-12-06): every learner states its necessary conditions in one form: (name, check on view rows, status).
+# "theorem": violating it proves no hypothesis of that learner fits; "domain": the learner is defined only there.
+# One discovery procedure reads this table for every learner; no learner has its own discovery code.
+# STATE: one_seq + len_eq + causal are also sufficient for the existence of a consistent Mealy machine on the observed
+# rows (the prefix-tree machine, contract P06) - so a STATE refusal on such a view is a learner limit (size or search),
+# never "no machine exists".
+CONTRACTS = {
+    "*": [("functional", _c_functional, "theorem: no function maps one input to two outputs")],
+    "STATE": [("one_seq", lambda rows: all(len(segs) == 1 for segs, _, _ in rows), "domain"),
+              ("len_eq", lambda rows: all(len(segs[0]) == len(y) for segs, _, y in rows), "theorem: one output per input symbol"),
+              ("causal", lambda rows: _causal([(segs[0], y) for segs, _, y in rows]), "theorem: y_t depends on x_1..x_t")],
+    "FOLD": [("digits", _c_digits, "domain")],
+    "PLAN": [],
+}
+CONTRACT_TARGETS = ("STATE", "FOLD")        # learners whose contract says more than "*" (the view search aims at these)
+
+
+def _contract_ok(ind, rows):
+    if not rows:
+        return False, "empty"
+    for name, chk, _ in CONTRACTS["*"] + CONTRACTS.get(ind, []):
+        try:
+            if not chk(rows):
+                return False, name
+        except Exception:
+            return False, name
+    return True, None
+
+
 def _state_pre(rows):
     """the state learner's necessary conditions on a view: one input sequence, one output symbol per input symbol,
     and outputs that depend only on the input so far (_causal)"""
@@ -2122,6 +2170,7 @@ def _state_pre(rows):
     return all(len(x) == len(y) for x, y in pairs) and _causal(pairs)
 VOCAB_KEYS = ([("IN", "?"), ("UNDO", "?")] + [(k_, ("call", "?", ("X", j_))) for k_ in ("PREX", "SUFX") for j_ in range(4)]
               + [(k_, ("X", j_)) for k_ in ("PREX", "SUFX") for j_ in range(4)])
+VOCAB_RULES = False     # AKD-1: the existing rules (FLAT, LASTOF) join the vocabulary too
 
 
 def _first_knob(cause):
@@ -2210,6 +2259,189 @@ def _akd(a, phase, pnames, solve_one, solved, log, dom=None):
         rec["tasks"][n] = r
         log(f"  [akd {a.akd}] {n}: " + (r.get("diagnosis") or str([e_["solved"] for e_ in r["experiments"]]))
             + f" goal={DISC_STATUS.get(n, {}).get('goal_views')}")
+
+
+FORK_CPU = [0.0]        # CPU of controlled-experiment children (not in this process's own CPU time)
+
+
+def _fork_try(fn):
+    """run fn in a child process from exactly this state; the parent's state is untouched (controlled experiment)"""
+    import os as _os
+    sys.stdout.flush(); sys.stderr.flush()
+    r, w = _os.pipe()
+    pid = _os.fork()
+    if pid == 0:
+        _os.close(r)
+        try:
+            res = fn()
+        except BaseException as e_:                      # MemoryError included: reported, not hidden
+            res = {"error": repr(e_)[:300]}
+        sys.stdout.flush()
+        data = json.dumps(res, default=str).encode()
+        while data:
+            k_ = _os.write(w, data); data = data[k_:]
+        _os._exit(0)
+    _os.close(w)
+    buf = b""
+    while True:
+        c_ = _os.read(r, 65536)
+        if not c_:
+            break
+        buf += c_
+    _os.close(r)
+    _, status, ru = _os.wait4(pid, 0)
+    try:
+        out = json.loads(buf.decode() or "{}")
+    except Exception:
+        out = {"error": f"child exit status {status}"}
+    out["child_cpu"] = round(ru.ru_utime + ru.ru_stime, 3)
+    FORK_CPU[0] += out["child_cpu"]
+    return out
+
+
+def _with_vocab(rules, lib=None):
+    """open the vocabulary (and, for AKD-1, the existing rules); returns an undo function"""
+    added, lib_added = [], []
+    for key in VOCAB_KEYS + ([("FLAT",), ("LASTOF",)] if rules else []):
+        if key not in METHODS:
+            METHODS[key] = {"from": ["akd"], "tasks": [], "abstracted_from": []}; added.append(key)
+    if rules and "last" not in LIB_CTX:                  # the rule's selector, where admission looks for callees too
+        LIB_CTX["last"] = _LastModule(); lib_added.append("last")
+        if lib is not None:
+            lib["last"] = LIB_CTX["last"]
+
+    def undo(keep_used=()):
+        for key in added:
+            if key not in keep_used:
+                METHODS.pop(key, None)
+            else:
+                METHODS[key]["from"] = ["akd"]; METHODS[key]["rule"] = "joined from the vocabulary by a solution"
+        if lib_added and ("LASTOF",) not in keep_used:
+            LIB_CTX.pop("last", None)
+            if lib is not None:
+                lib.pop("last", None)
+    return undo
+
+
+def _akd1(a, pnames, solve_one, solved, log, dom, lib):
+    """AKD-1: (A) controlled diagnosis - every intervention forks from the same state, nothing carries over;
+    (B) learning - the contract-guided search, knowledge kept, then a transfer sweep with the ordinary search;
+    (C) ablation - every transfer solve is re-run from the post-learning state with the experiment-born knowledge removed."""
+    global STRUCT_BUDGET, DISC_ROUND, DISC_DOMAIN, _VOCAB, GOAL_SEARCH, ALLOC_OFF
+    rec = {"phase": "end", "mode": 4, "tasks": {}, "learning": {}, "ablation": {}}
+    AKD_LOG.append(rec)
+    opened = [n for n in pnames if n not in solved and DISC_STATUS.get(n, {}).get("status") != "IMPOSSIBLE"]
+    pre_methods, pre_lib = set(METHODS), set(LIB_CTX)
+    x = a.akd_x
+
+    def prep(n, allowance):
+        global STRUCT_BUDGET, DISC_ROUND, DISC_DOMAIN
+        DISC_DOMAIN = dom[n]
+        TASK_CPU[n] = (TASK_BUDGET or 20.0) - allowance
+        STRUCT_BUDGET = max(0.5, min(15.0, allowance / 2))
+        DISC_ROUND = 1
+
+    def arm(kind):
+        global _VOCAB, GOAL_SEARCH, ALLOC_OFF
+        ALLOC_OFF = True
+        if kind == "contract":
+            _VOCAB, GOAL_SEARCH = True, True
+            return _with_vocab(rules=a.vocab_rules, lib=lib)
+        if kind == "nocontract":                          # the same vocabulary, learners on every view (no contract)
+            _VOCAB, GOAL_SEARCH = True, False
+            return _with_vocab(rules=a.vocab_rules, lib=lib)
+        _VOCAB, GOAL_SEARCH = False, False                # time: the same CPU, nothing else
+        return lambda keep_used=(): None
+
+    def run(n, kind, allowance):
+        t_ = TASK_LIFE.get(n, 0.0)
+        prep(n, allowance)
+        undo = arm(kind)
+        try:
+            ok = solve_one(n, 90)
+        finally:
+            used = set(tuple(t_) for t_ in (DISC_STATUS.get(n, {}).get("strategy") or {}).get("transforms", [])) if n in solved else set()
+            undo(keep_used=used)
+            globals().update(_VOCAB=False, GOAL_SEARCH=True, ALLOC_OFF=False)
+        if ok and n in solved:                            # judged now (the run's final judging comes later)
+            g_ = globals()
+            try:
+                solved[n]["judge"] = judge(g_["tds"][n], g_["exprs"][n], lib)
+            except MemoryError:
+                solved[n]["judge"] = {"memory": 0.0}
+        st = DISC_STATUS.get(n, {})
+        return {"solved": bool(ok), "strict": bool(ok) and _strict_ok(solved.get(n)), "judge": (solved.get(n) or {}).get("judge"),
+                "cpu": round(TASK_LIFE.get(n, 0.0) - t_, 3),
+                "goal_views": st.get("goal_views"), "strategy": (st.get("strategy") or {}).get("transforms"),
+                "cause": st.get("cause")}
+
+    # (A) controlled diagnosis, same starting state for every intervention
+    if a.akd_diag:
+        for n in opened:
+            r = {"stop_cause": DISC_STATUS.get(n, {}).get("cause"), "certs": list(DISC_STATUS.get(n, {}).get("certs") or []),
+                 "hypotheses": ["repr:view (contract-guided)", "repr:view (no contract)", "limit:time", "learner", "data"]}
+            for kind in ("contract", "nocontract", "time"):
+                r[kind] = _fork_try(lambda: run(n, kind, x))
+            c_ = r["contract"]; gv = c_.get("goal_views") or {}
+            r["diagnosis"] = ("time" if r["time"].get("strict") else
+                              "repr:view found by contract" if c_.get("strict") else
+                              "repr:view found without contract only" if r["nocontract"].get("strict") else
+                              "learner:" + ("budget" if any("BUDGET" in str(l_) for l_ in gv.get("learner", [])) else "refused")
+                              if gv.get("passing") else
+                              "data" if DISC_STATUS.get(n, {}).get("holdout_rejects", 0) > 0 else
+                              "unexplained (no view meets a learner contract)")
+            rec["tasks"][n] = r
+            log(f"  [akd1 diag] {n}: {r['diagnosis']}  contract={c_.get('strict')} nocontract={r['nocontract'].get('strict')} time={r['time'].get('strict')}")
+    # (B) learning: knowledge accumulates
+    tl0 = time.process_time()
+    for n in opened:
+        if n in solved:
+            continue
+        rec["learning"][n] = run(n, "contract", x)
+    born_m = set(METHODS) - pre_methods
+    for n in opened:                                       # transfer sweep: ordinary search, the new knowledge in it
+        if n in solved:
+            continue
+        r_ = run(n, "time", a.small)
+        r_["sweep"] = True
+        rec["learning"][n] = r_ if r_["solved"] else rec["learning"].get(n, r_)
+        if r_["solved"]:
+            rec["learning"][n]["sweep"] = True
+    rec["learning_cpu"] = round(time.process_time() - tl0, 3)
+    rec["diagnosis_cpu_children"] = round(FORK_CPU[0], 3)
+    born_m = set(METHODS) - pre_methods
+    born_l = set(LIB_CTX) - pre_lib
+    rec["born"] = {"methods": sorted(map(str, born_m)), "modules": sorted(born_l)}
+    # (C) ablation of the acquired knowledge, for every problem the learning pass solved
+    for n, r_ in rec["learning"].items():
+        if not r_.get("solved"):
+            continue
+        uses = [t_ for t_ in (r_.get("strategy") or []) if tuple(t_) in born_m or (len(t_) > 1 and str(t_[1]) in born_l)]
+        if not uses:
+            continue
+
+        def ablate():
+            for m_ in born_m:
+                METHODS.pop(m_, None)
+            for m_ in born_l:
+                LIB_CTX.pop(m_, None); lib.pop(m_, None)
+            bad = lambda ts_: any(tuple(t_) in born_m or (len(t_) > 1 and str(t_[1]) in born_l) for t_ in ts_)
+            DISC_MEM[:] = [r2 for r2 in DISC_MEM if not bad(r2["t"])]     # remembered strategies that use it go too
+            for k_ in [k_ for k_ in DISC_STATS if bad(k_[1])]:
+                DISC_STATS.pop(k_)
+            for k_ in [k_ for k_ in DISC_COST if bad(k_[0])]:
+                DISC_COST.pop(k_)
+            solved.pop(n, None)
+            DISC_STATUS.get(n, {}).pop("_done", None)
+            return run(n, "time", x)
+        rec["ablation"][n] = {"uses_born": [list(map(str, t_)) for t_ in uses], **_fork_try(ablate)}
+        log(f"  [akd1 ablation] {n}: without the experiment-born knowledge solved={rec['ablation'][n].get('strict')}")
+    rec["all_children_cpu"] = round(FORK_CPU[0], 3)
+
+
+def _strict_ok(srec):
+    j = (srec or {}).get("judge")
+    return bool(j) and "memory" not in j and min(j.values()) == 1.0
 
 
 def solve_disc(td, full_lib, log):
@@ -2502,8 +2734,8 @@ def solve_disc(td, full_lib, log):
     # 1b. AKD learning goal (2026-12-06): a view on which the state learner's necessary conditions hold. Views are cheap
     # (60 probe rows); the learner is not. Breadth-first over the transform vocabulary, shortest depth with any passing
     # view; then the learner on those views only.
-    if _VOCAB and GOAL_SEARCH and "STATE" in INDUCERS:
-        found, frontier, nodes, tg0 = [], [()], 0, time.process_time()
+    if _VOCAB and GOAL_SEARCH and any(i_ in INDUCERS for i_ in CONTRACT_TARGETS):
+        found, frontier, nodes, tg0, acc = [], [()], 0, time.process_time(), {}
         g_end = tg0 + 0.5 * max(0.0, left - (tg0 - t0))         # half for finding views, half for the learner
         g_dead = lambda: deadline() or time.process_time() > g_end
         for d_ in range(1, DISC_DEPTH + 1):
@@ -2518,17 +2750,28 @@ def solve_disc(td, full_lib, log):
                     if r_ is None:
                         continue
                     nxt.append(nts)
-                    if _state_pre(r_):
-                        found.append(nts)
+                    for ind_ in CONTRACT_TARGETS:
+                        if ind_ in INDUCERS:
+                            ok_ = _contract_ok(ind_, r_)[0]
+                            h_ = acc.setdefault(ind_, [0, 0]); h_[0] += ok_; h_[1] += 1
+                            if ok_:
+                                found.append((nts, ind_))
             frontier = nxt
-            if found or g_dead():
-                break
-        st_rec["goal_views"] = {"nodes": nodes, "cpu": round(time.process_time() - tg0, 3), "passing": [[list(map(str, t)) for t in ts] for ts in found[:8]]}
-        for ts in found:
-            cand = attempt(ts, "STATE", max(0.5, left - (time.process_time() - t0)), 0)
-            st_rec["goal_views"].setdefault("learner", []).append(done.get(_attempt_key(ts, "STATE")))
+            rate = {i_: h_[0] / h_[1] for i_, h_ in acc.items() if h_[1]}
+            if any(rate.get(i_, 1.0) <= 0.1 for _, i_ in found) or g_dead():
+                break                                          # a selective contract was met at this depth
+        # a contract that most views meet says little about this problem: only selective ones guide the learner,
+        # most selective first (the ordinary search still covers the rest)
+        rate = {i_: h_[0] / h_[1] for i_, h_ in acc.items() if h_[1]}
+        found = sorted([f_ for f_ in found if rate.get(f_[1], 1.0) <= 0.5], key=lambda f_: rate[f_[1]])
+        st_rec["goal_views"] = {"nodes": nodes, "cpu": round(time.process_time() - tg0, 3),
+                                "acceptance": {i_: [h_[0], h_[1]] for i_, h_ in acc.items()},
+                                "passing": [[ind_] + [list(map(str, t)) for t in ts] for ts, ind_ in found[:8]]}
+        for ts, ind_ in found:
+            cand = attempt(ts, ind_, max(0.5, left - (time.process_time() - t0)), 0)
+            st_rec["goal_views"].setdefault("learner", []).append([ind_, done.get(_attempt_key(ts, ind_))])
             if cand is not None:
-                return finish(cand, ts, "STATE", "goal", [])
+                return finish(cand, ts, ind_, "goal", [])
             if deadline():
                 break
     # 2. generic search: iterative deepening, doubling slices. With invented methods, a first pass uses the specific
@@ -2707,6 +2950,8 @@ if __name__ == "__main__":
     ap.add_argument("--reps", type=int, default=2)
     ap.add_argument("--causal", type=int, default=0)     # 1: STATE refuses data that no Mealy machine can produce
     ap.add_argument("--akd", type=int, default=0)        # 1 diagnose by knob experiments, 2 control (budget), 3 oracle
+    ap.add_argument("--akd_diag", type=int, default=1)   # AKD-1: run the forked controlled diagnosis
+    ap.add_argument("--vocab_rules", type=int, default=1)
     ap.add_argument("--akd_x", type=float, default=10.0) # extra CPU per experiment (control: 4x per problem)
     ap.add_argument("--akd_oracle", type=float, default=120.0)
     ap.add_argument("--c16c", type=int, default=1)       # 0 off (control), 1 count, 2 module identities
@@ -2956,7 +3201,12 @@ if __name__ == "__main__":
             if (new == 0 and not (REPAIR and RULE_EPOCH[0] > seen_epoch[0])) or not a.admit:
                 break
         phase_cpu[phase] = round(time.process_time() - tph, 3)
-    if a.akd and not a.policy and phases:                 # after the whole curriculum: the engine studies its failures
+    if a.akd == 4 and not a.policy and phases:
+        tak = time.process_time()
+        _akd1(a, [n for _, nm in phases for n in nm], solve_one, solved, log,
+              {n: ph.split(":")[0] for ph, nm in phases for n in nm}, lib)
+        phase_cpu["akd"] = round(time.process_time() - tak, 3)
+    elif a.akd and not a.policy and phases:                 # after the whole curriculum: the engine studies its failures
         tak = time.process_time()                          # (the same base run for every AKD mode)
         _akd(a, "end", [n for _, nm in phases for n in nm], solve_one, solved, log,
              dom={n: ph.split(":")[0] for ph, nm in phases for n in nm})
