@@ -2145,6 +2145,12 @@ def _knobs():
 _VOCAB = False
 GOAL_SEARCH = True      # with _VOCAB: search views for the state learner's necessary conditions first
 GOAL_NODES = 20000
+LAW_MODE = False        # META-1 (2026-12-07): observed equivalences of view segments become rewrite laws that prune search
+LAW_INDEX = {}          # first step of p -> law keys
+LAWS = {}               # (p, q) segment pair -> {"tasks": set, "refuted": [task...], "uses": int}
+LAW_STATS = {"pruned": 0, "checked": 0, "observed": 0, "refutations": 0}
+LAW_TASKS = [0]
+LAW_SUPPORT = 3         # distinct problems on which p and q gave the same view, before the law prunes
 META = False            # META-0 (2026-12-07): a view the engine discovered becomes a one-step operator of its own search
 MACROS = []             # tuples of primitive view steps
 MACRO_LOG = []
@@ -2336,6 +2342,75 @@ CALIB = []              # per solve call: real CPU, virtual seconds, work counts
 FORK_CPU = [0.0]        # CPU of controlled-experiment children (not in this process's own CPU time)
 
 
+def _law_key(ts, other):
+    """two views from the root that were equal on every row of a problem: (p, q), p the one to drop (longer, or later
+    in a fixed order). Anchored at the root: the law says nothing about the same steps after another prefix."""
+    p, q = tuple(ts), tuple(other)
+    if (len(q), repr(q)) > (len(p), repr(p)):
+        p, q = q, p
+    return (p, q) if p != q else None
+
+
+def _contains(ts, p):
+    """the law's left side is a prefix of ts (then ts = p+Y repeats q+Y, which the search reaches first)"""
+    return ts[:len(p)] == p
+
+
+def _law_falsify(p, q, rows, lib, n_rows=200):
+    """try to refute p == q as functions: apply both to random rows over the problem's own symbols (any lengths, any
+    order), not to the problem's data. True only if no row tells them apart and both apply."""
+    import random as _r
+    if not rows:
+        return False
+    rr = _r.Random(int.from_bytes(__import__("hashlib").sha256(repr((p, q)).encode()).digest()[:8], "big"))
+    k = len(rows[0][0])
+    sym_x = sorted({t for segs, _, _ in rows for s_ in segs for t in s_}) or ["0"]
+    sym_y = sorted({t for _, _, y in rows for t in y if t is not None}) or ["0"]
+    syn = []
+    for _ in range(n_rows):
+        L_ = rr.randint(0, 10)
+        segs = tuple(tuple(rr.choice(sym_x) for _ in range(rr.randint(0, 10))) for _ in range(k))
+        y = tuple(rr.choice(sym_y + sym_x) for _ in range(L_ if rr.random() < 0.5 else len(segs[0]) if segs else 0))
+        syn.append((segs, rr.choice(rows)[1], y))
+    syn += list(rows)
+
+    def apply(seq):
+        cur = syn
+        for t in seq:
+            cur = _tf_apply(t, cur, lib)
+            if cur is None:
+                return None
+        return cur
+    try:
+        a_, b_ = apply(p), apply(q)
+    except Exception:
+        return "na"
+    if a_ is None or b_ is None:
+        return "na"                                       # not applicable to arbitrary rows: no evidence either way
+    return "same" if a_ == b_ else "differ"
+
+
+def _law_verify(task):
+    import hashlib
+    return hashlib.sha256(("law:" + task).encode()).digest()[0] % 5 == 0
+
+
+def _law_prunes(ts, task, verify):
+    """True if an active law says ts repeats a view the search reaches anyway (ts with p replaced by q). Laws are
+    hypotheses from observation: on every 5th problem none prunes, so a false law can still meet its counterexample."""
+    if not LAW_MODE or verify:
+        return False
+    for (p, q) in (LAW_INDEX.get(ts[0], ()) if ts else ()):
+        L = LAWS[(p, q)]
+        if L["refuted"] or L.get("verified") is None:
+            continue                                     # active: seen on >= LAW_SUPPORT problems, never refuted
+        if _contains(ts, p):
+            L["uses"] += 1
+            LAW_STATS["pruned"] += 1
+            return True
+    return False
+
+
 def _fork_try(fn):
     """run fn in a child process from exactly this state; the parent's state is untouched (controlled experiment)"""
     import os as _os
@@ -2466,9 +2541,22 @@ def _akd1(a, pnames, solve_one, solved, log, dom, lib):
             log(f"  [akd1 diag] {n}: {r['diagnosis']}  contract={c_.get('strict')} nocontract={r['nocontract'].get('strict')} time={r['time'].get('strict')}")
     # (B) learning: knowledge accumulates
     tl0 = time.process_time()
+    pair_pref = tuple(p_ for p_ in a.akd_pair.split(",") if p_)
+    rec["pairs"] = {}
     for n in opened:
         if n in solved:
             continue
+        if pair_pref and n.startswith(pair_pref) and (META or LAW_MODE):
+            def without():                                 # the same state, the learned knowledge not used
+                globals().update(META=False, LAW_MODE=False)
+                return run(n, "contract", x)
+            pw = _fork_try(lambda: run(n, "contract", x))
+            po = _fork_try(without)
+            rec["pairs"][n] = {"with": {k_: pw.get(k_) for k_ in ("strict", "cpu", "error", "child_cpu")},
+                               "without": {k_: po.get(k_) for k_ in ("strict", "cpu", "error", "child_cpu")},
+                               "nodes_with": (pw.get("goal_views") or {}).get("nodes"),
+                               "nodes_without": (po.get("goal_views") or {}).get("nodes")}
+            log(f"  [pair] {n}: with={pw.get('strict')} without={po.get('strict')}")
         rec["learning"][n] = run(n, "contract", x)
     born_m = set(METHODS) - pre_methods
     for n in opened:                                       # transfer sweep: ordinary search, the new knowledge in it
@@ -2485,7 +2573,7 @@ def _akd1(a, pnames, solve_one, solved, log, dom, lib):
     born_l = set(LIB_CTX) - pre_lib
     rec["born"] = {"methods": sorted(map(str, born_m)), "modules": sorted(born_l)}
     # (C) ablation of the acquired knowledge, for every problem the learning pass solved
-    for n, r_ in rec["learning"].items():
+    for n, r_ in (rec["learning"].items() if a.akd_ablate else []):
         if not r_.get("solved"):
             continue
         uses = [t_ for t_ in (r_.get("strategy") or []) if tuple(t_) in born_m or (len(t_) > 1 and str(t_[1]) in born_l)]
@@ -2511,7 +2599,7 @@ def _akd1(a, pnames, solve_one, solved, log, dom, lib):
     # (D) META: every learning solve whose view was built with learned macros, re-run without any macro
     rec["macros"] = [dict(m_) for m_ in MACRO_LOG]
     rec["macro_ablation"] = {}
-    for n, r_ in rec["learning"].items():
+    for n, r_ in (rec["learning"].items() if a.akd_ablate else []):
         mu = ((r_.get("goal_views") or {}).get("macros_used") or [])
         if not (r_.get("solved") and mu):
             continue
@@ -2619,9 +2707,30 @@ def solve_disc(td, full_lib, log):
                 if SOUND and not _same_view(materialise_full(ts), materialise(sigs[s])):
                     pass
                 else:
+                    if LAW_MODE:                         # evidence for a law: two segments, one view
+                        k_ = _law_key(ts, sigs[s])
+                        if k_ is not None:
+                            if k_ not in LAWS:
+                                LAW_INDEX.setdefault(k_[0][0], []).append(k_)
+                            L_ = LAWS.setdefault(k_, {"tasks": set(), "refuted": [], "uses": 0, "verified": None})
+                            L_["tasks"].add(td.task); LAW_STATS["observed"] += 1
+                            if L_["verified"] is None and not L_["refuted"] and len(L_["tasks"]) >= LAW_SUPPORT:
+                                v_ = _law_falsify(k_[0], k_[1], probe(()), full_lib)
+                                LAW_STATS["checked"] += 1
+                                L_["verified"] = v_
+                                if v_ == "differ":
+                                    L_["refuted"].append("random rows")
                     r60 = None                           # observationally equal to a view already held
             else:
                 sigs[s] = ts
+                if LAW_MODE and len(ts) >= 1:            # counterexample: a law's two sides both computed here differ
+                    for (p, q) in list(LAW_INDEX.get(ts[0], ())):
+                        L_ = LAWS[(p, q)]
+                        if L_["refuted"] or not _contains(ts, p):
+                            continue
+                        alt = q + ts[len(p):]
+                        if alt in probes and probes[alt] is not None and _sig(probes[alt]) != s:
+                            L_["refuted"].append(td.task); LAW_STATS["refutations"] += 1
         probes[ts] = r60
         return r60
 
@@ -2835,6 +2944,7 @@ def solve_disc(td, full_lib, log):
     # view; then the learner on those views only.
     if _VOCAB and GOAL_SEARCH and any(i_ in INDUCERS for i_ in CONTRACT_TARGETS):
         found, frontier, nodes, tg0, acc, unk, cstat = [], [()], 0, time.process_time(), {}, [], {}
+        verify = _law_verify(td.task)                      # 1 problem in 5: laws observed, none applied
         g_end = tg0 + 0.5 * max(0.0, left - (tg0 - t0))         # half for finding views, half for the learner
         g_dead = lambda: deadline() or time.process_time() > g_end
         used = {(): ()}                                    # view -> the learned macros it was built with
@@ -2848,6 +2958,8 @@ def solve_disc(td, full_lib, log):
                 for st_ts, mk in steps:
                     nts = ts + st_ts
                     if nts in used:
+                        continue
+                    if _law_prunes(nts, td.task, verify):
                         continue
                     nodes += 1
                     r_ = probe(nts)
@@ -2872,7 +2984,7 @@ def solve_disc(td, full_lib, log):
         rate = {i_: h_[0] / h_[1] for i_, h_ in acc.items() if h_[1]}
         found = sorted(found, key=lambda f_: rate.get(f_[1], 1.0)) + unk
         st_rec["goal_views"] = {"nodes": nodes, "cpu": round(time.process_time() - tg0, 3),
-                                "branching": len(_children(td, None, full_lib, (), 1)),
+                                "branching": len(_children(td, None, full_lib, (), 1)), "law_verify": verify,
                                 "acceptance": {i_: [h_[0], h_[1]] for i_, h_ in acc.items()},
                                 "passing": [[ind_] + [list(map(str, t)) for t in ts] for ts, ind_ in found[:8]]}
         st_rec["goal_views"]["check_status"] = cstat
@@ -2903,6 +3015,7 @@ def solve_disc(td, full_lib, log):
      for tier in tiers:
          frontier = {0: [()]}
          rnd = 0
+         verify_g = _law_verify(td.task)
          while not deadline() and not (tier == 0 and time.process_time() > t_split):
              dmax = min(rnd, DISC_DEPTH)
              for d in range(dmax + 1):
@@ -2917,6 +3030,8 @@ def solve_disc(td, full_lib, log):
                              if deadline():
                                  break
                              nts = ts + (t,)
+                             if _law_prunes(nts, td.task, verify_g):
+                                 continue                     # a learned law: this view repeats one reached anyway
                              if probe(nts) is not None:
                                  lev.append(nts)
                      frontier[d] = lev
@@ -3070,6 +3185,10 @@ if __name__ == "__main__":
     ap.add_argument("--reps", type=int, default=2)
     ap.add_argument("--causal", type=int, default=0)     # 1: STATE refuses data that no Mealy machine can produce
     ap.add_argument("--akd", type=int, default=0)        # 1 diagnose by knob experiments, 2 control (budget), 3 oracle
+    ap.add_argument("--law", type=int, default=0)         # 1: observed view equivalences become pruning laws
+    ap.add_argument("--akd_phase", type=int, default=0)   # 1: the AKD-1 learning pass after every phase (learning cycles)
+    ap.add_argument("--akd_pair", type=str, default="")   # task-name prefixes: paired same-state forks with/without knowledge
+    ap.add_argument("--akd_ablate", type=int, default=1)
     ap.add_argument("--macro", type=int, default=0)       # 1: discovered views become operators of later discovery
     ap.add_argument("--akd_diag", type=int, default=1)   # AKD-1: run the forked controlled diagnosis
     ap.add_argument("--vocab_rules", type=int, default=1)
@@ -3159,6 +3278,7 @@ if __name__ == "__main__":
     DELTA = bool(a.delta)
     C16C_MODE = a.c16c
     META = bool(a.macro)
+    LAW_MODE = bool(a.law)
     CAUSAL = bool(a.causal)
     DEFER_KEEP = bool(a.defer_keep)
     STRUCT_MEM_ON = a.struct != 2
@@ -3355,13 +3475,15 @@ if __name__ == "__main__":
                 continue                                       # a deferral is a postponement, not an abandonment
             if (new == 0 and not (REPAIR and RULE_EPOCH[0] > seen_epoch[0])) or not a.admit:
                 break
+        if a.akd == 4 and a.akd_phase and not a.policy:   # a learning cycle after every phase
+            _akd1(a, pnames, solve_one, solved, log, {n: phase.split(":")[0] for n in pnames}, lib)
         phase_cpu[phase] = round(time.process_time() - tph, 3)
-    if a.akd == 4 and not a.policy and phases:
+    if a.akd == 4 and not a.akd_phase and not a.policy and phases:
         tak = time.process_time()
         _akd1(a, [n for _, nm in phases for n in nm], solve_one, solved, log,
               {n: ph.split(":")[0] for ph, nm in phases for n in nm}, lib)
         phase_cpu["akd"] = round(time.process_time() - tak, 3)
-    elif a.akd and not a.policy and phases:                 # after the whole curriculum: the engine studies its failures
+    elif a.akd and a.akd != 4 and not a.policy and phases:  # after the whole curriculum: the engine studies its failures
         tak = time.process_time()                          # (the same base run for every AKD mode)
         _akd(a, "end", [n for _, nm in phases for n in nm], solve_one, solved, log,
              dom={n: ph.split(":")[0] for ph, nm in phases for n in nm})
@@ -3388,6 +3510,8 @@ if __name__ == "__main__":
            "schedule": SCHEDULE_LOG, "akd": AKD_LOG,
            "wclock": {"det": bool(a.det), "virtual_s": round(wclock.V[0], 3), "real_cpu_s": round(wclock.REAL(), 3),
                       "counts": wclock.COUNTS, "weights": wclock.W, "watchdog": WATCHDOG}, "calib": CALIB, "memo_log": MEMO_LOG, "memerr": MEMERR, "macros": MACRO_LOG,
+           "laws": [{"p": [list(map(str, t)) for t in p], "q": [list(map(str, t)) for t in q], "tasks": sorted(L["tasks"]),
+                     "refuted": L["refuted"], "uses": L["uses"], "verified": L.get("verified")} for (p, q), L in LAWS.items()], "law_stats": LAW_STATS,
            "attempts_total": sum(r_.get("attempts", 0) for r_ in DISC_STATUS.values()),
            "task_cpu_budget_ledger": {n: round(v, 4) for n, v in TASK_CPU.items()},
            "tasks_desc": idesc,
