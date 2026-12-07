@@ -411,14 +411,13 @@ class Module:
                       voc.base, OL, ST)
         out = []
         VOC_ = T.VOCAB
-        bl, pl, ol, st = BUF.tolist(), PLEN.tolist(), OL.tolist(), ST.tolist()
-        eos = T.EOS
-        for i in range(len(ids)):
-            row = bl[i]
-            if not ok[i] or st[i] != 0 or row[ol[i] - 1] != eos:
+        pl, ol, st = PLEN.tolist(), OL.tolist(), ST.tolist()     # only the output span of each row becomes Python
+        eos = T.EOS                                               # objects (2026-12-07: the whole buffer as lists
+        for i in range(len(ids)):                                 # cost ~36 bytes per cell, 4.5x the buffer itself)
+            if not ok[i] or st[i] != 0 or ol[i] < 1 or int(BUF[i, ol[i] - 1]) != eos:
                 out.append(None)
             else:
-                out.append(tuple([VOC_[v] for v in row[pl[i]:ol[i] - 1]]))
+                out.append(tuple([VOC_[v] for v in BUF[i, pl[i]:ol[i] - 1].tolist()]))
         return out
 
 

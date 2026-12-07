@@ -1275,10 +1275,20 @@ LIB_VER = [0]           # bumps only when a library module is added (what PLAN a
 DELTA_BUDGET = 5.0      # a new rule gives an unsolved problem this much more time (not a reset)
 
 
+_ID_SEEN = {}
+
+
 def _stable_id(obj):
-    """a content identifier that is the same in every process (Python's hash() of str is salted per process)"""
-    import zlib
-    return zlib.crc32(repr(obj).encode())
+    """a content identifier, the same in every process. CRC32 collided (review 2026-12-07: two different call
+    structures, same value at the 89,823rd candidate), so: 64 bits of SHA-256, and the content behind every
+    identifier is remembered - a second content with the same identifier is an error, not a silent merge."""
+    import hashlib
+    r = repr(obj)
+    v = int.from_bytes(hashlib.sha256(r.encode()).digest()[:8], "big")
+    prev = _ID_SEEN.setdefault(v, r)
+    if prev != r:
+        raise RuntimeError(f"identifier collision: {prev[:80]} / {r[:80]}")
+    return v
 
 
 C16C_MODE = 1           # 1: number of one-argument modules (frozen 7ca8662); 2: their identities (2026-12-06, review:
@@ -2135,6 +2145,9 @@ def _knobs():
 _VOCAB = False
 GOAL_SEARCH = True      # with _VOCAB: search views for the state learner's necessary conditions first
 GOAL_NODES = 20000
+META = False            # META-0 (2026-12-07): a view the engine discovered becomes a one-step operator of its own search
+MACROS = []             # tuples of primitive view steps
+MACRO_LOG = []
 
 
 def _c_functional(rows):
@@ -2495,6 +2508,33 @@ def _akd1(a, pnames, solve_one, solved, log, dom, lib):
             return run(n, "time", x)
         rec["ablation"][n] = {"uses_born": [list(map(str, t_)) for t_ in uses], **_fork_try(ablate)}
         log(f"  [akd1 ablation] {n}: without the experiment-born knowledge solved={rec['ablation'][n].get('strict')}")
+    # (D) META: every learning solve whose view was built with learned macros, re-run without any macro
+    rec["macros"] = [dict(m_) for m_ in MACRO_LOG]
+    rec["macro_ablation"] = {}
+    for n, r_ in rec["learning"].items():
+        mu = ((r_.get("goal_views") or {}).get("macros_used") or [])
+        if not (r_.get("solved") and mu):
+            continue
+
+        def ablate_m():
+            """back to what the engine knew before the learning pass (macros, methods and modules born in it, and the
+            remembered strategies that use them, all gone); then the fixed discovery with the same allowance"""
+            MACROS.clear()
+            for m_ in born_m:
+                METHODS.pop(m_, None)
+            for m_ in born_l:
+                LIB_CTX.pop(m_, None); lib.pop(m_, None)
+            bad = lambda ts_: any(tuple(t_) in born_m or (len(t_) > 1 and str(t_[1]) in born_l) for t_ in ts_)
+            DISC_MEM[:] = [r2 for r2 in DISC_MEM if not bad(r2["t"])]
+            for k_ in [k_ for k_ in DISC_STATS if bad(k_[1])]:
+                DISC_STATS.pop(k_)
+            for k_ in [k_ for k_ in DISC_COST if bad(k_[0])]:
+                DISC_COST.pop(k_)
+            solved.pop(n, None)
+            DISC_STATUS.get(n, {}).pop("_done", None)
+            return run(n, "contract", x)
+        rec["macro_ablation"][n] = {"macros_used": mu, **_fork_try(ablate_m)}
+        log(f"  [meta ablation] {n}: without learned macros solved={rec['macro_ablation'][n].get('strict')}")
     rec["all_children_cpu"] = round(FORK_CPU[0], 3)
 
 
@@ -2615,7 +2655,7 @@ def solve_disc(td, full_lib, log):
         if rows is None:
             done[key] = "NA"; return None
         st_rec["attempts"] += 1
-        tag = "".join(f"{t[0]}{'' if len(t) < 2 else t[1] if isinstance(t[1], str) else _stable_id(t[1]) % 10**6}{t[2] if len(t) > 2 else ''}" for t in ts) + ind
+        tag = "".join(f"{t[0]}{'' if len(t) < 2 else t[1] if isinstance(t[1], str) else format(_stable_id(t[1]), "x")[:12]}{t[2] if len(t) > 2 else ''}" for t in ts) + ind
         st_rec["_last"] = 0.0
         if all(len(y) == 0 for _, _, y in rows):
             e, status = None, "SOLVED-EMPTY"
@@ -2797,17 +2837,23 @@ def solve_disc(td, full_lib, log):
         found, frontier, nodes, tg0, acc, unk, cstat = [], [()], 0, time.process_time(), {}, [], {}
         g_end = tg0 + 0.5 * max(0.0, left - (tg0 - t0))         # half for finding views, half for the learner
         g_dead = lambda: deadline() or time.process_time() > g_end
+        used = {(): ()}                                    # view -> the learned macros it was built with
         for d_ in range(1, DISC_DEPTH + 1):
             nxt = []
             for ts in frontier:
                 if g_dead() or nodes > GOAL_NODES:
                     break
-                for t in _children(td, None, full_lib, ts, 1):
-                    nts = ts + (t,)
+                steps = ([(m_, (k_,)) for k_, m_ in enumerate(MACROS)] if META else [])   # learned operators first
+                steps += [((t,), ()) for t in _children(td, None, full_lib, ts, 1)]
+                for st_ts, mk in steps:
+                    nts = ts + st_ts
+                    if nts in used:
+                        continue
                     nodes += 1
                     r_ = probe(nts)
                     if r_ is None:
                         continue
+                    used[nts] = used[ts] + mk
                     nxt.append(nts)
                     for ind_ in CONTRACT_TARGETS:
                         if ind_ in INDUCERS:
@@ -2826,6 +2872,7 @@ def solve_disc(td, full_lib, log):
         rate = {i_: h_[0] / h_[1] for i_, h_ in acc.items() if h_[1]}
         found = sorted(found, key=lambda f_: rate.get(f_[1], 1.0)) + unk
         st_rec["goal_views"] = {"nodes": nodes, "cpu": round(time.process_time() - tg0, 3),
+                                "branching": len(_children(td, None, full_lib, (), 1)),
                                 "acceptance": {i_: [h_[0], h_[1]] for i_, h_ in acc.items()},
                                 "passing": [[ind_] + [list(map(str, t)) for t in ts] for ts, ind_ in found[:8]]}
         st_rec["goal_views"]["check_status"] = cstat
@@ -2838,6 +2885,12 @@ def solve_disc(td, full_lib, log):
             cand = attempt(ts, ind_, max(0.5, left - (time.process_time() - t0)), 0)
             st_rec["goal_views"].setdefault("learner", []).append([ind_, done.get(_attempt_key(ts, ind_))])
             if cand is not None:
+                st_rec["goal_views"]["solved_view"] = [list(map(str, t)) for t in ts]
+                st_rec["goal_views"]["macros_used"] = list(used.get(ts, ()))
+                if META and len(ts) >= 2 and tuple(ts) not in MACROS:   # the discovered view becomes one operator
+                    MACROS.append(tuple(ts))
+                    MACRO_LOG.append({"macro": len(MACROS) - 1, "task": td.task, "length": len(ts),
+                                      "built_from_macros": list(used.get(ts, ())), "view": [list(map(str, t)) for t in ts]})
                 return finish(cand, ts, ind_, "goal", [])
             if deadline():
                 break
@@ -3017,6 +3070,7 @@ if __name__ == "__main__":
     ap.add_argument("--reps", type=int, default=2)
     ap.add_argument("--causal", type=int, default=0)     # 1: STATE refuses data that no Mealy machine can produce
     ap.add_argument("--akd", type=int, default=0)        # 1 diagnose by knob experiments, 2 control (budget), 3 oracle
+    ap.add_argument("--macro", type=int, default=0)       # 1: discovered views become operators of later discovery
     ap.add_argument("--akd_diag", type=int, default=1)   # AKD-1: run the forked controlled diagnosis
     ap.add_argument("--vocab_rules", type=int, default=1)
     ap.add_argument("--akd_x", type=float, default=10.0) # extra CPU per experiment (control: 4x per problem)
@@ -3104,6 +3158,7 @@ if __name__ == "__main__":
     SOUND = bool(a.sound)
     DELTA = bool(a.delta)
     C16C_MODE = a.c16c
+    META = bool(a.macro)
     CAUSAL = bool(a.causal)
     DEFER_KEEP = bool(a.defer_keep)
     STRUCT_MEM_ON = a.struct != 2
@@ -3147,6 +3202,7 @@ if __name__ == "__main__":
         return (indep.make_rep(spec[4:]) if spec.startswith("rep:") else indep.make_fsm(spec[4:]) if spec.startswith("fsm:")
                 else indep.make_noise(spec[6:]) if spec.startswith("noise:") else indep.make_del() if spec.startswith("del") else indep.make_fin(spec[4:]) if spec.startswith("fin:")
                 else indep.make_rasp() if spec.startswith("rasp")
+                else indep.make_wrap(spec.split(":", 1)[1], k=int(spec[4])) if spec.startswith("wrap")
                 else indep.make(spec[4:] if spec.startswith("ind:") else spec))
     phases, idesc = [], {}
     if a.streams or a.indep:                             # commit-reveal independent tasks
@@ -3331,7 +3387,7 @@ if __name__ == "__main__":
            "task_cpu_sum": round(sum((TASK_LIFE if SOUND else TASK_CPU).values()), 4),
            "schedule": SCHEDULE_LOG, "akd": AKD_LOG,
            "wclock": {"det": bool(a.det), "virtual_s": round(wclock.V[0], 3), "real_cpu_s": round(wclock.REAL(), 3),
-                      "counts": wclock.COUNTS, "weights": wclock.W, "watchdog": WATCHDOG}, "calib": CALIB, "memo_log": MEMO_LOG, "memerr": MEMERR,
+                      "counts": wclock.COUNTS, "weights": wclock.W, "watchdog": WATCHDOG}, "calib": CALIB, "memo_log": MEMO_LOG, "memerr": MEMERR, "macros": MACRO_LOG,
            "attempts_total": sum(r_.get("attempts", 0) for r_ in DISC_STATUS.values()),
            "task_cpu_budget_ledger": {n: round(v, 4) for n, v in TASK_CPU.items()},
            "tasks_desc": idesc,

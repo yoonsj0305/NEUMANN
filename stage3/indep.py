@@ -210,6 +210,42 @@ def make_fsm(seed_text, n_per=6):
     return tasks, desc
 
 
+WRAP_OUT = ("R", "A", "B", "S")      # output wrappers: reverse; append x; prepend x; append reversed x
+
+
+def make_wrap(seed_text, n_per=12, k=2):
+    """compositional depth family (2026-12-07, META-0): a hidden Mealy machine whose output passes through k wrappers
+    (optionally one input reversal "I" counts as one of them). Each wrapper alone is a known fsm variant (I, R, CA, CB);
+    depth k needs k view steps to undo. Words never contain a wrapper next to its own inverse (RR) twice in a row."""
+    seed = int(hashlib.sha256((f"wrap{k}:" + seed_text).encode()).hexdigest(), 16)
+    r = random.Random(seed)
+    tasks, desc = {}, {}
+    for i in range(n_per):
+        while True:
+            inrev = r.random() < 0.5
+            word = [r.choice(WRAP_OUT) for _ in range(k - inrev)]
+            if all(not (word[j] == "R" and word[j + 1] == "R") for j in range(len(word) - 1)):
+                break
+        Q, nmin, A, O, d, l = _rand_mealy(r)
+        def make_gen(A=A, d=d, l=l, inrev=inrev, word=tuple(word)):
+            def run(x):
+                s, o = 0, []
+                for a in x:
+                    o.append(l[(s, a)]); s = d[(s, a)]
+                return o
+            def g(rr, lo, hi):
+                x = [rr.choice(A) for _ in range(rr.randint(lo, hi))]
+                y = run(x[::-1] if inrev else x)
+                for w in word:
+                    y = y[::-1] if w == "R" else y + x if w == "A" else x + y if w == "B" else y + x[::-1]
+                return ["<bos>"] + x + ["="], y
+            return g
+        name = f"wrap{k}_{i}"
+        tasks[name] = (make_gen(), (1, 8), (9, 10), [(30, 60), (100, 200)])
+        desc[name] = f"{'I' if inrev else ''}{''.join(word)} hidden states {nmin} (of {Q}), inputs {len(A)}, outputs {len(O)}"
+    return tasks, desc
+
+
 def make_noise(seed_text, n_per=4):
     """metacognition controls (2026-12-04): tasks with no function behind the data. F: a hidden-state machine whose
     output symbols are each flipped with probability 0.1 on every draw; N: a decimal polynomial whose value is off by
