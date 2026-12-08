@@ -89,7 +89,7 @@ NAT = {
           "sq": lambda n: n * n},
     "B": {"add": lambda a, b: a + b, "sub": lambda a, b: max(0, a - b), "mul": lambda a, b: a * b,
           "div": lambda a, b: a // b if b else None, "mod": lambda a, b: a % b if b else None, "max": max, "min": min},
-    "big": lambda v: v > 10 ** 15,
+    "big": lambda v: v is None or v > 10 ** 15,
     "bad_out": lambda v: False,
     "inp": {"train": lambda r: r.randrange(0, 21), "test": lambda r: r.randrange(21, 201),
             "valid": lambda r: r.randrange(201, 1001), "final": lambda r: r.randrange(1001, 10 ** 6),
