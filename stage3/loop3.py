@@ -130,7 +130,7 @@ def run_suite(cond, dom, seed, which="dev", suite_commit=None, cycles=12, budget
                             if w is None or w == v:
                                 break
                             v = w
-                        if w is None or w != v:
+                        if w is None or safe(g, v, inv) != v:   # a real fixed point, not the last step of the cap
                             outs = None; break
                         outs.append(v); steps_max = max(steps_max, st)
                     if outs is None or steps_max <= 2 or tuple(outs) in ref_beh:
