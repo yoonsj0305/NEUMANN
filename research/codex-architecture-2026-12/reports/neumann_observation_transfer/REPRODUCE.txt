@@ -1,0 +1,25 @@
+NEUMANN observation-constructor transfer
+
+Read REPORT.txt and CONTRACT.txt first. FREEZE.json pins the source and test
+contract. SUPPLEMENT_FREEZE.json pins the independent witnesses and repeated
+measurements. This package retains all principal results, repeated CPU/RSS
+measurements, raw calibration, and exact constraint-synthesis requests.
+
+Use a Windows host with Python 3.14.8 and Node 24.22.3. The Python arms are
+standard library only. Z3 is the original z3-solver 5.2.0 package already
+specified in the R5-B reproduction file. Install it and its dependencies
+under work/architecture_R5B/node_modules. The Node arm loads it through
+that relative path. Prepare an empty work/observation_transfer directory.
+
+In a fresh workspace copy run:
+
+  $p='outputs/neumann_observation_transfer'
+  foreach($arm in @('transfer','erased','reconstructed','rank_one_only','conventional','z3')){
+    python "$p/run.py" $arm
+  }
+  python "$p/audit.py"
+  python "$p/supplement.py"
+
+Copy only the source and protocols when rerunning. The tools refuse to
+replace evidence. Keep assertions enabled. Timing may vary at Windows CPU
+accounting resolution. Compare deterministic outcome and work counters.

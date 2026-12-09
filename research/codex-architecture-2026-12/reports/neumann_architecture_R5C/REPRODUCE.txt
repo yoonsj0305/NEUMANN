@@ -1,0 +1,34 @@
+NEUMANN R5-C reproduction
+
+Open REPORT.txt and summary.json first. FREEZE.json records the six files
+frozen before C/D results and the supplemental cvc5 fast evaluation. The
+cvc5 winner crosscheck and the two hand-written witnesses were performed
+after the frozen experiment. They did not influence the measured outcomes.
+
+The ZIP contains scripts, evidence, documentation and selected fast solver
+logs. It expects the R5-B dependency folder next to the R5-C folder within
+outputs/. Get pinned inputs and third-party solvers as described in R5-B's
+REPRODUCE.txt. Use cvc5 1.4.2 Wasm, z3-solver 5.2.0, Node 24.22.3 and
+Python 3.14.8, the host versions used here. The earlier R5-B experiment
+used Python 3.12.10. The fast sweep depends on the R5-B Windows harness.
+
+In a fresh workspace copy, with the data dependencies present and result
+targets absent, run from the workspace root:
+
+  $p = 'outputs/neumann_architecture_R5C'
+  python "$p/diagonal.py"
+  node "$p/z3_checks.cjs" "$p/diagonal-obligations.json" "$p/diagonal-results.json"
+  python "$p/contextual.py"
+  python "$p/audit_context.py"
+  python "$p/fast60.py"
+  python "$p/verify_winners.py"
+  python "$p/diagnose_misses.py"
+
+In diagonal-results the winning candidate is admitted only after the full
+original obligation returns unsat. verify_winners recreates that obligation
+from the R5-B canonical input, rechecks it with cvc5 SMT, and checks a false
+projection for each winner. The independent bounded-domain audit compares
+all five arms and checks concrete merges and abstract associativity. Use
+normal Python execution so assertions are enabled. Hardware and load
+influence the absolute SMT and wall timings. The auxiliary miss witnesses
+were authored for diagnosis and are absent from the core search.

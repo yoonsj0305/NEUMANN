@@ -1,0 +1,21 @@
+NEUMANN LOOP–R integration
+
+Read REPORT.txt, then CONTRACT.txt. FREEZE.json pins the study and the
+original LOOP-3 suite, developer report and archived R condition trace.
+The ZIP contains the local experimental code and complete experiment
+observations. Fetch the upstream public dependencies into a fresh workspace
+with outputs/neumann_loop_r_integration as the result directory.
+
+  git clone --filter=blob:none --single-branch --branch design/discovery-chain https://github.com/yoonsj0305/NEUMANN.git work/loop_r_integration/upstream
+  git -C work/loop_r_integration/upstream checkout --detach b98a6665ea8cbc8808f8655b7bea361455aa4c61
+
+Then run without -O using Python 3.14.8:
+
+  python outputs/neumann_loop_r_integration/run.py
+  python outputs/neumann_loop_r_integration/audit.py
+
+The trial uses only the Python standard library. The raw result and audit
+files must initially be absent because the entry points refuse to overwrite
+evidence. Reference counts, selected rules and audits are deterministic.
+Host elapsed times vary. The root source remains a separate pinned
+dependency so its development archive is not redistributed in the ZIP.

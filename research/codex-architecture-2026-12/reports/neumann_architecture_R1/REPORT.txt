@@ -1,0 +1,96 @@
+NEUMANN 1 | R1 아키텍처 연구 기록
+
+North Star: Frontier-level problem solving with minimum necessary computation.
+전체 판정: 새 지능 아키텍처는 아직 입증되지 않았다. 원본 재현, 반례, 두 개의 최소 구조 모형과 정보 경계를 확보했다.
+연구 방향: 아키텍처50 / 최소 구현30 / 증명·반증·독립 실증20 / 기존 시스템 최적화0.
+
+1. LOOP-0를 그대로 재현하고 더 강한 주장을 구분했다.
+원래 수치: L109/150, F3M45/150. 선언된 개수 기준의 중앙 CPU 비 0.01558438 (약64.17배).
+같은 문제들을 모두 포함하는 시점: 중앙 CPU 비 0.06885178 (약14.52배), 10배 이상3/5세계.
+원래의 개수 기준 사전 판정을 소급 변경하지 않았다. 같은 개수와 같은 문제 집합은 다르다.
+L/w1을 재실행해 해결24개와 모든 탐색 계수를 재현했다. 판정 차이0개.
+추가 검사: 프로그램당 원래 알파벳의 새 입력2371개, 영역 밖 입력1555개.
+원래 알파벳 안에서 틀린 프로그램2/24, 다른 알파벳에서11/24.
+다음 반례는 별도 해석기로 확인했고, 원래 학습·선택·최종 입력에는 모두 맞았던 프로그램이다.
+과제14: 입력[0, 1, 3], 정답[0, 1, 3, 2], 출력[0, 1, 3]. 평탄 탐색도 같은 오답: True.
+과제21: 입력[0, 1], 정답[0, 1], 출력[0, 1, 2]. 평탄 탐색도 같은 오답: True.
+무작위 최종 입력20개 오채택0이라는 기록은 맞다. 그것이 모든 입력에서의 정확성을 보장하지 않는다.
+R/L 어휘 수가 다른 비교 회차는35개다. R은 L의 크기를 복제하지 않고 자신의 성공 수로 성장한다.
+따라서 총 알고리즘 비교로는 의미가 있으나, 같은 어휘 크기에서 내용만 바꾸는 인과 실험은 아니다.
+숨은 계층의 직전 층 호출 조건을 위반한 개념3/150개를 확인했다. 인덱스0을 거짓으로 처리하는 생성기 코드가 원인이다. 수정하지 않았다.
+확장 크기25의 식도 reverse25번이면 크기1과 같다. 구문 크기 외삽은 최소 의미 복잡도나 모든 해결자의 하한이 아니다.
+
+2. 고정 언어의 한계와 이전 연구 기준을 반증했다.
+기본 연산과 모든 유한 매크로는 입력 알파벳{0,1,2,3}을 보존하고 빈 입력을 빈 출력으로 보낸다.
+따라서 x -> x+[4]는 그 언어에서 탐색량과 무관하게 불가능하다. 이는 범용 계산이나 새 아키텍처의 불가능성은 아니다.
+구문 크기0–3의5,056개 프로그램을85개 입력에서429,760회 검사해 불변식을 확인했다. 일반 크기에는 구조적 귀납 논증을 제시했다.
+코드/데이터 구분 반증: 새 업데이트 코드82개를 만드는 시스템과 고정 해석기의 상태 전이3,584개가 모두 같았다.
+문자 그대로 학습 규칙 소스가 바뀌어야 한다는 내 이전 A1 조건을 수정했다. 운영 능력·정보·자원·인과 의존성을 비교해야 한다.
+적응적 관측m회로 제한 없는 이진 함수 전체를 알아내는 성공률은 균일 사전 아래2^(m-N) 이하이다. 계산만으로 미관측 정보를 만들 수 없다.
+
+3. H1: 지식을 문법의 추가가 아니라 추론 자유도를 지우는 제약으로 표현했다.
+이 구현은 기존 엔진과 독립이다. 원시 입력의 관측 동치를 배우고, 그 동치 위에서 다음 동치를 형성했다.
+다음 구조 발견 관측: 원시 입력 대조49,152회 vs 부모 구조 재사용12,264회.
+하지만 다음 구조의 정확한 복원은 원시 대조64/64 vs 재사용63/64였다.
+새 과제 정확도: 재사용4023/4096 vs 원시 대조4096/4096.
+구조 발견 비용 포함 조건부 관측102,312회, 정확한 무제한 검증 포함323,560회, 원시 정확 대조262,144회.
+새로운 거친 표현으로 덮어쓰면 예전의 세밀한 과제0/2048. 적용 범위가 다른 표현을 보존해야 한다.
+계층·맥락 태그·미래 과제가 동치 구조를 따른다는 조건은 제공됐다. 외부 세계에서 자율 발견됐다는 증거는 아니다.
+원래 결과의 partition_misrecoveries라는 필드는 클래스 수 불일치만 셌다. 추가 감사는 실제 구성원 동치를 검사했다.
+거친 클래스 수는64세계 모두4개였지만 실제 잘못된 동치 구조는1개였다. 원본을 덮어쓰지 않고 감사 파일에 명시했다.
+
+4. H2: 검증이 반드시 원래 계산을 반복해야 하는 것은 아니다.
+관측64개에서 유한 연산 법칙을 얻었다. 구성된32개 식군1024사례에서 내부 계산 호출2048회가0회가 됐다.
+증명128개를 별도 의미 검사로960가지 임의 내부 값에 대해 확인했다.
+내부 계산을 호출하지 않고 증명을 생성·검사했다. 그러나 내부의 어려운 산술·문자열·그래프 문제 자체를 푼 것은 아니다.
+완전한 유한 영역, 안정된 연산 의미, 순수성·전함수성·반환형 계약이 주어졌다. 이를 없애면0으로 생략한 실제 결과가1인 반례가 나온다.
+표준 등식 추론·추상 해석으로 가능한 방식이다. 내부 호출 수는 CPU/FLOPs/에너지나 강한 Direct 대비 우위가 아니다.
+현재 답이 같아도 학습된 상태가 같지는 않을 수 있다. 뒤에서 다시 얻을 수 없는 관측을 지우면 다음 발견 능력이 사라지는 별도 반례도 보존했다.
+
+5. 인과 개입과 동일 정보의 기존 방식
+같은 크기의 부모 구조에서 입력 구성원만 무작위로 바꾸는1,024개 개입은 다음 구조0/1,024, 전체 과제192/32,768이었다.
+원래 구조는 다음 구조63/64, 과제2,025/2,048을 유지했다. 크기 축소뿐 아니라 배운 내용에도 인과 효과가 있다.
+그러나 기존 프로필 그룹화가64개 세계의 표현과4,096개 예측을 같은 관측 비용으로 모두 재현했다.
+기존 유한 집합 추상 해석도H2 증명128개 결과와64개 초기 허용/기권 판정, 내부 호출0회를 재현했다.
+따라서 H1/H2의 관측 이득은 새 계산 원리를 구별하지 못한다. 사후 개입이며CPU·에너지 비교는 아니다.
+
+검증 범위의 수학적 경계:
+순수하고 항상 종료하는 이진 프로그램이라도 모든 입력에서 상수0인지 완전하게 판정하는 종료 알고리즘은 일반적으로 없다.
+임의 기계를n단계만 실행하는 전체 함수g_M(n)를 이용한 정지 문제 환원을 제시했다. 기존 계산가능성 결과이며 노이만의 새 발견이 아니다.
+유한 관측을 전부 통과한 뒤 틀리는9개 접두 입력 반례와64개 임의 유한 집합 반례를 실행했다. 유한 실험이 불가판정성을 증명하는 것은 아니다.
+따라서 제한된 영역·부분적인 건전한 증명·기권·명시한 통계 보장 중 무엇을 약속하는지 선언해야 한다. 이것은 실용적인North Star의 불가능성 주장이 아니다.
+
+6. 아직 닫히지 않은 전체 주장
+Q1 | OPEN | LOOP-0 count-matched search gains reproduce; H1 reduces conditional label degrees of freedom; H2 certified outer-expression elimination uses zero opaque calls. | 한계: Restricted constructed settings, distinct cost models, no full iso-capability Pareto comparison with strong Direct.
+Q2 | OPEN | Two explicit original-alphabet LOOP-0 counterexamples independently confirmed; both also fail in flat baseline. H1 loses73/4096 predictions. | 한계: Original finite holdout result remains valid; it is not a universal correctness proof.
+Q3 | OPEN | Structures are inferred in limited synthetic interfaces, with all supplied information documented. | 한계: Task I/O, selection labels, carrier completeness, family tags and formal contracts cannot be treated as free or autonomously discovered.
+Q4 | OPEN | H1 parent structure reduces next structure observations49152->12264. | 한계: Warm next-partition recovery63/64 vs cold64/64; source investment and confidence/verification costs matter.
+Q5 | OPEN | H1 exact verification plus discovery323560 observations vs raw262144; H2 has source64 observations and no opaque calls for its outer proofs. | 한계: No full compute/memory/energy/cold-start/learning Pareto measurement against a strong equally informed existing system.
+Q6 | OPEN | LOOP-0 extension finds2 original-domain and11 outside-alphabet wrong programs among24. H1 shifted0/512. H2 proof applies parametrically to typed pure computations. | 한계: H2 does not solve the inner graph/text/arithmetic tasks; synthetic nesting and types are supplied. No general open-set admission.
+Q7 | OPEN | No such paired observation produced by R1. | 한계: Need actual frozen small-baseline/frontier outcomes and a candidate architecture that solves the original tasks with complete costs.
+NOVELTY | OPEN | Conventional grouping matches all H1 partitions and4096 predictions at equal observation cost; finite abstract interpretation matches all128 H2 accepted proofs and64 initial admissions/abstentions. | 한계: H1/H2 observed gains do not distinguish them from these existing methods. No general mathematical novelty or external superiority established.
+RECURSION | OPEN | H1 stored-parent intervention: retain12264 queries and63/64 next partitions; delete49152 and64/64;1024 matched-size content permutations recover0/1024. Conventional method matches retained gains. | 한계: Restricted causal content benefit, with some accuracy loss. No scope-free growth, essential new-family discovery or advantage over the equally informed conventional control.
+L0-CARDINALITY | REFUTED_AS_GENERAL_IMPLICATION | 4/5 worlds omit F3M-solved tasks at the L count-reaching endpoint. | 한계: Original preregistered count endpoint is not retroactively invalidated.
+L0-GRAMMAR | REFUTED_FOR_THIS_GRAMMAR | Alphabet and empty-input invariants; 429760 executions supplement structural induction. | 한계: Not an impossibility theorem for universal architectures or learned new primitives.
+L0-HIERARCHY | REFUTED_FOR_PINNED_GENERATOR | 3 of150 generated concepts violate the required reference condition; index0 is treated as false. | 한계: Actual generated-world performance data are preserved; no source fix or favorable rerun.
+L0-R-YOKED | REFUTED_LITERAL_DESCRIPTION | 35 paired cycle observations have unequal vocabulary sizes; R learns from its own successes. | 한계: L-vs-R remains a total-algorithm comparison, not an isolated matched-size content intervention.
+A1-CODEBOUNDARY | REJECTED_CRITERION | 82 changing updater programs and unchanged interpreter have3584 identical state transitions; general effective-simulation argument. | 한계: Does not assert equal practical resource cost or deny real learned algorithms.
+H1-CERTIFICATION | REFUTED_IN_DECLARED_ORACLE_MODEL | 102312 conditional observations become323560 including certification, vs262144 direct. | 한계: Different information channels or trusted proof certificates can escape this specific lower bound.
+VERIFY-UNIVERSAL | REFUTED_AS_UNIVERSAL_CLAIM | H2 finite-law substitution certificates avoid opaque answer queries. | 한계: Requires explicit grounded semantics and type/effect contracts; not a new architecture or an arbitrary-function result.
+H1-H2-DISTINCTION | REFUTED_FOR_MEASURED_BEHAVIOR_AND_OBSERVATION_AXIS | All measured H1 predictions/partitions/costs and H2 accepted proof outcomes/initial admission decisions are matched by equally informed conventional controls. | 한계: Does not prove equivalence in every possible setting, equal CPU/energy, or impossibility of another NEUMANN architecture. Controls are post-hoc, and no parameters were tuned.
+VERIFY-COMPLETE | IMPOSSIBLE_UNDER_STANDARD_COMPUTABILITY_MODEL | Explicit halting reduction via total bounded simulator g_M(n);9 prefix and64 arbitrary finite-set witnesses supplement the argument. | 한계: Classical result, not a new discovery or finite empirical proof. Does not forbid sound partial verification, exact finite domains, statistical guarantees or NEUMANN's practical North Star.
+
+다음 아키텍처의 구성적 공백:
+원래 문제의 구조, 그 적용 범위와 검증 근거를 경험에서 형성하고, 그 근거로 다음 발견의 자유도를 줄이는 공통 원리.
+이 과정에서 맥락·순수성·세계의 닫힘·표현 문법·증명 규칙을 사람이 넣은 부분을 줄여야 한다.
+그 원리가 기존 AI와 구별된다는 수학적 근거와, 실제 새 문제의 능력 및 완전 비용 증거가 아직 없다.
+이 기록은 모든 미해결 문제를 입증했다는 선언이 아니다.
+
+검사·재현 범위:
+- 원래 데이터 감사는 이미 공개된 결과의 재분석이다. 원래 사전 판정과 사후의 더 강한 검사를 구분했다.
+- H1/H2는 새 결과를 보기 전에 소스·기준을 해시로 고정했다. 외부 공증 사전등록은 아니다.
+- 원본 소스의 정확한 Git blob과 로컬 스냅샷을 비교했다. 텍스트 보존 차이는 있으나 Python AST는 같고 원본 bytes도 별도 보관했다.
+- 별도 평가기·유한 전수 검사·수학적 논증을 썼다. 제3자 연구실 재현이나 모든 크기의 정리증명기 검증은 아니다.
+- 실행 프로그램에서 외부 모델 API를 쓰지 않았다. 실험 설계와 분석은 Codex가 했으며 NEUMANN 내부의 자율 발명으로 계산하지 않았다.
+- GitHub/기존 엔진 변경, 성능 튜닝, 벤치마크 구조 추가는 하지 않았다. 모든 실패를 보존했다.
+- 에너지·VRAM·전체 연구 개발비는 측정하지 않았다. 미측정은0이 아니다.

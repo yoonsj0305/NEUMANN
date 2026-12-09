@@ -1,0 +1,27 @@
+NEUMANN | reproduction
+Frontier-level problem solving with minimum necessary computation.
+
+Unpack the archive in a new directory. All built-in baselines need Windows
+and Python 3.14, without third-party Python packages. Run from this directory:
+
+  python -B verify.py
+  python -B measure.py fresh_main
+  python -B boundary.py fresh_boundary.json
+  python -B decision_diagram.py measure fresh_mdd
+
+The first line checks source commitments and archived outcomes, proof traces,
+paired interventions, the sparse oracle and the exact information bound. The
+following commands produce fresh results without overwriting evidence.
+
+The independently frozen supplementary cvc5 run uses Node.js with the original
+cvc5 1.4.2 WebAssembly release, not bundled. Put the release's cvc5.js and
+cvc5.wasm in one directory and pass the absolute JS path:
+
+  python -B symbolic.py PATH_TO_CVC5_JS fresh_symbolic
+
+Release source: https://github.com/cvc5/cvc5/releases/tag/cvc5-1.4.2
+The adapter checks SHA-256 of both binaries before running the three trials.
+The archived SMT-LIB input and solver output suffice to audit the encoding.
+CPU measurements use Windows Job Objects in the Python and MDD runs. The
+cvc5 WASM process is assigned to the same size of Windows job at launch.
+Reproduction does not require touching the engine, prior results or GitHub.

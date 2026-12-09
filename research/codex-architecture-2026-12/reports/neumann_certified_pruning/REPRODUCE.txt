@@ -1,0 +1,25 @@
+NEUMANN | Reproduce the certified pruning experiments
+Frontier-level problem solving with minimum necessary computation.
+
+Unpack into a new folder. Use Windows and Python 3.14. No external libraries
+are required. Run from the unpacked directory:
+
+  python -B verify.py
+  python -B measure.py fresh_main
+  python -B projection.py measure fresh_projection
+  python -B relevance.py measure fresh_relevance
+  python -B batch_standard.py measure fresh_batch
+
+The first command audits all original measured runs and the source digests.
+The other commands instantiate fresh directories so they do not replace
+the frozen results. The Windows timing script uses Job Objects. Input
+vectors and intended mathematical targets are in targets.json. To rerun the
+separate instrumentation of the previous study, pass the extracted earlier
+NEUMANN_Learned_Calculus bundle (or its output directory) as the first path:
+
+  python -B ablation_audit.py PREVIOUS_FOLDER fresh_ablation_audit.json
+
+The main and follow-up checks used independent native transform semantics
+and analytical minimal lengths. Archived runs contain every chosen program,
+admitted rule, synthesis count, timing row and the separately falsified cases.
+CPU and RSS can vary across environments. No earlier engine files are changed.

@@ -1,0 +1,20 @@
+NEUMANN R6 local reproduction
+
+Read REPORT.txt, then CONTRACT.txt and FOLLOWUP.txt. FREEZE.json and
+FOLLOWUP_FREEZE.json pin both protocols and corresponding runnable files.
+R6-results.json contains the frozen original programs, costs and failure.
+R6-audit.json contains the independent verification. R6-active.json
+preserves the later counterexample and separate recheck. The experiment is
+self-contained. Python 3.14.8 standard library was used, with no numerical
+or solver dependency. A fresh extraction should use a copy with the output
+JSON files initially absent. From the workspace root:
+
+  $p='outputs/neumann_architecture_R6'
+  python "$p/run_r6.py"
+  python "$p/audit_r6.py"
+  python "$p/active_r6.py"
+
+Run without -O so assertions are active. Relative ordering of the runs
+matters. Keep the original results and subsequent diagnostic separate.
+Instruction length is bounded internally. Output integer width is
+unbounded in the semantic model. CPU and wall timing vary by host.

@@ -1,0 +1,23 @@
+NEUMANN observation synthesis
+
+Read REPORT.txt then CONTRACT.txt. FREEZE.json pins the main trial, its
+checker and two dependencies. CPU_FREEZE.json pins the separately run
+lifecycle CPU comparison. WITNESS_FREEZE.json pins the finite-context
+supplement. Retained results use a write-once rule.
+
+Requires Python 3.14.8 standard library. Preserve the previous integration
+code under outputs/neumann_loop_r_integration/target.py. See its
+REPRODUCE.txt for obtaining the pinned LOOP-3 checkout at
+work/loop_r_integration/upstream. These dependencies remain separate from
+this ZIP. A fresh copy of this experiment should start with no result files.
+
+From the workspace root:
+
+  $r='outputs/neumann_observation_synthesis'
+  python "$r/run.py"
+  python "$r/audit.py"
+  python "$r/cpu_trials.py"
+  python "$r/fixed_context_witness.py"
+
+Run without -O. Host CPU and wall times are descriptive. The observed
+programs, outcomes and non-time counters are deterministic.

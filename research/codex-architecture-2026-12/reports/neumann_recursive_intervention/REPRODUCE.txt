@@ -1,0 +1,18 @@
+NEUMANN recursive intervention reproduction
+
+Read REPORT.txt and CONTRACT.txt. Use Windows and Python 3.14.8.
+No third-party Python dependencies are required. The ZIP includes pinned
+upstream source for the textual audit, which is not executed.
+
+Use empty output and work/recursive_intervention folders and copy
+the source files into outputs/neumann_recursive_intervention. Run:
+
+  $p='outputs/neumann_recursive_intervention'
+  foreach($arm in @('learned','erased','rebuilt','quickxplain','cold_sequential')){
+    python "$p/run.py" $arm
+  }
+  python "$p/audit.py"
+
+Keep Python assertions enabled. Procedures and counters are deterministic.
+The reports preserve runtime measurements and independently checked
+outcomes, and the scripts refuse to overwrite results.

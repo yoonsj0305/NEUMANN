@@ -1,0 +1,18 @@
+NEUMANN Failure Contract
+
+Use Windows with Python 3.14.8. Read REPORT.txt and CONTRACT.txt.
+Copy the archived source inputs to work/failure_contract/ in a fresh
+workspace before audit. The ZIP includes those pinned public inputs.
+Copy the experiment sources and protocols to outputs/neumann_failure_contract.
+Use an empty result directory since programs refuse to overwrite records.
+
+  $p='outputs/neumann_failure_contract'
+  foreach($arm in @('learned','erased','rebuilt','known','incomplete')){
+    python "$p/run.py" $arm
+  }
+  python "$p/audit.py"
+  python "$p/refine.py"
+  python "$p/tree_sweep.py"
+
+Keep assertions on. Freeze records prove the main and followup contracts
+were fixed separately. Time and peak working set vary by host.

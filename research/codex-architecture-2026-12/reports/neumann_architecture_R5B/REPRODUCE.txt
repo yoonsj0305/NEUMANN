@@ -1,0 +1,50 @@
+R5-B local reproduction
+
+Open REPORT.txt first. summary.json contains the aggregate counts.
+The four *-results.json and *-verified.json pairs preserve programs, the
+negated-original-constraint obligations, resource counters and verifier outcomes.
+The ZIP contains the experiment code and selected run logs. It omits large
+third-party executables and copies of the upstream benchmark files.
+
+Keep this directory at outputs/neumann_architecture_R5B under the workspace.
+Clone the official benchmark repository under work/architecture_R5B/benchmarks
+and check out 13c8deb68a873635879c9a69bc78caebd340f646. Run materialize.py to
+verify and recreate precisely the selected 120 inputs from the manifest.
+The optional fresh selection command is sygus.py and requires no existing manifest.
+
+Download the official cvc5-Wasm.zip release asset for cvc5-1.4.2 and extract
+under work/architecture_R5B/cvc5-wasm. Original ZIP SHA256:
+0366ed6826b97f90528c23e43016af806a0d4dec7df3103ae852ff35731aec30
+Install z3-solver 5.2.0, async-mutex 0.5.0 and tslib 2.8.1 under
+work/architecture_R5B/node_modules. The Z3 package tarball SHA256 is
+bbb25453fbb53e1c05bf7f96921c10d7f1028e81a13fb9a8b2b5bc0f8c95a25f.
+The Windows host used Node 24.22.3 and Python 3.12.10.
+
+Run each command from the workspace root in a fresh copy with no corresponding
+result files or work/architecture_R5B/runs/<label> directory:
+  py -3.12 outputs/neumann_architecture_R5B/run_grid.py development --cpu 10 --split development --jobs 6
+  py -3.12 outputs/neumann_architecture_R5B/run_grid.py evaluation --cpu 60 --split evaluation --jobs 8
+  py -3.12 outputs/neumann_architecture_R5B/run_grid.py memory-default --cpu 10 --split evaluation --mem-gib 2 --jobs 6
+  py -3.12 outputs/neumann_architecture_R5B/run_grid.py memory-fast --cpu 10 --split evaluation --mem-gib 2 --mode fast --jobs 8
+
+Wall and CPU timing are host-dependent and exact hit counts near the cutoff
+can differ with process scheduling, resource use and WASM initialization.
+The retained evaluation snapshot is the recorded result.
+
+For DreamCoder, use the R5 dependencies and pinned source from the R5 package,
+plus PyTorch 2.7.1+cpu, and set PYTHONHASHSEED=0. The original text path is
+neural_text.py. The expected outcome for that recorded path is a missing
+training frontier. neural_supervised.py uses the development results and their
+verified statuses. Run it with the R5 workspace virtual-environment Python.
+review_verified.py rechecks saved grammar derivations and reconstructs neural
+obligations even from the original attempt whose export stopped after saving
+predictions. Run the verifier via:
+  node outputs/neumann_architecture_R5B/z3_verify.cjs work/architecture_R5B/neural-obligations.json outputs/neumann_architecture_R5B/dreamcoder-verified.json
+
+max_witness.py and transfer_witness.py emit corresponding work/architecture_R5B
+obligations. Use z3_verify.cjs with max-obligations.json and
+transfer-obligations.json to produce max-verified.json and
+transfer-verified.json respectively. check_examples.py finds contradictory
+ground examples. summarize.py checks the 120 benchmark hashes and assembles
+the retained outputs. Ruler was inspected at its paper commit. It is not an
+execution dependency of this stage.

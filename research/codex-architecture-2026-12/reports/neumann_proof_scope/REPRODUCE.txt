@@ -1,0 +1,23 @@
+NEUMANN | Reproduce the proof-scope study
+Frontier-level problem solving with minimum necessary computation.
+
+Unpack the ZIP. Go to the folder containing this file. On Windows PowerShell
+with Python 3.14 available (no third-party libraries required):
+
+  python -B verify_artifacts.py
+  python -B measure.py fresh_main
+  python -B scope_transfer.py measure fresh_transfer
+  python -B kernel_audit.py fresh_kernel_audit.json
+
+The first command rechecks the frozen-source digests and all recorded results.
+The next three create new output paths without replacing the frozen evidence.
+The full CPU and RSS harness uses Windows Job Objects. It may require running
+outside environments that forbid attaching processes to a new Windows job.
+The lab machine used Windows and Python 3.14.8. Work counts and independent
+verdicts are deterministic for the pinned environment. CPU and peak RSS vary.
+The Windows counters were copied from the frozen R5-B local measurement harness.
+
+The two cohorts were independently committed. Transfer and kernel follow-ups
+were defined after the main experiment and are reported separately. The input
+generator, compile-time priors, adversarial samples, 42 main and 20 follow-up
+process traces, measurement data and independent audit are included.

@@ -1,0 +1,21 @@
+NEUMANN RI-observation reproduction
+
+Read REPORT.txt then CONTRACT.txt. Use Python 3.14.8 on Windows.
+The experiment has no third-party Python dependency. The ZIP includes
+raw archived dependencies in source_inputs/. Place those dependencies in
+work/ri_observation/ in a fresh workspace before archive replay. Use an
+empty result directory with copies of the required programs and contracts.
+
+  $p='outputs/neumann_ri_observation'
+  foreach($arm in @('learned','erased','reconstructed','exact','known_guard')){
+    python "$p/run.py" $arm
+  }
+  python "$p/audit.py"
+  python "$p/archive_replay.py"
+  python "$p/synthesize_ri_query.py"
+
+Frozen main and supplemental source hashes are in the three FREEZE records.
+Run without -O so assertions are enabled. Results and non-time counters
+are deterministic. CPU and memory are host dependent. The math sanity
+check for the synthetic size cutoff is distinct from the two archived
+program checks.

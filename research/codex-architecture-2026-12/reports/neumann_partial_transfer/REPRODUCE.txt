@@ -1,0 +1,20 @@
+NEUMANN | Reproduce the partial-transfer experiments
+Frontier-level problem solving with minimum necessary computation.
+
+Unpack into a new directory and run these commands from that directory.
+Windows and Python 3.14 are required for the timing harness. No Python
+dependencies are needed.
+
+  python -B verify.py
+  python -B measure.py previous_fixture.json fresh_main FREEZE.json
+  python -B -c "from pathlib import Path as P; from measure import measure; measure(P('holdout.json').resolve(), P('fresh_holdout').resolve(), 'FREEZE.json', repeats=5)"
+  python -B -c "from pathlib import Path as P; from measure import measure; measure(P('affine_fixture.json').resolve(), P('fresh_affine').resolve(), 'AFFINE_FREEZE.json', runner='affine.py', arms=('partial','modular','direct'), repeats=5)"
+  python -B -c "from pathlib import Path as P; from measure import measure; measure(P('previous_fixture.json').resolve(), P('fresh_replay').resolve(), 'REPLAY_FREEZE.json', runner='replay.py', arms=('given_map',), repeats=7)"
+
+verify.py recovers independent exact minimum lengths, audits each concrete
+word and scope, rechecks all manifests and verifies the small-model proofs.
+The targets include withheld-for-synthesis minimum labels for the independent
+audit. The replay diagnostic reads only the correspondence from the archived
+primary run. It is a same-payload cost intervention and is not a learner.
+The Windows Job Object limits commit, while actual RSS is reported separately.
+The 82 worker count excludes the separately executed one-case shortcut probe.

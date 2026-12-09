@@ -1,0 +1,17 @@
+NEUMANN R7 local reproduction
+
+Start with REPORT.txt and CONTRACT.txt. FREEZE.json pins the experimental
+contract, benchmark definitions, learner and independent verifier.
+R7-results.json is the frozen result and R7-audit.json is the separate audit.
+
+Use Python 3.14.8, standard library only. In a fresh workspace copy with the
+result and audit files absent, run from the workspace root:
+
+  $r='outputs/neumann_architecture_R7'
+  python "$r/run_r7.py"
+  python "$r/audit_r7.py"
+
+Keep assertions enabled. The entry points write once and intentionally
+reject overwriting evidence. The deterministic outputs and measured counters
+are reproducible; host wall times vary. The exact proof and machine
+decision are available in REPORT.txt and summary.json.
