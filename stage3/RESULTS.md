@@ -1111,7 +1111,7 @@
   - (L3-SR0 dev) 합성 아니오. 수용 4, 커널 VERIFIED 3, REFUTED 1. 3/12 < 6이고 FIX는 재발견하지 못했다.
   - 식별은 부분적으로 예다. COND_X를 2회 자율 획득했고, REC 구조를 1회 포함했다.
   - L3 전체·M4·M5는 미정이다(독립 평가 없음).
-- 코드 커밋: (이 커밋) · 원자료: `stage3/results/LOOP3/ri3_dev_fix/`, `stage3/results/L3/`. 요약은 `results/LOOP3/RI_V3_RESTORE_FIX.md`, `results/L3/L3_SR0_DEV_RESULTS.md`, 계약은 `results/LOOP3/L3_SR0_DEV_CONTRACT.md`, 검토는 `results/LOOP3/ARCH_REVIEW_L3.md`.
+- 코드 커밋: eee2d47f · 원자료: `stage3/results/LOOP3/ri3_dev_fix/`, `stage3/results/L3/`. 요약은 `results/LOOP3/RI_V3_RESTORE_FIX.md`, `results/L3/L3_SR0_DEV_RESULTS.md`, 계약은 `results/LOOP3/L3_SR0_DEV_CONTRACT.md`, 검토는 `results/LOOP3/ARCH_REVIEW_L3.md`.
 - 정한 것:
   - 계약은 구현 전에 썼지만 코드와 같은 커밋(32703cb5)으로 처음 커밋됐다.
   - dev 변경 3회: 합성 단계 질의 Y·2단계·폐쇄 가능성·종단 완성 / 과적합 해 뒤에도 탐색 계속 / 1단계 예산 300만.
