@@ -18,23 +18,52 @@ Principles (fixed before any method work):
 import hashlib, math, random
 
 # ---------------------------------------------------------------- relation domain
+# Representation (2026-12-09, semantics-preserving change allowed by the design chat for memory safety): a relation on
+# {0..n-1} is (n, mask) with bit i*n+j set iff (i, j) is an edge. This is a bijection with the frozen (n, frozenset)
+# form: same instances (identical random draw order), same equalities; verified against the frozen implementation
+# (loop3_rel_equiv.py). It replaces dozens of tuple objects per value by one integer.
 def R(n, edges):
-    return (n, frozenset(edges))
+    m = 0
+    for i, j in edges:
+        m |= 1 << (i * n + j)
+    return (n, m)
+
+
+def edges(r):
+    n, m = r
+    out = []
+    while m:
+        b = m & -m
+        k = b.bit_length() - 1
+        out.append(divmod(k, n))
+        m ^= b
+    return out
+
+
+def _full(n):
+    return (1 << (n * n)) - 1
 
 
 def _conv(r):
-    n, e = r
-    return (n, frozenset((j, i) for i, j in e))
+    n, m = r
+    t = 0
+    while m:
+        b = m & -m
+        k = b.bit_length() - 1
+        i, j = divmod(k, n)
+        t |= 1 << (j * n + i)
+        m ^= b
+    return (n, t)
 
 
 def _comp(r):
-    n, e = r
-    return (n, frozenset((i, j) for i in range(n) for j in range(n) if (i, j) not in e))
+    n, m = r
+    return (n, _full(n) ^ m)
 
 
 def _ident(r):
     n, _ = r
-    return (n, frozenset((i, i) for i in range(n)))
+    return (n, sum(1 << (i * n + i) for i in range(n)))
 
 
 def _union(a, b):
@@ -52,25 +81,34 @@ def _inter(a, b):
 def _compose(a, b):
     if a[0] != b[0]:
         return None
-    succ = {}
-    for j, k in b[1]:
-        succ.setdefault(j, []).append(k)
-    return (a[0], frozenset((i, k) for i, j in a[1] for k in succ.get(j, ())))
+    n = a[0]
+    row = (1 << n) - 1
+    brows = [(b[1] >> (j * n)) & row for j in range(n)]
+    out = 0
+    for i in range(n):
+        ai = (a[1] >> (i * n)) & row
+        acc = 0
+        while ai:
+            lb = ai & -ai
+            acc |= brows[lb.bit_length() - 1]
+            ai ^= lb
+        out |= acc << (i * n)
+    return (n, out)
 
 
 def _universe_rel(maxn=3):
-    out = []
-    for n in range(1, maxn + 1):
-        pairs = [(i, j) for i in range(n) for j in range(n)]
-        for mask in range(1 << len(pairs)):
-            out.append((n, frozenset(p for b, p in enumerate(pairs) if mask >> b & 1)))
-    return out
+    return [(n, mask) for n in range(1, maxn + 1) for mask in range(1 << (n * n))]
 
 
 def _rand_rel(r, lo, hi, dens=None):
     n = r.randint(lo, hi)
     d = dens if dens is not None else r.choice([0.15, 0.25, 0.35])
-    return (n, frozenset((i, j) for i in range(n) for j in range(n) if r.random() < d))
+    m = 0
+    for i in range(n):
+        for j in range(n):
+            if r.random() < d:
+                m |= 1 << (i * n + j)
+    return (n, m)
 
 
 REL = {
@@ -99,19 +137,12 @@ NAT = {
 
 # ---------------------------------------------------------------- families (reference implementations)
 def _tc(r):
-    n, e = r
-    reach = set(e)
-    changed = True
-    while changed:
-        changed = False
-        succ = {}
-        for i, j in reach:
-            succ.setdefault(i, set()).add(j)
-        for i, j in list(reach):
-            for k in succ.get(j, ()):
-                if (i, k) not in reach:
-                    reach.add((i, k)); changed = True
-    return (n, frozenset(reach))
+    cur = r
+    while True:
+        nxt = _union(cur, _compose(cur, cur))
+        if nxt == cur:
+            return cur
+        cur = nxt
 
 
 def _sym(r):
