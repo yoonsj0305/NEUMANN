@@ -7,13 +7,14 @@ Engine shared by all: fixed forward solver (target checked before observational-
 R (same fix), verified solutions become operators WITH dependency tracking, active experiments (16 beyond-distribution
 + 1 hypothesis-distinguishing + 4 boundary queries, all counted), 2 GiB memory cap, independent audit at the end.
 """
-import json, sys, time, random, resource
+import json, os, sys, time, random, resource
 import loop2, loop3, loop3_dev, loop3_suite as S, loop3_seed as SS
 from loop2 import safe, verify
 from loop3_ri import closure_pool, base_size, DIVERSE, N_DIVERSE
 
 loop2.solve = lambda task, voc, inv, b, cs: SS.solve_seeded(task, voc, inv, b, cs, [])   # fixed solver for everyone
 VFAIL = {"n": 0}
+TRIP = {"checks": 0}
 _verify0 = SS.verify
 
 
@@ -263,6 +264,16 @@ def run(cond, dom, seed, suite_commit, cycles=12, budget=30000, cap=480000, log=
     A = audit_inputs(dom, seed)
 
     def audited(prog, i, inv_):
+        if os.environ.get("ISD_AUDIT_TRIPWIRE"):      # isolation test: the audit must not change anything the learner sees
+            import copy
+            before = copy.deepcopy((tasks[i]["train"], observed[i], q, revoked, evidence, rq.getstate()))
+            r = _audited(prog, i, inv_)
+            assert before == (tasks[i]["train"], observed[i], q, revoked, evidence, rq.getstate()), "audit leaked"
+            TRIP["checks"] += 1
+            return r
+        return _audited(prog, i, inv_)
+
+    def _audited(prog, i, inv_):
         if not all(safe(prog, x, inv_) == y for x, y in tasks[i]["final"]):
             return False
         for u in A:
@@ -279,13 +290,14 @@ def run(cond, dom, seed, suite_commit, cycles=12, budget=30000, cap=480000, log=
 
     def save(i):
         return (list(tasks[i]["train"]), dict(observed[i]), dict(q), dict(caught), dict(revoked), set(evidence),
-                dict(ambiguous), dict(last_amb))
+                dict(ambiguous), dict(last_amb), rq.getstate(), dict(VFAIL))
 
     def restore(i, st):
         tasks[i]["train"], observed[i] = list(st[0]), dict(st[1])
         q.clear(); q.update(st[2]); caught.clear(); caught.update(st[3]); revoked.clear(); revoked.update(st[4])
         evidence.clear(); evidence.update(st[5]); ambiguous.clear(); ambiguous.update(st[6])
         last_amb.clear(); last_amb.update(st[7])
+        rq.setstate(st[8]); VFAIL.clear(); VFAIL.update(st[9])     # RNG + counters: restoration must be exact
 
     def intervene(kind, i, extra, cs_):
         """one intervention from the current (saved) state; returns an accepted program or None"""
@@ -324,6 +336,9 @@ def run(cond, dom, seed, suite_commit, cycles=12, budget=30000, cap=480000, log=
             return experiment(i, m[0][1], extra) if m else None
 
     def failure_state(i, cyc, extra, cs_, cause):
+        if os.environ.get("ISD_NO_INTERVENE"):          # control for the restoration-completeness test
+            isd.append({"family": fams[i], "cycle": cyc, "features": {"cause": cause}, "results": {}})
+            return
         feats = {"revoked_before": fams[i] in revoked, "overfit_seen": VFAIL["last"] > 0,
                  "exhausted_no_match": VFAIL["last"] == 0, "ambiguous_last": bool(last_amb.get(i)),
                  "has_fix_proposals": bool(extra), "cause": cause}
@@ -493,7 +508,7 @@ def run(cond, dom, seed, suite_commit, cycles=12, budget=30000, cap=480000, log=
             status[fams[i]] = "SEARCH_EXHAUSTED"
         else:
             status[fams[i]] = "UNKNOWN"
-    return {"isd": isd, "status_by_family": status, "ambiguous": ambiguous, "unknown_causes": unknown, "caught_by_layer": caught, "cache_entries": sum(map(len, observed)),
+    return {"audit_tripwire_checks": TRIP["checks"], "isd": isd, "status_by_family": status, "ambiguous": ambiguous, "unknown_causes": unknown, "caught_by_layer": caught, "cache_entries": sum(map(len, observed)),
             "cache_hits": q.get("cache_hits", 0), "cond": cond, "domain": dom, "seed": seed, "families": fams, "status": "ok",
             "solved": {fams[i]: v for i, v in solved.items()}, "hist": hist, "queries": q["n"], "revoked": revoked,
             "promoted": sorted(promoted), "pending": [(fams[i], repr(p)[:80]) for i, p, _ in pending],
