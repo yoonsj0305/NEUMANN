@@ -187,3 +187,120 @@ def certify(dom, prog, learned, ref, spec):
             "status": "VERIFIED_ON_DOMAIN" if cex is None else "REFUTED", "counterexample": repr(cex)[:120],
             "kernel": hashlib.sha256(open(__file__, "rb").read()).hexdigest()[:12], "id": hashlib.sha256(body.encode()).hexdigest()[:12],
             "scope_note": "nothing is claimed outside the stated domain"}
+
+
+# ---------------------------------------------------------------- M0 combinators (independent re-implementation)
+class _Stop(Exception):
+    pass
+
+
+def _m0(prog, st, K, fp, fq, steps):
+    for t in prog:
+        steps[0] -= 1
+        if steps[0] < 0 or len(st) > 64:
+            raise _Stop
+        if t == "DUP":
+            st.append(st[-1])
+        elif t == "SWAP":
+            a = st.pop(); b = st.pop(); st.append(a); st.append(b)
+        elif t == "OVER":
+            st.append(st[-2])
+        elif t == "DROP":
+            st.pop()
+        elif t == "EQ":
+            b = st.pop(); a = st.pop()
+            if isinstance(a, bool) or isinstance(b, bool):
+                raise _Stop
+            st.append(a == b)
+        elif t == "BOTTOM":
+            st.append(len(st) == 1)
+        elif t[0] == "P":
+            v = st.pop()
+            if isinstance(v, bool):
+                raise _Stop
+            w = K.run(fp[t[1]], v)
+            if w is None:
+                raise _Stop
+            st.append(w)
+        elif t[0] == "Q":
+            r = st.pop(); u = st.pop()
+            if isinstance(u, bool) or isinstance(r, bool):
+                raise _Stop
+            w = K.run2(fq[t[1]], u, r)
+            if w is None:
+                raise _Stop
+            st.append(w)
+        elif t[0] == "IF":
+            b = st.pop()
+            if not isinstance(b, bool):
+                raise _Stop
+            _m0(t[1] if b else t[2], st, K, fp, fq, steps)
+        elif t[0] == "LOOP":
+            for _ in range(64):
+                _m0(t[1], st, K, fp, fq, steps)
+                b = st.pop()
+                if not isinstance(b, bool):
+                    raise _Stop
+                if b:
+                    break
+            else:
+                raise _Stop
+        else:
+            raise _Stop
+
+
+def _run2(self, t, u, r):
+    """two-variable object term (leaves u, r) in the kernel's own semantics (learner representation in/out)"""
+    if self.dom == "rel":
+        u, r = _rel_in(u), _rel_in(r)
+    def ev(p):
+        if p == "u":
+            return u
+        if p == "r":
+            return r
+        if len(p) == 2:
+            a = ev(p[1])
+            out = None if a is None else self.U[p[0]](a)
+        else:
+            a, b = ev(p[1]), ev(p[2])
+            out = None if a is None or b is None else self.B[p[0]](a, b)
+        return None if out is None or self.big(out) else out
+    try:
+        v = ev(t)
+    except Exception:
+        return None
+    return None if v is None else (_rel_out(v) if self.dom == "rel" else v)
+
+
+Kernel.run2 = _run2
+
+
+def run_m0(K, comb, fp, fq, x):
+    st = [x]
+    try:
+        _m0(comb, st, K, fp, fq, [4096])
+    except (_Stop, IndexError, TypeError, ValueError, ZeroDivisionError):
+        return None
+    if len(st) != 1 or isinstance(st[0], bool):
+        return None
+    return st[0]
+
+
+def certify_m0(dom, comb, fp, fq, ref, spec):
+    """certificate for 'for all x in D: comb[fp, fq](x) == ref(x)'; fp: one-variable object programs, fq: two-variable
+    terms over u, r. Termination is claimed only on D (step bound 4096, loop bound 64)."""
+    K = Kernel(dom)
+    fp = [ast.literal_eval(p) if isinstance(p, str) else p for p in fp]
+    fq = [ast.literal_eval(p) if isinstance(p, str) else p for p in fq]
+    D, desc = domain(dom, spec)
+    cex = None
+    for x in D:
+        try:
+            y = ref(x)
+        except Exception:
+            continue
+        if run_m0(K, comb, fp, fq, x) != y:
+            cex = x; break
+    return {"claim": f"forall x in {desc}: C(x) == ref(x) (terminating within 4096 steps)", "domain_size": len(D),
+            "status": "VERIFIED_ON_DOMAIN" if cex is None else "REFUTED", "counterexample": repr(cex)[:120],
+            "kernel": hashlib.sha256(open(__file__, "rb").read()).hexdigest()[:12]}
