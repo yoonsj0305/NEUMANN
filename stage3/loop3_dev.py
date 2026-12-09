@@ -101,11 +101,11 @@ def bidir_stage_R(tasks, unsolved, vocab_u, inv, invs, pool_budget, costs):
     def emit(prog, vals, c):
         nonlocal nodes
         nodes += 1
+        check(prog, vals)                 # requirements are checked BEFORE observational-equivalence pruning (BUGS.md)
         if vals in seen:
             return
         seen.add(vals)
         bank.setdefault(c, []).append((prog, vals))
-        check(prog, vals)
 
     def ap1(op, v):
         out = []
