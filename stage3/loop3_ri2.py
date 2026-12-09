@@ -281,8 +281,9 @@ def run(cond, dom, seed, suite_commit, cycles=12, budget=30000, cap=480000, log=
     t0 = time.process_time()
     abl = {}
     for i, s in via_inter.items():
-        voc = vocab + [n for n in loop3.small_programs(vocab, inv, probes)[:0]]
-        prog, _ = loop2.solve(tasks[i], vocab + extra_task.get(i, []), inv, cap, cs)
+        voc = vocab + extra_task.get(i, [])
+        cs_a = {op: 2 for op in voc + list(loop2.BINARY) + list(allx)}   # current vocabulary (ops added since)
+        prog, _ = loop2.solve(tasks[i], voc, inv, cap, cs_a)
         abl[fams[i]] = {"intermediate": repr(s), "resolved_without": prog is not None}
     abl_cpu = time.process_time() - t0
     # ---- final judge and independent audit (never seen by the learner)
