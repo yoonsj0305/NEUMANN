@@ -1084,7 +1084,7 @@
 ## 2026-12-09 · LOOP-3 RI v3 후속: 실패 원인 분리(명령 4), 독립 검증 커널(명령 6), 복원·감사·CPU 검증(명령 7)
 - 질문: 해소되지 않은 18개 실패 상태는 예산·식별·표현(원리 부재) 중 무엇 때문인가 / 학습기와 독립인 커널이 정의역을 명시해 해를 인증할 수 있는가 / 반사실 복원·감사 격리·CPU 측정은 정확한가
 - 질문에 대한 답: 원인 분리 예(18개 모두 원인 배정: 원리 부재 12 — 분기 4·자기참조 4·합성 4, 예산·식별·일시 6) · 커널 예 · 복원 예(수정 뒤; 수정 전 누수 1질의) · 감사 격리 예 · CPU 예(차이 0.01%). RI v3 L1은 UNKNOWN 그대로다.
-- 코드 커밋: (이 커밋) · 원자료: `stage3/results/LOOP3/cause/`, `stage3/results/LOOP3/verify/`, 요약 `stage3/results/LOOP3/CAUSE_KERNEL_DEV.md`, 제안 `L3_PROPOSAL.md`(실행 안 함)
+- 코드 커밋: 6bd7ecbc · 원자료: `stage3/results/LOOP3/cause/`, `stage3/results/LOOP3/verify/`, 요약 `stage3/results/LOOP3/CAUSE_KERNEL_DEV.md`, 제안 `L3_PROPOSAL.md`(실행 안 함)
 - 정한 것: 일반 스키마 H_rec·H_cond는 진단용 가설이지 능력이 아니다. H_rec 예 선택 결함은 수정판(H_rec_closure)을 별도 이름으로 남겼다. 커널 정의역은 nat [0, 5000]/[0, 100000], 리스트 길이 0–6/0–8, 관계 n = 1..3이다.
 - 결과 표:
   - 원인 분리:
