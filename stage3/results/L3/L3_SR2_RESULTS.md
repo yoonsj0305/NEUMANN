@@ -1,7 +1,7 @@
 # L3-SR2 결과 — 반증이 이끄는 발견과 문제군 사이의 원리 전이 (2026-12-10)
 
 - 계약: `L3_SR2_CONTRACT.md` (aea11dcb). 변경 1회(0단계 + 캐시 상한, 기록됨).
-- 구현: 8f7b9bdc 이후.
+- 구현: efab5dff, 변경 1: 74fd0a37.
 - 범위: dev 6가족(rel 폐포 계열), 시드 dev1. 교육과정 순서는 고정 섞기 결과다: redundant_edges_removed → transitive_closure → equivalence_closure → strong_component_equivalence → mutual_reachability → common_descendant.
 - 평가자(독립): 커널 rel n = 1..4 (66,066), 감사(관측 밖 입력 536–540), 반증 탐색 2,000개(n = 5..12, 정책과 다른 시드).
 
