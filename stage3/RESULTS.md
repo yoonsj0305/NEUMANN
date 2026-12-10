@@ -1197,7 +1197,7 @@
   - X2 예. X3 아니오. X4 예(전이 폐포 개념을 스스로 가정해 redundant_edges_removed 4/4).
   - X5 예(85/104 VERIFIED vs 기존 엔진 감사 정확 79, S 45).
   - SR4 정정: eval 3가족을 dev로 잘못 썼다. dev만으로는 AX5 아니오.
-- 코드 커밋: 계약 a22cc6c1 · 결과 (이 커밋) · 원자료: `stage3/results/L3/sr5/`. 요약은 `results/L3/L3_SR5_RESULTS.md`.
+- 코드 커밋: 계약 a22cc6c1 · 결과 733bf728 · 원자료: `stage3/results/L3/sr5/`. 요약은 `results/L3/L3_SR5_RESULTS.md`.
 - 정한 것:
   - 변경 1: 2 GiB 상한, 조건 법칙 열거 상한 40,000.
   - 변경 2: 개념 발명 구현 오류 수정 후 rel 재실행.
