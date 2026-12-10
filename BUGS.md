@@ -21,3 +21,4 @@
 - 2026-12-09 · stage3/loop3_cause.py terms2 상한이 내부 루프만 끊고, 이후 중복/None의 continue가 상한 검사를 건너뜀; 발산 연산자(sq) 고정점 탐색에 크기 검사 없음. 둘 다 수정(판정 전).
 - 2026-12-09 · stage3/loop3_ri3.py 반사실 restore가 RNG 상태·VFAIL을 되돌리지 않음(질의 219 vs 218). 수정; RI v3 첫 결과는 보존, 영향 크기 미정.
 - 2026-12-10 · stage3/l3_search.py solve_from: 학습 예에서 이미 목표와 같은 빈 프로그램이 collect()를 건너뛰고 반환되어 '못 찾음'으로 보고됨(SR2 구현 중 rel upto_two_steps 시험에서 발견). 수정. SR0·SR1 기록에서 stage1_expanded 0인 시도는 없음(영향 없음).
+- 2026-12-10 · **분할 오류(무결성):** SR2–SR4의 rel 과제 선택에 쓴 dev/eval 분할을 손으로 계산할 때 `LOOP3_SUITE_COMMIT.txt` 내용 전체("SUITE_COMMIT=…")를 커밋 문자열로 넘겼다. 엔진들은 `split("=")[1]`을 쓴다. 그 결과 **봉인 eval 가족 3개(transitive_closure, mutual_reachability, strong_component_equivalence)를 dev로 잘못 써서 개발 중에 보았다.** 해당 결과는 측정으로는 유효하지만 "dev"라는 표시가 틀렸다. 이 3가족은 이제 독립 평가에 쓸 수 없다. 남은 미접촉 eval: rel 9, nat 7, list 7.

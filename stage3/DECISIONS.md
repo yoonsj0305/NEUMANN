@@ -295,3 +295,7 @@
    - 성공률을 높이기 위한 과적합과 평가 기준의 사후 완화를 금지한다.
    - 시간·메모리 상한에 닿으면 UNKNOWN으로 종료한다.
    - 최종 목표는 사람이 추가한 해결기의 모음이 아니다. 구조 발견·전이·누적 학습이 실질적인 계산 절감을 만드는 하나의 범용 지능 아키텍처다.
+
+## 2026-12-10 23:40 · 무결성 기록 (Claude Code, 판정 아님)
+- SR2–SR4에서 rel eval 가족 3개(transitive_closure, mutual_reachability, strong_component_equivalence)를 dev로 잘못 분류해 사용했다(BUGS.md). 이 3가족은 봉인에서 제외해야 하며, 설계 채팅의 판정이 필요하다.
+- 미접촉 eval: rel 9, nat 7, list 7.
