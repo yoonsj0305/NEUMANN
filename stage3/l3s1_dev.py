@@ -1,5 +1,5 @@
 """L3-SR1 dev runner (contract results/L3/L3_SR1_DEV_CONTRACT.md). Usage:
-python3 l3s1_dev.py ARM dom fam seed out.json [lib.json]     ARM in B0, A, B, C
+python3 l3s1_dev.py ARM dom fam seed out.json [lib.json]     ARM in B0, A, B, C, I (I = adopted (a) + (c), contract section 3)
 All arms: exact state keys, merged enumerator, budgets of the contract. A: query-relative verification. B: nested IF
 blocks. C: structural sketch binding with the given library (L or R); C without library == B0."""
 import ast, json, os, platform, subprocess, sys, time, resource
@@ -11,9 +11,9 @@ if __name__ == "__main__":
     resource.setrlimit(resource.RLIMIT_AS, (2 * 2 ** 30, 2 * 2 ** 30))
     LS.FLAGS["exact_keys"] = True
     LS.FLAGS["nested_if"] = arm == "B"
-    L.FLAGS["qrel_verify"] = arm == "A"
+    L.FLAGS["qrel_verify"] = arm in ("A", "I")          # I = SR1-int: the adopted changes (a) + (c)
     lib = []
-    if arm == "C" and len(sys.argv) > 6:
+    if arm in ("C", "I") and len(sys.argv) > 6:
         lib = [(ast.literal_eval(c[0]), c[1], c[2]) for c in json.load(open(sys.argv[6]))]
         L.FLAGS["sketch_lib"] = lib
     L.init(dom, **POOL)
