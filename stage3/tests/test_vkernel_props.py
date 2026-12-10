@@ -117,3 +117,14 @@ def test_nversion_relations():
         for op, f in B.items():
             assert K.run((op, "x", ("conv", "x")), a) == K.run((op, "x", ("conv", "x")), a)
             assert VK._rel_out(VK.REL_B[op](VK._rel_in(a), VK._rel_in(b))) == f(a, b), op
+
+
+# P9: certify_m0 accepts identity fills given either as text "'x'" or as the parsed leaf "x" (found by the SR1
+# evaluator: re-parsing a parsed leaf raised)
+def test_m0_identity_fill():
+    comb = ("DUP", "DUP", ("P", 0), "SWAP", ("P", 1), "EQ", ("IF", (("P", 2),), (("P", 3),)))
+    ref = lambda x: x // 2 if x % 2 == 0 else 3 * x + 1
+    for fills in (["'x'", "('dbl', ('half', 'x'))", "('half', 'x')", "('inc', ('add', 'x', ('dbl', 'x')))"],
+                  ["x", ("dbl", ("half", "x")), ("half", "x"), ("inc", ("add", "x", ("dbl", "x")))]):
+        c = VK.certify_m0("nat", comb, fills, [], ref, (0, 500))
+        assert c["status"] == "VERIFIED_ON_DOMAIN", c

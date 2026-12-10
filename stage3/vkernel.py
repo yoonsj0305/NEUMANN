@@ -334,12 +334,19 @@ def run_m0(K, comb, fp, fq, x):
     return st[0]
 
 
+def _parse(p):
+    """program text -> term; already-parsed terms and the bare leaves x / u / r are kept as they are"""
+    if isinstance(p, str) and p not in ("x", "u", "r"):
+        return ast.literal_eval(p)
+    return p
+
+
 def certify_m0(dom, comb, fp, fq, ref, spec, max_inputs=None):
     """certificate for 'for all x in D: comb[fp, fq](x) == ref(x)'; fp: one-variable object programs, fq: two-variable
     terms over u, r. Termination is claimed only on D (step bound 4096, loop bound 64)."""
     K = Kernel(dom)
-    fp = [ast.literal_eval(p) if isinstance(p, str) else p for p in fp]
-    fq = [ast.literal_eval(p) if isinstance(p, str) else p for p in fq]
+    fp = [_parse(p) for p in fp]
+    fq = [_parse(p) for p in fq]
     D, desc = domain(dom, spec)
     return certify_core(D, desc, lambda x: run_m0(K, comb, fp, fq, x), ref, max_inputs,
                         "C(x) == ref(x) (terminating within 4096 steps)")

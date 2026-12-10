@@ -13,7 +13,33 @@ import heapq, itertools
 import l3_m0 as M
 
 
+# SR1 arm flags (defaults reproduce SR0; set by l3_dev.py from the command line)
+FLAGS = {"exact_keys": False, "nested_if": False}
+
+
+def KEY(x):
+    """de-duplication key: the exact state (SR1, no false merging) or its 64-bit hash (SR0)"""
+    return x if FLAGS["exact_keys"] else hash(x)
+
+
 LIB_TOP = 6          # library tokens: holes filled from the 6 cheapest pool entries each (bounded branching)
+
+
+def if_blocks(toks, frag_len=2, pair_cost=4):
+    """SR1 (b): IF{A}{B} blocks usable anywhere (main path and loop bodies, nesting depth 1). A, B: straight-line
+    fragments of <= frag_len tokens, block-free; cost(A) + cost(B) <= pair_cost; A != B. Typing is checked by
+    execution (a block on a non-bool top fails at once)."""
+    frags = [((), 0)]
+    layer = [((), 0)]
+    for _ in range(frag_len):
+        layer = [(f + (t,), c + tc) for f, c in layer for t, tc in toks if c + tc <= pair_cost]
+        frags += layer
+    out = []
+    for A, ca in frags:
+        for B, cb in frags:
+            if A != B and ca + cb <= pair_cost:
+                out.append((("IF", A, B), 1 + ca + cb))
+    return out
 
 
 def grew(a, b, limit):
@@ -43,6 +69,10 @@ class Search:
                     [(("Q", j), 1 + c) for j, c in enumerate(Q_cost)] + ([("Y", 1)] if oracle else [])
         if allowed is not None:
             self.toks = [(t, c) for t, c in self.toks if t in M.ATOMS or t in allowed]
+        self.if_evals = 0
+        if FLAGS["nested_if"]:
+            self.toks = self.toks + if_blocks([(t, c) for t, c in self.toks if t != "Y"])
+        self.sketch_fn, self.sketch_left, self.sketch_calls, self.sketch_seen = None, 0, 0, set()
 
     # ------------------------------------------------------------ concrete execution
     def step(self, sv, prog):
@@ -86,7 +116,7 @@ class Search:
             return cache[k]
         cnt = itertools.count()
         pq = [(0, next(cnt), ("m", (), start))]
-        best = {hash(("m", start)): 0}
+        best = {KEY(("m", start)): 0}
         none = (None, None)
         def finish():
             return self.found[0] if self.found and depth == 0 else none
@@ -99,14 +129,16 @@ class Search:
                     heapq.heappush(pq, (pc + succs_of(pnode)[i + 1][1], next(cnt), ("g", (pc, pnode), i + 1)))
                 toks_i, tc = succs_of(pnode)[i]
                 self.expanded += 1
+                if type(toks_i) is tuple and toks_i and type(toks_i[0]) is tuple and toks_i[0][0] == "IF":
+                    self.if_evals += 1
                 if self.expanded > self.budget:
                     return finish()
                 if pnode[0] == "m":
                     _, prog, sv = pnode
                     if toks_i == "OPEN":
                         key = ("b", sv, sv)
-                        if best.get(hash(key), 1e9) > c:
-                            best[hash(key)] = c
+                        if best.get(KEY(key), 1e9) > c:
+                            best[KEY(key)] = c
                             push(pq, cnt, c, ("b", prog, sv, (), sv))
                         continue
                     sv2 = self.step(sv, self.expand(toks_i))
@@ -119,9 +151,9 @@ class Search:
                         if depth > 0 or self.collect(p2, c):
                             return p2, c
                         continue
-                    if best.get(hash(("m", sv2)), 1e9) <= c:
+                    if best.get(KEY(("m", sv2)), 1e9) <= c:
                         continue
-                    best[hash(("m", sv2))] = c
+                    best[KEY(("m", sv2))] = c
                     push(pq, cnt, c, ("m", p2, sv2))
                 else:
                     _, prog, sv0, body, sv1 = pnode
@@ -138,8 +170,8 @@ class Search:
                             if self.done(sv2, ys):
                                 if depth > 0 or self.collect(p2, c):
                                     return p2, c
-                            elif best.get(hash(("m", sv2)), 1e9) > c:
-                                best[hash(("m", sv2))] = c
+                            elif best.get(KEY(("m", sv2)), 1e9) > c:
+                                best[KEY(("m", sv2))] = c
                                 push(pq, cnt, c, ("m", p2, sv2))
                     if len(b2) < self.body_len:
                         # a body prefix is identified by its effect on the first-iteration state AND on the same
@@ -147,14 +179,14 @@ class Search:
                         # first iteration alone merged DROP with a fold step (dev change 1, recorded)
                         key = ("b", sv0, s2, tuple(self.step(tuple(st[:-k] for st in sv0 if len(st) > k), b2)
                                                    for k in (1, 2, 3)))
-                        if best.get(hash(key), 1e9) > c:
-                            best[hash(key)] = c
+                        if best.get(KEY(key), 1e9) > c:
+                            best[KEY(key)] = c
                             push(pq, cnt, c, ("b", prog, sv0, b2, s2))
                 continue
             # a popped "m" or "b" node: schedule its successors lazily
             if kind == "m":
                 _, prog, sv = node
-                if best.get(hash(("m", sv)), 1e9) < c:
+                if best.get(KEY(("m", sv)), 1e9) < c:
                     continue
                 if depth < self.if_depth and all(st and M._isb(st[-1]) for st in sv):
                     T = [i for i, st in enumerate(sv) if st[-1][1]]
@@ -172,7 +204,7 @@ class Search:
                 # terminal completion: the remaining stack -> target as one object term (bottom-up, OE, target first)
                 _, prog, sv = node
                 ks = {len(st) for st in sv}
-                hk = hash(sv)
+                hk = KEY(sv)
                 if len(ks) == 1 and ks.pop() in (1, 2) and hk not in self.deep_seen and \
                         not any(M._isb(v) for st in sv for v in st):
                     self.deep_seen.add(hk); self.deep_left -= 1; self.deep_calls += 1
@@ -182,6 +214,17 @@ class Search:
                         p2 = prog + (t,)
                         if depth > 0 or self.collect(p2, c + 1 + tc):
                             return p2, c + 1 + tc
+            if kind == "m" and self.sketch_fn is not None and self.sketch_left > 0:
+                _, prog, sv = node
+                hk = KEY(sv)
+                if hk not in self.sketch_seen:
+                    self.sketch_seen.add(hk); self.sketch_left -= 1; self.sketch_calls += 1
+                    r = self.sketch_fn(self, sv, ys, cap - c)
+                    if r is not None:
+                        toks2, tc = r
+                        p2 = prog + toks2
+                        if depth > 0 or self.collect(p2, c + tc):
+                            return p2, c + tc
             sl = succs_of(node)
             if sl and c + sl[0][1] <= cap:
                 heapq.heappush(pq, (c + sl[0][1], next(cnt), ("g", (c, node), 0)))

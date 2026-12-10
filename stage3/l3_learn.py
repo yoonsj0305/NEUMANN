@@ -32,32 +32,42 @@ def ev2(t, u, r):
     return None if v is None or loop2.DOM["big"](v) else v
 
 
-def terms(pairs, k):
-    """two-variable terms over leaves u, r (size <= k), one per behaviour on probe pairs; leaves excluded"""
-    by = {0: [("u", tuple(u for u, _ in pairs)), ("r", tuple(r for _, r in pairs))]}
-    seen = {v for _, v in by[0]}
+def bottom_up(leaves, ev, k, cap=None, target=None, drop="all"):
+    """the one bottom-up enumerator of L3 object terms (SR1 point 7: terms() and deep_complete() were two copies).
+    leaves: [(name, value-vector)]; ev(t, i) evaluates term t on sample i. One term per value vector; the target, if
+    given, is checked BEFORE de-duplication. drop = "all": skip vectors that are entirely None (pool use);
+    "any": skip vectors with any None (completion use). Returns (found_term_or_None, size, list of (term, vec)), or
+    ("CAP", ...) when the attempt cap is hit."""
+    by = {0: list(leaves)}
+    seen = {v for _, v in leaves}
     out = []
+    n = 0
+    nsamp = len(leaves[0][1])
     for s in range(1, k + 1):
         cur = []
-        for op in loop2.UNARY:
-            for p, _ in by[s - 1]:
-                t = (op, p)
-                v = tuple(ev2(t, u, r) for u, r in pairs)
-                if all(x is None for x in v) or v in seen:
-                    continue
-                seen.add(v); cur.append((t, v))
-        for op in loop2.BINARY:
-            for s1 in range(0, s):
-                for p, _ in by[s1]:
-                    for q, _ in by[s - 1 - s1]:
-                        t = (op, p, q)
-                        v = tuple(ev2(t, u, r) for u, r in pairs)
-                        if all(x is None for x in v) or v in seen:
-                            continue
-                        seen.add(v); cur.append((t, v))
+        cands = [(op, p) for op in loop2.UNARY for p, _ in by[s - 1]]
+        cands += [(op, p, q) for op in loop2.BINARY for s1 in range(s) for p, _ in by[s1] for q, _ in by[s - 1 - s1]]
+        for t in cands:
+            n += 1
+            if cap is not None and n > cap:
+                return "CAP", s, out
+            v = tuple(ev(t, i) for i in range(nsamp))
+            if target is not None and v == target:
+                return t, s, out
+            bad = all(x is None for x in v) if drop == "all" else any(x is None for x in v)
+            if bad or v in seen:
+                continue
+            seen.add(v); cur.append((t, v))
         by[s] = cur
-        out += [t for t, _ in cur]
-    return out
+        out += cur
+    return None, k, out
+
+
+def terms(pairs, k):
+    """two-variable terms over leaves u, r (size <= k), one per behaviour on probe pairs; leaves excluded"""
+    leaves = [("u", tuple(u for u, _ in pairs)), ("r", tuple(r for _, r in pairs))]
+    _, _, out = bottom_up(leaves, lambda t, i: ev2(t, pairs[i][0], pairs[i][1]), k, drop="all")
+    return [t for t, _ in out]
 
 
 def tsize(t):
@@ -88,38 +98,99 @@ def memo2(t):
 
 
 def deep_complete(sv, ys, room, k_max=4, cap=150000):
-    """bottom-up object terms over the stack slots (leaves u = deeper slot, r = top for k = 2; x for k = 1), size <=
-    k_max, one per value vector on the examples, target checked before de-duplication"""
+    """terminal completion: bottom-up object terms over the stack slots (k = 1: x; k = 2: u = deeper slot, r = top),
+    size <= k_max, target checked before de-duplication (the shared enumerator)"""
     k = len(sv[0])
-    target = tuple(ys)
     if k == 1:
         leaves = [("x", tuple(st[0] for st in sv))]
+        ev = lambda t, i: loop2.safe(t, sv[i][0], [])
     else:
         leaves = [("u", tuple(st[0] for st in sv)), ("r", tuple(st[1] for st in sv))]
-    by = {0: leaves}
-    seen = {v for _, v in leaves}
-    n = 0
-    def ev(t, vals):
-        if k == 1:
-            return loop2.safe(t, vals[0], [])
-        return ev2(t, vals[0], vals[1])
-    for s in range(1, min(k_max, room) + 1):
-        cur = []
-        cands = [((op, p), None) for op in loop2.UNARY for p, _ in by[s - 1]]
-        cands += [((op, p, q), None) for op in loop2.BINARY for s1 in range(s) for p, _ in by[s1] for q, _ in by[s - 1 - s1]]
-        for t, _ in cands:
-            n += 1
-            if n > cap:
-                return None
-            v = tuple(ev(t, st) for st in sv)
-            if v == target:
-                fn = memo1(t) if k == 1 else memo2(t)
-                return k, fn, s, t
-            if any(x is None for x in v) or v in seen:
-                continue
-            seen.add(v); cur.append((t, v))
-        by[s] = cur
-    return None
+        ev = lambda t, i: ev2(t, sv[i][0], sv[i][1])
+    t, s, _ = bottom_up(leaves, ev, min(k_max, room), cap=cap, target=tuple(ys), drop="any")
+    if t is None or t == "CAP":
+        return None
+    return k, (memo1(t) if k == 1 else memo2(t)), s, t
+
+
+class _Sent:
+    """unique placeholder returned by a terminal-hole stub (never equal to a domain value)"""
+    __slots__ = ("hole", "args")
+
+    def __init__(self, hole, args):
+        self.hole, self.args = hole, args
+
+
+def make_sketch_fn(lib, max_combos):
+    """SR1 (c): structural sketch binding. For a library combinator, non-terminal holes are filled from the pool in
+    cost order (<= max_combos combinations); terminal holes -- found by output provenance: the final value of every
+    example is the result of exactly one application of a stubbed hole -- get a data specification (captured
+    arguments -> target) and are filled by terminal completion. Hole structures that are not terminal (a hole applied
+    repeatedly inside a loop) cannot be bound this way (recorded limitation)."""
+    import itertools as IT
+
+    def fn(srch, sv, ys, room):
+        if any(len(st) != 1 for st in sv):
+            return None
+        Pord = sorted(range(len(POOLS_CUR[0][0])), key=lambda i: srch.Pc[i])
+        Qord = sorted(range(len(POOLS_CUR[0][1])), key=lambda j: srch.Qc[j])
+        for comb, nP, nQ in lib:
+            hs = M.holes(comb)
+            for kT in (1, 2):
+                for T in IT.combinations(hs, kT):
+                    nonP = [h for h in hs if h not in T and h[0] == "P"]
+                    nonQ = [h for h in hs if h not in T and h[0] == "Q"]
+                    combos = []
+                    for fp in IT.product(Pord[:24], repeat=len(nonP)):
+                        for fq in IT.product(Qord[:24], repeat=len(nonQ)):
+                            combos.append((sum(srch.Pc[i] for i in fp) + sum(srch.Qc[j] for j in fq), fp, fq))
+                    combos.sort(key=lambda z: z[0])
+                    for cfill, fp, fq in combos[:max_combos]:
+                        Pb = [None] * nP; Qb = [None] * nQ
+                        for h, i in zip(nonP, fp):
+                            Pb[h[1]] = srch.P[i]
+                        for h, j in zip(nonQ, fq):
+                            Qb[h[1]] = srch.Q[j]
+                        calls = []
+                        for h in T:
+                            if h[0] == "P":
+                                Pb[h[1]] = (lambda h: lambda v: (calls.append(h), _Sent(h, (v,)))[1])(h)
+                            else:
+                                Qb[h[1]] = (lambda h: lambda u, r: (calls.append(h), _Sent(h, (u, r)))[1])(h)
+                        groups = {h: ([], []) for h in T}
+                        ok = True
+                        for st, y in zip(sv, ys):
+                            calls.clear()
+                            srch.expanded += 1
+                            out = M.run(comb, st[0], Pb, Qb)
+                            if not isinstance(out, _Sent) or len(calls) != 1 or any(
+                                    isinstance(a, _Sent) for a in out.args):
+                                ok = False
+                                break
+                            groups[out.hole][0].append(out.args); groups[out.hole][1].append(y)
+                        if not ok or any(not g[0] for g in groups.values()):
+                            continue
+                        terms_found = {}
+                        for h, (args, yy) in groups.items():
+                            r = deep_complete(tuple(args), yy, max(0, room - M.size(comb) - cfill))
+                            if r is None or (h[0] == "P") != (r[0] == 1):
+                                ok = False
+                                break
+                            terms_found[h] = r
+                        if not ok:
+                            continue
+                        fpi = [None] * nP; fqi = [None] * nQ; cost = M.size(comb) + cfill
+                        for h, i in zip(nonP, fp):
+                            fpi[h[1]] = i
+                        for h, j in zip(nonQ, fq):
+                            fqi[h[1]] = j
+                        for h, r in terms_found.items():
+                            tok, sz = srch.register(*r)
+                            cost += sz
+                            (fpi if h[0] == "P" else fqi)[h[1]] = tok[1]
+                        return LS.relabel(comb, fpi, fqi), cost
+        return None
+    return fn
 
 
 def make_search(P, Q, lib, **kw):
@@ -159,6 +230,8 @@ def attempt(dom, fam, seed, lib, budget, max_cost, budget2=100000, max_cost2=24,
     s1 = make_search(P, Q, lib, budget=budget, max_cost=max_cost, oracle=True)
     s1.want = n_rel
     s1.deep_fn, s1.deep_left = deep_complete, n_deep
+    if FLAGS["sketch_lib"]:
+        s1.sketch_fn, s1.sketch_left = make_sketch_fn(FLAGS["sketch_lib"], FLAGS["sketch_combos"]), FLAGS["n_sketch"]
     s1.oracle_fn = oracle                # per example, the oracle never answers the example's own input
     s1.accept_fn = lambda p: accept(s1, p, task)[0]
     try:
@@ -200,6 +273,24 @@ def attempt(dom, fam, seed, lib, budget, max_cost, budget2=100000, max_cost2=24,
         return True
     rel = [(p, c) for p, c in sols if LS.uses_oracle(s1.expand(p))]
     clos = [(p, c) for p, c in rel if closable(p)]
+    if FLAGS["qrel_verify"]:
+        # SR1 (a): the same policy-observable acceptance as for oracle-free programs -- run the oracle-relative
+        # program on the test and valid inputs (the oracle never answers the input itself; queries counted)
+        def qrel_ok(p1):
+            e1 = s1.expand(p1)
+            for part in ("test", "valid"):
+                for x, y in task[part]:
+                    M.ORACLE[0] = lambda v, x=x: None if v == x else oracle(v)
+                    try:
+                        out = M.run(e1, x, s1.P, s1.Q)
+                    finally:
+                        M.ORACLE[0] = None
+                    if out != y:
+                        return False
+            return True
+        n_before = len(clos)
+        clos = [(p, c) for p, c in clos if qrel_ok(p)]
+        rec["qrel_rejected"] = n_before - len(clos)
     rec.update({"stage1_oracle_relative": len(rel), "stage1_closable": len(clos), "queries": q["n"]})
     LOG(f"  stage1: {len(sols)} solutions, {len(rel)} oracle-relative, {len(clos)} closable, deep {s1.deep_calls}, "
         f"cpu {time.process_time() - t0:.1f}")
@@ -232,6 +323,9 @@ def attempt(dom, fam, seed, lib, budget, max_cost, budget2=100000, max_cost2=24,
         if prog is not None:
             break
     rec["stage2_tried"] = len(tried)
+    rec["stage1_if_evals"] = s1.if_evals
+    rec["stage1_sketch_calls"] = s1.sketch_calls
+    rec["stage1_deep_calls"] = s1.deep_calls
     rec["cpu"] = round(time.process_time() - t0, 2)
     rec["found"] = prog is not None
     if prog is None:
@@ -255,6 +349,7 @@ def name(srch, kind, i):
     return "?"
 
 
+FLAGS = {"qrel_verify": False, "sketch_lib": None, "n_sketch": 300, "sketch_combos": 2000}
 POOLS_CUR = [None]
 TERMS_CUR = []
 LOG = lambda m: print(m, flush=True)
