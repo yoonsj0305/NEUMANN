@@ -74,11 +74,14 @@ def tsize(t):
     return 0 if t in ("u", "r", "x") else 1 + sum(tsize(c) for c in t[1:])
 
 
+MEMO_CAP = 20000
+
+
 def memo1(prog):
     cache = {}
     def f(v):
         if v not in cache:
-            if len(cache) > 20000:
+            if len(cache) > MEMO_CAP:
                 cache.clear()
             cache[v] = loop2.safe(prog, v, [])
         return cache[v]
@@ -90,7 +93,7 @@ def memo2(t):
     def f(u, r):
         k = (u, r)
         if k not in cache:
-            if len(cache) > 20000:
+            if len(cache) > MEMO_CAP:
                 cache.clear()
             cache[k] = ev2(t, u, r)
         return cache[k]
@@ -271,6 +274,24 @@ def attempt(dom, fam, seed, lib, budget, max_cost, budget2=100000, max_cost2=24,
         return observed[v]
     xs, ys = [x for x, _ in task["train"]], [y for _, y in task["train"]]
     t0 = time.process_time()
+    if FLAGS.get("stage0"):
+        # SR2 change 1: cheapest-first resource schedule -- oracle-free synthesis first; the query stage only if it
+        # fails (generic; no problem-specific rule)
+        s0 = make_search(P, Q, lib, budget=FLAGS["stage0"], max_cost=max_cost)
+        s0.accept_fn = lambda p: accept(s0, p, task)[0]
+        p0, c0 = s0.solve(xs, ys)
+        if p0 is not None and accept(s0, p0, task)[0]:
+            comb, fp, fq = LS.abstract(s0.expand(p0))
+            rec = {"domain": dom, "family": fam, "seed": seed, "stage0_expanded": s0.expanded, "stage0_rejected": s0.rejected,
+                   "stage1_expanded": 0, "queries": 0, "af_queries": AF_STATE["queries"], "af_refuted": AF_STATE["refuted"],
+                   "cpu": round(time.process_time() - t0, 2), "found": True, "cost": c0, "prog": repr(p0), "accepted": True,
+                   "comb": repr(comb), "comb_size": M.size(comb), "fills_P": [name(s0, "P", i) for i in fp],
+                   "fills_Q": [name(s0, "Q", j) for j in fq],
+                   "used_lib": sorted({t[1] for t in p0 if type(t) is tuple and t[0] == "L"})}
+            return rec, ((comb, len(fp), len(fq)), fp, fq)
+        stage0_info = {"stage0_expanded": s0.expanded, "stage0_rejected": s0.rejected}
+    else:
+        stage0_info = {}
     s1 = make_search(P, Q, lib, budget=budget, max_cost=max_cost, oracle=True)
     s1.want = n_rel
     s1.deep_fn, s1.deep_left = deep_complete, n_deep
@@ -284,7 +305,7 @@ def attempt(dom, fam, seed, lib, budget, max_cost, budget2=100000, max_cost2=24,
         M.ORACLE[0] = None
     sols = s1.found
     TERMS_CUR[:] = s1.terms
-    rec = {"domain": dom, "family": fam, "seed": seed, "stage1_expanded": s1.expanded, "stage1_rejected": s1.rejected,
+    rec = {**stage0_info, "domain": dom, "family": fam, "seed": seed, "stage1_expanded": s1.expanded, "stage1_rejected": s1.rejected,
            "stage1_cpu": round(time.process_time() - t0, 2), "stage1_solutions": len(sols), "queries": q["n"]}
     # closability (generic): an oracle-relative program can only be replaced by a finite computation if, for every
     # training input, the set of points it queries -- chased through the same program -- is finite. Measured by
@@ -395,7 +416,7 @@ def name(srch, kind, i):
     return "?"
 
 
-FLAGS = {"af": False, "qrel_verify": False, "sketch_lib": None, "n_sketch": 300, "sketch_combos": 2000}
+FLAGS = {"stage0": None, "af": False, "qrel_verify": False, "sketch_lib": None, "n_sketch": 300, "sketch_combos": 2000}
 POOLS_CUR = [None]
 TERMS_CUR = []
 LOG = lambda m: print(m, flush=True)

@@ -17,6 +17,9 @@ if __name__ == "__main__":
     if arm in ("C", "I", "N", "AFM") and len(sys.argv) > 6:
         lib = [(ast.literal_eval(c[0]), c[1], c[2]) for c in json.load(open(sys.argv[6]))]
         L.FLAGS["sketch_lib"] = lib or None
+    if arm in ("AFM", "N"):            # SR2 change 1 (all SR2 learner groups): oracle-free stage first, smaller caches
+        L.FLAGS["stage0"] = 5_000_000
+        L.MEMO_CAP = 2000
     tok_lib = []
     if arm == "AFM":
         LS.FLAGS["lib_combos"] = 24
