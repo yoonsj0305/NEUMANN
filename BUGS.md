@@ -20,3 +20,4 @@
 - 2026-12-09 · stage3/loop3_cause.py H_rec: F를 라벨 입력에서만 맞추고 값으로 중복 제거 → 궤적 중간점에서 틀리는 항이 정답을 가림(popcount dev2·dev3 거짓 음성). 수정판 loop3_cause2.py H_rec_closure, 첫 결과 보존.
 - 2026-12-09 · stage3/loop3_cause.py terms2 상한이 내부 루프만 끊고, 이후 중복/None의 continue가 상한 검사를 건너뜀; 발산 연산자(sq) 고정점 탐색에 크기 검사 없음. 둘 다 수정(판정 전).
 - 2026-12-09 · stage3/loop3_ri3.py 반사실 restore가 RNG 상태·VFAIL을 되돌리지 않음(질의 219 vs 218). 수정; RI v3 첫 결과는 보존, 영향 크기 미정.
+- 2026-12-10 · stage3/l3_search.py solve_from: 학습 예에서 이미 목표와 같은 빈 프로그램이 collect()를 건너뛰고 반환되어 '못 찾음'으로 보고됨(SR2 구현 중 rel upto_two_steps 시험에서 발견). 수정. SR0·SR1 기록에서 stage1_expanded 0인 시도는 없음(영향 없음).

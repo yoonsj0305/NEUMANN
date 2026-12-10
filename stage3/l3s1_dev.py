@@ -11,15 +11,20 @@ if __name__ == "__main__":
     resource.setrlimit(resource.RLIMIT_AS, (2 * 2 ** 30, 2 * 2 ** 30))
     LS.FLAGS["exact_keys"] = True
     LS.FLAGS["nested_if"] = arm == "B"
-    L.FLAGS["qrel_verify"] = arm in ("A", "I")          # I = SR1-int: the adopted changes (a) + (c)
+    L.FLAGS["qrel_verify"] = arm in ("A", "I", "N", "AFM")  # I = SR1-int: the adopted changes (a) + (c)
+    L.FLAGS["af"] = arm == "AFM"                              # SR2: active falsification + memory tokens
     lib = []
-    if arm in ("C", "I") and len(sys.argv) > 6:
+    if arm in ("C", "I", "N", "AFM") and len(sys.argv) > 6:
         lib = [(ast.literal_eval(c[0]), c[1], c[2]) for c in json.load(open(sys.argv[6]))]
-        L.FLAGS["sketch_lib"] = lib
+        L.FLAGS["sketch_lib"] = lib or None
+    tok_lib = []
+    if arm == "AFM":
+        LS.FLAGS["lib_combos"] = 24
+        tok_lib = lib
     L.init(dom, **POOL)
     t0 = time.process_time()
     try:
-        rec, acq = L.attempt(dom, fam, seed, [], **RUN)
+        rec, acq = L.attempt(dom, fam, seed, tok_lib, **RUN)
     except MemoryError:
         rec, acq = {"domain": dom, "family": fam, "seed": seed, "status": "UNKNOWN (memory 2 GiB)"}, None
     rec.update({"arm": arm, "cpu_total": round(time.process_time() - t0, 2), "config": {"pools": POOL, **RUN},

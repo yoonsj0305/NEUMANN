@@ -14,7 +14,7 @@ import l3_m0 as M
 
 
 # SR1 arm flags (defaults reproduce SR0; set by l3_dev.py from the command line)
-FLAGS = {"exact_keys": False, "nested_if": False}
+FLAGS = {"exact_keys": False, "nested_if": False, "lib_combos": None}
 
 
 def KEY(x):
@@ -107,7 +107,10 @@ class Search:
           ("g", parent, i)           generator: the i-th cheapest successor of a popped parent (keeps the queue small)
         Closing a body (bool on every stack) runs the whole loop from sv0. Target is checked before de-duplication."""
         if self.done(start, ys):
-            return (), 0
+            # the empty program fits the training data: at the top level it goes through acceptance like any
+            # other solution (SR2 fix: it used to bypass collect(), so the attempt reported "not found")
+            if depth > 0 or self.collect((), 0):
+                return (), 0
         cache = {}
         def succs_of(n):
             k = n[0]
@@ -279,6 +282,15 @@ class Search:
         """fills for a library combinator in cost order, cheapest first, within room (small product only)"""
         Ps = sorted(range(len(self.P)), key=lambda i: self.Pc[i])
         Qs = sorted(range(len(self.Q)), key=lambda j: self.Qc[j])
+        if FLAGS.get("lib_combos"):
+            # SR2: the K cheapest fill combinations in total, whatever the number of holes (uniform bound)
+            K = FLAGS["lib_combos"]
+            allc = []
+            for fp in itertools.product(Ps[:K], repeat=nP):
+                for fq in itertools.product(Qs[:K], repeat=nQ):
+                    allc.append((sum(self.Pc[i] for i in fp) + sum(self.Qc[j] for j in fq), fp, fq))
+            allc.sort(key=lambda z: z[0])
+            return [((fp, fq), c) for c, fp, fq in allc[:K] if c < room]
         out = []
         for fp in itertools.product(Ps[:LIB_TOP], repeat=nP):
             for fq in itertools.product(Qs[:LIB_TOP], repeat=nQ):
