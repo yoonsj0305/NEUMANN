@@ -35,3 +35,10 @@
 - **새로움 미입증.** 예에서 Horn/Datalog 규칙을 배우는 귀납 논리 프로그래밍·Datalog 합성(ALPS, Difflog, ProSynth 등)과 같은 계열이다. 표준 방법 대비 고유한 우위는 재지 않았다.
 - **공통 원리(AX3)는 아니오.** 공통성은 법칙 수준이 아니라 개념(TC 공리계) 재사용 수준에서만 나타났다.
 - "공리화가 지능의 빠진 퍼즐"이라는 명제는 이 실험으로 증명되지 않는다. 증명된 것은 위 여섯 운영 주장 중 다섯이 이 과제군에서 성립한다는 것이다.
+
+## 정정 (2026-12-10 23:40, 원래 표는 그대로 두고 덧붙임)
+- 이 실험의 6가족 중 transitive_closure, mutual_reachability, strong_component_equivalence는 봉인 eval 가족이었다(분할 계산 오류, BUGS.md).
+- **dev 가족만으로 다시 보면:**
+  - AX1은 8/12다(equivalence_closure 4/4, common_descendant 4/4, redundant_edges_removed 0/4).
+  - **AX5는 아니오**다. redundant_edges_removed를 푼 개념 TC가 eval 가족에서 온 것이었다.
+- 이 3가족은 독립 평가에 쓸 수 없다.
