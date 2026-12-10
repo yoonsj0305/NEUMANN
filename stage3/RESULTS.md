@@ -1173,7 +1173,7 @@
   - H1 아니오: Hier 7/9 < Flat 9/9.
   - H1 앞 조건 예: redundant_edges_removed가 Flat 4/4, F 0/4, R 0/4.
   - H2 예: 5가족 dev2에서 기억군 5/5, F 1/5, R 1/5.
-- 코드 커밋: 계약 c9878d66 · 결과 (이 커밋) · 원자료: `stage3/results/L3/sr3/`. 요약은 `results/L3/L3_SR3_RESULTS.md`.
+- 코드 커밋: 계약 c9878d66 · 결과 391fce03 · 원자료: `stage3/results/L3/sr3/`. 요약은 `results/L3/L3_SR3_RESULTS.md`.
 - 정한 것: 압축 규칙(순이득 = 출현 × (크기 − 1) − 크기)은 사람이 정한 일반 규칙이다.
 - 결과 표: 요약 문서 참고. 생애주기 CPU초 Flat 603 / Hier 1,359 / F 3,383 / R 3,660.
 - 비용: 위와 같다. Flat의 기억 생성 비용(SR2 L 729초)은 별도다.
