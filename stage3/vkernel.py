@@ -147,7 +147,7 @@ class Kernel:
 
     def run(self, prog, x):
         """prog in the learner's syntax; x in the learner's representation"""
-        p = ast.literal_eval(prog) if isinstance(prog, str) else prog
+        p = ast.literal_eval(prog) if isinstance(prog, str) and prog != "x" else prog   # bare "x" is the input
         if self.dom == "rel":
             r = self.ev(p, _rel_in(x))
             return None if r is None else _rel_out(r)
@@ -170,23 +170,71 @@ def domain(dom, spec):
         return [(n, m) for n in range(lo, hi + 1) for m in range(1 << (n * n))], f"all relations on n={lo}..{hi} nodes"
 
 
-def certify(dom, prog, learned, ref, spec):
-    """returns a certificate for 'for all x in D: prog(x) == ref(x)' (ref = the task's reference implementation)"""
-    K = Kernel(dom, learned)
-    D, desc = domain(dom, spec)
-    cex = None
-    for x in D:
+# ---------------------------------------------------------------- certification core (SR1, directive 2026-12-10 point 2)
+# Every input of D is classified; a certificate is issued only when EVERY input of D was checked and is OK.
+#   OK            reference and candidate both return a value and the values are equal
+#   MISMATCH      both return values, values differ                       -> REFUTED
+#   CAND_FAIL     reference returns a value, candidate fails (None/raise)  -> REFUTED
+#   REF_ERROR     reference raises or returns None (candidate failing too is NOT a match)
+#   UNCHECKED     not reached (input budget exhausted)
+# status: VERIFIED_ON_DOMAIN (all OK) > REFUTED (any MISMATCH/CAND_FAIL) > REFERENCE_ERROR (any REF_ERROR) > INCOMPLETE
+KERNEL_HASH = None
+
+
+def _khash():
+    global KERNEL_HASH
+    if KERNEL_HASH is None:
+        KERNEL_HASH = hashlib.sha256(open(__file__, "rb").read()).hexdigest()[:12]
+    return KERNEL_HASH
+
+
+def certify_core(D, desc, cand, ref, max_inputs=None, claim="C(x) == ref(x)"):
+    counts = {"OK": 0, "MISMATCH": 0, "CAND_FAIL": 0, "REF_ERROR": 0, "UNCHECKED": 0}
+    first = {}
+    for i, x in enumerate(D):
+        if max_inputs is not None and i >= max_inputs:
+            counts["UNCHECKED"] = len(D) - i
+            break
         try:
             y = ref(x)
         except Exception:
-            continue
-        if K.run(prog, x) != y:
-            cex = x; break
-    body = f"{dom}|{prog}|{desc}"
-    return {"claim": f"forall x in {desc}: P(x) == ref(x)", "domain_size": len(D),
-            "status": "VERIFIED_ON_DOMAIN" if cex is None else "REFUTED", "counterexample": repr(cex)[:120],
-            "kernel": hashlib.sha256(open(__file__, "rb").read()).hexdigest()[:12], "id": hashlib.sha256(body.encode()).hexdigest()[:12],
-            "scope_note": "nothing is claimed outside the stated domain"}
+            y = None
+        try:
+            c = cand(x)
+        except Exception:
+            c = None
+        if y is None:
+            k = "REF_ERROR"
+        elif c is None:
+            k = "CAND_FAIL"
+        elif c != y:
+            k = "MISMATCH"
+        else:
+            k = "OK"
+        counts[k] += 1
+        if k != "OK" and k not in first:
+            first[k] = repr(x)[:120]
+    if counts["OK"] == len(D):
+        status = "VERIFIED_ON_DOMAIN"
+    elif counts["MISMATCH"] or counts["CAND_FAIL"]:
+        status = "REFUTED"
+    elif counts["REF_ERROR"]:
+        status = "REFERENCE_ERROR"
+    else:
+        status = "INCOMPLETE"
+    cex = first.get("MISMATCH") or first.get("CAND_FAIL")
+    return {"claim": f"forall x in {desc}: {claim}", "domain_size": len(D), "status": status, "counts": counts,
+            "first": first, "counterexample": cex, "kernel": _khash(),
+            "scope_note": "nothing is claimed outside the stated domain; certificate only if every input is OK"}
+
+
+def certify(dom, prog, learned, ref, spec, max_inputs=None):
+    """certificate for 'for all x in D: prog(x) == ref(x)' (ref = the task's reference implementation)"""
+    K = Kernel(dom, learned)
+    D, desc = domain(dom, spec)
+    c = certify_core(D, desc, lambda x: K.run(prog, x), ref, max_inputs, "P(x) == ref(x)")
+    c["id"] = hashlib.sha256(f"{dom}|{prog}|{desc}".encode()).hexdigest()[:12]
+    return c
 
 
 # ---------------------------------------------------------------- M0 combinators (independent re-implementation)
@@ -286,21 +334,12 @@ def run_m0(K, comb, fp, fq, x):
     return st[0]
 
 
-def certify_m0(dom, comb, fp, fq, ref, spec):
+def certify_m0(dom, comb, fp, fq, ref, spec, max_inputs=None):
     """certificate for 'for all x in D: comb[fp, fq](x) == ref(x)'; fp: one-variable object programs, fq: two-variable
     terms over u, r. Termination is claimed only on D (step bound 4096, loop bound 64)."""
     K = Kernel(dom)
     fp = [ast.literal_eval(p) if isinstance(p, str) else p for p in fp]
     fq = [ast.literal_eval(p) if isinstance(p, str) else p for p in fq]
     D, desc = domain(dom, spec)
-    cex = None
-    for x in D:
-        try:
-            y = ref(x)
-        except Exception:
-            continue
-        if run_m0(K, comb, fp, fq, x) != y:
-            cex = x; break
-    return {"claim": f"forall x in {desc}: C(x) == ref(x) (terminating within 4096 steps)", "domain_size": len(D),
-            "status": "VERIFIED_ON_DOMAIN" if cex is None else "REFUTED", "counterexample": repr(cex)[:120],
-            "kernel": hashlib.sha256(open(__file__, "rb").read()).hexdigest()[:12]}
+    return certify_core(D, desc, lambda x: run_m0(K, comb, fp, fq, x), ref, max_inputs,
+                        "C(x) == ref(x) (terminating within 4096 steps)")
