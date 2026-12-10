@@ -1,0 +1,61 @@
+NEUMANN | Attribute Common Knowledge memory without changing its engine
+Frontier-level problem solving with minimum necessary computation.
+
+Question. Which part of the previous approximately 1.33 GiB Job commit
+requires memory? Hypothesis: the fixed WASM allocation dominates the peak
+independently of the evidence payload. A change after proof work, not yet
+present at initialization, would instead implicate the active runtime and
+solver workload. Distinguish private process commit, exact Job peak, physical
+working set, WASM linear capacity and Python traced allocations.
+
+Frozen inputs. The Common Knowledge 28-case source, results, two semantic
+backends and original paths are unchanged. No optimization, new solver,
+runtime version change or cap change. Use the same local hosted Node and
+the preserved Z3 WebAssembly 4.12.6 binary.
+
+Conditions, all three fresh repeats. (1) Full frozen run with a launcher
+that records lifetime counters for the acquired and independent Node
+workers without altering solver commands. Audit exact original output.
+(2) Execute only the frozen finite RI + DES cases and contrast with the
+same 16 records from full. This is an attribution ablation, not an equal
+capability performance comparison. (3) In a fresh Node process checkpoint
+before package import, after import, after WASM init, after creating SMT
+context, after loading the 30 unchanged submitted formulas, and after
+first and all obligations, while the worker is alive. Compare solver status
+against the archived separately reconstructed outcomes. (4) In a fresh
+Node process checkpoint before and after allocating an untouched shared
+WebAssembly.Memory with the exact 4.12.6 default initial and maximum capacity.
+This negative control contains no Z3. (5) Python tracemalloc diagnostic:
+start after enabling the tracer, load the archived claim/evidence record, then
+replay the 26 acquired evidence streams through the unchanged generic core
+with synthetic consumption of saved key requests and results. No semantic
+claim follows from (5). Report archived file byte size, retained bytes on
+load and incremental peak after load; the incremental figure includes audit
+replay wrapper objects, not an object-level allocation attribution.
+
+Evidence. Synchronize Node phases using an acknowledgement barrier so process
+committed bytes, working set, JS heap and V8 external memory describe a live
+checkpoint. Keep the exact Job peak, and record subprocess lifetime peak
+commit/RSS when counters are available. Do not add lifetime peaks from
+sequential workers; do not add V8 external memory to OS commit. Inspect the
+vendored memory settings and binary WebAssembly import declaration; report
+allocation control, post-init increase and solver-related increase separately.
+Only the latter combines solver, parser, WASM runtime activity and JIT; no
+exact allocator attribution is claimed for that residual.
+
+Decision. Attribute the dominant source to WASM initialization if its
+median pre-context commit increase is at least 75% of the median full Job
+peak, the untouched memory control reproduces at least 90% of declared
+linear capacity in the same commit metric, and finite-only Job peak is below
+10% of full. Otherwise do not advance that hypothesis, describe the measured
+stage that accounts for the increase. A non-applicable process accounting
+field can be corroborated using paired Job checkpoints with explicitly
+different semantics. Preserve all failed runs. No interpretation of this
+measurement as overall efficiency, no shrinking of a frozen WASM build.
+
+Resources. Preserve limit 24 aggregate CPU seconds and 2 GiB memory commit per
+fresh measured process group. Use three fixed rotations of the five conditions.
+Measure CPU and CPU package energy as workload context for impacted groups;
+foreground package energy contains background work and whole-device energy is
+unmeasured. No new environment queries, external AI, network calls or package
+installation. Preserve all previous proof, architecture and performance gates.

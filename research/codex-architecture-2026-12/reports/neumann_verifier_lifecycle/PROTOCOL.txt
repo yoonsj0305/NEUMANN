@@ -1,0 +1,61 @@
+NEUMANN | Bounded on-demand verification without changing the core
+Frontier-level problem solving with minimum necessary computation.
+
+Question and hypothesis. Prior measurement found that the current Z3 WASM
+binary commits 1 GiB of fixed linear memory before any check. A supervisor
+that creates the verifier only on the first integer obligation and waits
+for its exit can avoid that allocation on finite-only or over-budget jobs.
+The already archived cvc5 WASM binary might provide the same verified
+answers at a lower peak. Hardware claims are limited to the measured Job
+commit and frozen corpus, not the full intelligence architecture.
+
+Fixed inputs. All 28 Common Knowledge cases and their semantic sources,
+candidate invariants, finite witnesses, provenance checks and independent
+obligation reconstruction. Never modify the old common interpreter,
+frozen output or external benchmark. Two source forms for the 10 integer
+proofs, each containing 30 obligations. Models without a candidate stay
+UNKNOWN. Every candidate that is adjudicated must independently recheck all
+its obligations; resource denial, parse errors, timeout and disagreement
+stay UNKNOWN with a recorded reason. Never infer a theorem from a log.
+
+Native check. The installed Z3 CLI was probed directly with -version before
+this contract. Windows returned WinError 4551, consistent with the previous
+native DLL refusal. Preserve the executable path and SHA-256, exact error,
+and no native timings. No security setting change or alternative loader
+for the blocked executable. Compare the retained Z3 WASM 4.12.6 backend
+and the already retained cvc5 WASM via its frozen offline wrapper.
+
+Conditions. Cross two backends and per-Job commit caps of 128, 512, 2048
+MiB, three rotated fresh replicates. Plus finite-only demand control at
+128 MiB for each repeat, with no verifier children. Reuse the original
+finite audit. On first integer obligation launch one local child to check
+the submitted formulas, batching unique formulas for both backends. Use
+that response only after a matching status was received. Once the child
+has exited, launch a second fresh child for independently reconstructed
+formulas when there are adjudicated candidates. Record spawn, exit,
+declared gate, check count and job peak. Never overlap those children.
+Enforce the same 24 aggregate CPU seconds per job. Suppress Z3 launch
+when the selected whole-job cap cannot cover its declared 1 GiB minimum.
+cvc5 is attempted within the actual Job cap; if denied, preserve the
+error and lower capacity with UNKNOWN. Use the same source evidence and
+logical obligations for the two WASM backends. Repeated identical checks
+may be reused during the same scope, source phase and job.
+
+Thresholds. Require no incorrect approval and exact decisions for every
+nondeferred item after comparing all IDs. At 2048 MiB the Z3 control must
+reproduce all 28 outcomes. Claim lower-memory parity only for a backend
+under an actual lower-cap enforced Job with all 28 outcomes preserved in
+each repeat, both formula forms replayed and no child remaining. Separate
+16 correct finite outcomes from a full 28-outcome match when arithmetic
+is deferred. Archive all failures instead of relaxing a cap. A full
+parity result is limited to these previously available proof candidates.
+Do not use this as evidence of new synthesis or of long-term learning.
+
+Power/verification scope. Collect exact Windows Job peak commit, aggregate
+process CPU and the existing CPU-package meter across the full run. The
+available Energy Meter counters are RAPL components, not a calibrated
+whole-device meter. Preserve that limitation, and do not convert package
+energy to watts at the wall. Check per-backend results against an
+independent fresh execution of the reference solver. Source reconstruction
+and backend identity are recorded separately. No external model, new
+physical observation, downloads, solver installation or network interface.

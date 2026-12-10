@@ -1,0 +1,19 @@
+Initial executions exited before any claim was evaluated. Windows refused to
+load the archived native Z3 DLL (OSError 4551). Preserve first_attempt, the
+initial sources and their hashes. Use the already installed WebAssembly Z3
+through a line-based local provider for the archived submitted obligations.
+The first WASM attempt failed before evaluating any integer claim, because
+its compiled starting memory is 2 GiB before adding runtime overhead. Its
+three failed starts and source and freeze are preserved under first_wasm_attempt.
+Use the existing public Z3 WASM 4.12.6 package from the P0 representation
+recovery, with the same 2 GiB Job limit. The independent validator reconstructs
+the obligations from the original SyGuS source and uses the frozen verification
+procedure, with only its WASM library path adapted. It runs in a separate
+process after the provider exits. Both now share the WASM backend.
+The first 4.12.6 wrapper did not terminate after the pipe closed. The owned
+batch was stopped and its partial attempt preserved. Version 4.12.6's worker
+threads now terminate on an explicit end message or after flushing the
+one-shot verifier output. The messages and logical predicates are unchanged.
+This is an implementation-level cross-check of two formula paths, not a
+cross-solver comparison. No gates, domains, candidates, authority conditions,
+or limits are changed. No native loader policy override is used.
