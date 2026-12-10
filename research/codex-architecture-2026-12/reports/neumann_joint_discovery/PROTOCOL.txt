@@ -1,0 +1,33 @@
+NEUMANN | Joint discovery and solving by exact structural certificates
+Frontier-level problem solving with minimum necessary computation.
+
+Freeze the benchmark and engine before execution. Three synthetic families:
+minimum-cost matrix-chain parenthesization, weighted CFG parsing, and minimum
+noncrossing perfect pairing. Five rounds, 60 tasks. Adapters supply concrete
+additive acyclic AND/OR rules (weights plus requests for child derivations).
+They do not supply mappings, sharing relations, or optima. A stream receives
+the base task and then independent one-value perturbations. Slots and rule
+sets are regenerated for each task. Generic structural keys are sets of
+(local cost, multiset of already certified child keys). This is a sufficient
+condition for equal minimum cost by induction, not a complete equivalence test.
+All winning decisions are translated to the current task's native rule index.
+
+Joint uses one pass to derive structural keys and minima from the same rule
+records. Separate finds the same structural classes first and rebuilds the
+rule representation from raw rules to solve; it receives the same library
+and uses the same reduction. Forget clears learned classes between rounds.
+Direct uses conventional min-plus dynamic programming and retains each local
+subproblem answer within its single task. Do not interpret the separate arm as
+the strongest conventional alternative; structural interning and tabling
+are known mechanisms. The tested effect is elimination of rediscovery work.
+
+Blind fixture and deterministic arms. Separate top-down dynamic program and
+concrete local derivation replay audit every outcome. Track counts for rule
+visits, class acquisition, minimum evaluation, witness selection and audit
+separately. Counts do not equate hash/sort operations to arithmetic. Main
+target <= half of direct CPU and work, secondary target new-structure cost
+<= half of forgetting, same accuracy. Five fresh CPU-only Windows workers per
+arm, rotating arm order, 2 GiB hard commit guard, measured 64 MiB RSS gate.
+Count fixture parsing, graph construction, acquisition, all audits and output.
+Neither abstract algebra invention nor coupling to Claude's execution language
+is built into this test. Preserve all negative results.

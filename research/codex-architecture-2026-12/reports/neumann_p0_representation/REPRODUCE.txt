@@ -1,0 +1,33 @@
+Reproduction on Windows
+
+The archived source and raw inputs can be used in an intact NEUMANN Codex
+workspace. The worker uses Node 24.22.3 and the measurement driver uses
+Python 3.12. Original SyGuS byte hashes and source paths are in manifest.json.
+Runtime data come from the original inputs via materialize.py and are stored
+in specs.json. The frozen S-expression parser is at
+outputs/neumann_architecture_R5B/sygus.py.
+
+In the workspace, measured workers use the official z3-solver 4.12.6
+package under work/neumann_p0_representation/runtime_probe/4.12.6/package
+and its local async-mutex 0.5.0 and tslib 2.8.1 dependencies. The package
+checksum and recovery rationale are in RECOVERY.txt. The independent audit
+uses z3-solver 5.2.0 under work/architecture_R5B/node_modules. The two solver
+packages are external dependencies rather than part of the archive.
+
+From the experiment directory, use unused result directory names:
+
+  python measure.py main-recovery
+  python diagnostic.py fib-development-probe
+  python measure_spacer.py spacer-export-recovery
+  python audit.py AUDIT.json main-recovery spacer-export-recovery fib-development-probe
+
+The first full measurement intentionally retains the export error in its
+Spacer arm. Use the corrected Spacer rows from spacer-export-recovery for
+comparison and preserve the original failure records. The development
+probe uses a 30 CPU second cap and cannot count in the 2-second comparison.
+All measured workers have the same 2 GiB commit limit. The separate audit
+rebuilds obligations from source and is not subject to the worker cap.
+
+To verify the initial freeze against the archived runner, use
+runner_initial.cjs in place of runner.cjs when hashing that one entry of
+FIRST_FREEZE.json. FREEZE.json and SPACER_FREEZE.json use runner.cjs directly.

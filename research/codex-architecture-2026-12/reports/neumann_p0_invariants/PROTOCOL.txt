@@ -1,0 +1,54 @@
+NEUMANN | Inductive relation discovery capability test
+Frontier-level problem solving with minimum necessary computation.
+
+Question and causal prediction
+
+An assertion can be correct for reachable states but fail induction because
+the induction step also considers unreachable states. We test whether
+equalities and bounds acquired from reachable transition traces remove
+those countermodels and create additional independently validated proofs
+under the same time budget. Previous search-guidance work changed ordering;
+the intervention here adds learned state relations to the proof vocabulary.
+No target-specific invariant is supplied and no closed transfer or
+higher-order schema research path is reopened. The feature family and
+Houdini-style candidate elimination are known and explicitly supplied.
+
+Use 12 untouched public integer SyGuS invariant problems from the already
+pinned SyGuS benchmark repository. Rank eligible files by a deterministic
+path hash, select six each from the 2017 and 2018 competition editions,
+reject matching bytes or normalized family names, and require supported
+2–4 integer variables, a standard pre/transition/post signature, and at
+most 7000 source bytes. Preflight only checks the parser and dependencies.
+Neither competition year nor a filename is used to propose a relation.
+No training across tasks is measured in this assay.
+
+Arms
+
+Post checks the original postcondition as an invariant. Syntax extracts
+integer-comparison predicates in the original pre and post formulas and
+uses ordinary Houdini-style elimination to extend the postcondition.
+Learned adds sampled affine equalities and bounds over variables and pair
+sums/differences to that same syntax arm. This is the matched ablation.
+Samples are actual models of the initial condition and successors.
+Two stronger controls use bounded k-induction and standard Z3 Spacer.
+An explicit inductive invariant or k-induction obligations must be emitted.
+Every accepted result checks all proof obligations with a separate solver
+context. Audit them again from the original task in another process.
+Spacer's internal UNSAT with no independently usable certificate is
+recorded separately from a verified success.
+
+Stop and success
+
+Same cap per task and solver: 2 CPU seconds and 2 GiB process commit on
+the same CPU host. Retraining is absent; charge startup, parsing,
+sampling, proof search, certificate checks and serialization to each
+process. Three fresh, rotated repetitions of the fixed tasks. Count a
+capability only if all three output valid obligations within budget.
+Compare sets by identity, including gain, loss and retention. No false
+approval. Development gate: learned produces at least one additional
+verified case over syntax with zero losses. Architecture promotion would
+also need a retained net capability beyond the strong ordinary controls
+and independent replication. If matched gain is absent, close this
+intervention without tuning rules, budget, or benchmark selection.
+The experiment cannot establish broad transfer, self-improvement,
+competitive novelty, or frontier scope. No efficiency speedup requirement.
