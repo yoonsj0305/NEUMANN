@@ -1132,7 +1132,7 @@
   - SR1-int: D2 아니오(5/12, REFUTED 0). D3 아니오.
   - 강한 표준 대비 우월성: 아니오(S 8/12, CPU 99초 vs SR1-int 3,403초).
   - M4·M5·L3 전체: 미정.
-- 코드 커밋: 계약 bf9ae6b1 · 구현 d32c7c58 · 결과 (이 커밋) · 원자료: `stage3/results/L3/sr1/`. 요약은 `results/L3/L3_SR1_DEV_RESULTS.md`, `SR1_KERNEL_AND_COUNTEREXAMPLES.md`, `CODEX_REVIEW_SR1.md`, `ARCH_INTERFACES_SR1.md`.
+- 코드 커밋: 계약 bf9ae6b1 · 구현 d32c7c58 · 결과 a47e2dfd · 원자료: `stage3/results/L3/sr1/`. 요약은 `results/L3/L3_SR1_DEV_RESULTS.md`, `SR1_KERNEL_AND_COUNTEREXAMPLES.md`, `CODEX_REVIEW_SR1.md`, `ARCH_INTERFACES_SR1.md`.
 - 정한 것:
   - 동시 시도 2개(P0 자리 사용).
   - 반증 탐색 생성기(rel 밀도 순회; nat·list는 같은 원리를 옮긴 사람의 사전지식).
