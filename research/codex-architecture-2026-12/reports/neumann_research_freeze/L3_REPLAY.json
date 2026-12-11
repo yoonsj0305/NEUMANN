@@ -1,0 +1,68 @@
+[
+  {
+    "family": "collatz_step",
+    "program": "('select', '==', ('half', 'x'), ('inc', ('add', 'x', ('dbl', 'x'))), 'x', ('dbl', ('half', 'x')))",
+    "scope": "nat [0, 100000]",
+    "rows": 100001,
+    "cpu": 0.203125,
+    "mechanisms": [
+      {
+        "kind": "compare",
+        "site": "loop3.py:fix_eval:41",
+        "semantics": "=="
+      }
+    ]
+  },
+  {
+    "family": "popcount",
+    "program": "('recselect', 'half', 0, '==', 'r', ('inc', 'r'), 'x', ('dbl', ('half', 'x')))",
+    "scope": "nat [0, 100000]",
+    "rows": 100001,
+    "cpu": 2.296875,
+    "mechanisms": [
+      {
+        "kind": "trace",
+        "site": "loop3.py:fix_eval:37",
+        "semantics": "ordered carried assignments"
+      },
+      {
+        "kind": "compare",
+        "site": "loop3.py:fix_eval:41",
+        "semantics": "=="
+      }
+    ]
+  },
+  {
+    "family": "collapse_runs",
+    "program": "('recselect', 'tail', (), '==', 'r', ('cat', ('head', 'x'), 'r'), ('dedup', 'x'), ('dedup', 'r'))",
+    "scope": "lists over {0..3} of length 0..8",
+    "rows": 87381,
+    "cpu": 1.890625,
+    "mechanisms": [
+      {
+        "kind": "trace",
+        "site": "loop3.py:fix_eval:37",
+        "semantics": "ordered carried assignments"
+      },
+      {
+        "kind": "compare",
+        "site": "loop3.py:fix_eval:41",
+        "semantics": "=="
+      }
+    ]
+  },
+  {
+    "family": "bit_length",
+    "program": "('rec', 'half', 0, ('inc', 'r'))",
+    "scope": "nat [0, 100000]",
+    "rows": 100001,
+    "cpu": 1.328125,
+    "mechanisms": [
+      {
+        "kind": "trace",
+        "site": "loop3.py:fix_eval:37",
+        "semantics": "ordered carried assignments"
+      }
+    ]
+  }
+]
