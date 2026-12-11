@@ -1,0 +1,269 @@
+{
+  "status": "VERIFIED_INTERFACE",
+  "metrics": {
+    "relation": {
+      "cpu": 5.8125,
+      "peak_commit": 30752768,
+      "processes": 4,
+      "exit_code": 0,
+      "status": "COMPLETED"
+    },
+    "tampered": {
+      "cpu": 5.9375,
+      "peak_commit": 31444992,
+      "processes": 4,
+      "exit_code": 0,
+      "status": "COMPLETED"
+    },
+    "policy": {
+      "cpu": 0.171875,
+      "peak_commit": 24383488,
+      "processes": 4,
+      "exit_code": 0,
+      "status": "COMPLETED"
+    },
+    "renamed": {
+      "cpu": 0.140625,
+      "peak_commit": 24494080,
+      "processes": 4,
+      "exit_code": 0,
+      "status": "COMPLETED"
+    },
+    "negative": {
+      "cpu": 0.3125,
+      "peak_commit": 22745088,
+      "processes": 10,
+      "exit_code": 0,
+      "status": "COMPLETED"
+    }
+  },
+  "relation": {
+    "result": {
+      "candidate": {
+        "form": "C2",
+        "laws": [
+          "('union', 'x', 'x')",
+          "('compose', 'x', 'y')"
+        ],
+        "t": "('inter', 'u', ('comp', ('compose', 'u', 'r')))",
+        "size": 3
+      },
+      "work": {
+        "grammar": 5312,
+        "context_count": 2963,
+        "bound_rejected": 0,
+        "lower_test_calls": 0,
+        "least_model_calls": 1155,
+        "laws_tested": 122,
+        "exact_context_tests": 63206,
+        "small_observations": 2
+      },
+      "status": "CANDIDATE",
+      "denied_access": 0
+    },
+    "verification": {
+      "status": "VERIFIED",
+      "checked": 550,
+      "counterexample": null
+    },
+    "public_observations": 248,
+    "completed": true
+  },
+  "tampered_verification": {
+    "status": "UNKNOWN",
+    "checked": 1,
+    "counterexample": {
+      "x": [
+        12,
+        11151778967592931086339599577277348953260208
+      ],
+      "expected": [
+        12,
+        324518553658440561841215597707297
+      ],
+      "got": [
+        12,
+        324518553658440561841215597707296
+      ]
+    }
+  },
+  "policy": {
+    "result": {
+      "candidate": {
+        "entry": 0,
+        "states": [
+          {
+            "action": 0,
+            "next": [
+              [
+                0,
+                1
+              ]
+            ]
+          },
+          {
+            "action": 0,
+            "next": [
+              [
+                0,
+                2
+              ]
+            ]
+          },
+          {
+            "action": 0,
+            "next": [
+              [
+                1,
+                3
+              ]
+            ]
+          },
+          {
+            "answer": 1
+          }
+        ]
+      },
+      "work": {
+        "queries": 6,
+        "edits": 21,
+        "layers_requested": 3,
+        "experiment_candidates": 3
+      },
+      "status": "CANDIDATE",
+      "denied_access": 0
+    },
+    "requests": [
+      [
+        0,
+        [
+          0
+        ],
+        [
+          0
+        ]
+      ],
+      [
+        0,
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        0,
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        0,
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      [
+        0,
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      ],
+      [
+        0,
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ]
+      ]
+    ],
+    "verification": {
+      "status": "VERIFIED",
+      "worst_steps": 3,
+      "steps": 3,
+      "starts": 1
+    },
+    "completed": true
+  },
+  "negative": {
+    "boundary_checks": [
+      {
+        "checks": [
+          "BLOCKED",
+          "BLOCKED"
+        ],
+        "redacted_events": [
+          "open",
+          "socket.__new__"
+        ]
+      },
+      {
+        "checks": [
+          "BLOCKED",
+          "BLOCKED"
+        ],
+        "redacted_events": [
+          "open",
+          "socket.__new__"
+        ]
+      }
+    ],
+    "malformed": [
+      "result",
+      {
+        "status": "UNKNOWN",
+        "denied_access": 0
+      }
+    ],
+    "unsupported": [
+      "result",
+      {
+        "status": "UNKNOWN",
+        "denied_access": 0
+      }
+    ],
+    "completed": true
+  }
+}
