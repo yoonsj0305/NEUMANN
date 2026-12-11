@@ -1,0 +1,64 @@
+{
+ "domain": "nat",
+ "ablate": null,
+ "terms_enumerated": 2397,
+ "n_probe": 25,
+ "counts": {
+  "constant": 5,
+  "orbit_invariant": 0,
+  "partial": 38
+ },
+ "constant": [
+  {
+   "term": "('sub', 'x', 'x')",
+   "size": 1
+  },
+  {
+   "term": "('inc', ('sub', 'x', 'x'))",
+   "size": 2
+  },
+  {
+   "term": "('inc', ('inc', ('sub', 'x', 'x')))",
+   "size": 3
+  },
+  {
+   "term": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+   "size": 4
+  },
+  {
+   "term": "('dbl', ('inc', ('inc', ('sub', 'x', 'x'))))",
+   "size": 4
+  }
+ ],
+ "orbit_invariant": [],
+ "partial_profiles": {
+  "sq": {
+   "n": 24,
+   "smallest": [
+    "('sub', 'x', ('dec', ('sq', 'x')))",
+    "('sub', ('inc', 'x'), ('sq', 'x'))",
+    "('sub', 'x', ('dec', ('dec', 'x')))",
+    "('sub', 'x', ('dbl', ('half', 'x')))",
+    "('inc', ('sub', 'x', ('dec', ('sq', 'x'))))"
+   ]
+  },
+  "dbl,sq": {
+   "n": 12,
+   "smallest": [
+    "('sub', 'x', ('dec', 'x'))",
+    "('inc', ('sub', 'x', ('dec', 'x')))",
+    "('dbl', ('sub', 'x', ('dec', 'x')))",
+    "('sub', ('inc', 'x'), ('dbl', 'x'))",
+    "('sq', ('inc', ('sub', 'x', ('dec', 'x'))))"
+   ]
+  },
+  "dec,half": {
+   "n": 2,
+   "smallest": [
+    "('sub', ('inc', ('half', 'x')), ('dec', 'x'))",
+    "('div', 'x', ('inc', ('inc', ('half', 'x'))))"
+   ]
+  }
+ },
+ "cpu": 0.2
+}
