@@ -153,11 +153,16 @@ def fit_K(obs, consts, human):
 
 
 def run(arm, dom, out):
+    run_pairs(arm, dom, out, DEV, MAN["dev_hash"], allow_eval=False)
+
+
+def run_pairs(arm, dom, out, pairs, expected_hash, allow_eval):
+    """the engine on a family list fixed by a contract; refuses to start on a list / hash mismatch (splits.guard)"""
     import resource
     resource.setrlimit(resource.RLIMIT_AS, (2 * 2 ** 30, 2 * 2 ** 30))
-    splits.guard(DEV, MAN["dev_hash"])                   # refuses to start on a list / hash mismatch
+    splits.guard(pairs, expected_hash, allow_eval=allow_eval)
     loop3.set_dom(dom)
-    fams = [f for d, f in DEV if d == dom]
+    fams = [f for d, f in pairs if d == dom]
     res, inv_log = {}, {}
     for seed in X.SEEDS:
         solved = {}
