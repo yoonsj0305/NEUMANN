@@ -239,7 +239,21 @@ def fit_R(obs, progressive, G, accept):
     return None, len(cands)
 
 
+def _norm(spec):
+    """JSON turns tuple values into lists; base facts are restored to the domain's tuple values (evaluation path only,
+    change 1 of the SR7 contract: BUGS.md 2026-12-11)"""
+    if isinstance(spec, dict):
+        out = {k: _norm(v) for k, v in spec.items()}
+        if "base" in out:
+            out["base"] = [[k, _tup(v)] for k, v in out["base"]]
+        return out
+    if isinstance(spec, list):
+        return [_norm(a) for a in spec]
+    return spec
+
+
 def predictor(spec):
+    spec = _norm(spec)
     if spec["form"] == "R":
         z = z_fn(loop2.UNARY[spec["h"]], X._lit(spec["beta"]), X._lit(spec["sigma"]))
         t = X._lit(spec["t"])
