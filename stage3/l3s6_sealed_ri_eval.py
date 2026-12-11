@@ -1,7 +1,7 @@
 """Same-criterion comparison (design-chat caution 2, 2026-12-11): the existing LOOP-3 engine (RI v3 base, dev runs in
 results/LOOP3/ri3_dev) judged by the SR5 evaluator criterion (kernel domain + audit + 2,000-input falsification),
 not by its own audit (nat audit starts at 21). Evaluator only; programs are taken as recorded."""
-import ast, json, sys
+import ast, json, os, sys
 import loop2, loop3, loop3_suite as S, loop3_ri3 as R3, vkernel as VK, splits
 import l3s1_eval as E1
 
@@ -22,8 +22,19 @@ for dom in ("nat", "list", "rel"):
     D, desc = VK.domain(dom, SPEC[dom])
     stress = E1.stress_inputs(dom)
     for s in (1, 2, 3, 4):
-        d = json.load(open(f"results/L3/sr6_sealed/RI_{dom}_s{s}.json"))
         seed = f"dev{s}"
+        fpath = f"results/L3/sr6_sealed/RI_{dom}_s{s}.json"
+        if not os.path.exists(fpath):       # killed at RI's own 5400 s wall limit (TIMEOUTS.log): no programs recorded
+            import re
+            log = open(f"results/L3/sr6_sealed/RI_{dom}_s{s}.log").read()
+            claimed = sorted({f for m in re.findall(r"\+\d+ (\[[^\]]*\])", log) for f in ast.literal_eval(m)})
+            for fam in [f for d_, f in dev if d_ == dom]:
+                rows.append({"domain": dom, "family": fam, "seed": seed, "ri_audit_exact": False,
+                             "outcome": "UNKNOWN", "note": "timeout 5400 s (RI dev protocol)",
+                             "claimed_solved_in_log": fam in claimed})
+                print(dom, fam.ljust(26), seed, "UNKNOWN timeout", fam in claimed, flush=True)
+            continue
+        d = json.load(open(fpath))
         for fam in d["families"]:
             ref = S.FAMILIES[dom][fam]
             v = d["solved"].get(fam)

@@ -18,6 +18,8 @@ v = {"S1 E2 WRONG = 0": S1, "S2 E2 VERIFIED >= B and >= RI": S2, "S3 E2 VERIFIED
      "by_domain": {a: {d: dict(Counter(r["outcome"] for r in rows if r["arm"] == a and r["domain"] == d))
                        for d in ("nat", "list", "rel")} for a in ("B", "E1", "E2", "E4")},
      "ri_by_domain": {d: dict(Counter(r["outcome"] for r in ri if r["domain"] == d)) for d in ("nat", "list", "rel")},
+     "RI_upper_bound_if_timed_out_claims_were_all_verified": ri_v + sum(1 for r in ri if r.get("claimed_solved_in_log")),
+     "ri_unknown_timeout": sum(1 for r in ri if r.get("note", "").startswith("timeout")),
      "E2_constant_laws": sorted({(r["domain"], r["family"], r["seed"], r["c_value"]) for r in rows
                                  if r["arm"] == "E2" and r["constant"]}, key=repr)}
 json.dump(v, open("results/L3/sr6_sealed/verdict.json", "w"), indent=1, default=str)
