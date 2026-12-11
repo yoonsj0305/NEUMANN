@@ -198,6 +198,8 @@ def session(dom, tasks, library, ask):
 
 
 def main():
+    import resource
+    resource.setrlimit(resource.RLIMIT_AS, (2 * 2 ** 30, 2 * 2 ** 30))      # same 2 GiB limit as SR8
     sys.addaudithook(_hook)
     req = json.loads(sys.stdin.readline())
     t0 = time.process_time()
