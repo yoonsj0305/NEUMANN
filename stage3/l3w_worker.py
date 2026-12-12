@@ -14,9 +14,12 @@ os.chdir(HERE)
 sys.path.insert(0, HERE)
 import loop2, loop3, loop3_suite as S, l3_learn as L                       # noqa: E402
 import l3s5_axiom as X, l3s6_axiom as Z, l3s7_axiom as S7, l3s8_axiom as E8  # noqa: E402
-import l3s11_axiom as K11, l3s12_axiom as K12                              # noqa: E402  (before the boundary)
+import l3s11_axiom as K11, l3s12_axiom as K12, l3s13_axiom as K13         # noqa: E402  (before the boundary)
 
 MODE = sys.argv[1] if len(sys.argv) > 1 else "W"
+SCOPE = MODE.endswith("S") and MODE not in ("WG",)        # SR13: depth-frontier points (modes DS, U1S)
+if SCOPE:
+    MODE = MODE[:-1]
 
 
 class Closed:
@@ -80,6 +83,19 @@ class ObsW:
             if y is None:
                 self.excluded.append(b); continue
             self.boundary.append(b); self.all.append((b, y))
+        self.scope = None
+        if SCOPE:
+            pts, self.scope = K13.frontier(dom, [x for x, _ in self.all])
+            have = {x for x, _ in self.all}
+            used = 0
+            for p in pts:
+                if p in have:
+                    continue
+                y = self.y(p)
+                if y is None:
+                    continue
+                self.all.append((p, y)); used += 1
+            self.scope["frontier_points_used"] = used
 
     def y(self, v):
         if v not in self.known:
@@ -222,7 +238,7 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
         else:
             spec, log = K11.stage1(obs, dom, lib, r["cegis"], operators=operators)
         r["cpu"] = round(r["cpu"] + time.process_time() - t0, 2); r["queries"] += obs.queries - q0
-        r["families"].append([stage, len(lib), log]); r["L_D"] = round(S7.LD(obs), 1)
+        r["families"].append([stage, len(lib), log]); r["L_D"] = round(S7.LD(obs), 1); r["scope"] = obs.scope
         if spec is not None:
             solved[tid] = spec
             r.update(spec=spec, L_T=round(S7.LT(spec, max(2, len(lib))), 1), stage=stage)

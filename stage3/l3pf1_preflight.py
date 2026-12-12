@@ -6,8 +6,8 @@ import loop2, loop3, loop3_suite as S, loop3_ri3 as R3, vkernel as VK, splits
 import l3s1_eval as E1, l3s5_axiom as X, l3s7_axiom as S7
 import l3w_host as H
 
-DEPLOY = "/home/claude/neumann/deploy/neumann_worker_sr12"
-HASH = "0b829406865827e89047a6d958ed501c7f2916b686dcc8cddc6f1040ca6972aa"
+DEPLOY = os.environ.get("PF_DEPLOY", "/home/claude/neumann/deploy/neumann_worker_sr12")
+HASH = os.environ.get("PF_HASH", "0b829406865827e89047a6d958ed501c7f2916b686dcc8cddc6f1040ca6972aa")
 OUT = "results/L3/pf1"
 SPEC = {"nat": (0, 100000), "list": (0, 7), "rel": (1, 4)}
 os.makedirs(OUT, exist_ok=True)
@@ -67,14 +67,17 @@ def wrong_priors(dom, seed, lib, fam_of):
     return out
 
 
-def main(dom, seeds=None):
+ARMS = ("U0", "U1", "D", "U1+W", "D+W")
+
+
+def main(dom, seeds=None, arms=None, tag_out=""):
     fams = [f for d, f in S7.PAIRS if d == dom]
     k = len(fams)
     gens = [fams[:k // 3], fams[k // 3: 2 * k // 3], fams[2 * k // 3:]]
     report = {"domain": dom, "generations": gens, "runs": []}
     for seed in (seeds or X.SEEDS):
-        for arm in ("U0", "U1", "D", "U1+W", "D+W"):
-            mode = arm.split("+")[0]
+        for arm in (arms or ARMS):
+            mode = arm.split("+")[0] + ("S" if arm.endswith("+S") else "")
             lib, fam_of = [], {}
             for g, gf in enumerate(gens, 1):
                 h0 = deploy_hash()
@@ -106,9 +109,12 @@ def main(dom, seeds=None):
                 print(seed, arm, g, {"verified": sum(r["outcome"] == "VERIFIED" for r in rows), "wrong": sum(r["outcome"] == "WRONG" for r in rows),
                                      "lib": len(lib_in), "wrong_in": len(inject), "learn": round(sum(r["learn_cpu"] for r in rows), 1),
                                      "uses_lib": sum(r["uses_library"] for r in rows), "uses_wrong": sum(r["uses_wrong"] for r in rows)}, flush=True)
-    tag = "" if not seeds else "_" + "_".join(seeds)
+    tag = tag_out + ("" if not seeds else "_" + "_".join(seeds))
     json.dump(report, open(f"{OUT}/pf1_{dom}{tag}.json", "w"), indent=1, default=str)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2:] or None)
+    a = [x for x in sys.argv[2:] if not x.startswith("dev") and not x.startswith("--")]
+    sd = [x for x in sys.argv[2:] if x.startswith("dev")]
+    out = next((x[6:] for x in sys.argv[2:] if x.startswith("--out=")), "")
+    main(sys.argv[1], sd or None, a or None, out)
