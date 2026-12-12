@@ -67,12 +67,12 @@ def wrong_priors(dom, seed, lib, fam_of):
     return out
 
 
-def main(dom):
+def main(dom, seeds=None):
     fams = [f for d, f in S7.PAIRS if d == dom]
     k = len(fams)
     gens = [fams[:k // 3], fams[k // 3: 2 * k // 3], fams[2 * k // 3:]]
     report = {"domain": dom, "generations": gens, "runs": []}
-    for seed in X.SEEDS:
+    for seed in (seeds or X.SEEDS):
         for arm in ("U0", "U1", "D", "U1+W", "D+W"):
             mode = arm.split("+")[0]
             lib, fam_of = [], {}
@@ -106,8 +106,9 @@ def main(dom):
                 print(seed, arm, g, {"verified": sum(r["outcome"] == "VERIFIED" for r in rows), "wrong": sum(r["outcome"] == "WRONG" for r in rows),
                                      "lib": len(lib_in), "wrong_in": len(inject), "learn": round(sum(r["learn_cpu"] for r in rows), 1),
                                      "uses_lib": sum(r["uses_library"] for r in rows), "uses_wrong": sum(r["uses_wrong"] for r in rows)}, flush=True)
-    json.dump(report, open(f"{OUT}/pf1_{dom}.json", "w"), indent=1, default=str)
+    tag = "" if not seeds else "_" + "_".join(seeds)
+    json.dump(report, open(f"{OUT}/pf1_{dom}{tag}.json", "w"), indent=1, default=str)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2:] or None)
