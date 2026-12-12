@@ -1,0 +1,5878 @@
+{
+ "arm": "DRFU",
+ "dom": "nat",
+ "set": "all",
+ "results": {
+  "clamp_seven|dev1": {
+   "spec": {
+    "form": "K4",
+    "a": "u",
+    "b": "('inc', ('dbl', ('inc', 'r')))",
+    "p": "u",
+    "q": "('min', 'u', 'r')",
+    "c": "('inc', ('div', 'x', 'x'))",
+    "c_value": 2,
+    "c_size": 2
+   },
+   "L_T": 53.8,
+   "status": null,
+   "families": [
+    [
+     "1",
+     0,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.31
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.0,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 0
+    },
+    "iters": 3,
+    "Q": 20
+   },
+   "queries": 36,
+   "cpu": 0.99,
+   "stage": "K",
+   "deferred": 0,
+   "L_D": 328,
+   "scope": null,
+   "critique": [
+    {
+     "law": {
+      "form": "K4",
+      "a": "u",
+      "b": "('inc', ('dbl', ('inc', 'r')))",
+      "p": "u",
+      "q": "('min', 'u', 'r')",
+      "c": "('inc', ('div', 'x', 'x'))",
+      "c_value": 2,
+      "c_size": 2
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "unit": {
+    "law": {
+     "form": "K4",
+     "a": "u",
+     "b": "('inc', ('dbl', ('inc', 'r')))",
+     "p": "u",
+     "q": "('min', 'u', 'r')",
+     "c": "('inc', ('div', 'x', 'x'))",
+     "c_value": 2,
+     "c_size": 2
+    },
+    "derivation": {
+     "form": "K4",
+     "stage": "K"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 281474976710656
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 865276,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "collatz_step|dev1": {
+   "spec": {
+    "form": "L4x",
+    "a": "('half', 'x')",
+    "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+    "p": "x",
+    "q": "('dbl', ('half', 'x'))"
+   },
+   "L_T": 46.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     0,
+     [
+      [
+       "L4x",
+       46.0,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       50.3,
+       0.05
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.0,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 0
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 37,
+   "cpu": 0.59,
+   "stage": "1",
+   "deferred": 0,
+   "critique": [
+    {
+     "law": {
+      "form": "L4x",
+      "a": "('half', 'x')",
+      "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 720,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L4x",
+     "a": "('half', 'x')",
+     "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+     "p": "x",
+     "q": "('dbl', ('half', 'x'))"
+    },
+    "derivation": {
+     "form": "L4x",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 281474976710656
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 841884,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "digital_root|dev1": {
+   "spec": {
+    "form": "K4",
+    "a": "('sq', 'r')",
+    "b": "('mod', 'u', ('sq', 'r'))",
+    "p": "('sub', 'u', 'u')",
+    "q": "('mod', 'u', ('sq', 'r'))",
+    "c": "('inc', ('inc', ('div', 'x', 'x')))",
+    "c_value": 3,
+    "c_size": 3
+   },
+   "L_T": 73.3,
+   "status": null,
+   "families": [
+    [
+     "1",
+     1,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.05
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.0,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 1
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 33,
+   "cpu": 0.83,
+   "stage": "K",
+   "deferred": 1,
+   "L_D": 244,
+   "scope": null,
+   "critique": [
+    {
+     "law": {
+      "form": "K4",
+      "a": "('sq', 'r')",
+      "b": "('mod', 'u', ('sq', 'r'))",
+      "p": "('sub', 'u', 'u')",
+      "q": "('mod', 'u', ('sq', 'r'))",
+      "c": "('inc', ('inc', ('div', 'x', 'x')))",
+      "c_value": 3,
+      "c_size": 3
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "unit": {
+    "law": {
+     "form": "K4",
+     "a": "('sq', 'r')",
+     "b": "('mod', 'u', ('sq', 'r'))",
+     "p": "('sub', 'u', 'u')",
+     "q": "('mod', 'u', ('sq', 'r'))",
+     "c": "('inc', ('inc', ('div', 'x', 'x')))",
+     "c_value": 3,
+     "c_size": 3
+    },
+    "derivation": {
+     "form": "K4",
+     "stage": "K"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 16777216
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 901238,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "div_three|dev1": {
+   "spec": {
+    "form": "L2",
+    "t": "('div', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+    "size": 4
+   },
+   "L_T": 30.3,
+   "status": null,
+   "families": [
+    [
+     "1",
+     1,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L2",
+       30.3,
+       0.02
+      ],
+      [
+       "L3[half]",
+       30.8,
+       0.07
+      ],
+      [
+       "L4r[half]",
+       73.7,
+       0.33
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.0,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 1
+    },
+    "iters": 4,
+    "Q": 28
+   },
+   "queries": 45,
+   "cpu": 0.45,
+   "stage": "1",
+   "deferred": 1,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('div', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+      "size": 4
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 536,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('div', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+     "size": 4
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 562949953421312
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 649883,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "mod_three|dev1": {
+   "spec": {
+    "form": "C1",
+    "concept_family": "div_three",
+    "concept": {
+     "form": "L2",
+     "t": "('div', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+     "size": 4
+    },
+    "t": "('mod', 'u', 'r')",
+    "size": 1
+   },
+   "L_T": 15.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     2,
+     [
+      [
+       "C1[t61891b3e86]",
+       15.7,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.0,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 1,
+     "uncertain": 1
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 35,
+   "cpu": 0.0,
+   "stage": "1",
+   "deferred": 1,
+   "critique": [
+    {
+     "law": {
+      "form": "C1",
+      "concept_family": "t61891b3e86",
+      "concept": {
+       "form": "L2",
+       "t": "('div', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+       "size": 4
+      },
+      "t": "('mod', 'u', 'r')",
+      "size": 1
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 118,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "C1",
+     "concept_family": "t61891b3e86",
+     "concept": {
+      "form": "L2",
+      "t": "('div', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+      "size": 4
+     },
+     "t": "('mod', 'u', 'r')",
+     "size": 1
+    },
+    "derivation": {
+     "form": "C1",
+     "stage": "1"
+    },
+    "premise": [
+     {
+      "concept": "t61891b3e86",
+      "concept_certified_scope": {
+       "checked_inputs": 64,
+       "observed_inputs": 48,
+       "critique_points": 16,
+       "max_scale_checked": 649883,
+       "claim": "correct on the checked inputs only; no claim beyond them"
+      }
+     }
+    ],
+    "defined_scope": {
+     "guarantee": "none"
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 708605,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "popcount|dev1": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 34.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     3,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.11
+      ],
+      [
+       "L4r[half]",
+       34.7,
+       0.03
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.001,
+    "classes": {
+     "incompatible": 1,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 2
+    },
+    "iters": 2,
+    "Q": 16
+   },
+   "queries": 33,
+   "cpu": 0.22,
+   "stage": "1",
+   "deferred": 2,
+   "critique": [
+    {
+     "law": {
+      "form": "L3",
+      "h": "half",
+      "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 236,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L3",
+     "h": "half",
+     "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+     "size": 4,
+     "base": [
+      [
+       "0",
+       0
+      ]
+     ]
+    },
+    "derivation": {
+     "form": "L3",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "guarantee": "none"
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 278488,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "round_down_four|dev1": {
+   "spec": {
+    "form": "L2",
+    "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+    "size": 4
+   },
+   "L_T": 22.5,
+   "status": null,
+   "families": [
+    [
+     "1",
+     4,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L2",
+       22.5,
+       0.01
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.001,
+    "classes": {
+     "incompatible": 2,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 2
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 35,
+   "cpu": 0.05,
+   "stage": "1",
+   "deferred": 2,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+      "size": 4
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 668,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+     "size": 4
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 562949953421312
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 826690,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "triangular|dev1": {
+   "spec": {
+    "form": "L2",
+    "t": "('half', ('add', 'x', ('sq', 'x')))",
+    "size": 3
+   },
+   "L_T": 22.5,
+   "status": null,
+   "families": [
+    [
+     "1",
+     5,
+     [
+      [
+       "L4x",
+       57.7,
+       0.0
+      ],
+      [
+       "L2",
+       22.5,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.002,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 5
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 29,
+   "cpu": 0.01,
+   "stage": "1",
+   "deferred": 5,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('half', ('add', 'x', ('sq', 'x')))",
+      "size": 3
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 1252,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('half', ('add', 'x', ('sq', 'x')))",
+     "size": 3
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 16777216
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 912022,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "distance_to_ten|dev1": {
+   "spec": null,
+   "L_T": null,
+   "status": "UNKNOWN(knowledge deferred)",
+   "families": [
+    [
+     "1",
+     6,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.1
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     []
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.005,
+    "classes": {
+     "incompatible": 2,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 8
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 19,
+   "cpu": 15.46,
+   "stage": null,
+   "deferred": 8,
+   "L_D": 636,
+   "scope": null
+  },
+  "double_plus_three|dev1": {
+   "spec": {
+    "form": "L2",
+    "t": "('inc', ('dbl', ('inc', 'x')))",
+    "size": 3
+   },
+   "L_T": 18.6,
+   "status": null,
+   "families": [
+    [
+     "1",
+     6,
+     [
+      [
+       "L4x",
+       65.5,
+       0.0
+      ],
+      [
+       "L2",
+       18.6,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.002,
+    "classes": {
+     "incompatible": 1,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 5
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 35,
+   "cpu": 0.01,
+   "stage": "1",
+   "deferred": 5,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('inc', ('dbl', ('inc', 'x')))",
+      "size": 3
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 776,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('inc', ('dbl', ('inc', 'x')))",
+     "size": 3
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 281474976710656
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 857918,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "next_multiple_five|dev1": {
+   "spec": null,
+   "L_T": null,
+   "status": "UNKNOWN(knowledge deferred)",
+   "families": [
+    [
+     "1",
+     7,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.03
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     []
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.005,
+    "classes": {
+     "incompatible": 2,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 8
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 18,
+   "cpu": 21.02,
+   "stage": null,
+   "deferred": 8,
+   "L_D": 688,
+   "scope": null
+  },
+  "odd_part|dev1": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 34.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     7,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.39
+      ],
+      [
+       "L4r[half]",
+       34.7,
+       0.07
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.003,
+    "classes": {
+     "incompatible": 1,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 6
+    },
+    "iters": 3,
+    "Q": 14
+   },
+   "queries": 35,
+   "cpu": 0.56,
+   "stage": "1",
+   "deferred": 6,
+   "critique": [
+    {
+     "law": {
+      "form": "L3",
+      "h": "half",
+      "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 590,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L3",
+     "h": "half",
+     "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+     "size": 4,
+     "base": [
+      [
+       "0",
+       0
+      ]
+     ]
+    },
+    "derivation": {
+     "form": "L3",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "guarantee": "none"
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 891948,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "parity_flip|dev1": {
+   "spec": {
+    "form": "L4x",
+    "a": "('inc', 'x')",
+    "b": "('dec', 'x')",
+    "p": "x",
+    "q": "('dbl', ('half', 'x'))"
+   },
+   "L_T": 34.3,
+   "status": null,
+   "families": [
+    [
+     "1",
+     8,
+     [
+      [
+       "L4x",
+       34.3,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       40.6,
+       0.03
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.002,
+    "classes": {
+     "incompatible": 1,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 7
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 35,
+   "cpu": 0.4,
+   "stage": "1",
+   "deferred": 7,
+   "critique": [
+    {
+     "law": {
+      "form": "L4x",
+      "a": "('inc', 'x')",
+      "b": "('dec', 'x')",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 690,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L4x",
+     "a": "('inc', 'x')",
+     "b": "('dec', 'x')",
+     "p": "x",
+     "q": "('dbl', ('half', 'x'))"
+    },
+    "derivation": {
+     "form": "L4x",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 562949953421312
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 714195,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "square_plus_one|dev1": {
+   "spec": {
+    "form": "L2",
+    "t": "('inc', ('sq', 'x'))",
+    "size": 2
+   },
+   "L_T": 14.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     9,
+     [
+      [
+       "L2",
+       14.7,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.003,
+    "classes": {
+     "incompatible": 2,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 7
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 32,
+   "cpu": 0.01,
+   "stage": "1",
+   "deferred": 7,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('inc', ('sq', 'x'))",
+      "size": 2
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 1358,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('inc', ('sq', 'x'))",
+     "size": 2
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 16777216
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 390622,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "sum_of_squares|dev1": {
+   "spec": null,
+   "L_T": null,
+   "status": "UNKNOWN(knowledge deferred)",
+   "families": [
+    [
+     "1",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.04
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     []
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.006,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 10
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 18,
+   "cpu": 11.35,
+   "stage": null,
+   "deferred": 10,
+   "L_D": 1886,
+   "scope": null
+  },
+  "clamp_seven|dev2": {
+   "spec": {
+    "form": "K4",
+    "a": "u",
+    "b": "('inc', ('dbl', ('inc', 'r')))",
+    "p": "u",
+    "q": "r",
+    "c": "('inc', ('div', 'x', 'x'))",
+    "c_value": 2,
+    "c_size": 2
+   },
+   "L_T": 46.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     0,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.28
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.0,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 0
+    },
+    "iters": 5,
+    "Q": 20
+   },
+   "queries": 36,
+   "cpu": 1.02,
+   "stage": "K",
+   "deferred": 0,
+   "L_D": 332,
+   "scope": null,
+   "critique": [
+    {
+     "law": {
+      "form": "K4",
+      "a": "u",
+      "b": "('inc', ('dbl', ('inc', 'r')))",
+      "p": "u",
+      "q": "r",
+      "c": "('inc', ('div', 'x', 'x'))",
+      "c_value": 2,
+      "c_size": 2
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "unit": {
+    "law": {
+     "form": "K4",
+     "a": "u",
+     "b": "('inc', ('dbl', ('inc', 'r')))",
+     "p": "u",
+     "q": "r",
+     "c": "('inc', ('div', 'x', 'x'))",
+     "c_value": 2,
+     "c_size": 2
+    },
+    "derivation": {
+     "form": "K4",
+     "stage": "K"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 281474976710656
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 712795,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "collatz_step|dev2": {
+   "spec": {
+    "form": "L4x",
+    "a": "('half', 'x')",
+    "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+    "p": "x",
+    "q": "('dbl', ('half', 'x'))"
+   },
+   "L_T": 46.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     0,
+     [
+      [
+       "L4x",
+       46.0,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       50.3,
+       0.05
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.0,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 0
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 33,
+   "cpu": 0.64,
+   "stage": "1",
+   "deferred": 0,
+   "critique": [
+    {
+     "law": {
+      "form": "L4x",
+      "a": "('half', 'x')",
+      "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 692,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L4x",
+     "a": "('half', 'x')",
+     "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+     "p": "x",
+     "q": "('dbl', ('half', 'x'))"
+    },
+    "derivation": {
+     "form": "L4x",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 281474976710656
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 907444,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "digital_root|dev2": {
+   "spec": null,
+   "L_T": null,
+   "status": "UNKNOWN(knowledge deferred)",
+   "families": [
+    [
+     "1",
+     1,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.06
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     []
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.003,
+    "classes": {
+     "incompatible": 2,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 8
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 22,
+   "cpu": 30.24,
+   "stage": null,
+   "deferred": 8,
+   "L_D": 238,
+   "scope": null
+  },
+  "div_three|dev2": {
+   "spec": {
+    "form": "L2",
+    "t": "('div', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+    "size": 4
+   },
+   "L_T": 30.3,
+   "status": null,
+   "families": [
+    [
+     "1",
+     1,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L2",
+       30.3,
+       0.02
+      ],
+      [
+       "L3[half]",
+       30.8,
+       0.06
+      ],
+      [
+       "L4r[half]",
+       73.7,
+       0.27
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.0,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 1
+    },
+    "iters": 3,
+    "Q": 24
+   },
+   "queries": 39,
+   "cpu": 0.39,
+   "stage": "1",
+   "deferred": 1,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('div', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+      "size": 4
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 544,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('div', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+     "size": 4
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 562949953421312
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 869576,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "mod_three|dev2": {
+   "spec": {
+    "form": "C1",
+    "concept_family": "div_three",
+    "concept": {
+     "form": "L2",
+     "t": "('div', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+     "size": 4
+    },
+    "t": "('sub', 'u', ('add', 'r', ('dbl', 'r')))",
+    "size": 3
+   },
+   "L_T": 27.4,
+   "status": null,
+   "families": [
+    [
+     "1",
+     2,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "C1[t3bd84865bd]",
+       27.4,
+       0.01
+      ],
+      [
+       "L2",
+       30.3,
+       0.02
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.17
+      ],
+      [
+       "L4r[half]",
+       62.0,
+       0.03
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.0,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 1,
+     "uncertain": 1
+    },
+    "iters": 3,
+    "Q": 13
+   },
+   "queries": 32,
+   "cpu": 0.26,
+   "stage": "1",
+   "deferred": 1,
+   "critique": [
+    {
+     "law": {
+      "form": "C1",
+      "concept_family": "t3bd84865bd",
+      "concept": {
+       "form": "L2",
+       "t": "('div', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+       "size": 4
+      },
+      "t": "('sub', 'u', ('add', 'r', ('dbl', 'r')))",
+      "size": 3
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 120,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "C1",
+     "concept_family": "t3bd84865bd",
+     "concept": {
+      "form": "L2",
+      "t": "('div', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+      "size": 4
+     },
+     "t": "('sub', 'u', ('add', 'r', ('dbl', 'r')))",
+     "size": 3
+    },
+    "derivation": {
+     "form": "C1",
+     "stage": "1"
+    },
+    "premise": [
+     {
+      "concept": "t3bd84865bd",
+      "concept_certified_scope": {
+       "checked_inputs": 64,
+       "observed_inputs": 48,
+       "critique_points": 16,
+       "max_scale_checked": 869576,
+       "claim": "correct on the checked inputs only; no claim beyond them"
+      }
+     }
+    ],
+    "defined_scope": {
+     "guarantee": "none"
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 720472,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "popcount|dev2": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 34.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     3,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.1
+      ],
+      [
+       "L4r[half]",
+       34.7,
+       0.03
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.001,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 3
+    },
+    "iters": 2,
+    "Q": 13
+   },
+   "queries": 31,
+   "cpu": 0.21,
+   "stage": "1",
+   "deferred": 3,
+   "critique": [
+    {
+     "law": {
+      "form": "L3",
+      "h": "half",
+      "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 232,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L3",
+     "h": "half",
+     "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+     "size": 4,
+     "base": [
+      [
+       "0",
+       0
+      ]
+     ]
+    },
+    "derivation": {
+     "form": "L3",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "guarantee": "none"
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 697005,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "round_down_four|dev2": {
+   "spec": {
+    "form": "L2",
+    "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+    "size": 4
+   },
+   "L_T": 22.5,
+   "status": null,
+   "families": [
+    [
+     "1",
+     4,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L2",
+       22.5,
+       0.01
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.001,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 4
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 33,
+   "cpu": 0.05,
+   "stage": "1",
+   "deferred": 4,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+      "size": 4
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 682,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+     "size": 4
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 562949953421312
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 386794,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "triangular|dev2": {
+   "spec": {
+    "form": "L2",
+    "t": "('half', ('add', 'x', ('sq', 'x')))",
+    "size": 3
+   },
+   "L_T": 22.5,
+   "status": null,
+   "families": [
+    [
+     "1",
+     5,
+     [
+      [
+       "L4x",
+       61.6,
+       0.0
+      ],
+      [
+       "L2",
+       22.5,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.002,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 5
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 33,
+   "cpu": 0.01,
+   "stage": "1",
+   "deferred": 5,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('half', ('add', 'x', ('sq', 'x')))",
+      "size": 3
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 1316,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('half', ('add', 'x', ('sq', 'x')))",
+     "size": 3
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 16777216
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 805278,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "distance_to_ten|dev2": {
+   "spec": {
+    "form": "K4",
+    "a": "r",
+    "b": "('dec', ('sub', 'u', ('sq', 'r')))",
+    "p": "u",
+    "q": "('inc', ('dbl', 'r'))",
+    "c": "('inc', ('inc', ('div', 'x', 'x')))",
+    "c_value": 3,
+    "c_size": 3
+   },
+   "L_T": 61.6,
+   "status": null,
+   "families": [
+    [
+     "1",
+     6,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.12
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.002,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 6
+    },
+    "iters": 1,
+    "Q": 15
+   },
+   "queries": 36,
+   "cpu": 0.74,
+   "stage": "K",
+   "deferred": 6,
+   "L_D": 662,
+   "scope": null,
+   "critique": [
+    {
+     "law": {
+      "form": "K4",
+      "a": "r",
+      "b": "('dec', ('sub', 'u', ('sq', 'r')))",
+      "p": "u",
+      "q": "('inc', ('dbl', 'r'))",
+      "c": "('inc', ('inc', ('div', 'x', 'x')))",
+      "c_value": 3,
+      "c_size": 3
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "unit": {
+    "law": {
+     "form": "K4",
+     "a": "r",
+     "b": "('dec', ('sub', 'u', ('sq', 'r')))",
+     "p": "u",
+     "q": "('inc', ('dbl', 'r'))",
+     "c": "('inc', ('inc', ('div', 'x', 'x')))",
+     "c_value": 3,
+     "c_size": 3
+    },
+    "derivation": {
+     "form": "K4",
+     "stage": "K"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 16777216
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 882603,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "double_plus_three|dev2": {
+   "spec": {
+    "form": "L2",
+    "t": "('inc', ('dbl', ('inc', 'x')))",
+    "size": 3
+   },
+   "L_T": 18.6,
+   "status": null,
+   "families": [
+    [
+     "1",
+     6,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L2",
+       18.6,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.002,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 6
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 34,
+   "cpu": 0.01,
+   "stage": "1",
+   "deferred": 6,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('inc', ('dbl', ('inc', 'x')))",
+      "size": 3
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 780,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('inc', ('dbl', ('inc', 'x')))",
+     "size": 3
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 281474976710656
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 851452,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "next_multiple_five|dev2": {
+   "spec": null,
+   "L_T": null,
+   "status": "UNKNOWN(knowledge deferred)",
+   "families": [
+    [
+     "1",
+     7,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.05
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     []
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.005,
+    "classes": {
+     "incompatible": 2,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 8
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 16,
+   "cpu": 23.58,
+   "stage": null,
+   "deferred": 8,
+   "L_D": 676,
+   "scope": null
+  },
+  "odd_part|dev2": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 34.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     7,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.34
+      ],
+      [
+       "L4r[half]",
+       34.7,
+       0.07
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.002,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 7
+    },
+    "iters": 3,
+    "Q": 15
+   },
+   "queries": 35,
+   "cpu": 0.5,
+   "stage": "1",
+   "deferred": 7,
+   "critique": [
+    {
+     "law": {
+      "form": "L3",
+      "h": "half",
+      "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 610,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L3",
+     "h": "half",
+     "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+     "size": 4,
+     "base": [
+      [
+       "0",
+       0
+      ]
+     ]
+    },
+    "derivation": {
+     "form": "L3",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "guarantee": "none"
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 730547,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "parity_flip|dev2": {
+   "spec": {
+    "form": "L4x",
+    "a": "('inc', 'x')",
+    "b": "('dec', 'x')",
+    "p": "x",
+    "q": "('dbl', ('half', 'x'))"
+   },
+   "L_T": 34.3,
+   "status": null,
+   "families": [
+    [
+     "1",
+     8,
+     [
+      [
+       "L4x",
+       34.3,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       40.6,
+       0.03
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.003,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 8
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 35,
+   "cpu": 0.39,
+   "stage": "1",
+   "deferred": 8,
+   "critique": [
+    {
+     "law": {
+      "form": "L4x",
+      "a": "('inc', 'x')",
+      "b": "('dec', 'x')",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 672,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L4x",
+     "a": "('inc', 'x')",
+     "b": "('dec', 'x')",
+     "p": "x",
+     "q": "('dbl', ('half', 'x'))"
+    },
+    "derivation": {
+     "form": "L4x",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 562949953421312
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 677644,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "square_plus_one|dev2": {
+   "spec": {
+    "form": "L2",
+    "t": "('inc', ('sq', 'x'))",
+    "size": 2
+   },
+   "L_T": 14.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     9,
+     [
+      [
+       "L2",
+       14.7,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.003,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 9
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 35,
+   "cpu": 0.01,
+   "stage": "1",
+   "deferred": 9,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('inc', ('sq', 'x'))",
+      "size": 2
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 15,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 1364,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('inc', ('sq', 'x'))",
+     "size": 2
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 16777216
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 732057,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 15,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "sum_of_squares|dev2": {
+   "spec": null,
+   "L_T": null,
+   "status": "UNKNOWN(knowledge deferred)",
+   "families": [
+    [
+     "1",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.03
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     []
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.006,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 10
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 17,
+   "cpu": 11.01,
+   "stage": null,
+   "deferred": 10,
+   "L_D": 1904,
+   "scope": null
+  },
+  "clamp_seven|dev3": {
+   "spec": {
+    "form": "K4",
+    "a": "u",
+    "b": "('inc', ('dbl', ('inc', 'r')))",
+    "p": "('mod', 'r', 'u')",
+    "q": "('half', ('dec', 'u'))",
+    "c": "('inc', ('div', 'x', 'x'))",
+    "c_value": 2,
+    "c_size": 2
+   },
+   "L_T": 61.6,
+   "status": null,
+   "families": [
+    [
+     "1",
+     0,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.15
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.0,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 0
+    },
+    "iters": 2,
+    "Q": 16
+   },
+   "queries": 37,
+   "cpu": 1.15,
+   "stage": "K",
+   "deferred": 0,
+   "L_D": 324,
+   "scope": null,
+   "critique": [
+    {
+     "law": {
+      "form": "K4",
+      "a": "u",
+      "b": "('inc', ('dbl', ('inc', 'r')))",
+      "p": "('mod', 'r', 'u')",
+      "q": "('half', ('dec', 'u'))",
+      "c": "('inc', ('div', 'x', 'x'))",
+      "c_value": 2,
+      "c_size": 2
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "unit": {
+    "law": {
+     "form": "K4",
+     "a": "u",
+     "b": "('inc', ('dbl', ('inc', 'r')))",
+     "p": "('mod', 'r', 'u')",
+     "q": "('half', ('dec', 'u'))",
+     "c": "('inc', ('div', 'x', 'x'))",
+     "c_value": 2,
+     "c_size": 2
+    },
+    "derivation": {
+     "form": "K4",
+     "stage": "K"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 281474976710656
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 283755,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "collatz_step|dev3": {
+   "spec": {
+    "form": "L4x",
+    "a": "('half', 'x')",
+    "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+    "p": "x",
+    "q": "('dbl', ('half', 'x'))"
+   },
+   "L_T": 46.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     0,
+     [
+      [
+       "L4x",
+       46.0,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       50.3,
+       0.05
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.0,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 0
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 36,
+   "cpu": 0.59,
+   "stage": "1",
+   "deferred": 0,
+   "critique": [
+    {
+     "law": {
+      "form": "L4x",
+      "a": "('half', 'x')",
+      "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 15,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 686,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L4x",
+     "a": "('half', 'x')",
+     "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+     "p": "x",
+     "q": "('dbl', ('half', 'x'))"
+    },
+    "derivation": {
+     "form": "L4x",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 281474976710656
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 791356,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 15,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "digital_root|dev3": {
+   "spec": {
+    "form": "K4",
+    "a": "('sq', 'r')",
+    "b": "('mod', 'u', ('sq', 'r'))",
+    "p": "('sub', 'u', 'u')",
+    "q": "('mod', 'u', ('sq', 'r'))",
+    "c": "('inc', ('inc', ('div', 'x', 'x')))",
+    "c_value": 3,
+    "c_size": 3
+   },
+   "L_T": 73.3,
+   "status": null,
+   "families": [
+    [
+     "1",
+     1,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.08
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.0,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 1
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 33,
+   "cpu": 0.97,
+   "stage": "K",
+   "deferred": 1,
+   "L_D": 250,
+   "scope": null,
+   "critique": [
+    {
+     "law": {
+      "form": "K4",
+      "a": "('sq', 'r')",
+      "b": "('mod', 'u', ('sq', 'r'))",
+      "p": "('sub', 'u', 'u')",
+      "q": "('mod', 'u', ('sq', 'r'))",
+      "c": "('inc', ('inc', ('div', 'x', 'x')))",
+      "c_value": 3,
+      "c_size": 3
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "unit": {
+    "law": {
+     "form": "K4",
+     "a": "('sq', 'r')",
+     "b": "('mod', 'u', ('sq', 'r'))",
+     "p": "('sub', 'u', 'u')",
+     "q": "('mod', 'u', ('sq', 'r'))",
+     "c": "('inc', ('inc', ('div', 'x', 'x')))",
+     "c_value": 3,
+     "c_size": 3
+    },
+    "derivation": {
+     "form": "K4",
+     "stage": "K"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 16777216
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 882634,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "div_three|dev3": {
+   "spec": {
+    "form": "L2",
+    "t": "('div', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+    "size": 4
+   },
+   "L_T": 30.3,
+   "status": null,
+   "families": [
+    [
+     "1",
+     1,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L2",
+       30.3,
+       0.02
+      ],
+      [
+       "L3[half]",
+       30.8,
+       0.06
+      ],
+      [
+       "L4r[half]",
+       73.7,
+       0.33
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.0,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 1
+    },
+    "iters": 4,
+    "Q": 20
+   },
+   "queries": 34,
+   "cpu": 0.45,
+   "stage": "1",
+   "deferred": 1,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('div', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+      "size": 4
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 538,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('div', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+     "size": 4
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 562949953421312
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 815361,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "mod_three|dev3": {
+   "spec": {
+    "form": "C1",
+    "concept_family": "div_three",
+    "concept": {
+     "form": "L2",
+     "t": "('div', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+     "size": 4
+    },
+    "t": "('sub', 'u', ('add', 'r', ('dbl', 'r')))",
+    "size": 3
+   },
+   "L_T": 27.4,
+   "status": null,
+   "families": [
+    [
+     "1",
+     2,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "C1[t7eee90a6e9]",
+       27.4,
+       0.01
+      ],
+      [
+       "L2",
+       30.3,
+       0.02
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.15
+      ],
+      [
+       "L4r[half]",
+       62.0,
+       0.1
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.001,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 1,
+     "uncertain": 1
+    },
+    "iters": 5,
+    "Q": 16
+   },
+   "queries": 34,
+   "cpu": 0.33,
+   "stage": "1",
+   "deferred": 1,
+   "critique": [
+    {
+     "law": {
+      "form": "C1",
+      "concept_family": "t7eee90a6e9",
+      "concept": {
+       "form": "L2",
+       "t": "('div', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+       "size": 4
+      },
+      "t": "('sub', 'u', ('add', 'r', ('dbl', 'r')))",
+      "size": 3
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 106,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "C1",
+     "concept_family": "t7eee90a6e9",
+     "concept": {
+      "form": "L2",
+      "t": "('div', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+      "size": 4
+     },
+     "t": "('sub', 'u', ('add', 'r', ('dbl', 'r')))",
+     "size": 3
+    },
+    "derivation": {
+     "form": "C1",
+     "stage": "1"
+    },
+    "premise": [
+     {
+      "concept": "t7eee90a6e9",
+      "concept_certified_scope": {
+       "checked_inputs": 64,
+       "observed_inputs": 48,
+       "critique_points": 16,
+       "max_scale_checked": 815361,
+       "claim": "correct on the checked inputs only; no claim beyond them"
+      }
+     }
+    ],
+    "defined_scope": {
+     "guarantee": "none"
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 699196,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "popcount|dev3": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 34.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     3,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.1
+      ],
+      [
+       "L4r[half]",
+       34.7,
+       0.03
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.001,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 3
+    },
+    "iters": 2,
+    "Q": 15
+   },
+   "queries": 37,
+   "cpu": 0.21,
+   "stage": "1",
+   "deferred": 3,
+   "critique": [
+    {
+     "law": {
+      "form": "L3",
+      "h": "half",
+      "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 226,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L3",
+     "h": "half",
+     "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+     "size": 4,
+     "base": [
+      [
+       "0",
+       0
+      ]
+     ]
+    },
+    "derivation": {
+     "form": "L3",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "guarantee": "none"
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 864286,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "round_down_four|dev3": {
+   "spec": {
+    "form": "L2",
+    "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+    "size": 4
+   },
+   "L_T": 22.5,
+   "status": null,
+   "families": [
+    [
+     "1",
+     4,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L2",
+       22.5,
+       0.01
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.001,
+    "classes": {
+     "incompatible": 2,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 2
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 30,
+   "cpu": 0.05,
+   "stage": "1",
+   "deferred": 2,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+      "size": 4
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 660,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+     "size": 4
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 562949953421312
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 289088,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "triangular|dev3": {
+   "spec": {
+    "form": "L2",
+    "t": "('half', ('add', 'x', ('sq', 'x')))",
+    "size": 3
+   },
+   "L_T": 22.5,
+   "status": null,
+   "families": [
+    [
+     "1",
+     5,
+     [
+      [
+       "L4x",
+       38.2,
+       0.01
+      ],
+      [
+       "L2",
+       22.5,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.001,
+    "classes": {
+     "incompatible": 2,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 3
+    },
+    "iters": 1,
+    "Q": 13
+   },
+   "queries": 36,
+   "cpu": 0.02,
+   "stage": "1",
+   "deferred": 3,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('half', ('add', 'x', ('sq', 'x')))",
+      "size": 3
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 1262,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('half', ('add', 'x', ('sq', 'x')))",
+     "size": 3
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 16777216
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 707212,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "distance_to_ten|dev3": {
+   "spec": {
+    "form": "K4",
+    "a": "('inc', ('sub', ('sq', 'r'), 'u'))",
+    "b": "('dec', ('sub', 'u', ('sq', 'r')))",
+    "p": "u",
+    "q": "('min', 'u', ('sq', 'r'))",
+    "c": "('inc', ('inc', ('div', 'x', 'x')))",
+    "c_value": 3,
+    "c_size": 3
+   },
+   "L_T": 81.1,
+   "status": null,
+   "families": [
+    [
+     "1",
+     6,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.39
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.002,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 6
+    },
+    "iters": 5,
+    "Q": 17
+   },
+   "queries": 31,
+   "cpu": 1.54,
+   "stage": "K",
+   "deferred": 6,
+   "L_D": 654,
+   "scope": null,
+   "critique": [
+    {
+     "law": {
+      "form": "K4",
+      "a": "('inc', ('sub', ('sq', 'r'), 'u'))",
+      "b": "('dec', ('sub', 'u', ('sq', 'r')))",
+      "p": "u",
+      "q": "('min', 'u', ('sq', 'r'))",
+      "c": "('inc', ('inc', ('div', 'x', 'x')))",
+      "c_value": 3,
+      "c_size": 3
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "unit": {
+    "law": {
+     "form": "K4",
+     "a": "('inc', ('sub', ('sq', 'r'), 'u'))",
+     "b": "('dec', ('sub', 'u', ('sq', 'r')))",
+     "p": "u",
+     "q": "('min', 'u', ('sq', 'r'))",
+     "c": "('inc', ('inc', ('div', 'x', 'x')))",
+     "c_value": 3,
+     "c_size": 3
+    },
+    "derivation": {
+     "form": "K4",
+     "stage": "K"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 16777216
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 730547,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "double_plus_three|dev3": {
+   "spec": {
+    "form": "L2",
+    "t": "('inc', ('dbl', ('inc', 'x')))",
+    "size": 3
+   },
+   "L_T": 18.6,
+   "status": null,
+   "families": [
+    [
+     "1",
+     6,
+     [
+      [
+       "L4x",
+       53.8,
+       0.0
+      ],
+      [
+       "L2",
+       18.6,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.002,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 6
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 30,
+   "cpu": 0.01,
+   "stage": "1",
+   "deferred": 6,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('inc', ('dbl', ('inc', 'x')))",
+      "size": 3
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 15,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 784,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('inc', ('dbl', ('inc', 'x')))",
+     "size": 3
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 281474976710656
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 378611,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 15,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "next_multiple_five|dev3": {
+   "spec": null,
+   "L_T": null,
+   "status": "UNKNOWN(knowledge deferred)",
+   "families": [
+    [
+     "1",
+     7,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.03
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     []
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.005,
+    "classes": {
+     "incompatible": 2,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 8
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 18,
+   "cpu": 20.63,
+   "stage": null,
+   "deferred": 8,
+   "L_D": 678,
+   "scope": null
+  },
+  "odd_part|dev3": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 34.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     7,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.64
+      ],
+      [
+       "L4r[half]",
+       34.7,
+       0.03
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.002,
+    "classes": {
+     "incompatible": 2,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 5
+    },
+    "iters": 1,
+    "Q": 16
+   },
+   "queries": 36,
+   "cpu": 0.73,
+   "stage": "1",
+   "deferred": 5,
+   "critique": [
+    {
+     "law": {
+      "form": "L3",
+      "h": "half",
+      "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 558,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L3",
+     "h": "half",
+     "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+     "size": 4,
+     "base": [
+      [
+       "0",
+       0
+      ]
+     ]
+    },
+    "derivation": {
+     "form": "L3",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "guarantee": "none"
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 395787,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "parity_flip|dev3": {
+   "spec": {
+    "form": "L4x",
+    "a": "('inc', 'x')",
+    "b": "('dec', 'x')",
+    "p": "x",
+    "q": "('dbl', ('half', 'x'))"
+   },
+   "L_T": 34.3,
+   "status": null,
+   "families": [
+    [
+     "1",
+     8,
+     [
+      [
+       "L4x",
+       34.3,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       40.6,
+       0.03
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.003,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 8
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 33,
+   "cpu": 0.37,
+   "stage": "1",
+   "deferred": 8,
+   "critique": [
+    {
+     "law": {
+      "form": "L4x",
+      "a": "('inc', 'x')",
+      "b": "('dec', 'x')",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 15,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 680,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L4x",
+     "a": "('inc', 'x')",
+     "b": "('dec', 'x')",
+     "p": "x",
+     "q": "('dbl', ('half', 'x'))"
+    },
+    "derivation": {
+     "form": "L4x",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 562949953421312
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 387108,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 15,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "square_plus_one|dev3": {
+   "spec": {
+    "form": "L2",
+    "t": "('inc', ('sq', 'x'))",
+    "size": 2
+   },
+   "L_T": 14.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     9,
+     [
+      [
+       "L2",
+       14.7,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.003,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 9
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 37,
+   "cpu": 0.01,
+   "stage": "1",
+   "deferred": 9,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('inc', ('sq', 'x'))",
+      "size": 2
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 1384,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('inc', ('sq', 'x'))",
+     "size": 2
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 16777216
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 856241,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "sum_of_squares|dev3": {
+   "spec": null,
+   "L_T": null,
+   "status": "UNKNOWN(knowledge deferred)",
+   "families": [
+    [
+     "1",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.05
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     []
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.006,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 10
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 16,
+   "cpu": 12.32,
+   "stage": null,
+   "deferred": 10,
+   "L_D": 1880,
+   "scope": null
+  },
+  "clamp_seven|dev4": {
+   "spec": {
+    "form": "K4",
+    "a": "u",
+    "b": "('inc', ('dbl', ('inc', 'r')))",
+    "p": "('dec', ('half', 'u'))",
+    "q": "('sub', 'u', ('dbl', 'r'))",
+    "c": "('inc', ('inc', ('sub', 'x', 'x')))",
+    "c_value": 2,
+    "c_size": 3
+   },
+   "L_T": 69.4,
+   "status": null,
+   "families": [
+    [
+     "1",
+     0,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.23
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.0,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 0
+    },
+    "iters": 3,
+    "Q": 18
+   },
+   "queries": 38,
+   "cpu": 1.23,
+   "stage": "K",
+   "deferred": 0,
+   "L_D": 318,
+   "scope": null,
+   "critique": [
+    {
+     "law": {
+      "form": "K4",
+      "a": "u",
+      "b": "('inc', ('dbl', ('inc', 'r')))",
+      "p": "('dec', ('half', 'u'))",
+      "q": "('sub', 'u', ('dbl', 'r'))",
+      "c": "('inc', ('inc', ('sub', 'x', 'x')))",
+      "c_value": 2,
+      "c_size": 3
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "unit": {
+    "law": {
+     "form": "K4",
+     "a": "u",
+     "b": "('inc', ('dbl', ('inc', 'r')))",
+     "p": "('dec', ('half', 'u'))",
+     "q": "('sub', 'u', ('dbl', 'r'))",
+     "c": "('inc', ('inc', ('sub', 'x', 'x')))",
+     "c_value": 2,
+     "c_size": 3
+    },
+    "derivation": {
+     "form": "K4",
+     "stage": "K"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 281474976710656
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 810532,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "collatz_step|dev4": {
+   "spec": {
+    "form": "L4x",
+    "a": "('half', 'x')",
+    "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+    "p": "x",
+    "q": "('dbl', ('half', 'x'))"
+   },
+   "L_T": 46.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     0,
+     [
+      [
+       "L4x",
+       46.0,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       50.3,
+       0.05
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.0,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 0
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 32,
+   "cpu": 0.59,
+   "stage": "1",
+   "deferred": 0,
+   "critique": [
+    {
+     "law": {
+      "form": "L4x",
+      "a": "('half', 'x')",
+      "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 682,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L4x",
+     "a": "('half', 'x')",
+     "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+     "p": "x",
+     "q": "('dbl', ('half', 'x'))"
+    },
+    "derivation": {
+     "form": "L4x",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 281474976710656
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 722980,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "digital_root|dev4": {
+   "spec": {
+    "form": "K4",
+    "a": "('sq', 'r')",
+    "b": "('mod', 'u', ('sq', 'r'))",
+    "p": "('sub', 'u', 'u')",
+    "q": "('mod', 'u', ('sq', 'r'))",
+    "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+    "c_value": 3,
+    "c_size": 4
+   },
+   "L_T": 77.2,
+   "status": null,
+   "families": [
+    [
+     "1",
+     1,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.07
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.0,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 1
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 38,
+   "cpu": 0.89,
+   "stage": "K",
+   "deferred": 1,
+   "L_D": 254,
+   "scope": null,
+   "critique": [
+    {
+     "law": {
+      "form": "K4",
+      "a": "('sq', 'r')",
+      "b": "('mod', 'u', ('sq', 'r'))",
+      "p": "('sub', 'u', 'u')",
+      "q": "('mod', 'u', ('sq', 'r'))",
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "unit": {
+    "law": {
+     "form": "K4",
+     "a": "('sq', 'r')",
+     "b": "('mod', 'u', ('sq', 'r'))",
+     "p": "('sub', 'u', 'u')",
+     "q": "('mod', 'u', ('sq', 'r'))",
+     "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+     "c_value": 3,
+     "c_size": 4
+    },
+    "derivation": {
+     "form": "K4",
+     "stage": "K"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 16777216
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 712795,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "div_three|dev4": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 30.8,
+   "status": null,
+   "families": [
+    [
+     "1",
+     1,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L3[half]",
+       30.8,
+       0.06
+      ],
+      [
+       "L4r[half]",
+       73.7,
+       0.29
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.0,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 1
+    },
+    "iters": 5,
+    "Q": 21
+   },
+   "queries": 37,
+   "cpu": 0.45,
+   "stage": "1",
+   "deferred": 1,
+   "critique": [
+    {
+     "law": {
+      "form": "L3",
+      "h": "half",
+      "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 15,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 528,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L3",
+     "h": "half",
+     "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+     "size": 4,
+     "base": [
+      [
+       "0",
+       0
+      ]
+     ]
+    },
+    "derivation": {
+     "form": "L3",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "guarantee": "none"
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 921162,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 15,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "mod_three|dev4": {
+   "spec": {
+    "form": "L2",
+    "t": "('mod', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+    "size": 4
+   },
+   "L_T": 30.3,
+   "status": null,
+   "families": [
+    [
+     "1",
+     2,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L2",
+       30.3,
+       0.02
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.17
+      ],
+      [
+       "L4r[half]",
+       62.0,
+       0.07
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.001,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 2
+    },
+    "iters": 1,
+    "Q": 16
+   },
+   "queries": 31,
+   "cpu": 0.3,
+   "stage": "1",
+   "deferred": 2,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('mod', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+      "size": 4
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 15,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 114,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('mod', 'x', ('inc', ('inc', ('div', 'x', 'x'))))",
+     "size": 4
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 562949953421312
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 923681,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 15,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "popcount|dev4": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 34.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     3,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.1
+      ],
+      [
+       "L4r[half]",
+       34.7,
+       0.04
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.001,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 3
+    },
+    "iters": 2,
+    "Q": 14
+   },
+   "queries": 33,
+   "cpu": 0.21,
+   "stage": "1",
+   "deferred": 3,
+   "critique": [
+    {
+     "law": {
+      "form": "L3",
+      "h": "half",
+      "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 230,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L3",
+     "h": "half",
+     "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+     "size": 4,
+     "base": [
+      [
+       "0",
+       0
+      ]
+     ]
+    },
+    "derivation": {
+     "form": "L3",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "guarantee": "none"
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 882897,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "round_down_four|dev4": {
+   "spec": {
+    "form": "L2",
+    "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+    "size": 4
+   },
+   "L_T": 22.5,
+   "status": null,
+   "families": [
+    [
+     "1",
+     4,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L2",
+       22.5,
+       0.01
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.002,
+    "classes": {
+     "incompatible": 1,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 3
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 32,
+   "cpu": 0.04,
+   "stage": "1",
+   "deferred": 3,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+      "size": 4
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 678,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+     "size": 4
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 562949953421312
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 901887,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "triangular|dev4": {
+   "spec": {
+    "form": "L2",
+    "t": "('half', ('add', 'x', ('sq', 'x')))",
+    "size": 3
+   },
+   "L_T": 22.5,
+   "status": null,
+   "families": [
+    [
+     "1",
+     5,
+     [
+      [
+       "L4x",
+       61.6,
+       0.0
+      ],
+      [
+       "L2",
+       22.5,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.002,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 5
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 34,
+   "cpu": 0.01,
+   "stage": "1",
+   "deferred": 5,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('half', ('add', 'x', ('sq', 'x')))",
+      "size": 3
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 1258,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('half', ('add', 'x', ('sq', 'x')))",
+     "size": 3
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 16777216
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 859580,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "distance_to_ten|dev4": {
+   "spec": {
+    "form": "K4",
+    "a": "('inc', ('sub', ('sq', 'r'), 'u'))",
+    "b": "('dec', ('sub', 'u', ('sq', 'r')))",
+    "p": "u",
+    "q": "('mod', 'u', ('dbl', 'r'))",
+    "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+    "c_value": 3,
+    "c_size": 4
+   },
+   "L_T": 85.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     6,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.33
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.002,
+    "classes": {
+     "incompatible": 1,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 5
+    },
+    "iters": 2,
+    "Q": 16
+   },
+   "queries": 33,
+   "cpu": 1.45,
+   "stage": "K",
+   "deferred": 5,
+   "L_D": 666,
+   "scope": null,
+   "critique": [
+    {
+     "law": {
+      "form": "K4",
+      "a": "('inc', ('sub', ('sq', 'r'), 'u'))",
+      "b": "('dec', ('sub', 'u', ('sq', 'r')))",
+      "p": "u",
+      "q": "('mod', 'u', ('dbl', 'r'))",
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "unit": {
+    "law": {
+     "form": "K4",
+     "a": "('inc', ('sub', ('sq', 'r'), 'u'))",
+     "b": "('dec', ('sub', 'u', ('sq', 'r')))",
+     "p": "u",
+     "q": "('mod', 'u', ('dbl', 'r'))",
+     "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+     "c_value": 3,
+     "c_size": 4
+    },
+    "derivation": {
+     "form": "K4",
+     "stage": "K"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 16777216
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 701935,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "double_plus_three|dev4": {
+   "spec": {
+    "form": "L2",
+    "t": "('inc', ('dbl', ('inc', 'x')))",
+    "size": 3
+   },
+   "L_T": 18.6,
+   "status": null,
+   "families": [
+    [
+     "1",
+     6,
+     [
+      [
+       "L4x",
+       53.8,
+       0.01
+      ],
+      [
+       "L2",
+       18.6,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.003,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 6
+    },
+    "iters": 1,
+    "Q": 13
+   },
+   "queries": 33,
+   "cpu": 0.02,
+   "stage": "1",
+   "deferred": 6,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('inc', ('dbl', ('inc', 'x')))",
+      "size": 3
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 790,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('inc', ('dbl', ('inc', 'x')))",
+     "size": 3
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 281474976710656
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 617730,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "next_multiple_five|dev4": {
+   "spec": {
+    "form": "K4",
+    "a": "u",
+    "b": "('add', 'u', ('sub', 'r', ('mod', 'u', 'r')))",
+    "p": "u",
+    "q": "('add', 'u', ('mod', 'u', 'r'))",
+    "c": "('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))",
+    "c_value": 5,
+    "c_size": 5
+   },
+   "L_T": 85.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     7,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.03
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.002,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 7
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 34,
+   "cpu": 1.44,
+   "stage": "K",
+   "deferred": 7,
+   "L_D": 680,
+   "scope": null,
+   "critique": [
+    {
+     "law": {
+      "form": "K4",
+      "a": "u",
+      "b": "('add', 'u', ('sub', 'r', ('mod', 'u', 'r')))",
+      "p": "u",
+      "q": "('add', 'u', ('mod', 'u', 'r'))",
+      "c": "('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))",
+      "c_value": 5,
+      "c_size": 5
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "unit": {
+    "law": {
+     "form": "K4",
+     "a": "u",
+     "b": "('add', 'u', ('sub', 'r', ('mod', 'u', 'r')))",
+     "p": "u",
+     "q": "('add', 'u', ('mod', 'u', 'r'))",
+     "c": "('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))",
+     "c_value": 5,
+     "c_size": 5
+    },
+    "derivation": {
+     "form": "K4",
+     "stage": "K"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 281474976710656
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 673341,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "odd_part|dev4": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 34.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     7,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.36
+      ],
+      [
+       "L4r[half]",
+       34.7,
+       0.08
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.002,
+    "classes": {
+     "incompatible": 1,
+     "duplicate": 0,
+     "likely": 1,
+     "uncertain": 5
+    },
+    "iters": 7,
+    "Q": 16
+   },
+   "queries": 33,
+   "cpu": 0.59,
+   "stage": "1",
+   "deferred": 5,
+   "critique": [
+    {
+     "law": {
+      "form": "L3",
+      "h": "half",
+      "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 620,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L3",
+     "h": "half",
+     "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+     "size": 4,
+     "base": [
+      [
+       "0",
+       0
+      ]
+     ]
+    },
+    "derivation": {
+     "form": "L3",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "guarantee": "none"
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 842232,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "parity_flip|dev4": {
+   "spec": {
+    "form": "L4x",
+    "a": "('inc', 'x')",
+    "b": "('dec', 'x')",
+    "p": "x",
+    "q": "('dbl', ('half', 'x'))"
+   },
+   "L_T": 34.3,
+   "status": null,
+   "families": [
+    [
+     "1",
+     8,
+     [
+      [
+       "L4x",
+       34.3,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       40.6,
+       0.04
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.003,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 8
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 32,
+   "cpu": 0.49,
+   "stage": "1",
+   "deferred": 8,
+   "critique": [
+    {
+     "law": {
+      "form": "L4x",
+      "a": "('inc', 'x')",
+      "b": "('dec', 'x')",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 682,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L4x",
+     "a": "('inc', 'x')",
+     "b": "('dec', 'x')",
+     "p": "x",
+     "q": "('dbl', ('half', 'x'))"
+    },
+    "derivation": {
+     "form": "L4x",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 562949953421312
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 901045,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "square_plus_one|dev4": {
+   "spec": {
+    "form": "L2",
+    "t": "('inc', ('sq', 'x'))",
+    "size": 2
+   },
+   "L_T": 14.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     9,
+     [
+      [
+       "L2",
+       14.7,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.003,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 9
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 34,
+   "cpu": 0.01,
+   "stage": "1",
+   "deferred": 9,
+   "critique": [
+    {
+     "law": {
+      "form": "L2",
+      "t": "('inc', ('sq', 'x'))",
+      "size": 2
+     },
+     "refuted": false,
+     "cx": "None",
+     "state": {
+      "state": "random check passed",
+      "defined_scope_limits": []
+     },
+     "neighbours": 0,
+     "points": 16,
+     "queries": 16,
+     "cpu": 0.001
+    }
+   ],
+   "critique_cpu": 0.001,
+   "L_D": 1368,
+   "scope": null,
+   "unit": {
+    "law": {
+     "form": "L2",
+     "t": "('inc', ('sq', 'x'))",
+     "size": 2
+    },
+    "derivation": {
+     "form": "L2",
+     "stage": "1"
+    },
+    "premise": [],
+    "defined_scope": {
+     "proven_defined_up_to": 16777216
+    },
+    "certified_scope": {
+     "checked_inputs": 64,
+     "observed_inputs": 48,
+     "critique_points": 16,
+     "max_scale_checked": 842232,
+     "claim": "correct on the checked inputs only; no claim beyond them"
+    },
+    "evidence": {
+     "observations": 48,
+     "critique_queries": 16,
+     "counterexample": null
+    },
+    "critique_state": {
+     "state": "random check passed",
+     "defined_scope_limits": []
+    }
+   }
+  },
+  "sum_of_squares|dev4": {
+   "spec": null,
+   "L_T": null,
+   "status": "UNKNOWN(knowledge deferred)",
+   "families": [
+    [
+     "1",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.0
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.03
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     []
+    ]
+   ],
+   "cegis": {
+    "select_cpu": 0.007,
+    "classes": {
+     "incompatible": 0,
+     "duplicate": 0,
+     "likely": 0,
+     "uncertain": 10
+    },
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 20,
+   "cpu": 6.97,
+   "stage": null,
+   "deferred": 10,
+   "L_D": 1886,
+   "scope": null
+  }
+ },
+ "session": {
+  "dev1": {
+   "observe_answered": 475,
+   "rc": 0,
+   "denied_access": 0,
+   "worker_cpu": 52.74,
+   "wall": 53.5,
+   "library_in": 0,
+   "library_out": 12,
+   "child_maxrss_mb": 105
+  },
+  "dev2": {
+   "observe_answered": 467,
+   "rc": 0,
+   "denied_access": 0,
+   "worker_cpu": 69.74,
+   "wall": 70.9,
+   "library_in": 0,
+   "library_out": 12,
+   "child_maxrss_mb": 105
+  },
+  "dev3": {
+   "observe_answered": 478,
+   "rc": 0,
+   "denied_access": 0,
+   "worker_cpu": 40.06,
+   "wall": 40.6,
+   "library_in": 0,
+   "library_out": 13,
+   "child_maxrss_mb": 105
+  },
+  "dev4": {
+   "observe_answered": 494,
+   "rc": 0,
+   "denied_access": 0,
+   "worker_cpu": 15.44,
+   "wall": 15.7,
+   "library_in": 0,
+   "library_out": 14,
+   "child_maxrss_mb": 105
+  }
+ }
+}
