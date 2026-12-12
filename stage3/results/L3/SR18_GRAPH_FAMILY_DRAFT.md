@@ -62,11 +62,3 @@
 5. **봉인 주체와 절차:** Codex 단독인가, 생성기 수준 분리를 어떻게 확인하는가?
 6. **세대 구성과 오염 비율.**
 7. **동결 시점:** SR18 결과 뒤의 개발본을 동결해 첫 결과에 쓸까?
-EOF
-cd .. && git add stage3/DECISIONS.md stage3/results/L3/L3_SR18_CONTRACT.md stage3/results/L3/SR18_GRAPH_FAMILY_DRAFT.md && git commit -q -m "stage3 SR18: contract (minimal verification policies N/E, no fixed V), SR17 verdict, graph family design draft (not approved for implementation)
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01VSWBvhcKUe7rjTM3H8UbaM" && git push -q origin HEAD 2>&1 | grep -v "moved\|new location\|github.com"; git rev-parse --short=8 HEAD; cd stage3; sed -i 's/"l3s16_axiom", "l3s17_axiom", "l3w_worker"\]/"l3s16_axiom", "l3s17_axiom", "l3s18_axiom", "l3w_worker"]/' l3w_build.py; python3 l3w_build.py /home/claude/neumann/deploy/neumann_worker_sr18 2>&1 | tail -1; cd .. && git add stage3/l3s18_axiom.py stage3/l3w_worker.py stage3/l3w_build.py && git commit -q -m "stage3 SR18: end-point policies (l3s18_axiom), worker suffixes N/E
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01VSWBvhcKUe7rjTM3H8UbaM" && git push -q origin HEAD 2>&1 | grep -v "moved\|new location\|github.com"; git rev-parse --short=8 HEAD
