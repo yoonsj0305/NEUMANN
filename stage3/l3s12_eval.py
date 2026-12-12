@@ -1,6 +1,8 @@
 """SR12 evaluator: gates S1-S7 (contract) for arms C and D against SR11 A (U0) and B (U1)."""
-import json, re
+import json, os, re, sys
 from collections import Counter
+RUNS = sys.argv[1] if len(sys.argv) > 1 else "results/L3/sr12/runs"
+TAG = sys.argv[2] if len(sys.argv) > 2 else ""
 import loop2, loop3, loop3_suite as S, loop3_ri3 as R3, vkernel as VK, l3s1_eval as E1, l3s7_axiom as S7
 
 SPEC = {"nat": (0, 100000), "list": (0, 7), "rel": (1, 4)}
@@ -47,7 +49,15 @@ k3 = sorted({(d, F, s) for d, F, G in sum11["K3"]["pairs"] for s in ("dev1", "de
 relevantF = {(d, c["F"]) for d in ("nat", "list", "rel") for c in json.load(open(f"results/L3/sr10/census_{d}.json"))}
 k4 = sorted(k for k in s11["U0"] if (k[0], k[1]) not in relevantF)
 cpu = lambda tab, keys: sum(tab[k]["cpu"] for k in keys)
-A3, B3, A4, B4 = cpu(s11["U0"], k3), cpu(s11["U1"], k3), cpu(s11["U0"], k4), cpu(s11["U1"], k4)
+Bp = None
+if os.path.exists(f"{RUNS}/U1_nat.json"):
+    Bp = {}
+    for d in ("nat", "list", "rel"):
+        for k, r in json.load(open(f"{RUNS}/U1_{d}.json"))["results"].items():
+            fam, seed = k.split("|"); Bp[(d, fam, seed)] = r
+A3, A4 = cpu(s11["U0"], k3), cpu(s11["U0"], k4)
+B3r, B4r = cpu(s11["U1"], k3), cpu(s11["U1"], k4)
+B3, B4 = (cpu(Bp, k3), cpu(Bp, k4)) if Bp else (B3r, B4r)
 base = {(r["domain"], r["family"], r["seed"]) for r in json.load(open("results/L3/sr8/evaluation.json")) if r["arm"] == "E" and r["outcome"] == "VERIFIED"}
 names = [f for _, f in S7.PAIRS] + [f for _, f in S7.MAN["disqualified"]]
 hits = [n for n in names if re.search(r"\b" + re.escape(n) + r"\b", open("l3s12_axiom.py").read())]
@@ -56,7 +66,7 @@ out, rows = {}, []
 for arm in ("C", "D"):
     tab, sess = {}, []
     for d in ("nat", "list", "rel"):
-        f = json.load(open(f"results/L3/sr12/runs/{arm}_{d}.json"))
+        f = json.load(open(f"{RUNS}/{arm}_{d}.json"))
         sess += list(f["session"].values())
         for k, r in f["results"].items():
             fam, seed = k.split("|")
@@ -84,8 +94,10 @@ for arm in ("C", "D"):
                 "unknown_deferred": sum(1 for r in rows if r["arm"] == arm and r["status"] == "UNKNOWN(knowledge deferred)"),
                 "learn_cpu": round(sum(r["cpu"] for r in rows if r["arm"] == arm), 1),
                 "select_cpu": round(sum(r["select_cpu"] for r in rows if r["arm"] == arm), 1),
-                "K3": {"A": round(A3, 2), "B": round(B3, 2), "X": round(X3, 2), "gain_kept": s2 and round(s2, 3)},
-                "K4": {"A": round(A4, 1), "B": round(B4, 1), "X": round(X4, 1), "overhead_removed": s3 and round(s3, 3)},
+                "K3": {"A": round(A3, 2), "B": round(B3, 2), "B_recorded": round(B3r, 2), "X": round(X3, 2), "gain_kept": s2 and round(s2, 3),
+                       "gain_kept_vs_recorded_B": round((A3 - X3) / (A3 - B3r), 3)},
+                "K4": {"A": round(A4, 1), "B": round(B4, 1), "B_recorded": round(B4r, 1), "X": round(X4, 1), "overhead_removed": s3 and round(s3, 3),
+                       "overhead_removed_vs_recorded_B": round((B4r - X4) / (B4r - A4), 3), "X_over_A": round(X4 / A4, 3)},
                 "child_maxrss_mb": rss, "denied": den,
                 "classes": dict(sum((Counter(r["classes"]) for r in rows if r["arm"] == arm and r["classes"]), Counter()))}
 cd = {(r["domain"], r["family"], r["seed"]): r for r in rows if r["arm"] == "C"}
@@ -93,7 +105,10 @@ dd = [r for r in rows if r["arm"] == "D"]
 out["D_vs_C"] = {"unknown_solved_in_C": sum(1 for r in dd if r["status"] == "UNKNOWN(knowledge deferred)" and cd[(r["domain"], r["family"], r["seed"])]["outcome"] == "VERIFIED"),
                  "L_T_longer_in_D": sorted((r["domain"], r["family"], r["seed"], r["L_T"], cd[(r["domain"], r["family"], r["seed"])]["L_T"]) for r in dd
                                            if r["L_T"] and cd[(r["domain"], r["family"], r["seed"])]["L_T"] and r["L_T"] > cd[(r["domain"], r["family"], r["seed"])]["L_T"] + 1e-9)}
-out["reference"] = {"A_U0_learn": sum11["learn_cpu"]["U0"], "B_U1_learn": sum11["learn_cpu"]["U1"]}
-json.dump(rows, open("results/L3/sr12/evaluation.json", "w"), indent=1, default=str)
-json.dump(out, open("results/L3/sr12/summary.json", "w"), indent=1, default=str, ensure_ascii=False)
+out["reference"] = {"A_U0_learn": sum11["learn_cpu"]["U0"], "B_U1_learn_recorded": sum11["learn_cpu"]["U1"],
+                    "B_prime_learn": round(sum(r["cpu"] for r in Bp.values()), 1) if Bp else None}
+if Bp:
+    out["B_prime_outcomes"] = dict(Counter(outcome(d, f, s_, r["spec"]) for (d, f, s_), r in Bp.items()))
+json.dump(rows, open(f"results/L3/sr12/evaluation{TAG}.json", "w"), indent=1, default=str)
+json.dump(out, open(f"results/L3/sr12/summary{TAG}.json", "w"), indent=1, default=str, ensure_ascii=False)
 print(json.dumps(out, indent=1, default=str, ensure_ascii=False))
