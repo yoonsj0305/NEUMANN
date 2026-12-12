@@ -29,6 +29,9 @@ def rename(spec, back):
     return spec
 
 
+WORKER_DIR = None
+
+
 def run_session(mode, dom, seed, fams, library):
     loop3.set_dom(dom)
     ids, back, tasks, refs = {}, {}, [], {}
@@ -39,7 +42,7 @@ def run_session(mode, dom, seed, fams, library):
         tasks.append({"id": tid, "fit": [[enc(x), enc(y)] for p in ("train", "test", "valid") for x, y in task[p]]})
     req = {"kind": "law-session", "public": {"domain": dom, "tasks": tasks, "library": library}}
     child = subprocess.Popen([sys.executable, "-B", "l3w_worker.py", mode], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                             text=True)
+                             text=True, cwd=WORKER_DIR)
     child.stdin.write(json.dumps(req) + "\n"); child.stdin.flush()
     n_obs, result = 0, None
     while line := child.stdout.readline():
@@ -58,7 +61,9 @@ def run_session(mode, dom, seed, fams, library):
 
 
 def main():
+    global WORKER_DIR
     mode, dom, out = sys.argv[1:4]
+    WORKER_DIR = sys.argv[sys.argv.index("--worker") + 1] if "--worker" in sys.argv else None
     which = sys.argv[sys.argv.index("--set") + 1] if "--set" in sys.argv else "all"
     lib_in = json.load(open(sys.argv[sys.argv.index("--library") + 1])) if "--library" in sys.argv else {}
     splits.guard(S7.PAIRS, S7.HASH, allow_eval=True)
