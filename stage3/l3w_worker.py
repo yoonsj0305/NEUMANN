@@ -14,6 +14,7 @@ os.chdir(HERE)
 sys.path.insert(0, HERE)
 import loop2, loop3, loop3_suite as S, l3_learn as L                       # noqa: E402
 import l3s5_axiom as X, l3s6_axiom as Z, l3s7_axiom as S7, l3s8_axiom as E8  # noqa: E402
+import l3s11_axiom as K11, l3s12_axiom as K12                              # noqa: E402  (before the boundary)
 
 MODE = sys.argv[1] if len(sys.argv) > 1 else "W"
 
@@ -183,7 +184,7 @@ def session(dom, tasks, library, ask):
         ld = S7.LD(obs)
         return lambda spec: S7.LT(spec, len(solved)) < ld
 
-    if MODE in ("U0", "U1"):
+    if MODE in ("U0", "U1", "C", "D"):
         return session_ucs(dom, fams, solved, lib_keys, res, O, inv_log)
     for tid in fams:
         t0 = time.process_time(); obs = O(tid); q0 = obs.queries; stats = {}
@@ -205,17 +206,21 @@ CONCEPT_FORMS = ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2")
 def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
     """SR11: acquired laws are hypothesis families from the start (U1) or never (U0); the failure-time C1 stage is
     replaced by one revisit of the unsolved tasks with all knowledge"""
-    import l3s11_axiom as K11
+    KNOW = MODE in ("U1", "C", "D")
 
     def library():
-        return [(k, v) for k, v in solved.items() if v["form"] in CONCEPT_FORMS] if MODE == "U1" else []
+        return [(k, v) for k, v in solved.items() if v["form"] in CONCEPT_FORMS] if KNOW else []
 
     def attempt(tid, stage):
         r = res.setdefault(tid, {"spec": None, "L_T": None, "status": None, "families": [], "cegis": {}, "queries": 0,
                                  "cpu": 0.0, "stage": None})
         t0 = time.process_time(); obs = O(tid); q0 = obs.queries
         lib = library()
-        spec, log = K11.stage1(obs, dom, lib, r["cegis"])
+        if MODE in ("C", "D"):
+            spec, log, deferred = K12.stage1(obs, dom, lib, r["cegis"], MODE)
+            r["deferred"] = deferred
+        else:
+            spec, log = K11.stage1(obs, dom, lib, r["cegis"])
         r["cpu"] = round(r["cpu"] + time.process_time() - t0, 2); r["queries"] += obs.queries - q0
         r["families"].append([stage, len(lib), log]); r["L_D"] = round(S7.LD(obs), 1)
         if spec is not None:
@@ -224,7 +229,7 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
 
     for tid in fams:
         attempt(tid, "1")
-    if MODE == "U1":
+    if KNOW:
         for tid in fams:
             if tid not in solved:
                 attempt(tid, "revisit")
@@ -252,10 +257,14 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
     consts, _ = Z.invent_constants([x for x, _ in o0.all], len(o0.boundary))
     inv_log["session"] = {"constants": [[repr(t), v, s] for t, v, s in consts]}
     stage("K", lambda tid, obs, r: Z.fit_K(obs, consts, human=False))
-    if MODE == "U1":
+    if KNOW:
         for tid in fams:
             if tid not in solved:
                 attempt(tid, "revisit2")
+    if MODE == "D":
+        for tid in fams:
+            if tid not in solved and res[tid].get("deferred"):
+                res[tid]["status"] = "UNKNOWN(knowledge deferred)"
     out_lib = [{"id": k, "spec": v} for k, v in solved.items() if k not in lib_keys]
     return res, out_lib, inv_log
 

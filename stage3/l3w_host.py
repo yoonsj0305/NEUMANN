@@ -57,6 +57,8 @@ def run_session(mode, dom, seed, fams, library):
             y = None
         child.stdin.write(json.dumps(enc(y)) + "\n"); child.stdin.flush()
     child.stdin.close(); rc = child.wait()
+    import resource
+    result["child_maxrss_mb"] = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024   # largest child so far
     return result, back, n_obs, rc
 
 
@@ -79,7 +81,8 @@ def main():
         libs[seed] = result["library"]
         meta[seed] = {"observe_answered": n_obs, "rc": rc, "denied_access": result["denied_access"],
                       "worker_cpu": result["cpu"], "wall": round(time.time() - t0, 1),
-                      "library_in": len(lib_in.get(seed, [])), "library_out": len(result["library"])}
+                      "library_in": len(lib_in.get(seed, [])), "library_out": len(result["library"]),
+                      "child_maxrss_mb": result.get("child_maxrss_mb")}
         print(seed, meta[seed], flush=True)
     json.dump({"arm": mode, "dom": dom, "set": which, "results": res, "session": meta}, open(out, "w"), indent=1, default=str)
     if "--save-library" in sys.argv:

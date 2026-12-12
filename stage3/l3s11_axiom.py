@@ -29,8 +29,10 @@ class Sized:
         self.name, self.base, self.kmax, self.fit, self.done = name, base, kmax, fit, False
 
 
-def stage1(obs, dom, library, stats):
-    """library: [(key, spec)] acquired laws usable as concepts. Returns (spec, log)."""
+def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
+    """library: [(key, spec)] acquired laws usable as concepts. Returns (spec, log).
+    operators=False searches only the knowledge families (SR12 deferred tier); init = (spec, L) known best;
+    nlib = size of the whole library for the choice cost (defaults to len(library))."""
     node = S7.tbits("x")
     hb = math.log2(len(loop2.UNARY))
     LD = S7.LD(obs)
@@ -38,14 +40,14 @@ def stage1(obs, dom, library, stats):
     dyn = S7.dynamics([x for x, _ in obs.all])
     prog = [h for h in loop2.UNARY if dyn[h] == "progressive"]
     sized, atomic, log = [], [], []
-
     # L2 over x
     def fit_L2(k, st):
         return _cegis_terms(obs, lambda Q: [("x", tuple(Q))], E8.spread(xs, E8.NQ), lambda x: [x],
                             lambda t, s: {"form": "L2", "t": X._r(t), "size": s}, k, st)
-    sized.append(Sized("L2", S7.TAG, 4, fit_L2))
+    if operators:
+        sized.append(Sized("L2", S7.TAG, 4, fit_L2))
     # L3 over progressive h
-    for h in prog:
+    for h in (prog if operators else []):
         hf = loop2.UNARY[h]
         if not X.converging(hf, [x for x, _ in obs.all]) or all(hf(x) == x for x in xs):
             continue
@@ -66,7 +68,7 @@ def stage1(obs, dom, library, stats):
         sized.append(Sized(f"L3[{h}]", S7.TAG + hb + bb, 4, fit_L3))
         atomic.append((S7.TAG + hb + bb + 4 * node, f"L4r[{h}]", lambda st, h=h: E8.fit_rec(obs, "L4r", h, False, st)))
     # acquired laws as concepts
-    nlib = max(2, len(library))
+    nlib = max(2, nlib if nlib is not None else len(library))
     for key, cs in library:
         z = X.predictor(cs)
 
@@ -82,8 +84,9 @@ def stage1(obs, dom, library, stats):
             return _cegis_terms(obs, leaves_of, E8.spread(xs, E8.NQ), lambda x: [x],
                                 lambda t, s: {"form": "C1", "concept_family": key, "concept": cs, "t": X._r(t), "size": s}, k, st)
         sized.append(Sized(f"C1[{key}]", S7.TAG + math.log2(nlib), 3, fit_C1))
-    atomic.append((S7.TAG + 4 * node, "L4x", lambda st: E8.fit_direct(obs, "L4x", False, st)))
-    if dom == "rel":                                         # L1 by axiom size: a system first found at level k
+    if operators:
+        atomic.append((S7.TAG + 4 * node, "L4x", lambda st: E8.fit_direct(obs, "L4x", False, st)))
+    if dom == "rel" and operators:                                         # L1 by axiom size: a system first found at level k
         def fit_L1(k, st):                                    # contains a size-k axiom, so L(T) >= TAG+1+(k+1) nodes
             if k < 1:
                 return None
@@ -95,7 +98,7 @@ def stage1(obs, dom, library, stats):
     atomic.sort(key=lambda a: a[0])
     sized.sort(key=lambda f: f.base)
 
-    best, bestL = None, LD
+    best, bestL = (None, LD) if init is None or init[0] is None else init
 
     def consider(spec, name, t0):
         nonlocal best, bestL
