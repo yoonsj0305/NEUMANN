@@ -127,7 +127,8 @@ def main(dom, seeds=None, arms=None, tag_out=""):
                     rows.append({"family": fam, "outcome": o, "status": r.get("status"), "form": spec and spec["form"],
                                  "learn_cpu": r["cpu"], "select_cpu": (r.get("cegis") or {}).get("select_cpu", 0),
                                  "execute_cpu": ex, "verify_cpu": vc, "uses_library": cf.startswith("lib:"),
-                                 "uses_wrong": cf.startswith("lib:wrong:")})
+                                 "uses_wrong": cf.startswith("lib:wrong:"), "spec": spec,
+                                 "critique": [{k: c.get(k) for k in ("refuted", "queries", "cpu", "state")} for c in (r.get("critique") or [])]})
                 for e in result["library"]:
                     fam_of[e["id"]] = back.get(e["id"])
                 if mode != "U0":

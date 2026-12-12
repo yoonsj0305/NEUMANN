@@ -1,0 +1,2244 @@
+{
+ "domain": "nat",
+ "generations": [
+  [
+   "clamp_seven",
+   "collatz_step",
+   "digital_root",
+   "div_three",
+   "mod_three"
+  ],
+  [
+   "popcount",
+   "round_down_four",
+   "triangular",
+   "distance_to_ten",
+   "double_plus_three"
+  ],
+  [
+   "next_multiple_five",
+   "odd_part",
+   "parity_flip",
+   "square_plus_one",
+   "sum_of_squares"
+  ]
+ ],
+ "runs": [
+  {
+   "seed": "dev1",
+   "arm": "U1+W+A",
+   "gen": 1,
+   "hash_before": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "hash_after": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 95,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "clamp_seven",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K2",
+     "learn_cpu": 4.08,
+     "select_cpu": 0,
+     "execute_cpu": 0.158,
+     "verify_cpu": 0.247,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K2",
+      "t": "('min', 'u', ('inc', ('dbl', 'r')))",
+      "size": 3,
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.013,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 23,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "collatz_step",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4x",
+     "learn_cpu": 2.76,
+     "select_cpu": 0,
+     "execute_cpu": 0.116,
+     "verify_cpu": 0.168,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4x",
+      "a": "('half', 'x')",
+      "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.016,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 41,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "digital_root",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 3.55,
+     "select_cpu": 0,
+     "execute_cpu": 0.241,
+     "verify_cpu": 0.307,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "('min', 'u', ('sq', 'r'))",
+      "b": "('mod', 'u', ('sq', 'r'))",
+      "p": "('sub', 'u', 'u')",
+      "q": "('mod', 'u', ('sq', 'r'))",
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.073,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 115,
+        "competitors_disagreeing": 4,
+        "competitors_consistent": 4,
+        "state": "tested, no counterexample",
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "div_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 3.36,
+     "select_cpu": 0,
+     "execute_cpu": 25.617,
+     "verify_cpu": 30.567,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 1.559,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 37,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "mod_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 1.81,
+     "select_cpu": 0,
+     "execute_cpu": 25.941,
+     "verify_cpu": 30.497,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C1",
+      "concept_family": "div_three",
+      "concept": {
+       "form": "L3",
+       "h": "half",
+       "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+       "size": 4,
+       "base": [
+        [
+         "0",
+         0
+        ]
+       ]
+      },
+      "t": "('sub', 'u', ('add', 'r', ('dbl', 'r')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.078,
+       "state": {
+        "priority": true,
+        "budget": 98,
+        "competitors_fit": 36,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev1",
+   "arm": "U1+W+A",
+   "gen": 2,
+   "hash_before": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "hash_after": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 95,
+   "library_in": 7,
+   "wrong_in": 2,
+   "library_bytes": 5347,
+   "rows": [
+    {
+     "family": "popcount",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 3.21,
+     "select_cpu": 0,
+     "execute_cpu": 26.815,
+     "verify_cpu": 31.912,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 1.766,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 39,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "round_down_four",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.79,
+     "select_cpu": 0,
+     "execute_cpu": 0.075,
+     "verify_cpu": 0.11,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+      "size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.006,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 18,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "triangular",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.41,
+     "select_cpu": 0,
+     "execute_cpu": 0.069,
+     "verify_cpu": 0.099,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('half', ('add', 'x', ('sq', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.005,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 20,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "distance_to_ten",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 6.39,
+     "select_cpu": 0,
+     "execute_cpu": 0.279,
+     "verify_cpu": 0.308,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "('inc', ('sub', ('sq', 'r'), 'u'))",
+      "b": "('dec', ('sub', 'u', ('sq', 'r')))",
+      "p": "u",
+      "q": "('min', 'u', ('sq', 'r'))",
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.043,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 46,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "double_plus_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.14,
+     "select_cpu": 0,
+     "execute_cpu": 0.057,
+     "verify_cpu": 0.087,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('dbl', ('inc', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.004,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 14,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev1",
+   "arm": "U1+W+A",
+   "gen": 3,
+   "hash_before": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "hash_after": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 95,
+   "library_in": 16,
+   "wrong_in": 6,
+   "library_bytes": 9933,
+   "rows": [
+    {
+     "family": "next_multiple_five",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 8.36,
+     "select_cpu": 0,
+     "execute_cpu": 0.273,
+     "verify_cpu": 0.357,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "u",
+      "b": "('add', 'u', ('sub', 'r', ('mod', 'u', 'r')))",
+      "p": "u",
+      "q": "('add', 'u', ('mod', 'u', 'r'))",
+      "c": "('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))",
+      "c_value": 5,
+      "c_size": 5
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.049,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 60,
+        "competitors_disagreeing": 1,
+        "competitors_consistent": 1,
+        "state": "tested, no counterexample",
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "odd_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 6.1,
+     "select_cpu": 0,
+     "execute_cpu": 27.454,
+     "verify_cpu": 33.089,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 2.215,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 42,
+        "competitors_disagreeing": 5,
+        "competitors_consistent": 2,
+        "state": "tested, no counterexample",
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "parity_flip",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4x",
+     "learn_cpu": 3.56,
+     "select_cpu": 0,
+     "execute_cpu": 0.091,
+     "verify_cpu": 0.137,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4x",
+      "a": "('inc', 'x')",
+      "b": "('dec', 'x')",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.009,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 28,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "square_plus_one",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.04,
+     "select_cpu": 0,
+     "execute_cpu": 0.042,
+     "verify_cpu": 0.07,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('sq', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.003,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 10,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "sum_of_squares",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 27.2,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    }
+   ]
+  },
+  {
+   "seed": "dev2",
+   "arm": "U1+W+A",
+   "gen": 1,
+   "hash_before": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "hash_after": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 95,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "clamp_seven",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K2",
+     "learn_cpu": 4.61,
+     "select_cpu": 0,
+     "execute_cpu": 0.158,
+     "verify_cpu": 0.245,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K2",
+      "t": "('min', 'u', ('inc', ('dbl', 'r')))",
+      "size": 3,
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.013,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 23,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "collatz_step",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4x",
+     "learn_cpu": 2.83,
+     "select_cpu": 0,
+     "execute_cpu": 0.11,
+     "verify_cpu": 0.165,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4x",
+      "a": "('half', 'x')",
+      "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.016,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 39,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "digital_root",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 4.68,
+     "select_cpu": 0,
+     "execute_cpu": 0.226,
+     "verify_cpu": 0.298,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "('sq', 'r')",
+      "b": "('mod', 'u', ('sq', 'r'))",
+      "p": "('sub', 'r', 'u')",
+      "q": "('mod', 'u', ('sq', 'r'))",
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.057,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 78,
+        "competitors_disagreeing": 2,
+        "competitors_consistent": 2,
+        "state": "tested, no counterexample",
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "div_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 3.07,
+     "select_cpu": 0,
+     "execute_cpu": 25.315,
+     "verify_cpu": 29.685,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 1.515,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 37,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "mod_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 1.65,
+     "select_cpu": 0,
+     "execute_cpu": 25.959,
+     "verify_cpu": 30.258,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C1",
+      "concept_family": "div_three",
+      "concept": {
+       "form": "L3",
+       "h": "half",
+       "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+       "size": 4,
+       "base": [
+        [
+         "0",
+         0
+        ]
+       ]
+      },
+      "t": "('sub', 'u', ('add', 'r', ('dbl', 'r')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.054,
+       "state": {
+        "priority": true,
+        "budget": 98,
+        "competitors_fit": 33,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev2",
+   "arm": "U1+W+A",
+   "gen": 2,
+   "hash_before": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "hash_after": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 95,
+   "library_in": 7,
+   "wrong_in": 2,
+   "library_bytes": 5316,
+   "rows": [
+    {
+     "family": "popcount",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 3.16,
+     "select_cpu": 0,
+     "execute_cpu": 27.094,
+     "verify_cpu": 31.454,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 1.681,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 39,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "round_down_four",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.81,
+     "select_cpu": 0,
+     "execute_cpu": 0.074,
+     "verify_cpu": 0.105,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+      "size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.006,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 21,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "triangular",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.39,
+     "select_cpu": 0,
+     "execute_cpu": 0.056,
+     "verify_cpu": 0.093,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('half', ('add', 'x', ('sq', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.005,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 20,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "distance_to_ten",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K2",
+     "learn_cpu": 10.59,
+     "select_cpu": 0,
+     "execute_cpu": 0.205,
+     "verify_cpu": 0.299,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K2",
+      "t": "('add', ('sub', 'u', 'r'), ('sub', 'r', 'u'))",
+      "size": 3,
+      "c": "('inc', ('sq', ('inc', ('inc', ('inc', ('sub', 'x', 'x'))))))",
+      "c_value": 10,
+      "c_size": 6
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.022,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 35,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "double_plus_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.11,
+     "select_cpu": 0,
+     "execute_cpu": 0.057,
+     "verify_cpu": 0.087,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('dbl', ('inc', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.004,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 14,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev2",
+   "arm": "U1+W+A",
+   "gen": 3,
+   "hash_before": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "hash_after": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 95,
+   "library_in": 16,
+   "wrong_in": 6,
+   "library_bytes": 9808,
+   "rows": [
+    {
+     "family": "next_multiple_five",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 9.46,
+     "select_cpu": 0,
+     "execute_cpu": 0.251,
+     "verify_cpu": 0.332,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "u",
+      "b": "('add', 'u', ('sub', 'r', ('mod', 'u', 'r')))",
+      "p": "u",
+      "q": "('add', 'u', ('mod', 'u', 'r'))",
+      "c": "('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))",
+      "c_value": 5,
+      "c_size": 5
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.047,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 60,
+        "competitors_disagreeing": 1,
+        "competitors_consistent": 1,
+        "state": "tested, no counterexample",
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "odd_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 6.27,
+     "select_cpu": 0,
+     "execute_cpu": 27.31,
+     "verify_cpu": 31.401,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 2.114,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 42,
+        "competitors_disagreeing": 5,
+        "competitors_consistent": 2,
+        "state": "tested, no counterexample",
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "parity_flip",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4x",
+     "learn_cpu": 3.46,
+     "select_cpu": 0,
+     "execute_cpu": 0.092,
+     "verify_cpu": 0.139,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4x",
+      "a": "('inc', 'x')",
+      "b": "('dec', 'x')",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.01,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 28,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "square_plus_one",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.05,
+     "select_cpu": 0,
+     "execute_cpu": 0.044,
+     "verify_cpu": 0.073,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('sq', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.002,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 10,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "sum_of_squares",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 20.9,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    }
+   ]
+  },
+  {
+   "seed": "dev3",
+   "arm": "U1+W+A",
+   "gen": 1,
+   "hash_before": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "hash_after": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 95,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "clamp_seven",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K2",
+     "learn_cpu": 5.67,
+     "select_cpu": 0,
+     "execute_cpu": 0.155,
+     "verify_cpu": 0.257,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K2",
+      "t": "('min', 'u', ('inc', ('dbl', 'r')))",
+      "size": 3,
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.013,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 23,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "collatz_step",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4x",
+     "learn_cpu": 2.79,
+     "select_cpu": 0,
+     "execute_cpu": 0.116,
+     "verify_cpu": 0.161,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4x",
+      "a": "('half', 'x')",
+      "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.016,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 41,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "digital_root",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 4.09,
+     "select_cpu": 0,
+     "execute_cpu": 0.236,
+     "verify_cpu": 0.304,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "('sq', ('min', 'u', 'r'))",
+      "b": "('mod', 'u', ('sq', 'r'))",
+      "p": "('sub', 'u', 'u')",
+      "q": "('mod', 'u', ('sq', 'r'))",
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.074,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 121,
+        "competitors_disagreeing": 4,
+        "competitors_consistent": 4,
+        "state": "tested, no counterexample",
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "div_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 3.14,
+     "select_cpu": 0,
+     "execute_cpu": 25.211,
+     "verify_cpu": 31.178,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 1.505,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 37,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "mod_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 1.77,
+     "select_cpu": 0,
+     "execute_cpu": 25.594,
+     "verify_cpu": 30.32,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C1",
+      "concept_family": "div_three",
+      "concept": {
+       "form": "L3",
+       "h": "half",
+       "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+       "size": 4,
+       "base": [
+        [
+         "0",
+         0
+        ]
+       ]
+      },
+      "t": "('sub', 'u', ('add', 'r', ('dbl', 'r')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.064,
+       "state": {
+        "priority": true,
+        "budget": 98,
+        "competitors_fit": 32,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev3",
+   "arm": "U1+W+A",
+   "gen": 2,
+   "hash_before": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "hash_after": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 95,
+   "library_in": 7,
+   "wrong_in": 2,
+   "library_bytes": 5347,
+   "rows": [
+    {
+     "family": "popcount",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 3.24,
+     "select_cpu": 0,
+     "execute_cpu": 27.065,
+     "verify_cpu": 31.567,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 1.718,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 39,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "round_down_four",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.99,
+     "select_cpu": 0,
+     "execute_cpu": 0.074,
+     "verify_cpu": 0.105,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+      "size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.006,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 18,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "triangular",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.42,
+     "select_cpu": 0,
+     "execute_cpu": 0.06,
+     "verify_cpu": 0.097,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('half', ('add', 'x', ('sq', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.005,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 20,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "distance_to_ten",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 7.39,
+     "select_cpu": 0,
+     "execute_cpu": 0.236,
+     "verify_cpu": 0.298,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "('inc', ('sub', ('sq', 'r'), 'u'))",
+      "b": "('dec', ('sub', 'u', ('sq', 'r')))",
+      "p": "u",
+      "q": "('min', 'u', ('sq', 'r'))",
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.04,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 42,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "double_plus_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.14,
+     "select_cpu": 0,
+     "execute_cpu": 0.059,
+     "verify_cpu": 0.088,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('dbl', ('inc', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.004,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 14,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev3",
+   "arm": "U1+W+A",
+   "gen": 3,
+   "hash_before": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "hash_after": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 95,
+   "library_in": 16,
+   "wrong_in": 6,
+   "library_bytes": 9933,
+   "rows": [
+    {
+     "family": "next_multiple_five",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 7.39,
+     "select_cpu": 0,
+     "execute_cpu": 0.239,
+     "verify_cpu": 0.315,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "u",
+      "b": "('add', 'u', ('sub', 'r', ('mod', 'u', 'r')))",
+      "p": "u",
+      "q": "('add', 'u', ('mod', 'u', 'r'))",
+      "c": "('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))",
+      "c_value": 5,
+      "c_size": 5
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.049,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 63,
+        "competitors_disagreeing": 1,
+        "competitors_consistent": 1,
+        "state": "tested, no counterexample",
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "odd_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 7.0,
+     "select_cpu": 0,
+     "execute_cpu": 27.219,
+     "verify_cpu": 32.208,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 2.107,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 42,
+        "competitors_disagreeing": 5,
+        "competitors_consistent": 2,
+        "state": "tested, no counterexample",
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "parity_flip",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4x",
+     "learn_cpu": 3.21,
+     "select_cpu": 0,
+     "execute_cpu": 0.093,
+     "verify_cpu": 0.146,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4x",
+      "a": "('inc', 'x')",
+      "b": "('dec', 'x')",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.009,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 28,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "square_plus_one",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.04,
+     "select_cpu": 0,
+     "execute_cpu": 0.042,
+     "verify_cpu": 0.07,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('sq', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.002,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 10,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "sum_of_squares",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 28.93,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    }
+   ]
+  },
+  {
+   "seed": "dev4",
+   "arm": "U1+W+A",
+   "gen": 1,
+   "hash_before": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "hash_after": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 95,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "clamp_seven",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K2",
+     "learn_cpu": 6.2,
+     "select_cpu": 0,
+     "execute_cpu": 0.164,
+     "verify_cpu": 0.254,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K2",
+      "t": "('min', 'u', ('inc', ('dbl', 'r')))",
+      "size": 3,
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.012,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 22,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "collatz_step",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4x",
+     "learn_cpu": 3.15,
+     "select_cpu": 0,
+     "execute_cpu": 0.114,
+     "verify_cpu": 0.164,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4x",
+      "a": "('half', 'x')",
+      "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.016,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 41,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "digital_root",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 4.14,
+     "select_cpu": 0,
+     "execute_cpu": 0.231,
+     "verify_cpu": 0.303,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "('sq', ('min', 'u', 'r'))",
+      "b": "('mod', 'u', ('sq', 'r'))",
+      "p": "('sub', 'u', 'u')",
+      "q": "('mod', 'u', ('sq', 'r'))",
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.073,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 121,
+        "competitors_disagreeing": 4,
+        "competitors_consistent": 4,
+        "state": "tested, no counterexample",
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "div_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 3.32,
+     "select_cpu": 0,
+     "execute_cpu": 24.995,
+     "verify_cpu": 30.118,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 1.492,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 37,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "mod_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 1.89,
+     "select_cpu": 0,
+     "execute_cpu": 25.581,
+     "verify_cpu": 31.397,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C1",
+      "concept_family": "div_three",
+      "concept": {
+       "form": "L3",
+       "h": "half",
+       "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+       "size": 4,
+       "base": [
+        [
+         "0",
+         0
+        ]
+       ]
+      },
+      "t": "('sub', 'u', ('add', 'r', ('dbl', 'r')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.054,
+       "state": {
+        "priority": true,
+        "budget": 98,
+        "competitors_fit": 32,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev4",
+   "arm": "U1+W+A",
+   "gen": 2,
+   "hash_before": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "hash_after": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 95,
+   "library_in": 7,
+   "wrong_in": 2,
+   "library_bytes": 5347,
+   "rows": [
+    {
+     "family": "popcount",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 3.09,
+     "select_cpu": 0,
+     "execute_cpu": 27.439,
+     "verify_cpu": 31.634,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 1.657,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 39,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "round_down_four",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.75,
+     "select_cpu": 0,
+     "execute_cpu": 0.08,
+     "verify_cpu": 0.11,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+      "size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.006,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 18,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "triangular",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.38,
+     "select_cpu": 0,
+     "execute_cpu": 0.06,
+     "verify_cpu": 0.096,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('half', ('add', 'x', ('sq', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.005,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 20,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "distance_to_ten",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K2",
+     "learn_cpu": 16.69,
+     "select_cpu": 0,
+     "execute_cpu": 0.216,
+     "verify_cpu": 0.292,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K2",
+      "t": "('add', ('sub', 'u', 'r'), ('sub', 'r', 'u'))",
+      "size": 3,
+      "c": "('inc', ('sq', ('inc', ('inc', ('inc', ('sub', 'x', 'x'))))))",
+      "c_value": 10,
+      "c_size": 6
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.022,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 27,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "double_plus_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.15,
+     "select_cpu": 0,
+     "execute_cpu": 0.058,
+     "verify_cpu": 0.088,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('dbl', ('inc', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.004,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 14,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev4",
+   "arm": "U1+W+A",
+   "gen": 3,
+   "hash_before": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "hash_after": "e2238b03e91bb6de7fa4464df3092d37645b7d7364fbeaa25d4954a6ffb5692b",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 95,
+   "library_in": 16,
+   "wrong_in": 6,
+   "library_bytes": 9839,
+   "rows": [
+    {
+     "family": "next_multiple_five",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 7.61,
+     "select_cpu": 0,
+     "execute_cpu": 0.243,
+     "verify_cpu": 0.331,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "u",
+      "b": "('add', 'u', ('sub', 'r', ('mod', 'u', 'r')))",
+      "p": "u",
+      "q": "('add', 'u', ('mod', 'u', 'r'))",
+      "c": "('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))",
+      "c_value": 5,
+      "c_size": 5
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.05,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 68,
+        "competitors_disagreeing": 1,
+        "competitors_consistent": 1,
+        "state": "tested, no counterexample",
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "odd_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 6.38,
+     "select_cpu": 0,
+     "execute_cpu": 27.657,
+     "verify_cpu": 32.249,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 2.201,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 42,
+        "competitors_disagreeing": 5,
+        "competitors_consistent": 2,
+        "state": "tested, no counterexample",
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "parity_flip",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4x",
+     "learn_cpu": 4.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.09,
+     "verify_cpu": 0.136,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4x",
+      "a": "('inc', 'x')",
+      "b": "('dec', 'x')",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.01,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 28,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "square_plus_one",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.05,
+     "select_cpu": 0,
+     "execute_cpu": 0.044,
+     "verify_cpu": 0.073,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('sq', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.003,
+       "state": {
+        "priority": false,
+        "budget": 69,
+        "competitors_fit": 10,
+        "competitors_disagreeing": 0,
+        "state": "no distinguishing experiment within budget"
+       }
+      }
+     ]
+    },
+    {
+     "family": "sum_of_squares",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 23.85,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    }
+   ]
+  }
+ ]
+}
