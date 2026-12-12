@@ -67,23 +67,54 @@ def wrong_priors(dom, seed, lib, fam_of):
     return out
 
 
+def wrong_priors_generic(dom, seed, lib, fam_of):
+    """SR15: one generic mutation per library law (l3s15_pool.mutants: operator substitution, recursion / composition
+    range, recursion base, premise swap / deletion), chosen in a fixed pseudo-random order; kept if it is wrong on its
+    source task's data. The worker is not told which entries are mutated."""
+    import random, l3s15_pool as P
+    loop3.set_dom(dom)
+    others = [("lib:" + e["id"], e["spec"]) for e in lib]
+    out = []
+    for e in lib:
+        spec, fam = e["spec"], fam_of.get(e["id"])
+        if fam is None:
+            continue
+        ms = list(P.mutants(spec, others))
+        random.Random(f"{seed}:{e['id']}").shuffle(ms)
+        task = S.make_task(loop2.DOM, S.FAMILIES[dom][fam], f"{seed}:{fam}")
+        xs = [x for p in ("train", "test", "valid") for x, _ in task[p]]
+        pg = S7.predictor(spec)
+        for kind, bad in ms:
+            try:
+                pb = S7.predictor(bad)
+                if any(pg(x) != pb(x) for x in xs):
+                    out.append({"id": "wrong:" + e["id"], "spec": bad, "kind": kind}); break
+            except Exception:
+                continue
+    return out
+
+
 ARMS = ("U0", "U1", "D", "U1+W", "D+W")
 
 
 def main(dom, seeds=None, arms=None, tag_out=""):
+    import resource
+    resource.setrlimit(resource.RLIMIT_AS, (3 * 2 ** 30, 3 * 2 ** 30))     # SR15: mutated priors can explode
     fams = [f for d, f in S7.PAIRS if d == dom]
     k = len(fams)
     gens = [fams[:k // 3], fams[k // 3: 2 * k // 3], fams[2 * k // 3:]]
     report = {"domain": dom, "generations": gens, "runs": []}
     for seed in (seeds or X.SEEDS):
         for arm in (arms or ARMS):
-            mode = arm.split("+")[0] + ("S" if "+S" in arm else "") + ("X" if "+X" in arm else "")
+            mode = arm.split("+")[0] + ("S" if "+S" in arm else "") + ("X" if "+X" in arm else "") + ("A" if "+A" in arm else "")
             lib, fam_of = [], {}
             for g, gf in enumerate(gens, 1):
                 h0 = deploy_hash()
                 inject = []
                 if "+W" in arm and g > 1:
                     inject = wrong_priors(dom, seed, [e for e in lib if not e["id"].startswith("wrong:")], fam_of)
+                if "+G" in arm and g > 1:
+                    inject = wrong_priors_generic(dom, seed, [e for e in lib if not e["id"].startswith("wrong:")], fam_of)
                 lib_in = (lib + inject) if mode != "U0" else []
                 result, back, n_obs, rc = H.run_session(mode, dom, seed, gf, lib_in)
                 h1 = deploy_hash()

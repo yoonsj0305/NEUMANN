@@ -15,10 +15,11 @@ sys.path.insert(0, HERE)
 import loop2, loop3, loop3_suite as S, l3_learn as L                       # noqa: E402
 import l3s5_axiom as X, l3s6_axiom as Z, l3s7_axiom as S7, l3s8_axiom as E8  # noqa: E402
 import l3s11_axiom as K11, l3s12_axiom as K12, l3s13_axiom as K13         # noqa: E402  (before the boundary)
-import l3s13_scope as SC13, l3s14_axiom as C14                             # noqa: E402
+import l3s13_scope as SC13, l3s14_axiom as C14, l3s15_axiom as C15         # noqa: E402
 
 MODE = sys.argv[1] if len(sys.argv) > 1 else "W"
-CRIT = MODE.endswith("X")                                 # SR14: self-critique of every adopted law (modes DX, U1X)
+ADAPT = MODE.endswith("A")                                # SR15: adaptive self-criticism (modes DA, U1A)
+CRIT = MODE.endswith("X") or ADAPT                        # SR14: self-critique of every adopted law (modes DX, U1X)
 if CRIT:
     MODE = MODE[:-1]
 MAXRE = 3
@@ -192,7 +193,7 @@ def session(dom, tasks, library, ask):
     loop3.set_dom(dom)
     fams = [t["id"] for t in tasks]
     fit = {t["id"]: t["fit"] for t in tasks}
-    solved = {f"lib:{e['id']}": e["spec"] for e in library}
+    solved = {f"lib:{e['id']}": S7._norm(e["spec"]) for e in library}     # SR15 fix: JSON lists -> tuple base values
     lib_keys = set(solved)
     res, cache, inv_log = {}, {}, {}
 
@@ -232,7 +233,13 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
 
     def make_unit(dom, spec, obs, crit, stage):
         ds = SC13.scope(spec) if dom == "nat" else None
-        return C14.unit(spec, obs, crit, stage, units, ds)
+        u = C14.unit(spec, obs, crit, stage, units, ds)
+        if crit and crit.get("state"):
+            u["critique_state"] = crit["state"]
+            lim = crit["state"].get("defined_scope_limits")
+            if lim:
+                u["defined_scope"]["undefined_where_truth_representable"] = lim
+        return u
 
     def library():
         return [(k, v) for k, v in solved.items() if v["form"] in CONCEPT_FORMS] if KNOW else []
@@ -251,7 +258,7 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
                 spec, log = K11.stage1(obs, dom, lib, r["cegis"], operators=operators)
             r["families"].append([stage, len(lib), log])
             return spec
-        spec, crit = criticised(dom, obs, r, search)
+        spec, crit = criticised(dom, obs, r, search, units)
         r["cpu"] = round(r["cpu"] + time.process_time() - t0, 2); r["queries"] += obs.queries - q0
         r["L_D"] = round(S7.LD(obs), 1); r["scope"] = obs.scope
         if spec is not None:
@@ -280,7 +287,7 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
                 except MemoryError:
                     sp = None
                 return sp if sp is not None and accept_fn(obs)(sp) else None
-            spec, crit = criticised(dom, obs, r, search)
+            spec, crit = criticised(dom, obs, r, search, units)
             r["cpu"] = round(r["cpu"] + time.process_time() - t0, 2); r["queries"] += obs.queries - q0
             if spec is not None:
                 solved[tid] = spec; r.update(spec=spec, L_T=round(S7.LT(spec, len(solved)), 1), stage=name)
@@ -304,7 +311,7 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
     return res, out_lib, inv_log
 
 
-def criticised(dom, obs, r, search):
+def criticised(dom, obs, r, search, units=None):
     """SR14: every adopted law is criticised; a counterexample joins the observations and the search runs again
     (at most MAXRE times). Without CRIT this is the search itself."""
     spec = search()
@@ -314,8 +321,8 @@ def criticised(dom, obs, r, search):
     for k in range(MAXRE + 1):
         if spec is None:
             return None, crit
-        crit = C14.critique(spec, obs, dom)
-        r.setdefault("critique", []).append({"law": spec, "refuted": crit["refuted"], "cx": repr(crit["cx"]),
+        crit = C15.critique(spec, obs, dom, units) if ADAPT else C14.critique(spec, obs, dom)
+        r.setdefault("critique", []).append({"law": spec, "refuted": crit["refuted"], "cx": repr(crit["cx"]), "state": crit.get("state"),
                                             "neighbours": crit["neighbours_consistent"], "points": crit["points"],
                                             "queries": crit["queries"], "cpu": crit["cpu"]})
         r["critique_cpu"] = round(r.get("critique_cpu", 0) + crit["cpu"], 3)
