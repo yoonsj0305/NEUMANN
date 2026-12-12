@@ -7,7 +7,7 @@ The worker sees public observations only: reference functions and task generator
 object that raises, and an audit hook denies reads outside the standard library and the engine sources, all writes,
 sockets and subprocesses (Python-level boundary, not OS isolation).
 Usage: python3 -B l3w_worker.py MODE   (MODE = W: SR8 engine; WG: SR8 engine + goal-directed C2)"""
-import json, os, sys, time
+import json, os, signal, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -31,6 +31,30 @@ CRIT = "X" in FLAGS or ADAPT or STD or RAND or PRICED or ENDS1 or ENDS2
 BUDGET = None
 SCOPE, SHARE, FITONLY = "S" in FLAGS, "U" in FLAGS, "F" in FLAGS
 MAXRE = 3
+QUERY_CAP, TASK_CPU = None, None            # EVAL1 interface: per-task query cap and CPU budget (None = unlimited)
+_DENIED = object()
+
+
+class TaskBudget(Exception):
+    pass
+
+
+def _prof(*a):
+    raise TaskBudget()
+
+
+def supported(dom, v):
+    """EVAL1 interface: does a value belong to the domain's input/output type? (no conversion is ever attempted)"""
+    if dom == "nat":
+        return isinstance(v, int) and not isinstance(v, bool) and v >= 0
+    if dom == "list":
+        return isinstance(v, tuple) and all(isinstance(a, int) and not isinstance(a, bool) for a in v)
+    if dom == "rel":
+        return (isinstance(v, tuple) and len(v) == 2 and all(isinstance(a, int) and not isinstance(a, bool) for a in v)
+                and v[0] >= 1 and 0 <= v[1] < (1 << (v[0] * v[0])))
+    return False
+
+
 if SHARE:                                  # SR16 exact shared computation state
     X.COMPOSE = True; X.A.SHARE = True; Z.FIXMEMO = {}
 
@@ -84,8 +108,12 @@ class ObsW:
         self.known = dict(self.fit)
         self.queries = 0
         self.all = list(self.fit)
+        self.denied = 0
         for x in ([] if FITONLY else L.af_inputs(dom)):
-            self.all.append((x, self.y(x)))
+            v = self._get(x)
+            if v is _DENIED:
+                continue
+            self.all.append((x, v))
         self.boundary, self.excluded = [], []
         pts, _ = Z.boundary_points([x for x, _ in self.all])
         if FITONLY:
@@ -94,7 +122,9 @@ class ObsW:
         for b in pts:
             if b in have:
                 continue
-            y = self.y(b)
+            y = self._get(b)
+            if y is _DENIED:
+                continue
             if y is None:
                 self.excluded.append(b); continue
             self.boundary.append(b); self.all.append((b, y))
@@ -106,17 +136,24 @@ class ObsW:
             for p in pts:
                 if p in have:
                     continue
-                y = self.y(p)
-                if y is None:
+                y = self._get(p)
+                if y is None or y is _DENIED:
                     continue
                 self.all.append((p, y)); used += 1
             self.scope["frontier_points_used"] = used
 
-    def y(self, v):
+    def _get(self, v):
         if v not in self.known:
+            if QUERY_CAP is not None and self.queries >= QUERY_CAP:
+                self.denied += 1
+                return _DENIED                    # not asked, not cached: the label stays unknown
             self.queries += 1
             self.known[v] = self.ask(self.tid, v)
         return self.known[v]
+
+    def y(self, v):
+        r = self._get(v)
+        return None if r is _DENIED else r
 
 
 # ---------------------------------------------------------------- goal-directed C2 (mode WG)
@@ -200,6 +237,10 @@ def later_stages(dom, fams, solved, res, O, accept_fn, inv_log, seed):
 def session(dom, tasks, library, ask):
     """the body of l3s8_axiom.run for one (domain, seed) session, on public tasks"""
     loop3.set_dom(dom)
+    unsup = {t["id"] for t in tasks if not t["fit"] or not all(supported(dom, dec(x)) and supported(dom, dec(y)) for x, y in t["fit"])}
+    tasks = [t for t in tasks if t["id"] not in unsup]
+    if not tasks:
+        return {tid: _unsup_rec() for tid in unsup}, [], {}
     fams = [t["id"] for t in tasks]
     fit = {t["id"]: t["fit"] for t in tasks}
     solved = {f"lib:{e['id']}": S7._norm(e["spec"]) for e in library}     # SR15 fix: JSON lists -> tuple base values
@@ -216,7 +257,12 @@ def session(dom, tasks, library, ask):
         return lambda spec: S7.LT(spec, len(solved)) < ld
 
     if MODE in ("U0", "U1", "C", "D"):
-        return session_ucs(dom, fams, solved, lib_keys, res, O, inv_log)
+        res, out_lib, inv_log = session_ucs(dom, fams, solved, lib_keys, res, O, inv_log)
+        res.update({tid: _unsup_rec() for tid in unsup})
+        for tid, r in res.items():
+            if tid in cache:
+                r["queries_denied_by_cap"] = cache[tid].denied
+        return res, out_lib, inv_log
     for tid in fams:
         t0 = time.process_time(); obs = O(tid); q0 = obs.queries; stats = {}
         spec, log, dyn = E8.stage1(obs, dom, "E", stats)
@@ -232,6 +278,32 @@ def session(dom, tasks, library, ask):
 
 
 CONCEPT_FORMS = ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2")
+
+
+def _unsup_rec():
+    return {"spec": None, "L_T": None, "status": "UNSUPPORTED(input/output format)", "families": [], "cegis": {},
+            "queries": 0, "cpu": 0.0, "stage": None}
+
+
+def _budgeted(r, fn):
+    """EVAL1 interface: run fn within the task's remaining CPU budget; on overrun the task stops as UNKNOWN"""
+    if TASK_CPU is None:
+        return fn()
+    if r.get("cpu_budget_hit"):
+        return None, None
+    left = TASK_CPU - r["cpu"]
+    if left <= 0:
+        r["cpu_budget_hit"] = True; r["status"] = "UNKNOWN(cpu budget)"
+        return None, None
+    signal.signal(signal.SIGPROF, _prof)
+    signal.setitimer(signal.ITIMER_PROF, left)
+    try:
+        return fn()
+    except TaskBudget:
+        r["cpu_budget_hit"] = True; r["status"] = "UNKNOWN(cpu budget)"
+        return None, None
+    finally:
+        signal.setitimer(signal.ITIMER_PROF, 0)
 
 
 def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
@@ -267,7 +339,7 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
                 spec, log = K11.stage1(obs, dom, lib, r["cegis"], operators=operators)
             r["families"].append([stage, len(lib), log])
             return spec
-        spec, crit = criticised(dom, obs, r, search, units)
+        spec, crit = _budgeted(r, lambda: criticised(dom, obs, r, search, units))
         r["cpu"] = round(r["cpu"] + time.process_time() - t0, 2); r["queries"] += obs.queries - q0
         r["L_D"] = round(S7.LD(obs), 1); r["scope"] = obs.scope
         if spec is not None:
@@ -296,7 +368,7 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
                 except MemoryError:
                     sp = None
                 return sp if sp is not None and accept_fn(obs)(sp) else None
-            spec, crit = criticised(dom, obs, r, search, units)
+            spec, crit = _budgeted(r, lambda: criticised(dom, obs, r, search, units))
             r["cpu"] = round(r["cpu"] + time.process_time() - t0, 2); r["queries"] += obs.queries - q0
             if spec is not None:
                 solved[tid] = spec; r.update(spec=spec, L_T=round(S7.LT(spec, len(solved)), 1), stage=name)
@@ -366,8 +438,9 @@ def main():
         return
     if req.get("kind") == "law-session":
         pub = req["public"]
-        global BUDGET
+        global BUDGET, QUERY_CAP, TASK_CPU
         BUDGET = C17.Budget(pub.get("price", 0.0))
+        QUERY_CAP, TASK_CPU = pub.get("query_cap"), pub.get("task_cpu")
 
         def ask(tid, v):
             send(["observe", tid, enc(v)])
