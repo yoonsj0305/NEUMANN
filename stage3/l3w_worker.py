@@ -211,16 +211,16 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
     def library():
         return [(k, v) for k, v in solved.items() if v["form"] in CONCEPT_FORMS] if KNOW else []
 
-    def attempt(tid, stage):
+    def attempt(tid, stage, operators=True):
         r = res.setdefault(tid, {"spec": None, "L_T": None, "status": None, "families": [], "cegis": {}, "queries": 0,
                                  "cpu": 0.0, "stage": None})
         t0 = time.process_time(); obs = O(tid); q0 = obs.queries
         lib = library()
         if MODE in ("C", "D"):
-            spec, log, deferred = K12.stage1(obs, dom, lib, r["cegis"], MODE)
+            spec, log, deferred = K12.stage1(obs, dom, lib, r["cegis"], MODE, operators=operators)
             r["deferred"] = deferred
         else:
-            spec, log = K11.stage1(obs, dom, lib, r["cegis"])
+            spec, log = K11.stage1(obs, dom, lib, r["cegis"], operators=operators)
         r["cpu"] = round(r["cpu"] + time.process_time() - t0, 2); r["queries"] += obs.queries - q0
         r["families"].append([stage, len(lib), log]); r["L_D"] = round(S7.LD(obs), 1)
         if spec is not None:
@@ -229,10 +229,8 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
 
     for tid in fams:
         attempt(tid, "1")
-    if KNOW:
-        for tid in fams:
-            if tid not in solved:
-                attempt(tid, "revisit")
+    # SR12 change 1: one revisit at the end of the session (the SR11 contract); its operator families are not re-run,
+    # because on the same observations they return the same result (nothing), so only knowledge families are searched
 
     def accept_fn(obs):
         ld = S7.LD(obs)
@@ -260,7 +258,7 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
     if KNOW:
         for tid in fams:
             if tid not in solved:
-                attempt(tid, "revisit2")
+                attempt(tid, "revisit", operators=False)
     if MODE == "D":
         for tid in fams:
             if tid not in solved and res[tid].get("deferred"):

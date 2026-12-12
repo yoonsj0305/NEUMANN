@@ -41,7 +41,7 @@ def classify(obs, library):
     return cls
 
 
-def stage1(obs, dom, library, stats, mode):
+def stage1(obs, dom, library, stats, mode, operators=True):
     t0 = time.process_time()
     cls = classify(obs, library)
     stats["select_cpu"] = round(stats.get("select_cpu", 0) + time.process_time() - t0, 3)
@@ -49,7 +49,7 @@ def stage1(obs, dom, library, stats, mode):
     likely = [(k, cs) for k, cs in library if cls[k] == "likely"]
     uncertain = [(k, cs) for k, cs in library if cls[k] == "uncertain"]
     n = len(library)
-    spec, log = K11.stage1(obs, dom, likely, stats, nlib=n)
+    spec, log = K11.stage1(obs, dom, likely, stats, operators=operators, nlib=n)
     if mode == "C" and uncertain:
         best = (spec, S7.LT(spec, max(2, n)) if spec else None)
         spec2, log2 = K11.stage1(obs, dom, uncertain, stats, operators=False, init=best if spec else None, nlib=n)
