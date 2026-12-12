@@ -95,17 +95,48 @@ def greatest_model(ups, x, cap=200):
     return None
 
 
+SHARE = False        # SR16: one value per (term, observation) inside discover / dedup (children looked up, exact)
+
+
+def _shared_ev(obs):
+    memo = {}
+
+    def val(t, i):
+        k = (t, i)
+        if k in memo:
+            return memo[k]
+        if t == "x":
+            v = obs[i][0]
+        elif t == "y":
+            v = obs[i][1]
+        else:
+            try:
+                if len(t) == 2:
+                    a = val(t[1], i)
+                    v = None if a is None else loop2.UNARY[t[0]](a)
+                else:
+                    a, b = val(t[1], i), val(t[2], i)
+                    v = None if a is None or b is None else loop2.BINARY[t[0]](a, b)
+            except Exception:
+                v = None
+        memo[k] = v
+        return v
+    return val
+
+
 def discover(obs, T):
     """laws holding on every observation: lower 't <= y' and upper 'y <= t', monotone in y only"""
     lows, ups, n_eval = [], [], 0
+    obs = list(obs)
+    val = _shared_ev(obs) if SHARE else None
     for t, s in T:
         pol = polarity(t)
         if -1 in pol:
             continue
         lo = up = True
-        for x, y in obs:
+        for i, (x, y) in enumerate(obs):
             n_eval += 1
-            v = ev(t, x, y)
+            v = val(t, i) if val else ev(t, x, y)
             if v is None:
                 lo = up = False
                 break
@@ -124,7 +155,7 @@ def discover(obs, T):
     def dedup(laws):
         seen, out = set(), []
         for t, s in sorted(laws, key=lambda z: (z[1], repr(z[0]))):
-            vec = tuple(ev(t, x, y) for x, y in obs)
+            vec = tuple(val(t, i) for i in range(len(obs))) if val else tuple(ev(t, x, y) for x, y in obs)
             if vec in seen:
                 continue
             seen.add(vec); out.append((t, s))

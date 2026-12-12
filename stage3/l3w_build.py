@@ -10,7 +10,7 @@ import ast, hashlib, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODULES = ["loop2", "loop3", "loop3_dev", "loop3_suite", "l3_learn", "l3_m0", "l3_search",
            "l3s4_axiom", "l3s5_axiom", "l3s6_axiom", "l3s7_axiom", "l3s8_axiom", "l3s11_axiom", "l3s12_axiom",
-           "l3s13_axiom", "l3s13_scope", "l3s14_axiom", "l3s15_axiom", "l3w_worker"]
+           "l3s13_axiom", "l3s13_scope", "l3s14_axiom", "l3s15_axiom", "l3s16_axiom", "l3w_worker"]
 EMPTY = {("loop3_suite", "FAMILIES"): "{}", ("l3s4_axiom", "FAMS"): "[]", ("l3s5_axiom", "COMMIT"): "''",
          ("l3s6_axiom", "MAN"): "{'dev': []}", ("l3s7_axiom", "MAN"): "{'dev': [], 'eval_sealed': []}"}
 DROP_DEFS = {"loop3_suite": {"split", "families", "make_task"}}

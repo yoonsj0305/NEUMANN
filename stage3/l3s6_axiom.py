@@ -20,23 +20,37 @@ HUMAN = {"nat": list(range(10)), "list": [()], "rel": []}
 
 
 # ---------------------------------------------------------------- boundary points from substrate dynamics
+FIXMEMO = None       # SR16: {(op, x): fixed point reached from x or None}, shared by every task of a session
+
+
+def _fix_of(name, h, x, steps):
+    u = x
+    for _ in range(steps):
+        try:
+            w = h(u)
+        except Exception:
+            w = None
+        if w is None or loop2.DOM["big"](w):
+            return None
+        if w == u:
+            return (u,)
+        u = w
+    return None
+
+
 def boundary_points(xs, cap=64, steps=200):
     fix = []
-    for h in loop2.UNARY.values():
+    for name, h in loop2.UNARY.items():
         for x in xs:
-            u = x
-            for _ in range(steps):
-                try:
-                    w = h(u)
-                except Exception:
-                    w = None
-                if w is None or loop2.DOM["big"](w):
-                    break
-                if w == u:
-                    if u not in fix:
-                        fix.append(u)
-                    break
-                u = w
+            if FIXMEMO is None:
+                r = _fix_of(name, h, x, steps)
+            else:
+                k = (name, x, steps)
+                if k not in FIXMEMO:
+                    FIXMEMO[k] = _fix_of(name, h, x, steps)
+                r = FIXMEMO[k]
+            if r is not None and r[0] not in fix:
+                fix.append(r[0])
     pts = list(fix)
     for w in fix:
         for h in loop2.UNARY.values():

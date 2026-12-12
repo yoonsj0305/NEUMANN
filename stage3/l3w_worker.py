@@ -17,15 +17,19 @@ import l3s5_axiom as X, l3s6_axiom as Z, l3s7_axiom as S7, l3s8_axiom as E8  # n
 import l3s11_axiom as K11, l3s12_axiom as K12, l3s13_axiom as K13         # noqa: E402  (before the boundary)
 import l3s13_scope as SC13, l3s14_axiom as C14, l3s15_axiom as C15         # noqa: E402
 
+import l3s16_axiom as C16                                                  # noqa: E402
+
 MODE = sys.argv[1] if len(sys.argv) > 1 else "W"
-ADAPT = MODE.endswith("A")                                # SR15: adaptive self-criticism (modes DA, U1A)
-CRIT = MODE.endswith("X") or ADAPT                        # SR14: self-critique of every adopted law (modes DX, U1X)
-if CRIT:
-    MODE = MODE[:-1]
+BASES = ("U0", "U1", "C", "D", "W", "WG")
+FLAGS = set()
+while MODE not in BASES and MODE and MODE[-1] in "SXABRUF":     # suffixes: S scope (SR13), X critique (SR14),
+    FLAGS.add(MODE[-1]); MODE = MODE[:-1]                       # A adaptive (SR15), B standard-first, R random,
+ADAPT, STD, RAND = "A" in FLAGS, "B" in FLAGS, "R" in FLAGS     # U shared state, F fit-only observations (SR16)
+CRIT = "X" in FLAGS or ADAPT or STD or RAND
+SCOPE, SHARE, FITONLY = "S" in FLAGS, "U" in FLAGS, "F" in FLAGS
 MAXRE = 3
-SCOPE = MODE.endswith("S") and MODE not in ("WG",)        # SR13: depth-frontier points (modes DS, U1S)
-if SCOPE:
-    MODE = MODE[:-1]
+if SHARE:                                  # SR16 exact shared computation state
+    X.COMPOSE = True; X.A.SHARE = True; Z.FIXMEMO = {}
 
 
 class Closed:
@@ -77,10 +81,12 @@ class ObsW:
         self.known = dict(self.fit)
         self.queries = 0
         self.all = list(self.fit)
-        for x in L.af_inputs(dom):
+        for x in ([] if FITONLY else L.af_inputs(dom)):
             self.all.append((x, self.y(x)))
         self.boundary, self.excluded = [], []
         pts, _ = Z.boundary_points([x for x, _ in self.all])
+        if FITONLY:
+            pts = []                                            # SR16 C: the 48 fit points are the only observations
         have = {x for x, _ in self.all}
         for b in pts:
             if b in have:
@@ -321,7 +327,8 @@ def criticised(dom, obs, r, search, units=None):
     for k in range(MAXRE + 1):
         if spec is None:
             return None, crit
-        crit = C15.critique(spec, obs, dom, units) if ADAPT else C14.critique(spec, obs, dom)
+        crit = (C16.critique_std(spec, obs, dom, units) if STD else C16.critique_rand(spec, obs, dom, units) if RAND
+                else C15.critique(spec, obs, dom, units) if ADAPT else C14.critique(spec, obs, dom))
         r.setdefault("critique", []).append({"law": spec, "refuted": crit["refuted"], "cx": repr(crit["cx"]), "state": crit.get("state"),
                                             "neighbours": crit["neighbours_consistent"], "points": crit["points"],
                                             "queries": crit["queries"], "cpu": crit["cpu"]})

@@ -106,7 +106,7 @@ def main(dom, seeds=None, arms=None, tag_out=""):
     report = {"domain": dom, "generations": gens, "runs": []}
     for seed in (seeds or X.SEEDS):
         for arm in (arms or ARMS):
-            mode = arm.split("+")[0] + ("S" if "+S" in arm else "") + ("X" if "+X" in arm else "") + ("A" if "+A" in arm else "")
+            mode = arm.split("+")[0] + "".join(p for p in arm.split("+")[1:] if p not in ("W", "G"))   # SR16: suffixes pass through
             lib, fam_of = [], {}
             for g, gf in enumerate(gens, 1):
                 h0 = deploy_hash()

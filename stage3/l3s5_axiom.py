@@ -17,9 +17,84 @@ def dev_families(dom):
 
 
 # ---------------------------------------------------------------- term enumeration (yields every target match)
+COMPOSE, CHECK = False, False       # SR16: compose children's value vectors (exact); CHECK compares with ev (test only)
+
+
+def _enum_compose(leaves, ev, k, cap):
+    """the same enumeration as enum_terms, but a candidate's vector is computed from its children's vectors instead of
+    re-evaluating the whole term on every point. Exact for the two leaf conventions used by every caller:
+    leaves ["x"] with ev = ev_x (loop2.safe: intermediate values unchecked, final None / big -> None) and leaves
+    ["u", "r"] with ev = ev_xr (l3_learn.ev2: None / exception / big -> None at every node)."""
+    kind = "x" if len(leaves) == 1 else "xr"
+    EXC = _EXC
+    U, B, big = loop2.UNARY, loop2.BINARY, loop2.DOM["big"]
+    N = len(leaves[0][1])
+
+    def fin(raw):
+        return tuple(None if (a is EXC or a is None or big(a)) else a for a in raw)
+
+    by = {0: [(name, v, v) for name, v in leaves]}
+    seen = {v for _, v in leaves}
+    n = 0
+    for name, v in leaves:
+        yield name, 0, v
+    for s in range(1, k + 1):
+        cur = []
+        cands = [(op, p) for op in U for p in by[s - 1]]
+        cands += [(op, p, q) for op in B for s1 in range(s) for p in by[s1] for q in by[s - 1 - s1]]
+        for c in cands:
+            n += 1
+            if n > cap:
+                return
+            if len(c) == 2:
+                op, (pt, _, pr) = c; f = U[op]; t = (op, pt)
+                raw = []
+                for a in pr:
+                    if a is EXC or (kind == "xr" and a is None):
+                        raw.append(EXC if kind == "x" else None); continue
+                    try:
+                        w = f(a)
+                    except Exception:
+                        w = EXC if kind == "x" else None
+                    if kind == "xr" and w is not None and big(w):
+                        w = None
+                    raw.append(w)
+            else:
+                op, (pt, _, pr), (qt, _, qr) = c; f = B[op]; t = (op, pt, qt)
+                raw = []
+                for a, b in zip(pr, qr):
+                    if a is EXC or b is EXC or (kind == "xr" and (a is None or b is None)):
+                        raw.append(EXC if kind == "x" else None); continue
+                    try:
+                        w = f(a, b)
+                    except Exception:
+                        w = EXC if kind == "x" else None
+                    if kind == "xr" and w is not None and big(w):
+                        w = None
+                    raw.append(w)
+            v = fin(raw) if kind == "x" else tuple(raw)
+            if CHECK:
+                assert v == tuple(ev(t, i) for i in range(N)), (t, v)
+            if all(x is None for x in v) or v in seen:
+                continue
+            seen.add(v); cur.append((t, v, tuple(raw)))
+            yield t, s, v
+        by[s] = cur
+
+
+class _Exc:
+    pass
+
+
+_EXC = _Exc()
+
+
 def enum_terms(leaves, ev, k, cap=150000):
     """bottom-up over leaves [(name, vector)], one term per value vector; yields (term, size, vector) for every new
     vector in size order (callers test targets / masks). cap bounds the number of candidate evaluations."""
+    if COMPOSE and [nm for nm, _ in leaves] in (["x"], ["u", "r"]):
+        yield from _enum_compose(leaves, ev, k, cap)
+        return
     by = {0: list(leaves)}
     seen = {v for _, v in leaves}
     n = 0
@@ -41,12 +116,31 @@ def enum_terms(leaves, ev, k, cap=150000):
         by[s] = cur
 
 
+MEMO = None          # SR16: session evidence store {(term, x[, r]): value}; None = off. Terms are pure functions.
+
+
 def ev_x(t, x):
-    return loop2.safe(t, x, []) if t != "x" else x
+    if t == "x":
+        return x
+    if MEMO is None:
+        return loop2.safe(t, x, [])
+    k = (0, t, x)
+    try:
+        return MEMO[k]
+    except KeyError:
+        v = MEMO[k] = loop2.safe(t, x, [])
+        return v
 
 
 def ev_xr(t, x, r):
-    return L.ev2(t, x, r)
+    if MEMO is None:
+        return L.ev2(t, x, r)
+    k = (1, t, x, r)
+    try:
+        return MEMO[k]
+    except KeyError:
+        v = MEMO[k] = L.ev2(t, x, r)
+        return v
 
 
 # ---------------------------------------------------------------- law systems -> predictors (shared with evaluator)
@@ -61,6 +155,7 @@ def predictor(spec, concepts=None):
     if f in ("L3", "L4r"):
         h = loop2.UNARY[spec["h"]]
         base = {ast.literal_eval(k): v for k, v in spec["base"]}
+        st = _parsed_step(spec) if COMPOSE else (lambda x, r: step(spec, x, r))
         def rec(x, depth=0):
             if depth > 400:
                 return None
@@ -72,7 +167,7 @@ def predictor(spec, concepts=None):
             r = rec(w, depth + 1)
             if r is None:
                 return None
-            return step(spec, x, r)
+            return st(x, r)
         return rec
     if f == "L4x":
         a, b, p, q = (_lit(spec[k]) for k in ("a", "b", "p", "q"))
@@ -96,6 +191,21 @@ def step(spec, x, r):
     if pv is None or qv is None:
         return None
     return ev_xr(a if pv == qv else b, x, r)
+
+
+def _parsed_step(spec):
+    """SR16: the law text is parsed once per predictor instead of on every recursion step (same values as step)"""
+    if spec["form"] == "L3":
+        t = _lit(spec["t"])
+        return lambda x, r: ev_xr(t, x, r)
+    a, b, p, q = (_lit(spec[k]) for k in ("a", "b", "p", "q"))
+
+    def g(x, r):
+        pv, qv = ev_xr(p, x, r), ev_xr(q, x, r)
+        if pv is None or qv is None:
+            return None
+        return ev_xr(a if pv == qv else b, x, r)
+    return g
 
 
 def invented(laws):
