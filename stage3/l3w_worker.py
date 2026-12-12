@@ -15,8 +15,13 @@ sys.path.insert(0, HERE)
 import loop2, loop3, loop3_suite as S, l3_learn as L                       # noqa: E402
 import l3s5_axiom as X, l3s6_axiom as Z, l3s7_axiom as S7, l3s8_axiom as E8  # noqa: E402
 import l3s11_axiom as K11, l3s12_axiom as K12, l3s13_axiom as K13         # noqa: E402  (before the boundary)
+import l3s13_scope as SC13, l3s14_axiom as C14                             # noqa: E402
 
 MODE = sys.argv[1] if len(sys.argv) > 1 else "W"
+CRIT = MODE.endswith("X")                                 # SR14: self-critique of every adopted law (modes DX, U1X)
+if CRIT:
+    MODE = MODE[:-1]
+MAXRE = 3
 SCOPE = MODE.endswith("S") and MODE not in ("WG",)        # SR13: depth-frontier points (modes DS, U1S)
 if SCOPE:
     MODE = MODE[:-1]
@@ -223,6 +228,11 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
     """SR11: acquired laws are hypothesis families from the start (U1) or never (U0); the failure-time C1 stage is
     replaced by one revisit of the unsolved tasks with all knowledge"""
     KNOW = MODE in ("U1", "C", "D")
+    units = dict(LIB_UNITS)
+
+    def make_unit(dom, spec, obs, crit, stage):
+        ds = SC13.scope(spec) if dom == "nat" else None
+        return C14.unit(spec, obs, crit, stage, units, ds)
 
     def library():
         return [(k, v) for k, v in solved.items() if v["form"] in CONCEPT_FORMS] if KNOW else []
@@ -232,16 +242,22 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
                                  "cpu": 0.0, "stage": None})
         t0 = time.process_time(); obs = O(tid); q0 = obs.queries
         lib = library()
-        if MODE in ("C", "D"):
-            spec, log, deferred = K12.stage1(obs, dom, lib, r["cegis"], MODE, operators=operators)
-            r["deferred"] = deferred
-        else:
-            spec, log = K11.stage1(obs, dom, lib, r["cegis"], operators=operators)
+
+        def search():
+            if MODE in ("C", "D"):
+                spec, log, deferred = K12.stage1(obs, dom, lib, r["cegis"], MODE, operators=operators)
+                r["deferred"] = deferred
+            else:
+                spec, log = K11.stage1(obs, dom, lib, r["cegis"], operators=operators)
+            r["families"].append([stage, len(lib), log])
+            return spec
+        spec, crit = criticised(dom, obs, r, search)
         r["cpu"] = round(r["cpu"] + time.process_time() - t0, 2); r["queries"] += obs.queries - q0
-        r["families"].append([stage, len(lib), log]); r["L_D"] = round(S7.LD(obs), 1); r["scope"] = obs.scope
+        r["L_D"] = round(S7.LD(obs), 1); r["scope"] = obs.scope
         if spec is not None:
             solved[tid] = spec
             r.update(spec=spec, L_T=round(S7.LT(spec, max(2, len(lib))), 1), stage=stage)
+            units[tid] = r["unit"] = make_unit(dom, spec, obs, crit, stage)
 
     for tid in fams:
         attempt(tid, "1")
@@ -257,13 +273,18 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
             if tid in solved:
                 continue
             r = res[tid]; t0 = time.process_time(); obs = O(tid); q0 = obs.queries
-            try:
-                spec = fn(tid, obs, r)
-            except MemoryError:
-                spec = None
+
+            def search():
+                try:
+                    sp = fn(tid, obs, r)
+                except MemoryError:
+                    sp = None
+                return sp if sp is not None and accept_fn(obs)(sp) else None
+            spec, crit = criticised(dom, obs, r, search)
             r["cpu"] = round(r["cpu"] + time.process_time() - t0, 2); r["queries"] += obs.queries - q0
-            if spec is not None and accept_fn(obs)(spec):
+            if spec is not None:
                 solved[tid] = spec; r.update(spec=spec, L_T=round(S7.LT(spec, len(solved)), 1), stage=name)
+                units[tid] = r["unit"] = make_unit(dom, spec, obs, crit, name)
 
     if dom == "rel":
         stage("C2", lambda tid, obs, r: fit_c2_goal(obs, r.setdefault("cegis", {})))
@@ -279,8 +300,35 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
         for tid in fams:
             if tid not in solved and res[tid].get("deferred"):
                 res[tid]["status"] = "UNKNOWN(knowledge deferred)"
-    out_lib = [{"id": k, "spec": v} for k, v in solved.items() if k not in lib_keys]
+    out_lib = [{"id": k, "spec": v, **({"unit": units[k]} if k in units else {})} for k, v in solved.items() if k not in lib_keys]
     return res, out_lib, inv_log
+
+
+def criticised(dom, obs, r, search):
+    """SR14: every adopted law is criticised; a counterexample joins the observations and the search runs again
+    (at most MAXRE times). Without CRIT this is the search itself."""
+    spec = search()
+    if not CRIT:
+        return spec, None
+    crit = None
+    for k in range(MAXRE + 1):
+        if spec is None:
+            return None, crit
+        crit = C14.critique(spec, obs, dom)
+        r.setdefault("critique", []).append({"law": spec, "refuted": crit["refuted"], "cx": repr(crit["cx"]),
+                                            "neighbours": crit["neighbours_consistent"], "points": crit["points"],
+                                            "queries": crit["queries"], "cpu": crit["cpu"]})
+        r["critique_cpu"] = round(r.get("critique_cpu", 0) + crit["cpu"], 3)
+        if not crit["refuted"]:
+            return spec, crit
+        obs.all.append((crit["cx"], obs.y(crit["cx"])))
+        if k == MAXRE:
+            return None, crit
+        spec = search()
+    return None, crit
+
+
+LIB_UNITS = {}
 
 
 def main():
@@ -303,6 +351,7 @@ def main():
         def ask(tid, v):
             send(["observe", tid, enc(v)])
             return dec(json.loads(sys.stdin.readline()))
+        LIB_UNITS.update({f"lib:{e['id']}": e["unit"] for e in pub.get("library", []) if e.get("unit")})
         res, lib, inv = session(pub["domain"], pub["tasks"], pub.get("library", []), ask)
         send(["result", {"records": res, "library": lib, "invention": inv, "denied_access": len(DENIED),
                          "cpu": round(time.process_time() - t0, 2)}])

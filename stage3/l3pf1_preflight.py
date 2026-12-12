@@ -77,12 +77,12 @@ def main(dom, seeds=None, arms=None, tag_out=""):
     report = {"domain": dom, "generations": gens, "runs": []}
     for seed in (seeds or X.SEEDS):
         for arm in (arms or ARMS):
-            mode = arm.split("+")[0] + ("S" if arm.endswith("+S") else "")
+            mode = arm.split("+")[0] + ("S" if "+S" in arm else "") + ("X" if "+X" in arm else "")
             lib, fam_of = [], {}
             for g, gf in enumerate(gens, 1):
                 h0 = deploy_hash()
                 inject = []
-                if arm.endswith("+W") and g > 1:
+                if "+W" in arm and g > 1:
                     inject = wrong_priors(dom, seed, [e for e in lib if not e["id"].startswith("wrong:")], fam_of)
                 lib_in = (lib + inject) if mode != "U0" else []
                 result, back, n_obs, rc = H.run_session(mode, dom, seed, gf, lib_in)
