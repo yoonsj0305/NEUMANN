@@ -13,6 +13,7 @@ SPEC = {"nat": (0, 100000), "list": (0, 7), "rel": (1, 4)}
 os.makedirs(OUT, exist_ok=True)
 splits.guard(S7.PAIRS, S7.HASH, allow_eval=True)
 H.WORKER_DIR = DEPLOY
+H.PRICE = float(os.environ.get("PF_PRICE", "0"))          # SR17
 
 
 def deploy_hash():

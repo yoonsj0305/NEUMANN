@@ -32,6 +32,9 @@ def rename(spec, back):
 WORKER_DIR = None
 
 
+PRICE = 0.0       # SR17: CPU seconds per oracle query, passed to the worker's budget
+
+
 def run_session(mode, dom, seed, fams, library):
     loop3.set_dom(dom)
     ids, back, tasks, refs = {}, {}, [], {}
@@ -40,7 +43,7 @@ def run_session(mode, dom, seed, fams, library):
         ref = S.FAMILIES[dom][fam]; refs[tid] = ref
         task = S.make_task(loop2.DOM, ref, f"{seed}:{fam}")
         tasks.append({"id": tid, "fit": [[enc(x), enc(y)] for p in ("train", "test", "valid") for x, y in task[p]]})
-    req = {"kind": "law-session", "public": {"domain": dom, "tasks": tasks, "library": library}}
+    req = {"kind": "law-session", "public": {"domain": dom, "tasks": tasks, "library": library, "price": PRICE}}
     child = subprocess.Popen([sys.executable, "-B", "l3w_worker.py", mode], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                              text=True, cwd=WORKER_DIR)
     child.stdin.write(json.dumps(req) + "\n"); child.stdin.flush()
@@ -66,6 +69,8 @@ def main():
     global WORKER_DIR
     mode, dom, out = sys.argv[1:4]
     WORKER_DIR = sys.argv[sys.argv.index("--worker") + 1] if "--worker" in sys.argv else None
+    global PRICE
+    PRICE = float(sys.argv[sys.argv.index("--price") + 1]) if "--price" in sys.argv else 0.0
     which = sys.argv[sys.argv.index("--set") + 1] if "--set" in sys.argv else "all"
     lib_in = json.load(open(sys.argv[sys.argv.index("--library") + 1])) if "--library" in sys.argv else {}
     splits.guard(S7.PAIRS, S7.HASH, allow_eval=True)
@@ -82,7 +87,7 @@ def main():
         meta[seed] = {"observe_answered": n_obs, "rc": rc, "denied_access": result["denied_access"],
                       "worker_cpu": result["cpu"], "wall": round(time.time() - t0, 1),
                       "library_in": len(lib_in.get(seed, [])), "library_out": len(result["library"]),
-                      "child_maxrss_mb": result.get("child_maxrss_mb")}
+                      "child_maxrss_mb": result.get("child_maxrss_mb"), "budget": result.get("budget")}
         print(seed, meta[seed], flush=True)
     json.dump({"arm": mode, "dom": dom, "set": which, "results": res, "session": meta}, open(out, "w"), indent=1, default=str)
     if "--save-library" in sys.argv:

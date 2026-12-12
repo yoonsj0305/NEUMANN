@@ -28,10 +28,12 @@ def ask(tid, v):
         return None
 
 
+import l3s17_axiom as C17
+W.BUDGET = C17.Budget(float(next((f[6:] for f in flags if f.startswith("price=")), 0)))
 t0 = time.process_time()
 res, lib, inv = W.session(DOM, tasks, [], ask)
 cpu = time.process_time() - t0
 specs = {k: r["spec"] for k, r in sorted(res.items())}
 print(json.dumps({"mode": MODE, "dom": DOM, "seed": SEED, "flags": sorted(flags), "cpu": round(cpu, 2),
                   "solved": sum(1 for v in specs.values() if v), "memo_entries": len(X.MEMO) if X.MEMO is not None else None,
-                  "digest": hashlib.sha256(json.dumps(specs, sort_keys=True, default=str).encode()).hexdigest()[:16]}))
+                  "budget": {f"{a}|{k}": v for (a, k), v in W.BUDGET.hist.items()}, "digest": hashlib.sha256(json.dumps(specs, sort_keys=True, default=str).encode()).hexdigest()[:16]}))
