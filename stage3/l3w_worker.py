@@ -183,6 +183,8 @@ def session(dom, tasks, library, ask):
         ld = S7.LD(obs)
         return lambda spec: S7.LT(spec, len(solved)) < ld
 
+    if MODE in ("U0", "U1"):
+        return session_ucs(dom, fams, solved, lib_keys, res, O, inv_log)
     for tid in fams:
         t0 = time.process_time(); obs = O(tid); q0 = obs.queries; stats = {}
         spec, log, dyn = E8.stage1(obs, dom, "E", stats)
@@ -193,6 +195,67 @@ def session(dom, tasks, library, ask):
         if spec is not None:
             solved[tid] = spec
     later_stages(dom, fams, solved, res, O, accept_fn, inv_log, "session")
+    out_lib = [{"id": k, "spec": v} for k, v in solved.items() if k not in lib_keys]
+    return res, out_lib, inv_log
+
+
+CONCEPT_FORMS = ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2")
+
+
+def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
+    """SR11: acquired laws are hypothesis families from the start (U1) or never (U0); the failure-time C1 stage is
+    replaced by one revisit of the unsolved tasks with all knowledge"""
+    import l3s11_axiom as K11
+
+    def library():
+        return [(k, v) for k, v in solved.items() if v["form"] in CONCEPT_FORMS] if MODE == "U1" else []
+
+    def attempt(tid, stage):
+        r = res.setdefault(tid, {"spec": None, "L_T": None, "status": None, "families": [], "cegis": {}, "queries": 0,
+                                 "cpu": 0.0, "stage": None})
+        t0 = time.process_time(); obs = O(tid); q0 = obs.queries
+        lib = library()
+        spec, log = K11.stage1(obs, dom, lib, r["cegis"])
+        r["cpu"] = round(r["cpu"] + time.process_time() - t0, 2); r["queries"] += obs.queries - q0
+        r["families"].append([stage, len(lib), log]); r["L_D"] = round(S7.LD(obs), 1)
+        if spec is not None:
+            solved[tid] = spec
+            r.update(spec=spec, L_T=round(S7.LT(spec, max(2, len(lib))), 1), stage=stage)
+
+    for tid in fams:
+        attempt(tid, "1")
+    if MODE == "U1":
+        for tid in fams:
+            if tid not in solved:
+                attempt(tid, "revisit")
+
+    def accept_fn(obs):
+        ld = S7.LD(obs)
+        return lambda spec: S7.LT(spec, len(solved)) < ld
+
+    def stage(name, fn):
+        for tid in fams:
+            if tid in solved:
+                continue
+            r = res[tid]; t0 = time.process_time(); obs = O(tid); q0 = obs.queries
+            try:
+                spec = fn(tid, obs, r)
+            except MemoryError:
+                spec = None
+            r["cpu"] = round(r["cpu"] + time.process_time() - t0, 2); r["queries"] += obs.queries - q0
+            if spec is not None and accept_fn(obs)(spec):
+                solved[tid] = spec; r.update(spec=spec, L_T=round(S7.LT(spec, len(solved)), 1), stage=name)
+
+    if dom == "rel":
+        stage("C2", lambda tid, obs, r: fit_c2_goal(obs, r.setdefault("cegis", {})))
+    o0 = O(fams[0])
+    consts, _ = Z.invent_constants([x for x, _ in o0.all], len(o0.boundary))
+    inv_log["session"] = {"constants": [[repr(t), v, s] for t, v, s in consts]}
+    stage("K", lambda tid, obs, r: Z.fit_K(obs, consts, human=False))
+    if MODE == "U1":
+        for tid in fams:
+            if tid not in solved:
+                attempt(tid, "revisit2")
     out_lib = [{"id": k, "spec": v} for k, v in solved.items() if k not in lib_keys]
     return res, out_lib, inv_log
 
