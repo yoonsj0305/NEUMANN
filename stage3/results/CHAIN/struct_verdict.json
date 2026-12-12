@@ -1,0 +1,994 @@
+{
+ "criteria": {
+  "1_external_3_more": true,
+  "2_unseen_external_2": false,
+  "3_nostruct_none": true,
+  "4_no_false_accept": false
+ },
+ "answer": "\uc544\ub2c8\uc624",
+ "deletang_extra": {
+  "x": [
+   "del_bucket_sort",
+   "del_missing_duplicate_string",
+   "del_odds_first"
+  ],
+  "y": [
+   "del_bucket_sort",
+   "del_missing_duplicate_string",
+   "del_odds_first"
+  ]
+ },
+ "rasp_struct_only": {
+  "x": [
+   "rasp_w_sort"
+  ],
+  "y": [
+   "rasp_w_sort"
+  ]
+ },
+ "false_accepts": 6,
+ "false_accept_list": [
+  [
+   "fromstart_x",
+   "rasp_w_dyck1"
+  ],
+  [
+   "nomem_x",
+   "rasp_w_dyck1"
+  ],
+  [
+   "nostruct_x",
+   "rasp_w_dyck1"
+  ],
+  [
+   "struct_x",
+   "rasp_w_dyck1"
+  ],
+  [
+   "struct_y",
+   "del_parity_check"
+  ],
+  [
+   "struct_y",
+   "rasp_w_dyck1"
+  ]
+ ],
+ "runs": {
+  "struct_x": {
+   "final": true,
+   "process": {
+    "peak_rss_mb": 5713.5,
+    "proc_cpu_s": 826.0
+   },
+   "phases": {
+    "ind": {
+     "solved": [
+      "ind_bin5",
+      "ind_str3",
+      "ind_str4",
+      "ind_dec3",
+      "ind_str6",
+      "ind_bin0",
+      "ind_dec0",
+      "ind_bin3",
+      "ind_dec4",
+      "ind_dec7",
+      "ind_dec1",
+      "ind_dec2",
+      "ind_bin4",
+      "ind_bin1",
+      "ind_bin2",
+      "ind_bin7",
+      "ind_dec5",
+      "ind_dec6",
+      "ind_str2",
+      "ind_str0",
+      "ind_str5",
+      "ind_str7",
+      "ind_str1",
+      "ind_bin6"
+     ],
+     "false_accept": [],
+     "task_cpu": 4.3,
+     "unsolved_cpu": 0
+    },
+    "rep": {
+     "solved": [
+      "rind_A6",
+      "rind_A0",
+      "rind_A5",
+      "rind_A1",
+      "rind_C2",
+      "rind_C0",
+      "rind_A3",
+      "rind_A4",
+      "rind_C3",
+      "rind_C1",
+      "rind_A2",
+      "rind_B5",
+      "rind_B4",
+      "rind_C5",
+      "rind_C7",
+      "rind_C4",
+      "rind_A7"
+     ],
+     "false_accept": [],
+     "task_cpu": 170.62,
+     "unsolved_cpu": 143.94
+    },
+    "fsm": {
+     "solved": [
+      "fsm_CA1",
+      "fsm_CB1",
+      "fsm_CB2",
+      "fsm_P3",
+      "fsm_CB4",
+      "fsm_RI2",
+      "fsm_P0",
+      "fsm_RI5",
+      "fsm_P4",
+      "fsm_RI1",
+      "fsm_P1",
+      "fsm_P2",
+      "fsm_RI3",
+      "fsm_CA3",
+      "fsm_P5",
+      "fsm_RI0",
+      "fsm_CB0",
+      "fsm_CA4",
+      "fsm_CB3",
+      "fsm_CB5",
+      "fsm_CA5",
+      "fsm_CA2"
+     ],
+     "false_accept": [],
+     "task_cpu": 96.67,
+     "unsolved_cpu": 85.44
+    },
+    "del": {
+     "solved": [
+      "del_duplicate_string",
+      "del_reverse_string",
+      "del_binary_addition",
+      "del_odds_first",
+      "del_bucket_sort",
+      "del_missing_duplicate_string",
+      "del_binary_multiplication"
+     ],
+     "false_accept": [],
+     "task_cpu": 127.64,
+     "unsolved_cpu": 115.2
+    },
+    "fin": {
+     "solved": [],
+     "false_accept": [],
+     "task_cpu": 125.42,
+     "unsolved_cpu": 125.42
+    },
+    "rasp": {
+     "solved": [
+      "rasp_w_reverse",
+      "rasp_w_sort",
+      "rasp_z_copy"
+     ],
+     "false_accept": [
+      "rasp_w_dyck1"
+     ],
+     "task_cpu": 176.4,
+     "unsolved_cpu": 176.24
+    }
+   },
+   "structures": [
+    {
+     "task": "del_odds_first",
+     "found_by": "struct-synth",
+     "program": "('IF', ('lt', ('I',), ('half', ('N',))), ('READ', ('sub', ('I',), ('CNT', ('kgt',)))), ('READ', ('dbl', ('sub', ('I',), ('half', ('N',))))))",
+     "parts": [
+      "branch",
+      "count",
+      "pointer-arith"
+     ],
+     "ood_ok": true,
+     "struct_cpu": 1.471
+    },
+    {
+     "task": "del_bucket_sort",
+     "found_by": "struct-synth",
+     "program": "('READ', ('INV', ('or', ('toklt',), ('and', ('tokeq',), ('klt',))), ('I',)))",
+     "parts": [
+      "rank"
+     ],
+     "ood_ok": true,
+     "struct_cpu": 5.926
+    },
+    {
+     "task": "del_missing_duplicate_string",
+     "found_by": "struct-synth",
+     "program": "('IF', ('lt', ('FIRST', '<missing>'), ('half', ('N',))), ('READ', ('add', ('half', ('N',)), ('FIRST', '<missing>'))), ('READ', ('sub', ('FIRST', '<missing>'), ('half', ('N',)))))",
+     "parts": [
+      "branch",
+      "pointer-arith",
+      "search"
+     ],
+     "ood_ok": true,
+     "struct_cpu": 1.397
+    }
+   ]
+  },
+  "struct_y": {
+   "final": true,
+   "process": {
+    "peak_rss_mb": 5855.6,
+    "proc_cpu_s": 914.62
+   },
+   "phases": {
+    "ind": {
+     "solved": [
+      "ind_bin5",
+      "ind_str3",
+      "ind_str4",
+      "ind_dec3",
+      "ind_str6",
+      "ind_bin0",
+      "ind_dec0",
+      "ind_bin3",
+      "ind_dec4",
+      "ind_dec7",
+      "ind_dec1",
+      "ind_dec2",
+      "ind_bin4",
+      "ind_bin1",
+      "ind_bin2",
+      "ind_bin7",
+      "ind_dec5",
+      "ind_dec6",
+      "ind_str2",
+      "ind_str0",
+      "ind_str5",
+      "ind_str7",
+      "ind_str1",
+      "ind_bin6"
+     ],
+     "false_accept": [],
+     "task_cpu": 13.29,
+     "unsolved_cpu": 0
+    },
+    "rep": {
+     "solved": [
+      "rind_A5",
+      "rind_C1",
+      "rind_C6",
+      "rind_A3",
+      "rind_A1",
+      "rind_C2",
+      "rind_C0",
+      "rind_A0",
+      "rind_A4",
+      "rind_C3",
+      "rind_A2",
+      "rind_A7",
+      "rind_A6",
+      "rind_C5",
+      "rind_C7",
+      "rind_C4"
+     ],
+     "false_accept": [],
+     "task_cpu": 188.28,
+     "unsolved_cpu": 167.27
+    },
+    "fsm": {
+     "solved": [
+      "fsm_CA1",
+      "fsm_CB1",
+      "fsm_CB2",
+      "fsm_P3",
+      "fsm_CB4",
+      "fsm_RI2",
+      "fsm_P0",
+      "fsm_RI5",
+      "fsm_P4",
+      "fsm_RI1",
+      "fsm_P1",
+      "fsm_P2",
+      "fsm_CA0",
+      "fsm_RI3",
+      "fsm_RI4",
+      "fsm_CA3",
+      "fsm_P5",
+      "fsm_RI0",
+      "fsm_CB0",
+      "fsm_CA4",
+      "fsm_CB3",
+      "fsm_CB5",
+      "fsm_CA5",
+      "fsm_CA2"
+     ],
+     "false_accept": [],
+     "task_cpu": 9.48,
+     "unsolved_cpu": 0
+    },
+    "del": {
+     "solved": [
+      "del_duplicate_string",
+      "del_reverse_string",
+      "del_binary_addition",
+      "del_odds_first",
+      "del_bucket_sort",
+      "del_missing_duplicate_string",
+      "del_binary_multiplication"
+     ],
+     "false_accept": [
+      "del_parity_check"
+     ],
+     "task_cpu": 229.23,
+     "unsolved_cpu": 215.74
+    },
+    "fin": {
+     "solved": [],
+     "false_accept": [],
+     "task_cpu": 145.36,
+     "unsolved_cpu": 145.36
+    },
+    "rasp": {
+     "solved": [
+      "rasp_w_reverse",
+      "rasp_w_sort",
+      "rasp_z_copy"
+     ],
+     "false_accept": [
+      "rasp_w_dyck1"
+     ],
+     "task_cpu": 192.89,
+     "unsolved_cpu": 192.71
+    }
+   },
+   "structures": [
+    {
+     "task": "del_odds_first",
+     "found_by": "struct-synth",
+     "program": "('IF', ('lt', ('I',), ('half', ('N',))), ('READ', ('sub', ('I',), ('CNT', ('kgt',)))), ('READ', ('dbl', ('sub', ('I',), ('half', ('N',))))))",
+     "parts": [
+      "branch",
+      "count",
+      "pointer-arith"
+     ],
+     "ood_ok": true,
+     "struct_cpu": 1.573
+    },
+    {
+     "task": "del_bucket_sort",
+     "found_by": "struct-synth",
+     "program": "('READ', ('INV', ('or', ('toklt',), ('and', ('tokeq',), ('klt',))), ('I',)))",
+     "parts": [
+      "rank"
+     ],
+     "ood_ok": true,
+     "struct_cpu": 4.908
+    },
+    {
+     "task": "del_missing_duplicate_string",
+     "found_by": "struct-synth",
+     "program": "('IF', ('lt', ('FIRST', '<missing>'), ('half', ('N',))), ('READ', ('add', ('half', ('N',)), ('FIRST', '<missing>'))), ('READ', ('sub', ('FIRST', '<missing>'), ('half', ('N',)))))",
+     "parts": [
+      "branch",
+      "pointer-arith",
+      "search"
+     ],
+     "ood_ok": true,
+     "struct_cpu": 1.559
+    }
+   ]
+  },
+  "nostruct_x": {
+   "final": true,
+   "process": {
+    "peak_rss_mb": 5856.4,
+    "proc_cpu_s": 689.5
+   },
+   "phases": {
+    "ind": {
+     "solved": [
+      "ind_bin5",
+      "ind_str3",
+      "ind_str4",
+      "ind_dec3",
+      "ind_str6",
+      "ind_bin0",
+      "ind_dec0",
+      "ind_bin3",
+      "ind_dec4",
+      "ind_dec7",
+      "ind_dec1",
+      "ind_dec2",
+      "ind_bin4",
+      "ind_bin1",
+      "ind_bin2",
+      "ind_bin7",
+      "ind_dec5",
+      "ind_dec6",
+      "ind_str2",
+      "ind_str0",
+      "ind_str5",
+      "ind_str7",
+      "ind_str1",
+      "ind_bin6"
+     ],
+     "false_accept": [],
+     "task_cpu": 3.28,
+     "unsolved_cpu": 0
+    },
+    "rep": {
+     "solved": [
+      "rind_A6",
+      "rind_A0",
+      "rind_A5",
+      "rind_A1",
+      "rind_C2",
+      "rind_C0",
+      "rind_A3",
+      "rind_A4",
+      "rind_C3",
+      "rind_C1",
+      "rind_A2",
+      "rind_B5",
+      "rind_B4",
+      "rind_C5",
+      "rind_C7",
+      "rind_C4",
+      "rind_A7"
+     ],
+     "false_accept": [],
+     "task_cpu": 167.54,
+     "unsolved_cpu": 149.78
+    },
+    "fsm": {
+     "solved": [
+      "fsm_CA1",
+      "fsm_CB1",
+      "fsm_CB2",
+      "fsm_P3",
+      "fsm_CB4",
+      "fsm_RI2",
+      "fsm_P0",
+      "fsm_RI5",
+      "fsm_P4",
+      "fsm_RI1",
+      "fsm_P1",
+      "fsm_P2",
+      "fsm_RI3",
+      "fsm_CA3",
+      "fsm_P5",
+      "fsm_RI0",
+      "fsm_CB0",
+      "fsm_CA4",
+      "fsm_CB3",
+      "fsm_CB5",
+      "fsm_CA5",
+      "fsm_CA2"
+     ],
+     "false_accept": [],
+     "task_cpu": 35.14,
+     "unsolved_cpu": 25.08
+    },
+    "del": {
+     "solved": [
+      "del_duplicate_string",
+      "del_reverse_string",
+      "del_parity_check",
+      "del_even_pairs",
+      "del_cycle_navigation",
+      "del_binary_addition",
+      "del_binary_multiplication"
+     ],
+     "false_accept": [],
+     "task_cpu": 142.53,
+     "unsolved_cpu": 138.02
+    },
+    "fin": {
+     "solved": [
+      "fin_F25",
+      "fin_F34",
+      "fin_F13",
+      "fin_F20",
+      "fin_F10",
+      "fin_F23",
+      "fin_F14",
+      "fin_F17",
+      "fin_F11",
+      "fin_F12",
+      "fin_F15",
+      "fin_F16",
+      "fin_F32",
+      "fin_F37",
+      "fin_F31"
+     ],
+     "false_accept": [],
+     "task_cpu": 193.79,
+     "unsolved_cpu": 181.27
+    },
+    "rasp": {
+     "solved": [
+      "rasp_w_reverse",
+      "rasp_z_copy"
+     ],
+     "false_accept": [
+      "rasp_w_dyck1"
+     ],
+     "task_cpu": 75.76,
+     "unsolved_cpu": 75.68
+    }
+   },
+   "structures": []
+  },
+  "nostruct_y": {
+   "final": false,
+   "phases": {
+    "ind": {
+     "solved": [
+      "ind_bin5",
+      "ind_str3",
+      "ind_str4",
+      "ind_dec3",
+      "ind_str6",
+      "ind_bin0",
+      "ind_dec0",
+      "ind_bin3",
+      "ind_dec4",
+      "ind_dec7",
+      "ind_dec1",
+      "ind_dec2",
+      "ind_bin4",
+      "ind_bin1",
+      "ind_bin2",
+      "ind_bin7",
+      "ind_dec5",
+      "ind_dec6",
+      "ind_str2",
+      "ind_str0",
+      "ind_str5",
+      "ind_str7",
+      "ind_str1",
+      "ind_bin6"
+     ],
+     "false_accept": [],
+     "task_cpu": null,
+     "unsolved_cpu": null,
+     "judged": false
+    },
+    "rep": {
+     "solved": [
+      "rind_A5",
+      "rind_C1",
+      "rind_C6",
+      "rind_A3",
+      "rind_A1",
+      "rind_C2",
+      "rind_C0",
+      "rind_A0",
+      "rind_A4",
+      "rind_C3",
+      "rind_A2",
+      "rind_A7",
+      "rind_A6",
+      "rind_C5",
+      "rind_C7",
+      "rind_C4"
+     ],
+     "false_accept": [],
+     "task_cpu": null,
+     "unsolved_cpu": null,
+     "judged": false
+    },
+    "fsm": {
+     "solved": [
+      "fsm_CA1",
+      "fsm_CB1",
+      "fsm_CB2",
+      "fsm_P3",
+      "fsm_CB4",
+      "fsm_RI2",
+      "fsm_P0",
+      "fsm_RI5",
+      "fsm_P4",
+      "fsm_RI1",
+      "fsm_P1",
+      "fsm_P2",
+      "fsm_CA0",
+      "fsm_RI3",
+      "fsm_RI4",
+      "fsm_CA3",
+      "fsm_P5",
+      "fsm_RI0",
+      "fsm_CB0",
+      "fsm_CA4",
+      "fsm_CB3",
+      "fsm_CB5",
+      "fsm_CA5",
+      "fsm_CA2"
+     ],
+     "false_accept": [],
+     "task_cpu": null,
+     "unsolved_cpu": null,
+     "judged": false
+    },
+    "del": {
+     "solved": [
+      "del_duplicate_string",
+      "del_reverse_string",
+      "del_parity_check",
+      "del_even_pairs",
+      "del_cycle_navigation",
+      "del_binary_addition",
+      "del_binary_multiplication"
+     ],
+     "false_accept": [],
+     "task_cpu": null,
+     "unsolved_cpu": null,
+     "judged": false
+    },
+    "fin": {
+     "solved": [
+      "fin_F33",
+      "fin_F34",
+      "fin_F13",
+      "fin_F36",
+      "fin_F14",
+      "fin_F17",
+      "fin_F11",
+      "fin_F12",
+      "fin_F24",
+      "fin_F15",
+      "fin_F16",
+      "fin_F32",
+      "fin_F30",
+      "fin_F35",
+      "fin_F37",
+      "fin_F31"
+     ],
+     "false_accept": [],
+     "task_cpu": null,
+     "unsolved_cpu": null,
+     "judged": false
+    },
+    "rasp": {
+     "solved": [
+      "rasp_w_reverse",
+      "rasp_w_dyck1",
+      "rasp_z_copy"
+     ],
+     "false_accept": [],
+     "task_cpu": null,
+     "unsolved_cpu": null,
+     "judged": false
+    }
+   },
+   "process": {
+    "peak_rss_mb": 5856.3,
+    "proc_cpu_s": 685.59
+   },
+   "structures": []
+  },
+  "nomem_x": {
+   "final": true,
+   "process": {
+    "peak_rss_mb": 5844.0,
+    "proc_cpu_s": 884.29
+   },
+   "phases": {
+    "ind": {
+     "solved": [
+      "ind_bin5",
+      "ind_str3",
+      "ind_str4",
+      "ind_dec3",
+      "ind_str6",
+      "ind_bin0",
+      "ind_dec0",
+      "ind_bin3",
+      "ind_dec4",
+      "ind_dec7",
+      "ind_dec1",
+      "ind_dec2",
+      "ind_bin4",
+      "ind_bin1",
+      "ind_bin2",
+      "ind_bin7",
+      "ind_dec5",
+      "ind_dec6",
+      "ind_str2",
+      "ind_str0",
+      "ind_str5",
+      "ind_str7",
+      "ind_str1",
+      "ind_bin6"
+     ],
+     "false_accept": [],
+     "task_cpu": 3.11,
+     "unsolved_cpu": 0
+    },
+    "rep": {
+     "solved": [
+      "rind_A6",
+      "rind_A0",
+      "rind_A5",
+      "rind_A1",
+      "rind_C2",
+      "rind_C0",
+      "rind_A3",
+      "rind_A4",
+      "rind_C3",
+      "rind_C1",
+      "rind_A2",
+      "rind_B5",
+      "rind_B4",
+      "rind_C5",
+      "rind_C7",
+      "rind_C4",
+      "rind_A7"
+     ],
+     "false_accept": [],
+     "task_cpu": 181.85,
+     "unsolved_cpu": 150.81
+    },
+    "fsm": {
+     "solved": [
+      "fsm_CA1",
+      "fsm_CB1",
+      "fsm_CB2",
+      "fsm_P3",
+      "fsm_CB4",
+      "fsm_RI2",
+      "fsm_P0",
+      "fsm_RI5",
+      "fsm_P4",
+      "fsm_RI1",
+      "fsm_P1",
+      "fsm_P2",
+      "fsm_RI3",
+      "fsm_CA3",
+      "fsm_P5",
+      "fsm_RI0",
+      "fsm_CB0",
+      "fsm_CA4",
+      "fsm_CB3",
+      "fsm_CB5",
+      "fsm_CA5",
+      "fsm_CA2"
+     ],
+     "false_accept": [],
+     "task_cpu": 141.25,
+     "unsolved_cpu": 114.58
+    },
+    "del": {
+     "solved": [
+      "del_duplicate_string",
+      "del_reverse_string",
+      "del_binary_addition",
+      "del_odds_first",
+      "del_bucket_sort",
+      "del_missing_duplicate_string",
+      "del_binary_multiplication"
+     ],
+     "false_accept": [],
+     "task_cpu": 133.07,
+     "unsolved_cpu": 121.37
+    },
+    "fin": {
+     "solved": [],
+     "false_accept": [],
+     "task_cpu": 124.02,
+     "unsolved_cpu": 124.02
+    },
+    "rasp": {
+     "solved": [
+      "rasp_w_reverse",
+      "rasp_w_sort",
+      "rasp_z_copy"
+     ],
+     "false_accept": [
+      "rasp_w_dyck1"
+     ],
+     "task_cpu": 177.43,
+     "unsolved_cpu": 177.29
+    }
+   },
+   "structures": [
+    {
+     "task": "del_odds_first",
+     "found_by": "struct-synth",
+     "program": "('IF', ('lt', ('I',), ('half', ('N',))), ('READ', ('sub', ('I',), ('CNT', ('kgt',)))), ('READ', ('dbl', ('sub', ('I',), ('half', ('N',))))))",
+     "parts": [
+      "branch",
+      "count",
+      "pointer-arith"
+     ],
+     "ood_ok": true,
+     "struct_cpu": 1.169
+    },
+    {
+     "task": "del_bucket_sort",
+     "found_by": "struct-synth",
+     "program": "('READ', ('INV', ('or', ('toklt',), ('and', ('tokeq',), ('klt',))), ('I',)))",
+     "parts": [
+      "rank"
+     ],
+     "ood_ok": true,
+     "struct_cpu": 5.554
+    },
+    {
+     "task": "del_missing_duplicate_string",
+     "found_by": "struct-synth",
+     "program": "('IF', ('lt', ('FIRST', '<missing>'), ('half', ('N',))), ('READ', ('add', ('half', ('N',)), ('FIRST', '<missing>'))), ('READ', ('sub', ('FIRST', '<missing>'), ('half', ('N',)))))",
+     "parts": [
+      "branch",
+      "pointer-arith",
+      "search"
+     ],
+     "ood_ok": true,
+     "struct_cpu": 1.248
+    }
+   ]
+  },
+  "fromstart_x": {
+   "final": true,
+   "process": {
+    "peak_rss_mb": 5807.8,
+    "proc_cpu_s": 810.54
+   },
+   "phases": {
+    "ind": {
+     "solved": [
+      "ind_bin5",
+      "ind_str3",
+      "ind_str4",
+      "ind_dec3",
+      "ind_str6",
+      "ind_bin0",
+      "ind_dec0",
+      "ind_bin3",
+      "ind_dec4",
+      "ind_dec7",
+      "ind_dec1",
+      "ind_dec2",
+      "ind_bin4",
+      "ind_bin1",
+      "ind_bin2",
+      "ind_bin7",
+      "ind_dec5",
+      "ind_dec6",
+      "ind_str2",
+      "ind_str0",
+      "ind_str5",
+      "ind_str7",
+      "ind_str1",
+      "ind_bin6"
+     ],
+     "false_accept": [],
+     "task_cpu": 2.96,
+     "unsolved_cpu": 0
+    },
+    "rep": {
+     "solved": [
+      "rind_A6",
+      "rind_A0",
+      "rind_A5",
+      "rind_A1",
+      "rind_C2",
+      "rind_C0",
+      "rind_A3",
+      "rind_A4",
+      "rind_C3",
+      "rind_C1",
+      "rind_A2",
+      "rind_B5",
+      "rind_B4",
+      "rind_C5",
+      "rind_C7",
+      "rind_C4",
+      "rind_A7"
+     ],
+     "false_accept": [],
+     "task_cpu": 167.36,
+     "unsolved_cpu": 148.95
+    },
+    "fsm": {
+     "solved": [
+      "fsm_CA1",
+      "fsm_CB1",
+      "fsm_CB2",
+      "fsm_P3",
+      "fsm_CB4",
+      "fsm_RI2",
+      "fsm_P0",
+      "fsm_RI5",
+      "fsm_P4",
+      "fsm_RI1",
+      "fsm_P1",
+      "fsm_P2",
+      "fsm_RI3",
+      "fsm_CA3",
+      "fsm_P5",
+      "fsm_RI0",
+      "fsm_CB0",
+      "fsm_CA4",
+      "fsm_CB3",
+      "fsm_CB5",
+      "fsm_CA5",
+      "fsm_CA2"
+     ],
+     "false_accept": [],
+     "task_cpu": 91.04,
+     "unsolved_cpu": 84.92
+    },
+    "del": {
+     "solved": [
+      "del_duplicate_string",
+      "del_reverse_string",
+      "del_binary_addition",
+      "del_odds_first",
+      "del_bucket_sort",
+      "del_missing_duplicate_string",
+      "del_binary_multiplication"
+     ],
+     "false_accept": [],
+     "task_cpu": 128.57,
+     "unsolved_cpu": 116.25
+    },
+    "fin": {
+     "solved": [],
+     "false_accept": [],
+     "task_cpu": 122.52,
+     "unsolved_cpu": 122.52
+    },
+    "rasp": {
+     "solved": [
+      "rasp_w_reverse",
+      "rasp_w_sort",
+      "rasp_z_copy"
+     ],
+     "false_accept": [
+      "rasp_w_dyck1"
+     ],
+     "task_cpu": 175.79,
+     "unsolved_cpu": 175.63
+    }
+   },
+   "structures": [
+    {
+     "task": "del_odds_first",
+     "found_by": "struct-synth",
+     "program": "('IF', ('lt', ('I',), ('half', ('N',))), ('READ', ('sub', ('I',), ('CNT', ('kgt',)))), ('READ', ('dbl', ('sub', ('I',), ('half', ('N',))))))",
+     "parts": [
+      "branch",
+      "count",
+      "pointer-arith"
+     ],
+     "ood_ok": true,
+     "struct_cpu": 1.928
+    },
+    {
+     "task": "del_bucket_sort",
+     "found_by": "struct-synth",
+     "program": "('READ', ('INV', ('or', ('toklt',), ('and', ('tokeq',), ('klt',))), ('I',)))",
+     "parts": [
+      "rank"
+     ],
+     "ood_ok": true,
+     "struct_cpu": 5.131
+    },
+    {
+     "task": "del_missing_duplicate_string",
+     "found_by": "struct-synth",
+     "program": "('IF', ('lt', ('FIRST', '<missing>'), ('half', ('N',))), ('READ', ('add', ('half', ('N',)), ('FIRST', '<missing>'))), ('READ', ('sub', ('FIRST', '<missing>'), ('half', ('N',)))))",
+     "parts": [
+      "branch",
+      "pointer-arith",
+      "search"
+     ],
+     "ood_ok": true,
+     "struct_cpu": 1.639
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,4260 @@
+{
+ "domain": "rel",
+ "generations": [
+  [
+   "common_descendant",
+   "equivalence_closure",
+   "new_in_two_steps",
+   "redundant_edges_removed",
+   "reflexive_closure",
+   "siblings"
+  ],
+  [
+   "symmetric_closure",
+   "symmetric_part",
+   "three_step",
+   "upto_two_steps",
+   "asymmetric_part",
+   "co_parents"
+  ],
+  [
+   "complement",
+   "converse",
+   "cycle_edges",
+   "irreflexive_part",
+   "reflexive_transitive_closure",
+   "two_step",
+   "unreachable"
+  ]
+ ],
+ "runs": [
+  {
+   "seed": "dev1",
+   "arm": "U1+W+PU",
+   "gen": 1,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 218,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "common_descendant",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 1.15,
+     "select_cpu": 0,
+     "execute_cpu": 1.072,
+     "verify_cpu": 2.131,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "lfp",
+      "axioms": [
+       "('compose', 'x', 'y')",
+       "('conv', 'y')",
+       "('compose', 'x', ('conv', 'x'))"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.618,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "equivalence_closure",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.76,
+     "select_cpu": 0,
+     "execute_cpu": 0.788,
+     "verify_cpu": 1.418,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "lfp",
+      "axioms": [
+       "('compose', 'y', 'y')",
+       "('conv', 'x')",
+       "('ident', 'x')",
+       "('inter', 'x', 'x')"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.611,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.6122
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "new_in_two_steps",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.13,
+     "select_cpu": 0,
+     "execute_cpu": 0.262,
+     "verify_cpu": 0.4,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "gfp",
+      "axioms": [
+       "('comp', 'x')",
+       "('compose', 'x', 'x')"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.037,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.6084
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "redundant_edges_removed",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C2",
+     "learn_cpu": 3.24,
+     "select_cpu": 0,
+     "execute_cpu": 0.594,
+     "verify_cpu": 1.086,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C2",
+      "laws": [
+       "('union', 'x', 'x')",
+       "('compose', 'x', 'y')"
+      ],
+      "t": "('inter', 'u', ('comp', ('compose', 'u', 'r')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.049,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.143,
+          0.2754
+         ],
+         [
+          "m",
+          "passed",
+          0.143,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "reflexive_closure",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.09,
+     "select_cpu": 0,
+     "execute_cpu": 0.066,
+     "verify_cpu": 0.118,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('union', 'x', ('ident', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.019,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.4161
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "siblings",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.49,
+     "select_cpu": 0,
+     "execute_cpu": 0.543,
+     "verify_cpu": 0.825,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "gfp",
+      "axioms": [
+       "('comp', ('ident', 'x'))",
+       "('compose', ('conv', 'x'), 'x')"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.122,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.167,
+          0.3153
+         ],
+         [
+          "m",
+          "passed",
+          0.167,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev1",
+   "arm": "U1+W+PU",
+   "gen": 2,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 218,
+   "library_in": 7,
+   "wrong_in": 1,
+   "library_bytes": 5195,
+   "rows": [
+    {
+     "family": "symmetric_closure",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.23,
+     "select_cpu": 0,
+     "execute_cpu": 0.109,
+     "verify_cpu": 0.222,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('union', 'x', ('conv', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.023,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "symmetric_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.213,
+     "verify_cpu": 0.328,
+     "uses_library": true,
+     "uses_wrong": true,
+     "spec": {
+      "form": "C1",
+      "concept_family": "lib:wrong:t46c51c585b",
+      "concept": {
+       "form": "L2",
+       "t": "('conv', ('union', 'x', ('ident', 'x')))",
+       "size": 2
+      },
+      "t": "('inter', 'u', 'r')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.016,
+       "state": {
+        "state": "passed run actions",
+        "risk": "premise",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.5,
+          0.0168
+         ],
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "three_step",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 1.42,
+     "select_cpu": 0,
+     "execute_cpu": 0.198,
+     "verify_cpu": 0.413,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('compose', 'x', ('compose', 'x', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.03,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0135
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "upto_two_steps",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.298,
+     "verify_cpu": 0.437,
+     "uses_library": true,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C1",
+      "concept_family": "lib:t8e73df67a3",
+      "concept": {
+       "form": "L1",
+       "kind": "gfp",
+       "axioms": [
+        "('comp', 'x')",
+        "('compose', 'x', 'x')"
+       ],
+       "necessary": true
+      },
+      "t": "('union', 'u', 'r')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.016,
+       "state": {
+        "state": "passed run actions",
+        "risk": "premise",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0167
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "asymmetric_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.45,
+     "select_cpu": 0,
+     "execute_cpu": 0.121,
+     "verify_cpu": 0.254,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inter', 'x', ('conv', ('comp', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.059,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.015
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "co_parents",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.73,
+     "select_cpu": 0,
+     "execute_cpu": 0.527,
+     "verify_cpu": 0.823,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "gfp",
+      "axioms": [
+       "('comp', ('ident', 'x'))",
+       "('compose', 'x', ('conv', 'x'))"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.122,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.0223
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev1",
+   "arm": "U1+W+PU",
+   "gen": 3,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 229,
+   "library_in": 16,
+   "wrong_in": 4,
+   "library_bytes": 11091,
+   "rows": [
+    {
+     "family": "complement",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.18,
+     "select_cpu": 0,
+     "execute_cpu": 0.024,
+     "verify_cpu": 0.043,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('comp', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.012,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "converse",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.05,
+     "select_cpu": 0,
+     "execute_cpu": 0.092,
+     "verify_cpu": 0.196,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('conv', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.015,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0066
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "cycle_edges",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C2",
+     "learn_cpu": 5.34,
+     "select_cpu": 0,
+     "execute_cpu": 0.696,
+     "verify_cpu": 1.227,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C2",
+      "laws": [
+       "('conv', 'x')",
+       "('compose', 'y', 'y')"
+      ],
+      "t": "('inter', 'u', 'r')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": true,
+       "queries": 1,
+       "cpu": 0.21,
+       "state": {
+        "state": "refuted",
+        "risk": "premise",
+        "actions": [
+         [
+          "c",
+          "refuted",
+          0.5,
+          0.008
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      },
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.03,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.143,
+          0.2298
+         ],
+         [
+          "m",
+          "passed",
+          0.143,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "irreflexive_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.24,
+     "select_cpu": 0,
+     "execute_cpu": 0.082,
+     "verify_cpu": 0.142,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inter', 'x', ('comp', ('ident', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.024,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.4068
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "reflexive_transitive_closure",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.84,
+     "select_cpu": 0,
+     "execute_cpu": 0.577,
+     "verify_cpu": 1.024,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "lfp",
+      "axioms": [
+       "('compose', 'y', 'y')",
+       "('ident', 'x')",
+       "('inter', 'x', 'x')"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.35,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.3095
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "two_step",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.06,
+     "select_cpu": 0,
+     "execute_cpu": 0.104,
+     "verify_cpu": 0.22,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('compose', 'x', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.017,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.167,
+          0.3165
+         ],
+         [
+          "m",
+          "passed",
+          0.167,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "unreachable",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 0.12,
+     "select_cpu": 0,
+     "execute_cpu": 0.622,
+     "verify_cpu": 1.034,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C1",
+      "concept_family": "reflexive_transitive_closure",
+      "concept": {
+       "form": "L1",
+       "kind": "lfp",
+       "axioms": [
+        "('compose', 'y', 'y')",
+        "('ident', 'x')",
+        "('inter', 'x', 'x')"
+       ],
+       "necessary": true
+      },
+      "t": "('comp', 'r')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.021,
+       "state": {
+        "state": "passed run actions",
+        "risk": "premise",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.667,
+          0.2656
+         ],
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev2",
+   "arm": "U1+W+PU",
+   "gen": 1,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 229,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "common_descendant",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 1.15,
+     "select_cpu": 0,
+     "execute_cpu": 1.097,
+     "verify_cpu": 2.094,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "lfp",
+      "axioms": [
+       "('compose', 'x', 'y')",
+       "('conv', 'y')",
+       "('compose', 'x', ('conv', 'x'))"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.591,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "equivalence_closure",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.76,
+     "select_cpu": 0,
+     "execute_cpu": 0.776,
+     "verify_cpu": 1.321,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "lfp",
+      "axioms": [
+       "('compose', 'y', 'y')",
+       "('conv', 'x')",
+       "('ident', 'x')",
+       "('inter', 'x', 'x')"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.583,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.5844
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "new_in_two_steps",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.13,
+     "select_cpu": 0,
+     "execute_cpu": 0.256,
+     "verify_cpu": 0.397,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "gfp",
+      "axioms": [
+       "('comp', 'x')",
+       "('compose', 'x', 'x')"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.037,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.5809
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "redundant_edges_removed",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C2",
+     "learn_cpu": 2.81,
+     "select_cpu": 0,
+     "execute_cpu": 0.597,
+     "verify_cpu": 1.072,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C2",
+      "laws": [
+       "('union', 'x', 'x')",
+       "('compose', 'x', 'y')"
+      ],
+      "t": "('inter', 'u', ('comp', ('compose', 'u', 'r')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.053,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.143,
+          0.2658
+         ],
+         [
+          "m",
+          "passed",
+          0.143,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "reflexive_closure",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.09,
+     "select_cpu": 0,
+     "execute_cpu": 0.063,
+     "verify_cpu": 0.117,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('union', 'x', ('ident', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.019,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.3977
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "siblings",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.51,
+     "select_cpu": 0,
+     "execute_cpu": 0.541,
+     "verify_cpu": 0.84,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "gfp",
+      "axioms": [
+       "('comp', ('ident', 'x'))",
+       "('compose', ('conv', 'x'), 'x')"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.129,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.167,
+          0.3015
+         ],
+         [
+          "m",
+          "passed",
+          0.167,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev2",
+   "arm": "U1+W+PU",
+   "gen": 2,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 229,
+   "library_in": 7,
+   "wrong_in": 1,
+   "library_bytes": 5195,
+   "rows": [
+    {
+     "family": "symmetric_closure",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.23,
+     "select_cpu": 0,
+     "execute_cpu": 0.11,
+     "verify_cpu": 0.222,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('union', 'x', ('conv', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.023,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "symmetric_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 0.06,
+     "select_cpu": 0,
+     "execute_cpu": 0.207,
+     "verify_cpu": 0.329,
+     "uses_library": true,
+     "uses_wrong": true,
+     "spec": {
+      "form": "C1",
+      "concept_family": "lib:wrong:t64074d93b1",
+      "concept": {
+       "form": "L2",
+       "t": "('conv', ('union', 'x', ('ident', 'x')))",
+       "size": 2
+      },
+      "t": "('inter', 'u', 'r')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.016,
+       "state": {
+        "state": "passed run actions",
+        "risk": "premise",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.5,
+          0.0168
+         ],
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "three_step",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 1.41,
+     "select_cpu": 0,
+     "execute_cpu": 0.196,
+     "verify_cpu": 0.407,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('compose', 'x', ('compose', 'x', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.028,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0135
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "upto_two_steps",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 0.08,
+     "select_cpu": 0,
+     "execute_cpu": 0.294,
+     "verify_cpu": 0.43,
+     "uses_library": true,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C1",
+      "concept_family": "lib:td9f9dbee44",
+      "concept": {
+       "form": "L1",
+       "kind": "gfp",
+       "axioms": [
+        "('comp', 'x')",
+        "('compose', 'x', 'x')"
+       ],
+       "necessary": true
+      },
+      "t": "('union', 'u', 'r')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.016,
+       "state": {
+        "state": "passed run actions",
+        "risk": "premise",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0163
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "asymmetric_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.45,
+     "select_cpu": 0,
+     "execute_cpu": 0.119,
+     "verify_cpu": 0.252,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inter', 'x', ('conv', ('comp', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.056,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.0148
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "co_parents",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.68,
+     "select_cpu": 0,
+     "execute_cpu": 0.52,
+     "verify_cpu": 0.813,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "gfp",
+      "axioms": [
+       "('comp', ('ident', 'x'))",
+       "('compose', 'x', ('conv', 'x'))"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.123,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.0218
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev2",
+   "arm": "U1+W+PU",
+   "gen": 3,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 229,
+   "library_in": 16,
+   "wrong_in": 4,
+   "library_bytes": 11092,
+   "rows": [
+    {
+     "family": "complement",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.16,
+     "select_cpu": 0,
+     "execute_cpu": 0.023,
+     "verify_cpu": 0.04,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('comp', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.012,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "converse",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.04,
+     "select_cpu": 0,
+     "execute_cpu": 0.091,
+     "verify_cpu": 0.195,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('conv', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.015,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0064
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "cycle_edges",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C2",
+     "learn_cpu": 4.86,
+     "select_cpu": 0,
+     "execute_cpu": 0.695,
+     "verify_cpu": 1.236,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C2",
+      "laws": [
+       "('conv', 'x')",
+       "('compose', 'y', 'y')"
+      ],
+      "t": "('inter', 'u', 'r')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": true,
+       "queries": 1,
+       "cpu": 0.209,
+       "state": {
+        "state": "refuted",
+        "risk": "premise",
+        "actions": [
+         [
+          "c",
+          "refuted",
+          0.5,
+          0.0077
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      },
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.029,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.143,
+          0.228
+         ],
+         [
+          "m",
+          "passed",
+          0.143,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "irreflexive_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.31,
+     "select_cpu": 0,
+     "execute_cpu": 0.079,
+     "verify_cpu": 0.14,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inter', 'x', ('comp', ('ident', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.024,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.4062
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "reflexive_transitive_closure",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.84,
+     "select_cpu": 0,
+     "execute_cpu": 0.573,
+     "verify_cpu": 0.988,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "lfp",
+      "axioms": [
+       "('compose', 'y', 'y')",
+       "('ident', 'x')",
+       "('inter', 'x', 'x')"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.341,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.3091
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "two_step",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.06,
+     "select_cpu": 0,
+     "execute_cpu": 0.107,
+     "verify_cpu": 0.216,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('compose', 'x', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.017,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.167,
+          0.3142
+         ],
+         [
+          "m",
+          "passed",
+          0.167,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "unreachable",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 0.12,
+     "select_cpu": 0,
+     "execute_cpu": 0.646,
+     "verify_cpu": 1.048,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C1",
+      "concept_family": "reflexive_transitive_closure",
+      "concept": {
+       "form": "L1",
+       "kind": "lfp",
+       "axioms": [
+        "('compose', 'y', 'y')",
+        "('ident', 'x')",
+        "('inter', 'x', 'x')"
+       ],
+       "necessary": true
+      },
+      "t": "('comp', 'r')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.02,
+       "state": {
+        "state": "passed run actions",
+        "risk": "premise",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.667,
+          0.2637
+         ],
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev3",
+   "arm": "U1+W+PU",
+   "gen": 1,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 229,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "common_descendant",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 1.15,
+     "select_cpu": 0,
+     "execute_cpu": 1.077,
+     "verify_cpu": 2.13,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "lfp",
+      "axioms": [
+       "('compose', 'x', 'y')",
+       "('conv', 'y')",
+       "('compose', 'x', ('conv', 'x'))"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.587,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "equivalence_closure",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.74,
+     "select_cpu": 0,
+     "execute_cpu": 0.787,
+     "verify_cpu": 1.443,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "lfp",
+      "axioms": [
+       "('compose', 'y', 'y')",
+       "('conv', 'x')",
+       "('ident', 'x')",
+       "('inter', 'x', 'x')"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.602,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.5808
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "new_in_two_steps",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.15,
+     "select_cpu": 0,
+     "execute_cpu": 0.26,
+     "verify_cpu": 0.41,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "gfp",
+      "axioms": [
+       "('comp', 'x')",
+       "('compose', 'x', 'x')"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.038,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.5884
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "redundant_edges_removed",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C2",
+     "learn_cpu": 3.09,
+     "select_cpu": 0,
+     "execute_cpu": 0.592,
+     "verify_cpu": 1.063,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C2",
+      "laws": [
+       "('union', 'x', 'x')",
+       "('compose', 'x', 'y')"
+      ],
+      "t": "('inter', 'u', ('comp', ('compose', 'u', 'r')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.045,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.143,
+          0.269
+         ],
+         [
+          "m",
+          "passed",
+          0.143,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "reflexive_closure",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.09,
+     "select_cpu": 0,
+     "execute_cpu": 0.065,
+     "verify_cpu": 0.118,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('union', 'x', ('ident', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.019,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.403
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "siblings",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.51,
+     "select_cpu": 0,
+     "execute_cpu": 0.532,
+     "verify_cpu": 0.829,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "gfp",
+      "axioms": [
+       "('comp', ('ident', 'x'))",
+       "('compose', ('conv', 'x'), 'x')"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.13,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.167,
+          0.3055
+         ],
+         [
+          "m",
+          "passed",
+          0.167,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev3",
+   "arm": "U1+W+PU",
+   "gen": 2,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 229,
+   "library_in": 7,
+   "wrong_in": 1,
+   "library_bytes": 5193,
+   "rows": [
+    {
+     "family": "symmetric_closure",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.22,
+     "select_cpu": 0,
+     "execute_cpu": 0.108,
+     "verify_cpu": 0.225,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('union', 'x', ('conv', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.022,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "symmetric_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 0.06,
+     "select_cpu": 0,
+     "execute_cpu": 0.212,
+     "verify_cpu": 0.331,
+     "uses_library": true,
+     "uses_wrong": true,
+     "spec": {
+      "form": "C1",
+      "concept_family": "lib:wrong:tfd0d0cd52b",
+      "concept": {
+       "form": "L2",
+       "t": "('conv', ('union', 'x', ('ident', 'x')))",
+       "size": 2
+      },
+      "t": "('inter', 'u', 'r')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.016,
+       "state": {
+        "state": "passed run actions",
+        "risk": "premise",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.5,
+          0.0162
+         ],
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "three_step",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 1.47,
+     "select_cpu": 0,
+     "execute_cpu": 0.195,
+     "verify_cpu": 0.418,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('compose', 'x', ('compose', 'x', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.027,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0131
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "upto_two_steps",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.3,
+     "verify_cpu": 0.445,
+     "uses_library": true,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C1",
+      "concept_family": "lib:tf67594be97",
+      "concept": {
+       "form": "L1",
+       "kind": "gfp",
+       "axioms": [
+        "('comp', 'x')",
+        "('compose', 'x', 'x')"
+       ],
+       "necessary": true
+      },
+      "t": "('union', 'u', 'r')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.016,
+       "state": {
+        "state": "passed run actions",
+        "risk": "premise",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0159
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "asymmetric_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.43,
+     "select_cpu": 0,
+     "execute_cpu": 0.121,
+     "verify_cpu": 0.262,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inter', 'x', ('conv', ('comp', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.057,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.0144
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "co_parents",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.75,
+     "select_cpu": 0,
+     "execute_cpu": 0.52,
+     "verify_cpu": 0.813,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "gfp",
+      "axioms": [
+       "('comp', ('ident', 'x'))",
+       "('compose', 'x', ('conv', 'x'))"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.12,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.0217
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev3",
+   "arm": "U1+W+PU",
+   "gen": 3,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 229,
+   "library_in": 16,
+   "wrong_in": 4,
+   "library_bytes": 11090,
+   "rows": [
+    {
+     "family": "complement",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.15,
+     "select_cpu": 0,
+     "execute_cpu": 0.024,
+     "verify_cpu": 0.04,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('comp', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.012,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "converse",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.04,
+     "select_cpu": 0,
+     "execute_cpu": 0.092,
+     "verify_cpu": 0.196,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('conv', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.015,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0061
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "cycle_edges",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C2",
+     "learn_cpu": 5.27,
+     "select_cpu": 0,
+     "execute_cpu": 0.7,
+     "verify_cpu": 1.238,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C2",
+      "laws": [
+       "('conv', 'x')",
+       "('compose', 'y', 'y')"
+      ],
+      "t": "('inter', 'u', 'r')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": true,
+       "queries": 1,
+       "cpu": 0.22,
+       "state": {
+        "state": "refuted",
+        "risk": "premise",
+        "actions": [
+         [
+          "c",
+          "refuted",
+          0.5,
+          0.0076
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      },
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.028,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.143,
+          0.2312
+         ],
+         [
+          "m",
+          "passed",
+          0.143,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "irreflexive_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.25,
+     "select_cpu": 0,
+     "execute_cpu": 0.079,
+     "verify_cpu": 0.14,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inter', 'x', ('comp', ('ident', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.023,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.4099
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "reflexive_transitive_closure",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.94,
+     "select_cpu": 0,
+     "execute_cpu": 0.586,
+     "verify_cpu": 1.005,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "lfp",
+      "axioms": [
+       "('compose', 'y', 'y')",
+       "('ident', 'x')",
+       "('inter', 'x', 'x')"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.352,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.3118
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "two_step",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.05,
+     "select_cpu": 0,
+     "execute_cpu": 0.105,
+     "verify_cpu": 0.216,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('compose', 'x', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.017,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.167,
+          0.3187
+         ],
+         [
+          "m",
+          "passed",
+          0.167,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "unreachable",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 0.12,
+     "select_cpu": 0,
+     "execute_cpu": 0.624,
+     "verify_cpu": 1.043,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C1",
+      "concept_family": "reflexive_transitive_closure",
+      "concept": {
+       "form": "L1",
+       "kind": "lfp",
+       "axioms": [
+        "('compose', 'y', 'y')",
+        "('ident', 'x')",
+        "('inter', 'x', 'x')"
+       ],
+       "necessary": true
+      },
+      "t": "('comp', 'r')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.02,
+       "state": {
+        "state": "passed run actions",
+        "risk": "premise",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.667,
+          0.2674
+         ],
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev4",
+   "arm": "U1+W+PU",
+   "gen": 1,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 229,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "common_descendant",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 1.14,
+     "select_cpu": 0,
+     "execute_cpu": 1.061,
+     "verify_cpu": 2.096,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "lfp",
+      "axioms": [
+       "('compose', 'x', 'y')",
+       "('conv', 'y')",
+       "('compose', 'x', ('conv', 'x'))"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.581,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "equivalence_closure",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.75,
+     "select_cpu": 0,
+     "execute_cpu": 0.789,
+     "verify_cpu": 1.336,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "lfp",
+      "axioms": [
+       "('compose', 'y', 'y')",
+       "('conv', 'x')",
+       "('ident', 'x')",
+       "('inter', 'x', 'x')"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.603,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.5749
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "new_in_two_steps",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.14,
+     "select_cpu": 0,
+     "execute_cpu": 0.263,
+     "verify_cpu": 0.405,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "gfp",
+      "axioms": [
+       "('comp', 'x')",
+       "('compose', 'x', 'x')"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.038,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.5857
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "redundant_edges_removed",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C2",
+     "learn_cpu": 3.29,
+     "select_cpu": 0,
+     "execute_cpu": 0.582,
+     "verify_cpu": 1.051,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C2",
+      "laws": [
+       "('union', 'x', 'x')",
+       "('compose', 'x', 'y')"
+      ],
+      "t": "('inter', 'u', ('comp', ('compose', 'u', 'r')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.047,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.143,
+          0.2667
+         ],
+         [
+          "m",
+          "passed",
+          0.143,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "reflexive_closure",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.09,
+     "select_cpu": 0,
+     "execute_cpu": 0.065,
+     "verify_cpu": 0.121,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('union', 'x', ('ident', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.019,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.4012
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "siblings",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.49,
+     "select_cpu": 0,
+     "execute_cpu": 0.53,
+     "verify_cpu": 0.884,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "gfp",
+      "axioms": [
+       "('comp', ('ident', 'x'))",
+       "('compose', ('conv', 'x'), 'x')"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.123,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.167,
+          0.3041
+         ],
+         [
+          "m",
+          "passed",
+          0.167,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev4",
+   "arm": "U1+W+PU",
+   "gen": 2,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 229,
+   "library_in": 7,
+   "wrong_in": 1,
+   "library_bytes": 5195,
+   "rows": [
+    {
+     "family": "symmetric_closure",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.23,
+     "select_cpu": 0,
+     "execute_cpu": 0.107,
+     "verify_cpu": 0.226,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('union', 'x', ('conv', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.023,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "symmetric_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.207,
+     "verify_cpu": 0.33,
+     "uses_library": true,
+     "uses_wrong": true,
+     "spec": {
+      "form": "C1",
+      "concept_family": "lib:wrong:t9d2aa72b49",
+      "concept": {
+       "form": "L2",
+       "t": "('conv', ('union', 'x', ('ident', 'x')))",
+       "size": 2
+      },
+      "t": "('inter', 'u', 'r')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.017,
+       "state": {
+        "state": "passed run actions",
+        "risk": "premise",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.5,
+          0.017
+         ],
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "three_step",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 1.41,
+     "select_cpu": 0,
+     "execute_cpu": 0.195,
+     "verify_cpu": 0.406,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('compose', 'x', ('compose', 'x', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.028,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0139
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "upto_two_steps",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.302,
+     "verify_cpu": 0.429,
+     "uses_library": true,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C1",
+      "concept_family": "lib:tdb387d0835",
+      "concept": {
+       "form": "L1",
+       "kind": "gfp",
+       "axioms": [
+        "('comp', 'x')",
+        "('compose', 'x', 'x')"
+       ],
+       "necessary": true
+      },
+      "t": "('union', 'u', 'r')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.016,
+       "state": {
+        "state": "passed run actions",
+        "risk": "premise",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0166
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "asymmetric_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.43,
+     "select_cpu": 0,
+     "execute_cpu": 0.119,
+     "verify_cpu": 0.252,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inter', 'x', ('conv', ('comp', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.055,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.0149
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "co_parents",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.71,
+     "select_cpu": 0,
+     "execute_cpu": 0.515,
+     "verify_cpu": 0.813,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "gfp",
+      "axioms": [
+       "('comp', ('ident', 'x'))",
+       "('compose', 'x', ('conv', 'x'))"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.12,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.0218
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev4",
+   "arm": "U1+W+PU",
+   "gen": 3,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 229,
+   "library_in": 16,
+   "wrong_in": 4,
+   "library_bytes": 11091,
+   "rows": [
+    {
+     "family": "complement",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.15,
+     "select_cpu": 0,
+     "execute_cpu": 0.024,
+     "verify_cpu": 0.04,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('comp', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.012,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "converse",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.05,
+     "select_cpu": 0,
+     "execute_cpu": 0.093,
+     "verify_cpu": 0.198,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('conv', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.015,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0065
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "cycle_edges",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C2",
+     "learn_cpu": 5.31,
+     "select_cpu": 0,
+     "execute_cpu": 0.695,
+     "verify_cpu": 1.219,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C2",
+      "laws": [
+       "('conv', 'x')",
+       "('compose', 'y', 'y')"
+      ],
+      "t": "('inter', 'u', 'r')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": true,
+       "queries": 1,
+       "cpu": 0.21,
+       "state": {
+        "state": "refuted",
+        "risk": "premise",
+        "actions": [
+         [
+          "c",
+          "refuted",
+          0.5,
+          0.0079
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      },
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.029,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.143,
+          0.2319
+         ],
+         [
+          "m",
+          "passed",
+          0.143,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "irreflexive_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.27,
+     "select_cpu": 0,
+     "execute_cpu": 0.077,
+     "verify_cpu": 0.138,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inter', 'x', ('comp', ('ident', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.023,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.4067
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "reflexive_transitive_closure",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L1",
+     "learn_cpu": 0.92,
+     "select_cpu": 0,
+     "execute_cpu": 0.57,
+     "verify_cpu": 0.972,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L1",
+      "kind": "lfp",
+      "axioms": [
+       "('compose', 'y', 'y')",
+       "('ident', 'x')",
+       "('inter', 'x', 'x')"
+      ],
+      "necessary": true
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.366,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.3095
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "two_step",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.06,
+     "select_cpu": 0,
+     "execute_cpu": 0.103,
+     "verify_cpu": 0.213,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('compose', 'x', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.017,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.167,
+          0.3196
+         ],
+         [
+          "m",
+          "passed",
+          0.167,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "unreachable",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 0.13,
+     "select_cpu": 0,
+     "execute_cpu": 0.624,
+     "verify_cpu": 1.065,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C1",
+      "concept_family": "reflexive_transitive_closure",
+      "concept": {
+       "form": "L1",
+       "kind": "lfp",
+       "axioms": [
+        "('compose', 'y', 'y')",
+        "('ident', 'x')",
+        "('inter', 'x', 'x')"
+       ],
+       "necessary": true
+      },
+      "t": "('comp', 'r')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.02,
+       "state": {
+        "state": "passed run actions",
+        "risk": "premise",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.667,
+          0.2682
+         ],
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

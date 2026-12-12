@@ -1,0 +1,2913 @@
+{
+ "arm": "U1",
+ "dom": "nat",
+ "set": "all",
+ "results": {
+  "clamp_seven|dev1": {
+   "spec": {
+    "form": "K2",
+    "t": "('min', 'u', ('inc', ('dbl', 'r')))",
+    "size": 3,
+    "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+    "c_value": 3,
+    "c_size": 4
+   },
+   "L_T": 46.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     0,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.7
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.7
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 9,
+    "Q": 20
+   },
+   "queries": 12,
+   "cpu": 7.86,
+   "stage": "K",
+   "L_D": 1589
+  },
+  "collatz_step|dev1": {
+   "spec": {
+    "form": "L4x",
+    "a": "('half', 'x')",
+    "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+    "p": "x",
+    "q": "('dbl', ('half', 'x'))"
+   },
+   "L_T": 46.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     0,
+     [
+      [
+       "L4x",
+       46.0,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       50.3,
+       0.21
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 12,
+   "cpu": 2.7,
+   "stage": "1",
+   "L_D": 4033
+  },
+  "digital_root|dev1": {
+   "spec": {
+    "form": "K4",
+    "a": "('min', 'u', ('sq', 'r'))",
+    "b": "('mod', 'u', ('sq', 'r'))",
+    "p": "('sub', 'u', 'u')",
+    "q": "('mod', 'u', ('sq', 'r'))",
+    "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+    "c_value": 3,
+    "c_size": 4
+   },
+   "L_T": 85.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     1,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.12
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.12
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 13,
+   "cpu": 6.61,
+   "stage": "K",
+   "L_D": 1235
+  },
+  "div_three|dev1": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 30.8,
+   "status": null,
+   "families": [
+    [
+     "1",
+     1,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L3[half]",
+       30.8,
+       0.26
+      ],
+      [
+       "L4r[half]",
+       73.7,
+       1.02
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 5,
+    "Q": 28
+   },
+   "queries": 14,
+   "cpu": 1.73,
+   "stage": "1",
+   "L_D": 3121
+  },
+  "mod_three|dev1": {
+   "spec": {
+    "form": "C1",
+    "concept_family": "div_three",
+    "concept": {
+     "form": "L3",
+     "h": "half",
+     "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+     "size": 4,
+     "base": [
+      [
+       "0",
+       0
+      ]
+     ]
+    },
+    "t": "('sub', 'u', ('add', 'r', ('dbl', 'r')))",
+    "size": 3
+   },
+   "L_T": 27.4,
+   "status": null,
+   "families": [
+    [
+     "1",
+     2,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "C1[t61891b3e86]",
+       27.4,
+       0.08
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.87
+      ],
+      [
+       "L4r[half]",
+       62.0,
+       0.17
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 4,
+    "Q": 13
+   },
+   "queries": 12,
+   "cpu": 1.59,
+   "stage": "1",
+   "L_D": 597
+  },
+  "popcount|dev1": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 34.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     3,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.46
+      ],
+      [
+       "L4r[half]",
+       34.7,
+       0.13
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 2,
+    "Q": 16
+   },
+   "queries": 9,
+   "cpu": 1.19,
+   "stage": "1",
+   "L_D": 1203
+  },
+  "round_down_four|dev1": {
+   "spec": {
+    "form": "L2",
+    "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+    "size": 4
+   },
+   "L_T": 22.5,
+   "status": null,
+   "families": [
+    [
+     "1",
+     4,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L2",
+       22.5,
+       0.02
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 12,
+   "cpu": 0.57,
+   "stage": "1",
+   "L_D": 3738
+  },
+  "triangular|dev1": {
+   "spec": {
+    "form": "L2",
+    "t": "('half', ('add', 'x', ('sq', 'x')))",
+    "size": 3
+   },
+   "L_T": 22.5,
+   "status": null,
+   "families": [
+    [
+     "1",
+     5,
+     [
+      [
+       "L4x",
+       38.2,
+       0.04
+      ],
+      [
+       "L2",
+       22.5,
+       0.0
+      ],
+      [
+       "C1[teb68eee9a3]",
+       24.9,
+       0.02
+      ],
+      [
+       "C1[t61891b3e86]",
+       24.9,
+       0.05
+      ],
+      [
+       "C1[tee9497f77b]",
+       24.9,
+       0.05
+      ],
+      [
+       "C1[t27ae912f6e]",
+       24.9,
+       0.05
+      ],
+      [
+       "C1[t63ebd50940]",
+       24.9,
+       0.01
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 2,
+    "Q": 14
+   },
+   "queries": 5,
+   "cpu": 0.28,
+   "stage": "1",
+   "L_D": 7145
+  },
+  "distance_to_ten|dev1": {
+   "spec": {
+    "form": "K4",
+    "a": "('inc', ('sub', ('sq', 'r'), 'u'))",
+    "b": "('dec', ('sub', 'u', ('sq', 'r')))",
+    "p": "u",
+    "q": "('min', 'u', ('sq', 'r'))",
+    "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+    "c_value": 3,
+    "c_size": 4
+   },
+   "L_T": 85.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     6,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.22
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.21
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 11,
+   "cpu": 9.98,
+   "stage": "K",
+   "L_D": 3806
+  },
+  "double_plus_three|dev1": {
+   "spec": {
+    "form": "L2",
+    "t": "('inc', ('dbl', ('inc', 'x')))",
+    "size": 3
+   },
+   "L_T": 18.6,
+   "status": null,
+   "families": [
+    [
+     "1",
+     6,
+     [
+      [
+       "L4x",
+       46.0,
+       0.04
+      ],
+      [
+       "L2",
+       18.6,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 2,
+    "Q": 14
+   },
+   "queries": 11,
+   "cpu": 0.12,
+   "stage": "1",
+   "L_D": 4361
+  },
+  "next_multiple_five|dev1": {
+   "spec": {
+    "form": "K4",
+    "a": "u",
+    "b": "('add', 'u', ('sub', 'r', ('mod', 'u', 'r')))",
+    "p": "u",
+    "q": "('add', 'u', ('mod', 'u', 'r'))",
+    "c": "('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))",
+    "c_value": 5,
+    "c_size": 5
+   },
+   "L_T": 85.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     7,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.1
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.1
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 10,
+   "cpu": 10.67,
+   "stage": "K",
+   "L_D": 3912
+  },
+  "odd_part|dev1": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 34.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     7,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L3[half]",
+       34.7,
+       1.78
+      ],
+      [
+       "L4r[half]",
+       34.7,
+       0.28
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 3,
+    "Q": 14
+   },
+   "queries": 15,
+   "cpu": 3.25,
+   "stage": "1",
+   "L_D": 3453
+  },
+  "parity_flip|dev1": {
+   "spec": {
+    "form": "L4x",
+    "a": "('inc', 'x')",
+    "b": "('dec', 'x')",
+    "p": "x",
+    "q": "('dbl', ('half', 'x'))"
+   },
+   "L_T": 34.3,
+   "status": null,
+   "families": [
+    [
+     "1",
+     8,
+     [
+      [
+       "L4x",
+       34.3,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       40.6,
+       0.15
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 1,
+    "Q": 13
+   },
+   "queries": 10,
+   "cpu": 2.82,
+   "stage": "1",
+   "L_D": 3825
+  },
+  "square_plus_one|dev1": {
+   "spec": {
+    "form": "L2",
+    "t": "('inc', ('sq', 'x'))",
+    "size": 2
+   },
+   "L_T": 14.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     9,
+     [
+      [
+       "L2",
+       14.7,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 10,
+   "cpu": 0.03,
+   "stage": "1",
+   "L_D": 7582
+  },
+  "sum_of_squares|dev1": {
+   "spec": null,
+   "L_T": null,
+   "status": null,
+   "families": [
+    [
+     "1",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.13
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.13
+      ]
+     ]
+    ],
+    [
+     "revisit2",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.13
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 8,
+   "cpu": 26.14,
+   "stage": null,
+   "L_D": 10613
+  },
+  "clamp_seven|dev2": {
+   "spec": {
+    "form": "K2",
+    "t": "('min', 'u', ('inc', ('dbl', 'r')))",
+    "size": 3,
+    "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+    "c_value": 3,
+    "c_size": 4
+   },
+   "L_T": 46.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     0,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.7
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.77
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 13,
+    "Q": 20
+   },
+   "queries": 12,
+   "cpu": 9.76,
+   "stage": "K",
+   "L_D": 1593
+  },
+  "collatz_step|dev2": {
+   "spec": {
+    "form": "L4x",
+    "a": "('half', 'x')",
+    "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+    "p": "x",
+    "q": "('dbl', ('half', 'x'))"
+   },
+   "L_T": 46.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     0,
+     [
+      [
+       "L4x",
+       46.0,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       50.3,
+       0.24
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 9,
+   "cpu": 2.89,
+   "stage": "1",
+   "L_D": 4004
+  },
+  "digital_root|dev2": {
+   "spec": {
+    "form": "K4",
+    "a": "('sq', 'r')",
+    "b": "('mod', 'u', ('sq', 'r'))",
+    "p": "('sub', 'r', 'u')",
+    "q": "('mod', 'u', ('sq', 'r'))",
+    "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+    "c_value": 3,
+    "c_size": 4
+   },
+   "L_T": 77.2,
+   "status": null,
+   "families": [
+    [
+     "1",
+     1,
+     [
+      [
+       "L4x",
+       null,
+       0.02
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.13
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.02
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.14
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 13,
+   "cpu": 8.38,
+   "stage": "K",
+   "L_D": 1228
+  },
+  "div_three|dev2": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 30.8,
+   "status": null,
+   "families": [
+    [
+     "1",
+     1,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L3[half]",
+       30.8,
+       0.25
+      ],
+      [
+       "L4r[half]",
+       73.7,
+       0.82
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 4,
+    "Q": 24
+   },
+   "queries": 11,
+   "cpu": 1.51,
+   "stage": "1",
+   "L_D": 3129
+  },
+  "mod_three|dev2": {
+   "spec": {
+    "form": "C1",
+    "concept_family": "div_three",
+    "concept": {
+     "form": "L3",
+     "h": "half",
+     "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+     "size": 4,
+     "base": [
+      [
+       "0",
+       0
+      ]
+     ]
+    },
+    "t": "('sub', 'u', ('add', 'r', ('dbl', 'r')))",
+    "size": 3
+   },
+   "L_T": 27.4,
+   "status": null,
+   "families": [
+    [
+     "1",
+     2,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "C1[t3bd84865bd]",
+       27.4,
+       0.07
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.89
+      ],
+      [
+       "L4r[half]",
+       62.0,
+       0.16
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 4,
+    "Q": 13
+   },
+   "queries": 9,
+   "cpu": 1.61,
+   "stage": "1",
+   "L_D": 599
+  },
+  "popcount|dev2": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 34.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     3,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.39
+      ],
+      [
+       "L4r[half]",
+       34.7,
+       0.13
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 2,
+    "Q": 13
+   },
+   "queries": 9,
+   "cpu": 1.17,
+   "stage": "1",
+   "L_D": 1199
+  },
+  "round_down_four|dev2": {
+   "spec": {
+    "form": "L2",
+    "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+    "size": 4
+   },
+   "L_T": 22.5,
+   "status": null,
+   "families": [
+    [
+     "1",
+     4,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L2",
+       22.5,
+       0.02
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 13,
+   "cpu": 0.64,
+   "stage": "1",
+   "L_D": 3753
+  },
+  "triangular|dev2": {
+   "spec": {
+    "form": "L2",
+    "t": "('half', ('add', 'x', ('sq', 'x')))",
+    "size": 3
+   },
+   "L_T": 22.5,
+   "status": null,
+   "families": [
+    [
+     "1",
+     5,
+     [
+      [
+       "L4x",
+       61.6,
+       0.01
+      ],
+      [
+       "L2",
+       22.5,
+       0.0
+      ],
+      [
+       "C1[t4b3bb6bfb7]",
+       24.9,
+       0.02
+      ],
+      [
+       "C1[t3bd84865bd]",
+       24.9,
+       0.05
+      ],
+      [
+       "C1[t2ac42737d7]",
+       24.9,
+       0.05
+      ],
+      [
+       "C1[te3b57abda4]",
+       24.9,
+       0.05
+      ],
+      [
+       "C1[t2425da7b5d]",
+       24.9,
+       0.01
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 11,
+   "cpu": 0.27,
+   "stage": "1",
+   "L_D": 7209
+  },
+  "distance_to_ten|dev2": {
+   "spec": {
+    "form": "K2",
+    "t": "('add', ('sub', 'u', 'r'), ('sub', 'r', 'u'))",
+    "size": 3,
+    "c": "('inc', ('sq', ('inc', ('inc', ('inc', ('sub', 'x', 'x'))))))",
+    "c_value": 10,
+    "c_size": 6
+   },
+   "L_T": 61.6,
+   "status": null,
+   "families": [
+    [
+     "1",
+     6,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.32
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.34
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 2,
+    "Q": 15
+   },
+   "queries": 13,
+   "cpu": 13.35,
+   "stage": "K",
+   "L_D": 3839
+  },
+  "double_plus_three|dev2": {
+   "spec": {
+    "form": "L2",
+    "t": "('inc', ('dbl', ('inc', 'x')))",
+    "size": 3
+   },
+   "L_T": 18.6,
+   "status": null,
+   "families": [
+    [
+     "1",
+     6,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L2",
+       18.6,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 12,
+   "cpu": 0.08,
+   "stage": "1",
+   "L_D": 4365
+  },
+  "next_multiple_five|dev2": {
+   "spec": {
+    "form": "K4",
+    "a": "u",
+    "b": "('add', 'u', ('sub', 'r', ('mod', 'u', 'r')))",
+    "p": "u",
+    "q": "('add', 'u', ('mod', 'u', 'r'))",
+    "c": "('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))",
+    "c_value": 5,
+    "c_size": 5
+   },
+   "L_T": 85.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     7,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.12
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.12
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 10,
+   "cpu": 11.18,
+   "stage": "K",
+   "L_D": 3900
+  },
+  "odd_part|dev2": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 34.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     7,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L3[half]",
+       34.7,
+       1.85
+      ],
+      [
+       "L4r[half]",
+       34.7,
+       0.26
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 3,
+    "Q": 15
+   },
+   "queries": 10,
+   "cpu": 3.28,
+   "stage": "1",
+   "L_D": 3473
+  },
+  "parity_flip|dev2": {
+   "spec": {
+    "form": "L4x",
+    "a": "('inc', 'x')",
+    "b": "('dec', 'x')",
+    "p": "x",
+    "q": "('dbl', ('half', 'x'))"
+   },
+   "L_T": 34.3,
+   "status": null,
+   "families": [
+    [
+     "1",
+     8,
+     [
+      [
+       "L4x",
+       34.3,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       40.6,
+       0.15
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 1,
+    "Q": 13
+   },
+   "queries": 12,
+   "cpu": 2.81,
+   "stage": "1",
+   "L_D": 3807
+  },
+  "square_plus_one|dev2": {
+   "spec": {
+    "form": "L2",
+    "t": "('inc', ('sq', 'x'))",
+    "size": 2
+   },
+   "L_T": 14.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     9,
+     [
+      [
+       "L2",
+       14.7,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 9,
+   "cpu": 0.03,
+   "stage": "1",
+   "L_D": 7591
+  },
+  "sum_of_squares|dev2": {
+   "spec": null,
+   "L_T": null,
+   "status": null,
+   "families": [
+    [
+     "1",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.12
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.1
+      ]
+     ]
+    ],
+    [
+     "revisit2",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.1
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 8,
+   "cpu": 29.37,
+   "stage": null,
+   "L_D": 10631
+  },
+  "clamp_seven|dev3": {
+   "spec": {
+    "form": "K2",
+    "t": "('min', 'u', ('inc', ('dbl', 'r')))",
+    "size": 3,
+    "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+    "c_value": 3,
+    "c_size": 4
+   },
+   "L_T": 46.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     0,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.32
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.33
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 7,
+    "Q": 16
+   },
+   "queries": 11,
+   "cpu": 11.35,
+   "stage": "K",
+   "L_D": 1585
+  },
+  "collatz_step|dev3": {
+   "spec": {
+    "form": "L4x",
+    "a": "('half', 'x')",
+    "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+    "p": "x",
+    "q": "('dbl', ('half', 'x'))"
+   },
+   "L_T": 46.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     0,
+     [
+      [
+       "L4x",
+       46.0,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       50.3,
+       0.21
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 13,
+   "cpu": 2.75,
+   "stage": "1",
+   "L_D": 3999
+  },
+  "digital_root|dev3": {
+   "spec": {
+    "form": "K4",
+    "a": "('sq', ('min', 'u', 'r'))",
+    "b": "('mod', 'u', ('sq', 'r'))",
+    "p": "('sub', 'u', 'u')",
+    "q": "('mod', 'u', ('sq', 'r'))",
+    "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+    "c_value": 3,
+    "c_size": 4
+   },
+   "L_T": 85.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     1,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.14
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.14
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 2,
+    "Q": 13
+   },
+   "queries": 9,
+   "cpu": 7.24,
+   "stage": "K",
+   "L_D": 1241
+  },
+  "div_three|dev3": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 30.8,
+   "status": null,
+   "families": [
+    [
+     "1",
+     1,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L3[half]",
+       30.8,
+       0.26
+      ],
+      [
+       "L4r[half]",
+       73.7,
+       1.08
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 5,
+    "Q": 20
+   },
+   "queries": 8,
+   "cpu": 1.79,
+   "stage": "1",
+   "L_D": 3123
+  },
+  "mod_three|dev3": {
+   "spec": {
+    "form": "C1",
+    "concept_family": "div_three",
+    "concept": {
+     "form": "L3",
+     "h": "half",
+     "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+     "size": 4,
+     "base": [
+      [
+       "0",
+       0
+      ]
+     ]
+    },
+    "t": "('sub', 'u', ('add', 'r', ('dbl', 'r')))",
+    "size": 3
+   },
+   "L_T": 27.4,
+   "status": null,
+   "families": [
+    [
+     "1",
+     2,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "C1[t7eee90a6e9]",
+       27.4,
+       0.07
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.73
+      ],
+      [
+       "L4r[half]",
+       62.0,
+       0.4
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 6,
+    "Q": 16
+   },
+   "queries": 12,
+   "cpu": 1.65,
+   "stage": "1",
+   "L_D": 585
+  },
+  "popcount|dev3": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 34.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     3,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.45
+      ],
+      [
+       "L4r[half]",
+       34.7,
+       0.13
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 2,
+    "Q": 15
+   },
+   "queries": 10,
+   "cpu": 1.2,
+   "stage": "1",
+   "L_D": 1193
+  },
+  "round_down_four|dev3": {
+   "spec": {
+    "form": "L2",
+    "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+    "size": 4
+   },
+   "L_T": 22.5,
+   "status": null,
+   "families": [
+    [
+     "1",
+     4,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L2",
+       22.5,
+       0.02
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 7,
+   "cpu": 0.64,
+   "stage": "1",
+   "L_D": 3730
+  },
+  "triangular|dev3": {
+   "spec": {
+    "form": "L2",
+    "t": "('half', ('add', 'x', ('sq', 'x')))",
+    "size": 3
+   },
+   "L_T": 22.5,
+   "status": null,
+   "families": [
+    [
+     "1",
+     5,
+     [
+      [
+       "L4x",
+       38.2,
+       0.02
+      ],
+      [
+       "L2",
+       22.5,
+       0.0
+      ],
+      [
+       "C1[t176ba18e81]",
+       24.9,
+       0.02
+      ],
+      [
+       "C1[t7eee90a6e9]",
+       24.9,
+       0.05
+      ],
+      [
+       "C1[t9568457154]",
+       24.9,
+       0.05
+      ],
+      [
+       "C1[tbc864ed016]",
+       24.9,
+       0.05
+      ],
+      [
+       "C1[tf695e23b1f]",
+       24.9,
+       0.01
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 1,
+    "Q": 13
+   },
+   "queries": 13,
+   "cpu": 0.27,
+   "stage": "1",
+   "L_D": 7154
+  },
+  "distance_to_ten|dev3": {
+   "spec": {
+    "form": "K4",
+    "a": "('inc', ('sub', ('sq', 'r'), 'u'))",
+    "b": "('dec', ('sub', 'u', ('sq', 'r')))",
+    "p": "u",
+    "q": "('min', 'u', ('sq', 'r'))",
+    "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+    "c_value": 3,
+    "c_size": 4
+   },
+   "L_T": 85.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     6,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.95
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.95
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 10,
+    "Q": 17
+   },
+   "queries": 9,
+   "cpu": 11.58,
+   "stage": "K",
+   "L_D": 3831
+  },
+  "double_plus_three|dev3": {
+   "spec": {
+    "form": "L2",
+    "t": "('inc', ('dbl', ('inc', 'x')))",
+    "size": 3
+   },
+   "L_T": 18.6,
+   "status": null,
+   "families": [
+    [
+     "1",
+     6,
+     [
+      [
+       "L4x",
+       46.0,
+       0.02
+      ],
+      [
+       "L2",
+       18.6,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 1,
+    "Q": 13
+   },
+   "queries": 12,
+   "cpu": 0.09,
+   "stage": "1",
+   "L_D": 4369
+  },
+  "next_multiple_five|dev3": {
+   "spec": {
+    "form": "K4",
+    "a": "u",
+    "b": "('add', 'u', ('sub', 'r', ('mod', 'u', 'r')))",
+    "p": "u",
+    "q": "('add', 'u', ('mod', 'u', 'r'))",
+    "c": "('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))",
+    "c_value": 5,
+    "c_size": 5
+   },
+   "L_T": 85.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     7,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.09
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.1
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 13,
+   "cpu": 9.61,
+   "stage": "K",
+   "L_D": 3902
+  },
+  "odd_part|dev3": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 34.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     7,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L3[half]",
+       34.7,
+       3.26
+      ],
+      [
+       "L4r[half]",
+       34.7,
+       0.14
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 1,
+    "Q": 16
+   },
+   "queries": 11,
+   "cpu": 4.32,
+   "stage": "1",
+   "L_D": 3420
+  },
+  "parity_flip|dev3": {
+   "spec": {
+    "form": "L4x",
+    "a": "('inc', 'x')",
+    "b": "('dec', 'x')",
+    "p": "x",
+    "q": "('dbl', ('half', 'x'))"
+   },
+   "L_T": 34.3,
+   "status": null,
+   "families": [
+    [
+     "1",
+     8,
+     [
+      [
+       "L4x",
+       34.3,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       40.6,
+       0.14
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 1,
+    "Q": 13
+   },
+   "queries": 11,
+   "cpu": 2.55,
+   "stage": "1",
+   "L_D": 3815
+  },
+  "square_plus_one|dev3": {
+   "spec": {
+    "form": "L2",
+    "t": "('inc', ('sq', 'x'))",
+    "size": 2
+   },
+   "L_T": 14.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     9,
+     [
+      [
+       "L2",
+       14.7,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 13,
+   "cpu": 0.03,
+   "stage": "1",
+   "L_D": 7611
+  },
+  "sum_of_squares|dev3": {
+   "spec": null,
+   "L_T": null,
+   "status": null,
+   "families": [
+    [
+     "1",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.16
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.15
+      ]
+     ]
+    ],
+    [
+     "revisit2",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.16
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 14,
+   "cpu": 34.74,
+   "stage": null,
+   "L_D": 10607
+  },
+  "clamp_seven|dev4": {
+   "spec": {
+    "form": "K2",
+    "t": "('min', 'u', ('inc', ('dbl', 'r')))",
+    "size": 3,
+    "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+    "c_value": 3,
+    "c_size": 4
+   },
+   "L_T": 46.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     0,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.51
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.02
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.49
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 6,
+    "Q": 18
+   },
+   "queries": 12,
+   "cpu": 11.78,
+   "stage": "K",
+   "L_D": 1578
+  },
+  "collatz_step|dev4": {
+   "spec": {
+    "form": "L4x",
+    "a": "('half', 'x')",
+    "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+    "p": "x",
+    "q": "('dbl', ('half', 'x'))"
+   },
+   "L_T": 46.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     0,
+     [
+      [
+       "L4x",
+       46.0,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       50.3,
+       0.22
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 11,
+   "cpu": 2.85,
+   "stage": "1",
+   "L_D": 3995
+  },
+  "digital_root|dev4": {
+   "spec": {
+    "form": "K4",
+    "a": "('sq', ('min', 'u', 'r'))",
+    "b": "('mod', 'u', ('sq', 'r'))",
+    "p": "('sub', 'u', 'u')",
+    "q": "('mod', 'u', ('sq', 'r'))",
+    "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+    "c_value": 3,
+    "c_size": 4
+   },
+   "L_T": 85.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     1,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.14
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.14
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 15,
+   "cpu": 7.38,
+   "stage": "K",
+   "L_D": 1245
+  },
+  "div_three|dev4": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 30.8,
+   "status": null,
+   "families": [
+    [
+     "1",
+     1,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L3[half]",
+       30.8,
+       0.28
+      ],
+      [
+       "L4r[half]",
+       73.7,
+       0.92
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 5,
+    "Q": 21
+   },
+   "queries": 13,
+   "cpu": 1.7,
+   "stage": "1",
+   "L_D": 3112
+  },
+  "mod_three|dev4": {
+   "spec": {
+    "form": "C1",
+    "concept_family": "div_three",
+    "concept": {
+     "form": "L3",
+     "h": "half",
+     "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+     "size": 4,
+     "base": [
+      [
+       "0",
+       0
+      ]
+     ]
+    },
+    "t": "('sub', 'u', ('add', 'r', ('dbl', 'r')))",
+    "size": 3
+   },
+   "L_T": 27.4,
+   "status": null,
+   "families": [
+    [
+     "1",
+     2,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "C1[t311133e029]",
+       27.4,
+       0.07
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.87
+      ],
+      [
+       "L4r[half]",
+       62.0,
+       0.32
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 2,
+    "Q": 16
+   },
+   "queries": 9,
+   "cpu": 1.78,
+   "stage": "1",
+   "L_D": 593
+  },
+  "popcount|dev4": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 34.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     3,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L3[half]",
+       34.7,
+       0.44
+      ],
+      [
+       "L4r[half]",
+       34.7,
+       0.13
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 2,
+    "Q": 14
+   },
+   "queries": 7,
+   "cpu": 1.19,
+   "stage": "1",
+   "L_D": 1197
+  },
+  "round_down_four|dev4": {
+   "spec": {
+    "form": "L2",
+    "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+    "size": 4
+   },
+   "L_T": 22.5,
+   "status": null,
+   "families": [
+    [
+     "1",
+     4,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L2",
+       22.5,
+       0.02
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 11,
+   "cpu": 0.55,
+   "stage": "1",
+   "L_D": 3748
+  },
+  "triangular|dev4": {
+   "spec": {
+    "form": "L2",
+    "t": "('half', ('add', 'x', ('sq', 'x')))",
+    "size": 3
+   },
+   "L_T": 22.5,
+   "status": null,
+   "families": [
+    [
+     "1",
+     5,
+     [
+      [
+       "L4x",
+       61.6,
+       0.01
+      ],
+      [
+       "L2",
+       22.5,
+       0.0
+      ],
+      [
+       "C1[te0c09787b3]",
+       24.9,
+       0.02
+      ],
+      [
+       "C1[t311133e029]",
+       24.9,
+       0.05
+      ],
+      [
+       "C1[t07b3d1c44a]",
+       24.9,
+       0.05
+      ],
+      [
+       "C1[t4f0a0b05b5]",
+       24.9,
+       0.05
+      ],
+      [
+       "C1[t9425c0007d]",
+       24.9,
+       0.01
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 10,
+   "cpu": 0.26,
+   "stage": "1",
+   "L_D": 7151
+  },
+  "distance_to_ten|dev4": {
+   "spec": {
+    "form": "K2",
+    "t": "('add', ('sub', 'u', 'r'), ('sub', 'r', 'u'))",
+    "size": 3,
+    "c": "('inc', ('sq', ('inc', ('inc', ('inc', ('sub', 'x', 'x'))))))",
+    "c_value": 10,
+    "c_size": 6
+   },
+   "L_T": 61.6,
+   "status": null,
+   "families": [
+    [
+     "1",
+     6,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.75
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.74
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 4,
+    "Q": 16
+   },
+   "queries": 7,
+   "cpu": 20.97,
+   "stage": "K",
+   "L_D": 3836
+  },
+  "double_plus_three|dev4": {
+   "spec": {
+    "form": "L2",
+    "t": "('inc', ('dbl', ('inc', 'x')))",
+    "size": 3
+   },
+   "L_T": 18.6,
+   "status": null,
+   "families": [
+    [
+     "1",
+     6,
+     [
+      [
+       "L4x",
+       46.0,
+       0.04
+      ],
+      [
+       "L2",
+       18.6,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 2,
+    "Q": 14
+   },
+   "queries": 11,
+   "cpu": 0.11,
+   "stage": "1",
+   "L_D": 4375
+  },
+  "next_multiple_five|dev4": {
+   "spec": {
+    "form": "K4",
+    "a": "u",
+    "b": "('add', 'u', ('sub', 'r', ('mod', 'u', 'r')))",
+    "p": "u",
+    "q": "('add', 'u', ('mod', 'u', 'r'))",
+    "c": "('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))",
+    "c_value": 5,
+    "c_size": 5
+   },
+   "L_T": 85.0,
+   "status": null,
+   "families": [
+    [
+     "1",
+     7,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.11
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.09
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 10,
+   "cpu": 9.74,
+   "stage": "K",
+   "L_D": 3905
+  },
+  "odd_part|dev4": {
+   "spec": {
+    "form": "L3",
+    "h": "half",
+    "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+    "size": 4,
+    "base": [
+     [
+      "0",
+      0
+     ]
+    ]
+   },
+   "L_T": 34.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     7,
+     [
+      [
+       "L4x",
+       null,
+       0.03
+      ],
+      [
+       "L3[half]",
+       34.7,
+       2.06
+      ],
+      [
+       "L4r[half]",
+       34.7,
+       0.28
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 8,
+    "Q": 16
+   },
+   "queries": 15,
+   "cpu": 3.58,
+   "stage": "1",
+   "L_D": 3482
+  },
+  "parity_flip|dev4": {
+   "spec": {
+    "form": "L4x",
+    "a": "('inc', 'x')",
+    "b": "('dec', 'x')",
+    "p": "x",
+    "q": "('dbl', ('half', 'x'))"
+   },
+   "L_T": 34.3,
+   "status": null,
+   "families": [
+    [
+     "1",
+     8,
+     [
+      [
+       "L4x",
+       34.3,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       40.6,
+       0.19
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 1,
+    "Q": 13
+   },
+   "queries": 12,
+   "cpu": 3.52,
+   "stage": "1",
+   "L_D": 3817
+  },
+  "square_plus_one|dev4": {
+   "spec": {
+    "form": "L2",
+    "t": "('inc', ('sq', 'x'))",
+    "size": 2
+   },
+   "L_T": 14.7,
+   "status": null,
+   "families": [
+    [
+     "1",
+     9,
+     [
+      [
+       "L2",
+       14.7,
+       0.0
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 12,
+   "cpu": 0.03,
+   "stage": "1",
+   "L_D": 7595
+  },
+  "sum_of_squares|dev4": {
+   "spec": null,
+   "L_T": null,
+   "status": null,
+   "families": [
+    [
+     "1",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.11
+      ]
+     ]
+    ],
+    [
+     "revisit",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.1
+      ]
+     ]
+    ],
+    [
+     "revisit2",
+     10,
+     [
+      [
+       "L4x",
+       null,
+       0.01
+      ],
+      [
+       "L4r[half]",
+       null,
+       0.11
+      ]
+     ]
+    ]
+   ],
+   "cegis": {
+    "iters": 0,
+    "Q": 12
+   },
+   "queries": 13,
+   "cpu": 32.87,
+   "stage": null,
+   "L_D": 10613
+  }
+ },
+ "session": {
+  "dev1": {
+   "observe_answered": 2282,
+   "rc": 0,
+   "denied_access": 1,
+   "worker_cpu": 77.96,
+   "wall": 78.9,
+   "library_in": 0,
+   "library_out": 14
+  },
+  "dev2": {
+   "observe_answered": 2281,
+   "rc": 0,
+   "denied_access": 1,
+   "worker_cpu": 88.74,
+   "wall": 89.7,
+   "library_in": 0,
+   "library_out": 14
+  },
+  "dev3": {
+   "observe_answered": 2273,
+   "rc": 0,
+   "denied_access": 1,
+   "worker_cpu": 92.18,
+   "wall": 92.9,
+   "library_in": 0,
+   "library_out": 14
+  },
+  "dev4": {
+   "observe_answered": 2274,
+   "rc": 0,
+   "denied_access": 1,
+   "worker_cpu": 100.64,
+   "wall": 101.6,
+   "library_in": 0,
+   "library_out": 14
+  }
+ }
+}

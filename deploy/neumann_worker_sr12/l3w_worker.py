@@ -1,0 +1,275 @@
+import json, os, sys, time
+HERE = os.path.dirname(os.path.abspath(__file__))
+os.chdir(HERE)
+sys.path.insert(0, HERE)
+import loop2, loop3, loop3_suite as S, l3_learn as L
+import l3s5_axiom as X, l3s6_axiom as Z, l3s7_axiom as S7, l3s8_axiom as E8
+import l3s11_axiom as K11, l3s12_axiom as K12
+MODE = sys.argv[1] if len(sys.argv) > 1 else 'W'
+
+class Closed:
+
+    def _no(self, *a, **k):
+        raise PermissionError('closed discovery boundary: task truth is held by the host')
+    __getattr__ = __getitem__ = __call__ = __iter__ = __contains__ = __len__ = _no
+S.FAMILIES = Closed()
+S.make_task = Closed()
+DENIED = []
+STDLIB = os.path.realpath(os.path.dirname(os.__file__))
+
+def _hook(event, args):
+    if event == 'open':
+        path, mode, flags = args
+        if isinstance(path, int):
+            return
+        p = os.path.realpath(os.fsdecode(path))
+        write = isinstance(flags, int) and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND)
+        if not write and (p.startswith(STDLIB) or (p.startswith(HERE + os.sep) and p.endswith('.py') and (os.path.dirname(p) == HERE))):
+            return
+    elif not event.startswith(('socket.', 'subprocess.', 'os.exec', 'os.spawn', 'os.system', 'os.remove', 'os.rename', 'os.mkdir', 'os.rmdir', 'os.symlink', 'os.link', 'ctypes.')):
+        return
+    DENIED.append(event)
+    raise PermissionError(f'closed discovery boundary: {event}')
+
+def dec(v):
+    return tuple((dec(a) for a in v)) if isinstance(v, list) else v
+
+def enc(v):
+    return [enc(a) for a in v] if isinstance(v, tuple) else v
+
+def send(msg):
+    sys.stdout.write(json.dumps(msg, separators=(',', ':'), default=str) + '\n')
+    sys.stdout.flush()
+
+class ObsW:
+
+    def __init__(self, dom, tid, fit, ask):
+        self.tid, self.ask = (tid, ask)
+        self.fit = [(dec(x), dec(y)) for x, y in fit]
+        self.known = dict(self.fit)
+        self.queries = 0
+        self.all = list(self.fit)
+        for x in L.af_inputs(dom):
+            self.all.append((x, self.y(x)))
+        self.boundary, self.excluded = ([], [])
+        pts, _ = Z.boundary_points([x for x, _ in self.all])
+        have = {x for x, _ in self.all}
+        for b in pts:
+            if b in have:
+                continue
+            y = self.y(b)
+            if y is None:
+                self.excluded.append(b)
+                continue
+            self.boundary.append(b)
+            self.all.append((b, y))
+
+    def y(self, v):
+        if v not in self.known:
+            self.queries += 1
+            self.known[v] = self.ask(self.tid, v)
+        return self.known[v]
+
+def fit_c2_goal(obs, stats):
+    rows = sorted(obs.fit, key=lambda r: -((r[0][1] ^ r[1][1]).bit_count() if r[0][0] == r[1][0] else 0))
+    Q = []
+    for x, _ in rows:
+        if x not in Q:
+            Q.append(x)
+        if len(Q) == 4:
+            break
+    T = [(t, s) for t, s in X.A.terms(2) if -1 not in X.A.polarity(t)]
+    base = [(t, s) for t, s in T if 'y' not in repr(t)]
+    cands = [((b,), sb) for b, sb in base] + [((b, r), sb + sr) for b, sb in base for r, sr in T if r != b]
+    cands.sort(key=lambda z: z[1])
+    cands = cands[:40000]
+    for it in range(E8.MAXIT):
+        ys = [obs.y(q) for q in Q]
+        seen, grown = (set(), False)
+        for laws, _ in cands:
+            beh = tuple((X.A.least_model(list(laws), q) for q in Q))
+            if any((v is None for v in beh)) or beh in seen:
+                continue
+            seen.add(beh)
+            leaves = [('u', tuple(Q)), ('r', beh)]
+            for t, s, v in X.enum_terms(leaves, lambda t, i: X.ev_xr(t, Q[i], beh[i]), 3, cap=60000):
+                if list(v) == ys:
+                    spec = {'form': 'C2', 'laws': [repr(l) for l in laws], 't': X._r(t), 'size': s}
+                    cx = E8.first_fail(spec, obs)
+                    if cx is None:
+                        stats.update(c2_iters=it, c2_Q=len(Q), c2_concepts=len(seen))
+                        return spec
+                    if cx not in Q:
+                        Q.append(cx)
+                        grown = True
+                    break
+            if grown:
+                break
+        if not grown:
+            break
+    stats.update(c2_iters=it, c2_Q=len(Q))
+    return None
+
+def later_stages(dom, fams, solved, res, O, accept_fn, inv_log, seed):
+
+    def stage(name, fn):
+        for fam in fams:
+            if fam in solved:
+                continue
+            r = res[fam]
+            t0 = time.process_time()
+            obs = O(fam)
+            q0 = obs.queries
+            try:
+                spec = fn(fam, obs, r)
+            except MemoryError:
+                spec = None
+            r['cpu'] = round(r['cpu'] + time.process_time() - t0, 2)
+            r['queries'] += obs.queries - q0
+            if spec is not None and accept_fn(obs)(spec):
+                solved[fam] = spec
+                r.update(spec=spec, L_T=round(S7.LT(spec, len(solved)), 1), stage=name, status=None)
+
+    def c1(fam, obs, r):
+        return X.fit_concept(obs, [(f2, s2) for f2, s2 in solved.items() if s2['form'] in ('L1', 'L2', 'L3', 'L4x', 'L4r', 'C1', 'C2')])
+
+    def c1_fix():
+        n = -1
+        while n != len(solved):
+            n = len(solved)
+            stage('C1', c1)
+    c1_fix()
+    if dom == 'rel':
+        if MODE == 'WG':
+            stage('C2', lambda fam, obs, r: fit_c2_goal(obs, r.setdefault('cegis', {})))
+        else:
+            stage('C2', lambda fam, obs, r: X.fit_concept(obs, X.invent_concepts(obs), invented_laws=True))
+    o0 = O(fams[0])
+    consts, _ = Z.invent_constants([x for x, _ in o0.all], len(o0.boundary))
+    inv_log[seed] = {'constants': [[repr(t), v, s] for t, v, s in consts]}
+    stage('K', lambda fam, obs, r: Z.fit_K(obs, consts, human=False))
+    c1_fix()
+
+def session(dom, tasks, library, ask):
+    loop3.set_dom(dom)
+    fams = [t['id'] for t in tasks]
+    fit = {t['id']: t['fit'] for t in tasks}
+    solved = {f"lib:{e['id']}": e['spec'] for e in library}
+    lib_keys = set(solved)
+    res, cache, inv_log = ({}, {}, {})
+
+    def O(tid):
+        if tid not in cache:
+            cache[tid] = ObsW(dom, tid, fit[tid], ask)
+        return cache[tid]
+
+    def accept_fn(obs):
+        ld = S7.LD(obs)
+        return lambda spec: S7.LT(spec, len(solved)) < ld
+    if MODE in ('U0', 'U1', 'C', 'D'):
+        return session_ucs(dom, fams, solved, lib_keys, res, O, inv_log)
+    for tid in fams:
+        t0 = time.process_time()
+        obs = O(tid)
+        q0 = obs.queries
+        stats = {}
+        spec, log, dyn = E8.stage1(obs, dom, 'E', stats)
+        c = round(time.process_time() - t0, 2)
+        res[tid] = {'spec': spec, 'L_T': round(S7.LT(spec), 1) if spec else None, 'L_D': round(S7.LD(obs), 1), 'stage': '1', 'status': None, 'families': log, 'cegis': stats, 'queries': obs.queries - q0, 'cpu': c, 'cpu_stage1': c}
+        if spec is not None:
+            solved[tid] = spec
+    later_stages(dom, fams, solved, res, O, accept_fn, inv_log, 'session')
+    out_lib = [{'id': k, 'spec': v} for k, v in solved.items() if k not in lib_keys]
+    return (res, out_lib, inv_log)
+CONCEPT_FORMS = ('L1', 'L2', 'L3', 'L4x', 'L4r', 'C1', 'C2')
+
+def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
+    KNOW = MODE in ('U1', 'C', 'D')
+
+    def library():
+        return [(k, v) for k, v in solved.items() if v['form'] in CONCEPT_FORMS] if KNOW else []
+
+    def attempt(tid, stage, operators=True):
+        r = res.setdefault(tid, {'spec': None, 'L_T': None, 'status': None, 'families': [], 'cegis': {}, 'queries': 0, 'cpu': 0.0, 'stage': None})
+        t0 = time.process_time()
+        obs = O(tid)
+        q0 = obs.queries
+        lib = library()
+        if MODE in ('C', 'D'):
+            spec, log, deferred = K12.stage1(obs, dom, lib, r['cegis'], MODE, operators=operators)
+            r['deferred'] = deferred
+        else:
+            spec, log = K11.stage1(obs, dom, lib, r['cegis'], operators=operators)
+        r['cpu'] = round(r['cpu'] + time.process_time() - t0, 2)
+        r['queries'] += obs.queries - q0
+        r['families'].append([stage, len(lib), log])
+        r['L_D'] = round(S7.LD(obs), 1)
+        if spec is not None:
+            solved[tid] = spec
+            r.update(spec=spec, L_T=round(S7.LT(spec, max(2, len(lib))), 1), stage=stage)
+    for tid in fams:
+        attempt(tid, '1')
+
+    def accept_fn(obs):
+        ld = S7.LD(obs)
+        return lambda spec: S7.LT(spec, len(solved)) < ld
+
+    def stage(name, fn):
+        for tid in fams:
+            if tid in solved:
+                continue
+            r = res[tid]
+            t0 = time.process_time()
+            obs = O(tid)
+            q0 = obs.queries
+            try:
+                spec = fn(tid, obs, r)
+            except MemoryError:
+                spec = None
+            r['cpu'] = round(r['cpu'] + time.process_time() - t0, 2)
+            r['queries'] += obs.queries - q0
+            if spec is not None and accept_fn(obs)(spec):
+                solved[tid] = spec
+                r.update(spec=spec, L_T=round(S7.LT(spec, len(solved)), 1), stage=name)
+    if dom == 'rel':
+        stage('C2', lambda tid, obs, r: fit_c2_goal(obs, r.setdefault('cegis', {})))
+    o0 = O(fams[0])
+    consts, _ = Z.invent_constants([x for x, _ in o0.all], len(o0.boundary))
+    inv_log['session'] = {'constants': [[repr(t), v, s] for t, v, s in consts]}
+    stage('K', lambda tid, obs, r: Z.fit_K(obs, consts, human=False))
+    if KNOW:
+        for tid in fams:
+            if tid not in solved:
+                attempt(tid, 'revisit', operators=False)
+    if MODE == 'D':
+        for tid in fams:
+            if tid not in solved and res[tid].get('deferred'):
+                res[tid]['status'] = 'UNKNOWN(knowledge deferred)'
+    out_lib = [{'id': k, 'spec': v} for k, v in solved.items() if k not in lib_keys]
+    return (res, out_lib, inv_log)
+
+def main():
+    import resource
+    resource.setrlimit(resource.RLIMIT_AS, (2 * 2 ** 30, 2 * 2 ** 30))
+    sys.addaudithook(_hook)
+    req = json.loads(sys.stdin.readline())
+    t0 = time.process_time()
+    if req.get('kind') == 'relation-c2':
+        pub = req['public']
+        given = {dec(x): dec(y) for x, y in pub['all']}
+        res, lib, _ = session('rel', [{'id': 't0', 'fit': pub['fit']}], [], lambda tid, v: given.get(v))
+        spec = res['t0']['spec']
+        send(['result', {'candidate': spec, 'status': 'CANDIDATE' if spec else 'UNKNOWN', 'record': res['t0'], 'denied_access': len(DENIED), 'cpu': round(time.process_time() - t0, 2)}])
+        return
+    if req.get('kind') == 'law-session':
+        pub = req['public']
+
+        def ask(tid, v):
+            send(['observe', tid, enc(v)])
+            return dec(json.loads(sys.stdin.readline()))
+        res, lib, inv = session(pub['domain'], pub['tasks'], pub.get('library', []), ask)
+        send(['result', {'records': res, 'library': lib, 'invention': inv, 'denied_access': len(DENIED), 'cpu': round(time.process_time() - t0, 2)}])
+        return
+    send(['result', {'status': 'UNKNOWN', 'reason': 'unsupported request', 'denied_access': len(DENIED)}])
+if __name__ == '__main__':
+    main()

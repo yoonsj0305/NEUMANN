@@ -1,0 +1,239 @@
+import json, sys, time
+import loop2, loop3, loop3_suite as S, l3_learn as L, splits
+import l3s5_axiom as X
+MAN = {'dev': []}
+DEV = [tuple(p) for p in MAN['dev']]
+K_SIZE, K_CAP, K_MAX = (6, 150000, 40)
+HUMAN = {'nat': list(range(10)), 'list': [()], 'rel': []}
+
+def boundary_points(xs, cap=64, steps=200):
+    fix = []
+    for h in loop2.UNARY.values():
+        for x in xs:
+            u = x
+            for _ in range(steps):
+                try:
+                    w = h(u)
+                except Exception:
+                    w = None
+                if w is None or loop2.DOM['big'](w):
+                    break
+                if w == u:
+                    if u not in fix:
+                        fix.append(u)
+                    break
+                u = w
+    pts = list(fix)
+    for w in fix:
+        for h in loop2.UNARY.values():
+            try:
+                v = h(w)
+            except Exception:
+                v = None
+            if v is not None and (not loop2.DOM['big'](v)) and (v not in pts):
+                pts.append(v)
+    pts.sort(key=lambda p: (len(repr(p)), repr(p)))
+    return (pts[:cap], fix)
+
+class ObsB(X.Obs):
+
+    def __init__(self, dom, fam, seed, boundary=True):
+        super().__init__(dom, fam, seed)
+        self.boundary, self.excluded = ([], [])
+        if boundary:
+            pts, _ = boundary_points([x for x, _ in self.all])
+            have = {x for x, _ in self.all}
+            for b in pts:
+                if b in have:
+                    continue
+                y = self.y(b)
+                if y is None:
+                    self.excluded.append(b)
+                    continue
+                self.boundary.append(b)
+                self.all.append((b, y))
+
+def invent_constants(P, n_boundary, nq=12):
+    nb = len(P) - n_boundary
+    Q = P[:nq] + P[nb:nb + nq]
+    qb = min(nq, nb)
+    consts, cond, seen_val = ([], [], set())
+    for t, s, v in X.enum_terms([('x', tuple(Q))], lambda t, i: X.ev_x(t, Q[i]), K_SIZE, cap=K_CAP):
+        if v[0] is None or any((a != v[0] for a in v[:qb])):
+            continue
+        full = [X.ev_x(t, p) for p in P]
+        obs_part = full[:nb]
+        if obs_part[0] is None or any((a != obs_part[0] for a in obs_part)):
+            continue
+        if all((a == obs_part[0] for a in full)):
+            if obs_part[0] not in seen_val and len(consts) < K_MAX:
+                seen_val.add(obs_part[0])
+                consts.append((t, obs_part[0], s))
+        elif len(cond) < 40:
+            bad = [P[nb + i] for i, a in enumerate(full[nb:]) if a != obs_part[0]]
+            cond.append({'term': repr(t), 'size': s, 'value_on_observed': obs_part[0], 'fails_at': repr(bad[:3])})
+    return (consts, cond)
+
+def sub(t, c):
+    if t == 'u':
+        return 'x'
+    if t == 'r':
+        return c
+    return (t[0],) + tuple((sub(a, c) for a in t[1:]))
+
+def predictor(spec):
+    f = spec['form']
+    if f in ('K2', 'K4'):
+        if spec.get('c') is not None:
+            ct = X._lit(spec['c'])
+            cf = lambda x: X.ev_x(ct, x)
+        else:
+            cv = spec['c_value']
+            cf = lambda x: cv
+        if f == 'K2':
+            t = X._lit(spec['t'])
+            return lambda x: (lambda r: None if r is None else X.ev_xr(t, x, r))(cf(x))
+        a, b, p, q = (X._lit(spec[k]) for k in ('a', 'b', 'p', 'q'))
+
+        def g(x):
+            r = cf(x)
+            if r is None:
+                return None
+            pv, qv = (X.ev_xr(p, x, r), X.ev_xr(q, x, r))
+            if pv is None or qv is None:
+                return None
+            return X.ev_xr(a if pv == qv else b, x, r)
+        return g
+    return X.predictor(spec)
+
+def holds(spec, obs):
+    return X.holds(predictor(spec), obs)
+
+def fit_K(obs, consts, human):
+    xs = [x for x, _ in obs.fit]
+    ys = tuple((y for _, y in obs.fit))
+    for t_c, val, size in consts:
+        cvec = tuple((val for _ in xs))
+        base = {'c': None if human else repr(t_c), 'c_value': val, 'c_size': size}
+        leaves = [('u', tuple(xs)), ('r', cvec)]
+        ev = lambda t, i: X.ev_xr(t, xs[i], cvec[i])
+        for t, s, v in X.enum_terms(leaves, ev, 3, cap=60000):
+            if v == ys:
+                spec = {'form': 'K2', 't': X._r(t), 'size': s} | base
+                if holds(spec, obs):
+                    return spec
+        for k, (a, b, p, q) in enumerate(X.guarded(leaves, ev, list(ys))):
+            if k > 300:
+                break
+            spec = {'form': 'K4', 'a': X._r(a), 'b': X._r(b), 'p': X._r(p), 'q': X._r(q)} | base
+            if holds(spec, obs):
+                return spec
+    return None
+
+def run(arm, dom, out):
+    run_pairs(arm, dom, out, DEV, MAN['dev_hash'], allow_eval=False)
+
+def run_pairs(arm, dom, out, pairs, expected_hash, allow_eval):
+    import resource
+    resource.setrlimit(resource.RLIMIT_AS, (2 * 2 ** 30, 2 * 2 ** 30))
+    splits.guard(pairs, expected_hash, allow_eval=allow_eval)
+    loop3.set_dom(dom)
+    fams = [f for d, f in pairs if d == dom]
+    res, inv_log = ({}, {})
+    for seed in X.SEEDS:
+        solved = {}
+        consts, cond = (None, None)
+        for fam in fams:
+            t0 = time.process_time()
+            obs = ObsB(dom, fam, seed)
+            spec, status = (None, None)
+            try:
+                spec = X.fit_L2(obs)
+                if spec is None and dom == 'rel':
+                    spec = X.fit_L1(obs)
+                for f in (X.fit_L3, X.fit_L4x, X.fit_L4r):
+                    if spec is None:
+                        spec = f(obs)
+            except MemoryError:
+                spec, status = (None, 'UNKNOWN (memory 2 GiB)')
+            res[f'{fam}|{seed}'] = {'spec': spec, 'queries': obs.queries, 'cpu': round(time.process_time() - t0, 2), 'n_obs': len(obs.all), 'n_boundary': len(obs.boundary), 'boundary': [repr(b) for b in obs.boundary][:12], 'boundary_excluded': len(obs.excluded), 'status': status}
+            if spec is not None:
+                solved[fam] = spec
+            print(seed, fam.ljust(26), spec['form'] if spec else None, res[f'{fam}|{seed}']['cpu'], flush=True)
+        c1(dom, fams, seed, solved, res)
+        if dom == 'rel':
+            c2(dom, fams, seed, solved, res)
+        if arm in ('E2', 'E4'):
+            t0 = time.process_time()
+            if arm == 'E2':
+                o0 = ObsB(dom, fams[0], seed)
+                P = [x for x, _ in o0.all]
+                consts, cond = invent_constants(P, len(o0.boundary))
+            else:
+                consts, cond = ([(None, v, 0) for v in HUMAN[dom]], [])
+            inv_cpu = round(time.process_time() - t0, 2)
+            inv_log[seed] = {'constants': [[repr(t), v, s] for t, v, s in consts], 'conditional': cond, 'cpu': inv_cpu, 'from_family': fams[0]}
+            print(seed, 'constants', [(v, s) for _, v, s in consts], 'conditional', len(cond), inv_cpu, flush=True)
+            for fam in fams:
+                if fam in solved:
+                    continue
+                t0 = time.process_time()
+                obs = ObsB(dom, fam, seed)
+                try:
+                    spec = fit_K(obs, consts, human=arm == 'E4')
+                except MemoryError:
+                    spec = None
+                r = res[f'{fam}|{seed}']
+                r['cpu'] = round(r['cpu'] + time.process_time() - t0, 2)
+                r['queries'] += obs.queries
+                if spec is not None:
+                    solved[fam] = spec
+                    r['spec'] = spec
+                    r['status'] = None
+                print(seed, fam.ljust(26), 'K', spec and (spec['form'], spec.get('c'), spec['c_value']), flush=True)
+            c1(dom, fams, seed, solved, res)
+    json.dump({'arm': arm, 'dom': dom, 'results': res, 'invention': inv_log}, open(out, 'w'), indent=1, default=str)
+
+def c1(dom, fams, seed, solved, res):
+    changed = True
+    while changed:
+        changed = False
+        for fam in fams:
+            if fam in solved:
+                continue
+            t0 = time.process_time()
+            obs = ObsB(dom, fam, seed)
+            try:
+                spec = X.fit_concept(obs, [(f2, s2) for f2, s2 in solved.items() if s2['form'] not in ('K2', 'K4')])
+            except MemoryError:
+                spec = None
+            r = res[f'{fam}|{seed}']
+            r['cpu'] = round(r['cpu'] + time.process_time() - t0, 2)
+            r['queries'] += obs.queries
+            if spec is not None:
+                solved[fam] = spec
+                r['spec'] = spec
+                r['status'] = None
+                changed = True
+                print(seed, fam.ljust(26), 'C1 via', spec['concept_family'], flush=True)
+
+def c2(dom, fams, seed, solved, res):
+    for fam in fams:
+        if fam in solved:
+            continue
+        t0 = time.process_time()
+        obs = ObsB(dom, fam, seed)
+        try:
+            inv = X.invent_concepts(obs)
+            spec = X.fit_concept(obs, inv, invented_laws=True)
+        except MemoryError:
+            inv, spec = ([], None)
+        r = res[f'{fam}|{seed}']
+        r['cpu'] = round(r['cpu'] + time.process_time() - t0, 2)
+        r['queries'] += obs.queries
+        r['n_invented_concepts'] = len(inv)
+        if spec is not None:
+            solved[fam] = spec
+            r['spec'] = spec
+            r['status'] = None
+        print(seed, fam.ljust(26), 'C2', spec and spec['laws'], spec and spec['t'], flush=True)

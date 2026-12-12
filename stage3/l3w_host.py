@@ -1,0 +1,98 @@
+"""SR9 host: holds task truth (suite references), sends public observations to the unified worker under opaque ids,
+answers its observe requests, and writes the results back under family names in the SR8 record format.
+Usage: python3 l3w_host.py MODE dom out.json [--set all|dev|consumed] [--library lib.json] [--save-library out_lib.json]"""
+import hashlib, json, subprocess, sys, time
+import loop2, loop3, loop3_suite as S, splits
+import l3s5_axiom as X, l3s7_axiom as S7
+
+
+def enc(v):
+    return [enc(a) for a in v] if isinstance(v, tuple) else v
+
+
+def dec(v):
+    return tuple(dec(a) for a in v) if isinstance(v, list) else v
+
+
+def opaque(dom, fam, seed):
+    return "t" + hashlib.sha256(f"{dom}|{fam}|{seed}|sr9".encode()).hexdigest()[:10]
+
+
+def rename(spec, back):
+    if isinstance(spec, dict):
+        out = {k: rename(v, back) for k, v in spec.items()}
+        if out.get("form") == "C1":
+            out["concept_family"] = back.get(out["concept_family"], out["concept_family"])
+        return out
+    if isinstance(spec, list):
+        return [rename(a, back) for a in spec]
+    return spec
+
+
+WORKER_DIR = None
+
+
+PRICE = 0.0       # SR17: CPU seconds per oracle query, passed to the worker's budget
+
+
+def run_session(mode, dom, seed, fams, library):
+    loop3.set_dom(dom)
+    ids, back, tasks, refs = {}, {}, [], {}
+    for fam in fams:
+        tid = opaque(dom, fam, seed); ids[fam] = tid; back[tid] = fam
+        ref = S.FAMILIES[dom][fam]; refs[tid] = ref
+        task = S.make_task(loop2.DOM, ref, f"{seed}:{fam}")
+        tasks.append({"id": tid, "fit": [[enc(x), enc(y)] for p in ("train", "test", "valid") for x, y in task[p]]})
+    req = {"kind": "law-session", "public": {"domain": dom, "tasks": tasks, "library": library, "price": PRICE}}
+    child = subprocess.Popen([sys.executable, "-B", "l3w_worker.py", mode], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                             text=True, cwd=WORKER_DIR)
+    child.stdin.write(json.dumps(req) + "\n"); child.stdin.flush()
+    n_obs, result = 0, None
+    while line := child.stdout.readline():
+        msg = json.loads(line)
+        if msg[0] == "result":
+            result = msg[1]; break
+        _, tid, x = msg
+        n_obs += 1
+        try:
+            y = refs[tid](dec(x))
+        except Exception:
+            y = None
+        child.stdin.write(json.dumps(enc(y)) + "\n"); child.stdin.flush()
+    child.stdin.close(); rc = child.wait()
+    import resource
+    result["child_maxrss_mb"] = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024   # largest child so far
+    return result, back, n_obs, rc
+
+
+def main():
+    global WORKER_DIR
+    mode, dom, out = sys.argv[1:4]
+    WORKER_DIR = sys.argv[sys.argv.index("--worker") + 1] if "--worker" in sys.argv else None
+    global PRICE
+    PRICE = float(sys.argv[sys.argv.index("--price") + 1]) if "--price" in sys.argv else 0.0
+    which = sys.argv[sys.argv.index("--set") + 1] if "--set" in sys.argv else "all"
+    lib_in = json.load(open(sys.argv[sys.argv.index("--library") + 1])) if "--library" in sys.argv else {}
+    splits.guard(S7.PAIRS, S7.HASH, allow_eval=True)
+    dev = {tuple(p) for p in S7.MAN["dev"]}
+    fams = [f for d, f in S7.PAIRS if d == dom and (which == "all" or ((d, f) in dev) == (which == "dev"))]
+    res, libs, meta = {}, {}, {}
+    for seed in X.SEEDS:
+        t0 = time.time()
+        result, back, n_obs, rc = run_session(mode, dom, seed, fams, lib_in.get(seed, []))
+        for tid, r in result["records"].items():
+            r["spec"] = rename(r["spec"], back)
+            res[f"{back[tid]}|{seed}"] = r
+        libs[seed] = result["library"]
+        meta[seed] = {"observe_answered": n_obs, "rc": rc, "denied_access": result["denied_access"],
+                      "worker_cpu": result["cpu"], "wall": round(time.time() - t0, 1),
+                      "library_in": len(lib_in.get(seed, [])), "library_out": len(result["library"]),
+                      "child_maxrss_mb": result.get("child_maxrss_mb"), "budget": result.get("budget")}
+        print(seed, meta[seed], flush=True)
+    json.dump({"arm": mode, "dom": dom, "set": which, "results": res, "session": meta}, open(out, "w"), indent=1, default=str)
+    if "--save-library" in sys.argv:
+        json.dump(libs, open(sys.argv[sys.argv.index("--save-library") + 1], "w"), default=str)
+
+
+if __name__ == "__main__":
+    main()

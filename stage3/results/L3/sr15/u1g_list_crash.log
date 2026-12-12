@@ -1,0 +1,53 @@
+dev1 U1+G 1 {'verified': 5, 'wrong': 0, 'lib': 0, 'wrong_in': 0, 'learn': 29.3, 'uses_lib': 0, 'uses_wrong': 0}
+dev1 U1+G 2 {'verified': 4, 'wrong': 0, 'lib': 10, 'wrong_in': 5, 'learn': 33.6, 'uses_lib': 0, 'uses_wrong': 0}
+dev1 U1+G 3 {'verified': 4, 'wrong': 0, 'lib': 18, 'wrong_in': 9, 'learn': 40.0, 'uses_lib': 0, 'uses_wrong': 0}
+dev2 U1+G 1 {'verified': 5, 'wrong': 0, 'lib': 0, 'wrong_in': 0, 'learn': 28.5, 'uses_lib': 0, 'uses_wrong': 0}
+dev2 U1+G 2 {'verified': 4, 'wrong': 0, 'lib': 10, 'wrong_in': 5, 'learn': 35.8, 'uses_lib': 0, 'uses_wrong': 0}
+Traceback (most recent call last):
+  File "/home/claude/neumann/deploy/neumann_worker_sr14/l3w_worker.py", line 334, in <module>
+    main()
+    ~~~~^^
+  File "/home/claude/neumann/deploy/neumann_worker_sr14/l3w_worker.py", line 329, in main
+    res, lib, inv = session(pub['domain'], pub['tasks'], pub.get('library', []), ask)
+                    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/neumann/deploy/neumann_worker_sr14/l3w_worker.py", line 192, in session
+    return session_ucs(dom, fams, solved, lib_keys, res, O, inv_log)
+  File "/home/claude/neumann/deploy/neumann_worker_sr14/l3w_worker.py", line 244, in session_ucs
+    attempt(tid, '1')
+    ~~~~~~~^^^^^^^^^^
+  File "/home/claude/neumann/deploy/neumann_worker_sr14/l3w_worker.py", line 234, in attempt
+    spec, crit = criticised(dom, obs, r, search)
+                 ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/neumann/deploy/neumann_worker_sr14/l3w_worker.py", line 290, in criticised
+    spec = search()
+  File "/home/claude/neumann/deploy/neumann_worker_sr14/l3w_worker.py", line 231, in search
+    spec, log = K11.stage1(obs, dom, lib, r['cegis'], operators=operators)
+                ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/neumann/deploy/neumann_worker_sr14/l3s11_axiom.py", line 113, in stage1
+    spec = f.fit(s, stats)
+  File "/home/claude/neumann/deploy/neumann_worker_sr14/l3s11_axiom.py", line 73, in fit_C1
+    return _cegis_terms(obs, leaves_of, E8.spread(xs, E8.NQ), lambda x: [x], lambda t, s: {'form': 'C1', 'concept_family': key, 'concept': cs, 't': X._r(t), 'size': s}, k, st)
+  File "/home/claude/neumann/deploy/neumann_worker_sr14/l3s11_axiom.py", line 19, in _cegis_terms
+    return E8.cegis(init, solve_on, obs, expand, stats)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/neumann/deploy/neumann_worker_sr14/l3s8_axiom.py", line 20, in cegis
+    for spec in solve_on(Q):
+                ~~~~~~~~^^^
+  File "/home/claude/neumann/deploy/neumann_worker_sr14/l3s11_axiom.py", line 14, in solve_on
+    for t, s, v in X.enum_terms(leaves, ev, k):
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/claude/neumann/deploy/neumann_worker_sr14/l3s5_axiom.py", line 11, in enum_terms
+    seen = {v for _, v in leaves}
+            ^
+TypeError: unhashable type: 'list'
+Traceback (most recent call last):
+  File "/home/claude/neumann/stage3/l3pf1_preflight.py", line 151, in <module>
+    main(sys.argv[1], sd or None, a or None, out)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/neumann/stage3/l3pf1_preflight.py", line 119, in main
+    result, back, n_obs, rc = H.run_session(mode, dom, seed, gf, lib_in)
+                              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/neumann/stage3/l3w_host.py", line 61, in run_session
+    result["child_maxrss_mb"] = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024   # largest child so far
+    ~~~~~~^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object does not support item assignment

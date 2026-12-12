@@ -1,0 +1,2140 @@
+{
+ "domain": "nat",
+ "generations": [
+  [
+   "clamp_seven",
+   "collatz_step",
+   "digital_root",
+   "div_three",
+   "mod_three"
+  ],
+  [
+   "popcount",
+   "round_down_four",
+   "triangular",
+   "distance_to_ten",
+   "double_plus_three"
+  ],
+  [
+   "next_multiple_five",
+   "odd_part",
+   "parity_flip",
+   "square_plus_one",
+   "sum_of_squares"
+  ]
+ ],
+ "runs": [
+  {
+   "seed": "dev1",
+   "arm": "U1+W+BU",
+   "gen": 1,
+   "hash_before": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "hash_after": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 107,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "clamp_seven",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K2",
+     "learn_cpu": 1.31,
+     "select_cpu": 0,
+     "execute_cpu": 0.163,
+     "verify_cpu": 0.233,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K2",
+      "t": "('min', 'u', ('inc', ('dbl', 'r')))",
+      "size": 3,
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "collatz_step",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4x",
+     "learn_cpu": 0.57,
+     "select_cpu": 0,
+     "execute_cpu": 0.106,
+     "verify_cpu": 0.157,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4x",
+      "a": "('half', 'x')",
+      "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "digital_root",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 0.84,
+     "select_cpu": 0,
+     "execute_cpu": 0.259,
+     "verify_cpu": 0.286,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "('min', 'u', ('sq', 'r'))",
+      "b": "('mod', 'u', ('sq', 'r'))",
+      "p": "('sub', 'u', 'u')",
+      "q": "('mod', 'u', ('sq', 'r'))",
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 15,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "div_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.52,
+     "select_cpu": 0,
+     "execute_cpu": 27.851,
+     "verify_cpu": 31.564,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "mod_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 0.34,
+     "select_cpu": 0,
+     "execute_cpu": 27.77,
+     "verify_cpu": 31.693,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C1",
+      "concept_family": "div_three",
+      "concept": {
+       "form": "L3",
+       "h": "half",
+       "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+       "size": 4,
+       "base": [
+        [
+         "0",
+         0
+        ]
+       ]
+      },
+      "t": "('sub', 'u', ('add', 'r', ('dbl', 'r')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev1",
+   "arm": "U1+W+BU",
+   "gen": 2,
+   "hash_before": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "hash_after": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 107,
+   "library_in": 7,
+   "wrong_in": 2,
+   "library_bytes": 5266,
+   "rows": [
+    {
+     "family": "popcount",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.35,
+     "select_cpu": 0,
+     "execute_cpu": 29.547,
+     "verify_cpu": 38.614,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 15,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "round_down_four",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.2,
+     "select_cpu": 0,
+     "execute_cpu": 0.072,
+     "verify_cpu": 0.109,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+      "size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 15,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "triangular",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.1,
+     "select_cpu": 0,
+     "execute_cpu": 0.058,
+     "verify_cpu": 0.09,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('half', ('add', 'x', ('sq', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "distance_to_ten",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 1.55,
+     "select_cpu": 0,
+     "execute_cpu": 0.224,
+     "verify_cpu": 0.316,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "('inc', ('sub', ('sq', 'r'), 'u'))",
+      "b": "('dec', ('sub', 'u', ('sq', 'r')))",
+      "p": "u",
+      "q": "('min', 'u', ('sq', 'r'))",
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 15,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "double_plus_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.04,
+     "select_cpu": 0,
+     "execute_cpu": 0.06,
+     "verify_cpu": 0.1,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('dbl', ('inc', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 15,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev1",
+   "arm": "U1+W+BU",
+   "gen": 3,
+   "hash_before": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "hash_after": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 107,
+   "library_in": 16,
+   "wrong_in": 6,
+   "library_bytes": 9812,
+   "rows": [
+    {
+     "family": "next_multiple_five",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 2.21,
+     "select_cpu": 0,
+     "execute_cpu": 0.234,
+     "verify_cpu": 0.334,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "u",
+      "b": "('add', 'u', ('sub', 'r', ('mod', 'u', 'r')))",
+      "p": "u",
+      "q": "('add', 'u', ('mod', 'u', 'r'))",
+      "c": "('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))",
+      "c_value": 5,
+      "c_size": 5
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "odd_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.86,
+     "select_cpu": 0,
+     "execute_cpu": 30.32,
+     "verify_cpu": 37.436,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [
+         "41338615",
+         "98799964",
+         "296237979",
+         "704412146",
+         "1333234271",
+         "3062829748",
+         "8495227381"
+        ],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "parity_flip",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4x",
+     "learn_cpu": 0.77,
+     "select_cpu": 0,
+     "execute_cpu": 0.185,
+     "verify_cpu": 0.265,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4x",
+      "a": "('inc', 'x')",
+      "b": "('dec', 'x')",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "square_plus_one",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.01,
+     "select_cpu": 0,
+     "execute_cpu": 0.079,
+     "verify_cpu": 0.15,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('sq', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "sum_of_squares",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 7.49,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    }
+   ]
+  },
+  {
+   "seed": "dev2",
+   "arm": "U1+W+BU",
+   "gen": 1,
+   "hash_before": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "hash_after": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 107,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "clamp_seven",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K2",
+     "learn_cpu": 1.62,
+     "select_cpu": 0,
+     "execute_cpu": 0.155,
+     "verify_cpu": 0.236,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K2",
+      "t": "('min', 'u', ('inc', ('dbl', 'r')))",
+      "size": 3,
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "collatz_step",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4x",
+     "learn_cpu": 0.65,
+     "select_cpu": 0,
+     "execute_cpu": 0.175,
+     "verify_cpu": 0.253,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4x",
+      "a": "('half', 'x')",
+      "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "digital_root",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 1.18,
+     "select_cpu": 0,
+     "execute_cpu": 0.348,
+     "verify_cpu": 0.455,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "('sq', 'r')",
+      "b": "('mod', 'u', ('sq', 'r'))",
+      "p": "('sub', 'r', 'u')",
+      "q": "('mod', 'u', ('sq', 'r'))",
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "div_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.46,
+     "select_cpu": 0,
+     "execute_cpu": 27.406,
+     "verify_cpu": 30.864,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "mod_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 0.34,
+     "select_cpu": 0,
+     "execute_cpu": 25.841,
+     "verify_cpu": 30.606,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C1",
+      "concept_family": "div_three",
+      "concept": {
+       "form": "L3",
+       "h": "half",
+       "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+       "size": 4,
+       "base": [
+        [
+         "0",
+         0
+        ]
+       ]
+      },
+      "t": "('sub', 'u', ('add', 'r', ('dbl', 'r')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev2",
+   "arm": "U1+W+BU",
+   "gen": 2,
+   "hash_before": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "hash_after": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 107,
+   "library_in": 7,
+   "wrong_in": 2,
+   "library_bytes": 5238,
+   "rows": [
+    {
+     "family": "popcount",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.37,
+     "select_cpu": 0,
+     "execute_cpu": 27.093,
+     "verify_cpu": 32.583,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "round_down_four",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.2,
+     "select_cpu": 0,
+     "execute_cpu": 0.072,
+     "verify_cpu": 0.102,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+      "size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "triangular",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.057,
+     "verify_cpu": 0.091,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('half', ('add', 'x', ('sq', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "distance_to_ten",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K2",
+     "learn_cpu": 2.77,
+     "select_cpu": 0,
+     "execute_cpu": 0.202,
+     "verify_cpu": 0.271,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K2",
+      "t": "('add', ('sub', 'u', 'r'), ('sub', 'r', 'u'))",
+      "size": 3,
+      "c": "('inc', ('sq', ('inc', ('inc', ('inc', ('sub', 'x', 'x'))))))",
+      "c_value": 10,
+      "c_size": 6
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 15,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "double_plus_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.03,
+     "select_cpu": 0,
+     "execute_cpu": 0.06,
+     "verify_cpu": 0.088,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('dbl', ('inc', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev2",
+   "arm": "U1+W+BU",
+   "gen": 3,
+   "hash_before": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "hash_after": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 107,
+   "library_in": 16,
+   "wrong_in": 6,
+   "library_bytes": 9690,
+   "rows": [
+    {
+     "family": "next_multiple_five",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 2.29,
+     "select_cpu": 0,
+     "execute_cpu": 0.243,
+     "verify_cpu": 0.324,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "u",
+      "b": "('add', 'u', ('sub', 'r', ('mod', 'u', 'r')))",
+      "p": "u",
+      "q": "('add', 'u', ('mod', 'u', 'r'))",
+      "c": "('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))",
+      "c_value": 5,
+      "c_size": 5
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "odd_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.9,
+     "select_cpu": 0,
+     "execute_cpu": 27.278,
+     "verify_cpu": 32.209,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.002,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [
+         "41910570",
+         "98799964",
+         "296237979",
+         "704412146",
+         "1333234271",
+         "3062829748",
+         "8495227381"
+        ],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "parity_flip",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4x",
+     "learn_cpu": 0.77,
+     "select_cpu": 0,
+     "execute_cpu": 0.093,
+     "verify_cpu": 0.132,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4x",
+      "a": "('inc', 'x')",
+      "b": "('dec', 'x')",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "square_plus_one",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.01,
+     "select_cpu": 0,
+     "execute_cpu": 0.043,
+     "verify_cpu": 0.07,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('sq', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "sum_of_squares",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 4.66,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    }
+   ]
+  },
+  {
+   "seed": "dev3",
+   "arm": "U1+W+BU",
+   "gen": 1,
+   "hash_before": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "hash_after": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 107,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "clamp_seven",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K2",
+     "learn_cpu": 1.22,
+     "select_cpu": 0,
+     "execute_cpu": 0.156,
+     "verify_cpu": 0.213,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K2",
+      "t": "('min', 'u', ('inc', ('dbl', 'r')))",
+      "size": 3,
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "collatz_step",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4x",
+     "learn_cpu": 0.58,
+     "select_cpu": 0,
+     "execute_cpu": 0.107,
+     "verify_cpu": 0.154,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4x",
+      "a": "('half', 'x')",
+      "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "digital_root",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 0.95,
+     "select_cpu": 0,
+     "execute_cpu": 0.228,
+     "verify_cpu": 0.296,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "('sq', ('min', 'u', 'r'))",
+      "b": "('mod', 'u', ('sq', 'r'))",
+      "p": "('sub', 'u', 'u')",
+      "q": "('mod', 'u', ('sq', 'r'))",
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "div_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.49,
+     "select_cpu": 0,
+     "execute_cpu": 26.618,
+     "verify_cpu": 31.383,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "mod_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 0.37,
+     "select_cpu": 0,
+     "execute_cpu": 26.413,
+     "verify_cpu": 31.286,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C1",
+      "concept_family": "div_three",
+      "concept": {
+       "form": "L3",
+       "h": "half",
+       "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+       "size": 4,
+       "base": [
+        [
+         "0",
+         0
+        ]
+       ]
+      },
+      "t": "('sub', 'u', ('add', 'r', ('dbl', 'r')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev3",
+   "arm": "U1+W+BU",
+   "gen": 2,
+   "hash_before": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "hash_after": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 107,
+   "library_in": 7,
+   "wrong_in": 2,
+   "library_bytes": 5266,
+   "rows": [
+    {
+     "family": "popcount",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.34,
+     "select_cpu": 0,
+     "execute_cpu": 28.37,
+     "verify_cpu": 32.175,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "round_down_four",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.22,
+     "select_cpu": 0,
+     "execute_cpu": 0.068,
+     "verify_cpu": 0.101,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+      "size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "triangular",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.08,
+     "select_cpu": 0,
+     "execute_cpu": 0.057,
+     "verify_cpu": 0.09,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('half', ('add', 'x', ('sq', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "distance_to_ten",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 2.02,
+     "select_cpu": 0,
+     "execute_cpu": 0.221,
+     "verify_cpu": 0.29,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "('inc', ('sub', ('sq', 'r'), 'u'))",
+      "b": "('dec', ('sub', 'u', ('sq', 'r')))",
+      "p": "u",
+      "q": "('min', 'u', ('sq', 'r'))",
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "double_plus_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.04,
+     "select_cpu": 0,
+     "execute_cpu": 0.058,
+     "verify_cpu": 0.086,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('dbl', ('inc', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 15,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev3",
+   "arm": "U1+W+BU",
+   "gen": 3,
+   "hash_before": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "hash_after": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 107,
+   "library_in": 16,
+   "wrong_in": 6,
+   "library_bytes": 9812,
+   "rows": [
+    {
+     "family": "next_multiple_five",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 1.85,
+     "select_cpu": 0,
+     "execute_cpu": 0.25,
+     "verify_cpu": 0.337,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "u",
+      "b": "('add', 'u', ('sub', 'r', ('mod', 'u', 'r')))",
+      "p": "u",
+      "q": "('add', 'u', ('mod', 'u', 'r'))",
+      "c": "('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))",
+      "c_value": 5,
+      "c_size": 5
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "odd_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 1.04,
+     "select_cpu": 0,
+     "execute_cpu": 28.646,
+     "verify_cpu": 33.504,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 15,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [
+         "42701800",
+         "107257856",
+         "305597488",
+         "724832105",
+         "1340707216",
+         "3062829748",
+         "8495227381"
+        ],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "parity_flip",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4x",
+     "learn_cpu": 0.73,
+     "select_cpu": 0,
+     "execute_cpu": 0.109,
+     "verify_cpu": 0.135,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4x",
+      "a": "('inc', 'x')",
+      "b": "('dec', 'x')",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 15,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "square_plus_one",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.01,
+     "select_cpu": 0,
+     "execute_cpu": 0.043,
+     "verify_cpu": 0.071,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('sq', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "sum_of_squares",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 7.5,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    }
+   ]
+  },
+  {
+   "seed": "dev4",
+   "arm": "U1+W+BU",
+   "gen": 1,
+   "hash_before": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "hash_after": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 107,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "clamp_seven",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K2",
+     "learn_cpu": 1.33,
+     "select_cpu": 0,
+     "execute_cpu": 0.159,
+     "verify_cpu": 0.223,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K2",
+      "t": "('min', 'u', ('inc', ('dbl', 'r')))",
+      "size": 3,
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "collatz_step",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4x",
+     "learn_cpu": 0.58,
+     "select_cpu": 0,
+     "execute_cpu": 0.127,
+     "verify_cpu": 0.17,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4x",
+      "a": "('half', 'x')",
+      "b": "('inc', ('add', 'x', ('dbl', 'x')))",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "digital_root",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 1.0,
+     "select_cpu": 0,
+     "execute_cpu": 0.219,
+     "verify_cpu": 0.288,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "('sq', ('min', 'u', 'r'))",
+      "b": "('mod', 'u', ('sq', 'r'))",
+      "p": "('sub', 'u', 'u')",
+      "q": "('mod', 'u', ('sq', 'r'))",
+      "c": "('inc', ('inc', ('inc', ('sub', 'x', 'x'))))",
+      "c_value": 3,
+      "c_size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 15,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "div_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.49,
+     "select_cpu": 0,
+     "execute_cpu": 26.167,
+     "verify_cpu": 30.997,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 15,
+       "cpu": 0.002,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "mod_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "C1",
+     "learn_cpu": 0.4,
+     "select_cpu": 0,
+     "execute_cpu": 26.572,
+     "verify_cpu": 30.866,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "C1",
+      "concept_family": "div_three",
+      "concept": {
+       "form": "L3",
+       "h": "half",
+       "t": "('half', ('add', 'r', ('half', ('inc', 'u'))))",
+       "size": 4,
+       "base": [
+        [
+         "0",
+         0
+        ]
+       ]
+      },
+      "t": "('sub', 'u', ('add', 'r', ('dbl', 'r')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev4",
+   "arm": "U1+W+BU",
+   "gen": 2,
+   "hash_before": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "hash_after": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 107,
+   "library_in": 7,
+   "wrong_in": 2,
+   "library_bytes": 5266,
+   "rows": [
+    {
+     "family": "popcount",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.35,
+     "select_cpu": 0,
+     "execute_cpu": 27.246,
+     "verify_cpu": 32.456,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('add', 'r', ('sub', 'u', ('dbl', ('half', 'u'))))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "round_down_four",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.18,
+     "select_cpu": 0,
+     "execute_cpu": 0.069,
+     "verify_cpu": 0.101,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('dbl', ('dbl', ('half', ('half', 'x'))))",
+      "size": 4
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "triangular",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.061,
+     "verify_cpu": 0.095,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('half', ('add', 'x', ('sq', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "distance_to_ten",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K2",
+     "learn_cpu": 4.3,
+     "select_cpu": 0,
+     "execute_cpu": 0.204,
+     "verify_cpu": 0.27,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K2",
+      "t": "('add', ('sub', 'u', 'r'), ('sub', 'r', 'u'))",
+      "size": 3,
+      "c": "('inc', ('sq', ('inc', ('inc', ('inc', ('sub', 'x', 'x'))))))",
+      "c_value": 10,
+      "c_size": 6
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "double_plus_three",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.04,
+     "select_cpu": 0,
+     "execute_cpu": 0.058,
+     "verify_cpu": 0.087,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('dbl', ('inc', 'x')))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev4",
+   "arm": "U1+W+BU",
+   "gen": 3,
+   "hash_before": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "hash_after": "58324d69cfd4d6be1480f6e468d8a9f006b08fea4e3837c4462dc2f626c5fe35",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 107,
+   "library_in": 16,
+   "wrong_in": 6,
+   "library_bytes": 9718,
+   "rows": [
+    {
+     "family": "next_multiple_five",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "K4",
+     "learn_cpu": 1.75,
+     "select_cpu": 0,
+     "execute_cpu": 0.235,
+     "verify_cpu": 0.322,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "K4",
+      "a": "u",
+      "b": "('add', 'u', ('sub', 'r', ('mod', 'u', 'r')))",
+      "p": "u",
+      "q": "('add', 'u', ('mod', 'u', 'r'))",
+      "c": "('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))",
+      "c_value": 5,
+      "c_size": 5
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 15,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "odd_part",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.91,
+     "select_cpu": 0,
+     "execute_cpu": 27.302,
+     "verify_cpu": 32.747,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "half",
+      "t": "('max', 'r', ('mod', ('sq', 'u'), ('dbl', 'u')))",
+      "size": 4,
+      "base": [
+       [
+        "0",
+        0
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [
+         "41218397",
+         "96948752",
+         "296237979",
+         "651523628",
+         "1333234271",
+         "2937565611",
+         "8495227381"
+        ],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "parity_flip",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4x",
+     "learn_cpu": 0.88,
+     "select_cpu": 0,
+     "execute_cpu": 0.093,
+     "verify_cpu": 0.131,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4x",
+      "a": "('inc', 'x')",
+      "b": "('dec', 'x')",
+      "p": "x",
+      "q": "('dbl', ('half', 'x'))"
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "square_plus_one",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.01,
+     "select_cpu": 0,
+     "execute_cpu": 0.043,
+     "verify_cpu": 0.07,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('sq', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 16,
+       "cpu": 0.001,
+       "state": {
+        "standard_points": 16,
+        "defined_scope_limits": [],
+        "state": "standard boundary check passed; competitor analysis not needed"
+       }
+      }
+     ]
+    },
+    {
+     "family": "sum_of_squares",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 5.88,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    }
+   ]
+  }
+ ]
+}

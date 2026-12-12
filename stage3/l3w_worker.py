@@ -1,0 +1,400 @@
+"""NEUMANN unified discovery worker (SR9, contract results/L3/L3_SR9_CONTRACT.md). One process, line JSON on
+stdin/stdout, superset of the Codex external discovery protocol:
+  {"kind":"relation-c2","public":{"fit":[[x,y]..],"all":[[x,y]..]}}                -> ["result", {...}]
+  {"kind":"law-session","public":{"domain":d,"tasks":[{"id":..,"fit":[[x,y]..]}],"library":[{"id","spec"}]}}
+      worker -> ["observe", id, x]   host -> y | null        ...   worker -> ["result", {...}]
+The worker sees public observations only: reference functions and task generators of the suite are replaced by an
+object that raises, and an audit hook denies reads outside the standard library and the engine sources, all writes,
+sockets and subprocesses (Python-level boundary, not OS isolation).
+Usage: python3 -B l3w_worker.py MODE   (MODE = W: SR8 engine; WG: SR8 engine + goal-directed C2)"""
+import json, os, sys, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+os.chdir(HERE)
+sys.path.insert(0, HERE)
+import loop2, loop3, loop3_suite as S, l3_learn as L                       # noqa: E402
+import l3s5_axiom as X, l3s6_axiom as Z, l3s7_axiom as S7, l3s8_axiom as E8  # noqa: E402
+import l3s11_axiom as K11, l3s12_axiom as K12, l3s13_axiom as K13         # noqa: E402  (before the boundary)
+import l3s13_scope as SC13, l3s14_axiom as C14, l3s15_axiom as C15         # noqa: E402
+
+import l3s16_axiom as C16, l3s17_axiom as C17, l3s18_axiom as C18         # noqa: E402
+
+MODE = sys.argv[1] if len(sys.argv) > 1 else "W"
+BASES = ("U0", "U1", "C", "D", "W", "WG")
+FLAGS = set()
+while MODE not in BASES and MODE and MODE[-1] in "SXABRUFPNE":     # suffixes: S scope (SR13), X critique (SR14),
+    FLAGS.add(MODE[-1]); MODE = MODE[:-1]                       # A adaptive (SR15), B standard-first, R random,
+ADAPT, STD, RAND = "A" in FLAGS, "B" in FLAGS, "R" in FLAGS     # U shared state, F fit-only observations (SR16)
+PRICED = "P" in FLAGS                                          # P one priced budget (SR17)
+ENDS1, ENDS2 = "N" in FLAGS, "E" in FLAGS                     # N min end + analysis, E both ends + analysis (SR18)
+CRIT = "X" in FLAGS or ADAPT or STD or RAND or PRICED or ENDS1 or ENDS2
+BUDGET = None
+SCOPE, SHARE, FITONLY = "S" in FLAGS, "U" in FLAGS, "F" in FLAGS
+MAXRE = 3
+if SHARE:                                  # SR16 exact shared computation state
+    X.COMPOSE = True; X.A.SHARE = True; Z.FIXMEMO = {}
+
+
+class Closed:
+    def _no(self, *a, **k):
+        raise PermissionError("closed discovery boundary: task truth is held by the host")
+    __getattr__ = __getitem__ = __call__ = __iter__ = __contains__ = __len__ = _no
+
+
+S.FAMILIES = Closed()
+S.make_task = Closed()
+DENIED = []
+STDLIB = os.path.realpath(os.path.dirname(os.__file__))
+
+
+def _hook(event, args):
+    if event == "open":
+        path, mode, flags = args
+        if isinstance(path, int):
+            return
+        p = os.path.realpath(os.fsdecode(path))
+        write = isinstance(flags, int) and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND)
+        if not write and (p.startswith(STDLIB) or (p.startswith(HERE + os.sep) and p.endswith(".py")
+                                                    and os.path.dirname(p) == HERE)):
+            return
+    elif not event.startswith(("socket.", "subprocess.", "os.exec", "os.spawn", "os.system", "os.remove",
+                               "os.rename", "os.mkdir", "os.rmdir", "os.symlink", "os.link", "ctypes.")):
+        return
+    DENIED.append(event)
+    raise PermissionError(f"closed discovery boundary: {event}")
+
+
+def dec(v):
+    return tuple(dec(a) for a in v) if isinstance(v, list) else v
+
+
+def enc(v):
+    return [enc(a) for a in v] if isinstance(v, tuple) else v
+
+
+def send(msg):
+    sys.stdout.write(json.dumps(msg, separators=(",", ":"), default=str) + "\n"); sys.stdout.flush()
+
+
+class ObsW:
+    """the same observation set as l3s6_axiom.ObsB, built from public data; labels for new points come from the host"""
+    def __init__(self, dom, tid, fit, ask):
+        self.tid, self.ask = tid, ask
+        self.fit = [(dec(x), dec(y)) for x, y in fit]
+        self.known = dict(self.fit)
+        self.queries = 0
+        self.all = list(self.fit)
+        for x in ([] if FITONLY else L.af_inputs(dom)):
+            self.all.append((x, self.y(x)))
+        self.boundary, self.excluded = [], []
+        pts, _ = Z.boundary_points([x for x, _ in self.all])
+        if FITONLY:
+            pts = []                                            # SR16 C: the 48 fit points are the only observations
+        have = {x for x, _ in self.all}
+        for b in pts:
+            if b in have:
+                continue
+            y = self.y(b)
+            if y is None:
+                self.excluded.append(b); continue
+            self.boundary.append(b); self.all.append((b, y))
+        self.scope = None
+        if SCOPE:
+            pts, self.scope = K13.frontier(dom, [x for x, _ in self.all])
+            have = {x for x, _ in self.all}
+            used = 0
+            for p in pts:
+                if p in have:
+                    continue
+                y = self.y(p)
+                if y is None:
+                    continue
+                self.all.append((p, y)); used += 1
+            self.scope["frontier_points_used"] = used
+
+    def y(self, v):
+        if v not in self.known:
+            self.queries += 1
+            self.known[v] = self.ask(self.tid, v)
+        return self.known[v]
+
+
+# ---------------------------------------------------------------- goal-directed C2 (mode WG)
+def fit_c2_goal(obs, stats):
+    """C2 on a small point set Q: start from the examples the target changes most (Codex order), grow Q by
+    counterexamples (SR8). Same law language and caps as l3s5_axiom.invent_concepts / fit_concept."""
+    rows = sorted(obs.fit, key=lambda r: -((r[0][1] ^ r[1][1]).bit_count() if r[0][0] == r[1][0] else 0))
+    Q = []
+    for x, _ in rows:
+        if x not in Q:
+            Q.append(x)
+        if len(Q) == 4:
+            break
+    T = [(t, s) for t, s in X.A.terms(2) if -1 not in X.A.polarity(t)]
+    base = [(t, s) for t, s in T if "y" not in repr(t)]
+    cands = [((b,), sb) for b, sb in base] + [((b, r), sb + sr) for (b, sb) in base for (r, sr) in T if r != b]
+    cands.sort(key=lambda z: z[1])
+    cands = cands[:40000]
+    for it in range(E8.MAXIT):
+        ys = [obs.y(q) for q in Q]
+        seen, grown = set(), False
+        for laws, _ in cands:
+            beh = tuple(X.A.least_model(list(laws), q) for q in Q)
+            if any(v is None for v in beh) or beh in seen:
+                continue
+            seen.add(beh)
+            leaves = [("u", tuple(Q)), ("r", beh)]
+            for t, s, v in X.enum_terms(leaves, lambda t, i: X.ev_xr(t, Q[i], beh[i]), 3, cap=60000):
+                if list(v) == ys:
+                    spec = {"form": "C2", "laws": [repr(l) for l in laws], "t": X._r(t), "size": s}
+                    cx = E8.first_fail(spec, obs)
+                    if cx is None:
+                        stats.update(c2_iters=it, c2_Q=len(Q), c2_concepts=len(seen)); return spec
+                    if cx not in Q:
+                        Q.append(cx); grown = True
+                    break
+            if grown:
+                break
+        if not grown:
+            break
+    stats.update(c2_iters=it, c2_Q=len(Q)); return None
+
+
+def later_stages(dom, fams, solved, res, O, accept_fn, inv_log, seed):
+    """SR7 later stages without R (identical to l3s7_axiom.later_stages with prog=False), C2 replaceable"""
+    def stage(name, fn):
+        for fam in fams:
+            if fam in solved:
+                continue
+            r = res[fam]
+            t0 = time.process_time(); obs = O(fam); q0 = obs.queries
+            try:
+                spec = fn(fam, obs, r)
+            except MemoryError:
+                spec = None
+            r["cpu"] = round(r["cpu"] + time.process_time() - t0, 2); r["queries"] += obs.queries - q0
+            if spec is not None and accept_fn(obs)(spec):
+                solved[fam] = spec; r.update(spec=spec, L_T=round(S7.LT(spec, len(solved)), 1), stage=name, status=None)
+
+    def c1(fam, obs, r):
+        return X.fit_concept(obs, [(f2, s2) for f2, s2 in solved.items() if s2["form"] in ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2")])
+
+    def c1_fix():
+        n = -1
+        while n != len(solved):
+            n = len(solved); stage("C1", c1)
+
+    c1_fix()
+    if dom == "rel":
+        if MODE == "WG":
+            stage("C2", lambda fam, obs, r: fit_c2_goal(obs, r.setdefault("cegis", {})))
+        else:
+            stage("C2", lambda fam, obs, r: X.fit_concept(obs, X.invent_concepts(obs), invented_laws=True))
+    o0 = O(fams[0])
+    consts, _ = Z.invent_constants([x for x, _ in o0.all], len(o0.boundary))
+    inv_log[seed] = {"constants": [[repr(t), v, s] for t, v, s in consts]}
+    stage("K", lambda fam, obs, r: Z.fit_K(obs, consts, human=False))
+    c1_fix()
+
+
+def session(dom, tasks, library, ask):
+    """the body of l3s8_axiom.run for one (domain, seed) session, on public tasks"""
+    loop3.set_dom(dom)
+    fams = [t["id"] for t in tasks]
+    fit = {t["id"]: t["fit"] for t in tasks}
+    solved = {f"lib:{e['id']}": S7._norm(e["spec"]) for e in library}     # SR15 fix: JSON lists -> tuple base values
+    lib_keys = set(solved)
+    res, cache, inv_log = {}, {}, {}
+
+    def O(tid):
+        if tid not in cache:
+            cache[tid] = ObsW(dom, tid, fit[tid], ask)
+        return cache[tid]
+
+    def accept_fn(obs):
+        ld = S7.LD(obs)
+        return lambda spec: S7.LT(spec, len(solved)) < ld
+
+    if MODE in ("U0", "U1", "C", "D"):
+        return session_ucs(dom, fams, solved, lib_keys, res, O, inv_log)
+    for tid in fams:
+        t0 = time.process_time(); obs = O(tid); q0 = obs.queries; stats = {}
+        spec, log, dyn = E8.stage1(obs, dom, "E", stats)
+        c = round(time.process_time() - t0, 2)
+        res[tid] = {"spec": spec, "L_T": round(S7.LT(spec), 1) if spec else None, "L_D": round(S7.LD(obs), 1),
+                    "stage": "1", "status": None, "families": log, "cegis": stats,
+                    "queries": obs.queries - q0, "cpu": c, "cpu_stage1": c}
+        if spec is not None:
+            solved[tid] = spec
+    later_stages(dom, fams, solved, res, O, accept_fn, inv_log, "session")
+    out_lib = [{"id": k, "spec": v} for k, v in solved.items() if k not in lib_keys]
+    return res, out_lib, inv_log
+
+
+CONCEPT_FORMS = ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2")
+
+
+def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
+    """SR11: acquired laws are hypothesis families from the start (U1) or never (U0); the failure-time C1 stage is
+    replaced by one revisit of the unsolved tasks with all knowledge"""
+    KNOW = MODE in ("U1", "C", "D")
+    units = dict(LIB_UNITS)
+
+    def make_unit(dom, spec, obs, crit, stage):
+        ds = SC13.scope(spec) if dom == "nat" else None
+        u = C14.unit(spec, obs, crit, stage, units, ds)
+        if crit and crit.get("state"):
+            u["critique_state"] = crit["state"]
+            lim = crit["state"].get("defined_scope_limits")
+            if lim:
+                u["defined_scope"]["undefined_where_truth_representable"] = lim
+        return u
+
+    def library():
+        return [(k, v) for k, v in solved.items() if v["form"] in CONCEPT_FORMS] if KNOW else []
+
+    def attempt(tid, stage, operators=True):
+        r = res.setdefault(tid, {"spec": None, "L_T": None, "status": None, "families": [], "cegis": {}, "queries": 0,
+                                 "cpu": 0.0, "stage": None})
+        t0 = time.process_time(); obs = O(tid); q0 = obs.queries
+        lib = library()
+
+        def search():
+            if MODE in ("C", "D"):
+                spec, log, deferred = K12.stage1(obs, dom, lib, r["cegis"], MODE, operators=operators)
+                r["deferred"] = deferred
+            else:
+                spec, log = K11.stage1(obs, dom, lib, r["cegis"], operators=operators)
+            r["families"].append([stage, len(lib), log])
+            return spec
+        spec, crit = criticised(dom, obs, r, search, units)
+        r["cpu"] = round(r["cpu"] + time.process_time() - t0, 2); r["queries"] += obs.queries - q0
+        r["L_D"] = round(S7.LD(obs), 1); r["scope"] = obs.scope
+        if spec is not None:
+            solved[tid] = spec
+            r.update(spec=spec, L_T=round(S7.LT(spec, max(2, len(lib))), 1), stage=stage)
+            units[tid] = r["unit"] = make_unit(dom, spec, obs, crit, stage)
+
+    for tid in fams:
+        attempt(tid, "1")
+    # SR12 change 1: one revisit at the end of the session (the SR11 contract); its operator families are not re-run,
+    # because on the same observations they return the same result (nothing), so only knowledge families are searched
+
+    def accept_fn(obs):
+        ld = S7.LD(obs)
+        return lambda spec: S7.LT(spec, len(solved)) < ld
+
+    def stage(name, fn):
+        for tid in fams:
+            if tid in solved:
+                continue
+            r = res[tid]; t0 = time.process_time(); obs = O(tid); q0 = obs.queries
+
+            def search():
+                try:
+                    sp = fn(tid, obs, r)
+                except MemoryError:
+                    sp = None
+                return sp if sp is not None and accept_fn(obs)(sp) else None
+            spec, crit = criticised(dom, obs, r, search, units)
+            r["cpu"] = round(r["cpu"] + time.process_time() - t0, 2); r["queries"] += obs.queries - q0
+            if spec is not None:
+                solved[tid] = spec; r.update(spec=spec, L_T=round(S7.LT(spec, len(solved)), 1), stage=name)
+                units[tid] = r["unit"] = make_unit(dom, spec, obs, crit, name)
+
+    if dom == "rel":
+        stage("C2", lambda tid, obs, r: fit_c2_goal(obs, r.setdefault("cegis", {})))
+    o0 = O(fams[0])
+    consts, _ = Z.invent_constants([x for x, _ in o0.all], len(o0.boundary))
+    inv_log["session"] = {"constants": [[repr(t), v, s] for t, v, s in consts]}
+    stage("K", lambda tid, obs, r: Z.fit_K(obs, consts, human=False))
+    if KNOW:
+        for tid in fams:
+            if tid not in solved:
+                attempt(tid, "revisit", operators=False)
+    if MODE == "D":
+        for tid in fams:
+            if tid not in solved and res[tid].get("deferred"):
+                res[tid]["status"] = "UNKNOWN(knowledge deferred)"
+    out_lib = [{"id": k, "spec": v, **({"unit": units[k]} if k in units else {})} for k, v in solved.items() if k not in lib_keys]
+    return res, out_lib, inv_log
+
+
+def criticised(dom, obs, r, search, units=None):
+    """SR14: every adopted law is criticised; a counterexample joins the observations and the search runs again
+    (at most MAXRE times). Without CRIT this is the search itself."""
+    spec = search()
+    if not CRIT:
+        return spec, None
+    crit = None
+    for k in range(MAXRE + 1):
+        if spec is None:
+            return None, crit
+        crit = (C18.critique_ends(spec, obs, dom, units, both=ENDS2) if (ENDS1 or ENDS2) else
+                C17.critique_priced(spec, obs, dom, units, BUDGET) if PRICED else
+                C16.critique_std(spec, obs, dom, units) if STD else C16.critique_rand(spec, obs, dom, units) if RAND
+                else C15.critique(spec, obs, dom, units) if ADAPT else C14.critique(spec, obs, dom))
+        r.setdefault("critique", []).append({"law": spec, "refuted": crit["refuted"], "cx": repr(crit["cx"]), "state": crit.get("state"),
+                                            "neighbours": crit["neighbours_consistent"], "points": crit["points"],
+                                            "queries": crit["queries"], "cpu": crit["cpu"]})
+        r["critique_cpu"] = round(r.get("critique_cpu", 0) + crit["cpu"], 3)
+        if not crit["refuted"]:
+            return spec, crit
+        obs.all.append((crit["cx"], obs.y(crit["cx"])))
+        if k == MAXRE:
+            return None, crit
+        spec = search()
+    return None, crit
+
+
+LIB_UNITS = {}
+
+
+def main():
+    import resource
+    resource.setrlimit(resource.RLIMIT_AS, (2 * 2 ** 30, 2 * 2 ** 30))      # same 2 GiB limit as SR8
+    sys.addaudithook(_hook)
+    req = json.loads(sys.stdin.readline())
+    t0 = time.process_time()
+    if req.get("kind") == "relation-c2":
+        pub = req["public"]
+        given = {dec(x): dec(y) for x, y in pub["all"]}
+        res, lib, _ = session("rel", [{"id": "t0", "fit": pub["fit"]}], [], lambda tid, v: given.get(v))
+        spec = res["t0"]["spec"]
+        send(["result", {"candidate": spec, "status": "CANDIDATE" if spec else "UNKNOWN", "record": res["t0"],
+                         "denied_access": len(DENIED), "cpu": round(time.process_time() - t0, 2)}])
+        return
+    if req.get("kind") == "law-session":
+        pub = req["public"]
+        global BUDGET
+        BUDGET = C17.Budget(pub.get("price", 0.0))
+
+        def ask(tid, v):
+            send(["observe", tid, enc(v)])
+            return dec(json.loads(sys.stdin.readline()))
+        LIB_UNITS.update({f"lib:{e['id']}": e["unit"] for e in pub.get("library", []) if e.get("unit")})
+        res, lib, inv = session(pub["domain"], pub["tasks"], pub.get("library", []), ask)
+        send(["result", {"records": res, "library": lib, "invention": inv, "denied_access": len(DENIED),
+                         "budget": {"price": BUDGET.price, "hist": {f"{a}|{k}": v for (a, k), v in BUDGET.hist.items()},
+                                    "c_cost": BUDGET.cost["c"]},
+                         "cpu": round(time.process_time() - t0, 2)}])
+        return
+    send(["result", {"status": "UNKNOWN", "reason": "unsupported request", "denied_access": len(DENIED)}])
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[2] == "--boundary-test":
+        sys.addaudithook(_hook)
+        checks = {}
+        for name, act in (("read_results", lambda: open(os.path.join(HERE, "results/L3/FAMILY_MANIFEST.json")).read()),
+                          ("reference_function", lambda: S.FAMILIES["nat"]),
+                          ("task_generator", lambda: S.make_task(None, None, "x")),
+                          ("socket", lambda: __import__("socket").socket()),
+                          ("subprocess", lambda: __import__("subprocess").run(["true"]))):
+            try:
+                act(); checks[name] = "ALLOWED"
+            except PermissionError:
+                checks[name] = "BLOCKED"
+        send(checks)
+    else:
+        main()

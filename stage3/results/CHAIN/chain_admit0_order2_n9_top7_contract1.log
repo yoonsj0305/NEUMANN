@@ -1,0 +1,60 @@
+contract add: trims trailing ['0']
+contract mul1: trims trailing ['0']
+[round 1] bin_mul (library 5)
+  active modules: ['add', 'binary_addition', 'copy', 'mul1', 'reverse'] (of 5)
+  knowledge prefix 1: ['binary_addition']
+  knowledge prefix 2: ['binary_addition', 'mul1']
+  fold: fold(λacc,e. binary_addition(acc, binary_addition(acc, mul1(X2, e))), const("0"), rev_list(tokens(X1))) select 1.0000
+  SOLVED round 1 cpu 5.8s calls ['binary_addition', 'mul1']
+[round 1] pal1 (library 5)
+  active modules: ['copy', 'reverse'] (of 5)
+  knowledge prefix 1: ['reverse']
+  top-level: concat(x, reverse(x)) select 1.0000 {'rounds': 2, 'values': 181, 'peak': 169, 'active': 4}
+  SOLVED round 1 cpu 0.0s calls ['reverse']
+[round 1] bin_mul3 (library 5)
+  active modules: ['add', 'binary_addition', 'copy', 'mul1', 'reverse'] (of 5)
+  knowledge prefix 1: ['binary_addition']
+  knowledge prefix 2: ['binary_addition', 'reverse']
+  knowledge prefix 3: ['binary_addition', 'reverse', 'copy']
+  knowledge prefix 4: ['binary_addition', 'reverse', 'copy', 'mul1']
+  unsolved (112.1s)
+[round 1] bin_sumsq (library 5)
+  active modules: ['add', 'binary_addition', 'copy', 'mul1', 'reverse'] (of 5)
+  knowledge prefix 1: ['binary_addition']
+  knowledge prefix 2: ['binary_addition', 'mul1']
+  knowledge prefix 3: ['binary_addition', 'mul1', 'add']
+  knowledge prefix 4: ['binary_addition', 'mul1', 'add', 'reverse']
+  unsolved (45.3s)
+[round 1] pal2 (library 5)
+  active modules: ['copy', 'reverse'] (of 5)
+  knowledge prefix 1: ['reverse']
+  knowledge prefix 2: ['reverse', 'copy']
+  unsolved (9.8s)
+[round 1] dec_sumsq (library 5)
+  active modules: ['add', 'copy', 'mul1', 'reverse'] (of 5)
+  knowledge prefix 1: ['mul1']
+  knowledge prefix 2: ['mul1', 'add']
+  knowledge prefix 3: ['mul1', 'add', 'reverse']
+  knowledge prefix 4: ['mul1', 'add', 'reverse', 'copy']
+  unsolved (393.8s)
+[round 1] pal3 (library 5)
+  active modules: ['copy', 'reverse'] (of 5)
+  knowledge prefix 1: ['reverse']
+  knowledge prefix 2: ['reverse', 'copy']
+  unsolved (13.9s)
+[round 1] dec_mul3 (library 5)
+  active modules: ['add', 'copy', 'mul1', 'reverse'] (of 5)
+  knowledge prefix 1: ['reverse']
+  knowledge prefix 2: ['reverse', 'copy']
+  knowledge prefix 3: ['reverse', 'copy', 'mul1']
+  knowledge prefix 4: ['reverse', 'copy', 'mul1', 'add']
+  unsolved (496.1s)
+[round 1] dec_mul (library 5)
+  active modules: ['add', 'copy', 'mul1', 'reverse'] (of 5)
+  knowledge prefix 1: ['mul1']
+  knowledge prefix 2: ['mul1', 'add']
+  fold: fold(λacc,e. add(mul1(X2, e), concat(const("0"), acc)), const("0"), rev_list(tokens(X1))) select 1.0000
+  SOLVED round 1 cpu 241.4s calls ['add', 'mul1']
+judge bin_mul: {'15-25': 1.0, '40-80': 1.0}
+judge pal1: {'20-40': 1.0, '80-120': 1.0}
+judge dec_mul: {'8-12': 1.0, '20-30': 1.0}

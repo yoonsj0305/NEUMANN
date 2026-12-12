@@ -1,0 +1,43 @@
+[
+ {
+  "claim": "forall x in nat [0, 100000]: P(x) == ref(x)",
+  "domain_size": 100001,
+  "status": "VERIFIED_ON_DOMAIN",
+  "counterexample": "None",
+  "kernel": "c37636109f7a",
+  "id": "f65df56de47f",
+  "scope_note": "nothing is claimed outside the stated domain",
+  "family": "popcount",
+  "prog": "('rec', 'half', 0, ('add', 'r', ('sub', 'x', ('dbl', ('half', 'x')))))"
+ },
+ {
+  "claim": "forall x in lists over {0..3} of length 0..8: P(x) == ref(x)",
+  "domain_size": 87381,
+  "status": "VERIFIED_ON_DOMAIN",
+  "counterexample": "None",
+  "kernel": "c37636109f7a",
+  "id": "cb17511a9603",
+  "scope_note": "nothing is claimed outside the stated domain",
+  "family": "collapse_runs",
+  "prog": "('reccond', 'tail', (), 'r', ('cat', ('head', 'x'), 'r'), ('dedup', 'x'), ('dedup', 'r'))"
+ },
+ {
+  "status": "VERIFIED_ON_DOMAIN",
+  "domain_size": 100001,
+  "counterexample": "None",
+  "claim": "forall x in nat [0, 100000]",
+  "family": "collatz_step",
+  "prog": "cond(half x | x==dbl(half x) | inc(add(x,dbl x)))"
+ },
+ {
+  "claim": "forall x in nat [0, 100000]: P(x) == ref(x)",
+  "domain_size": 100001,
+  "status": "REFUTED",
+  "counterexample": "0",
+  "kernel": "c37636109f7a",
+  "id": "a8de74d0ade3",
+  "scope_note": "nothing is claimed outside the stated domain",
+  "family": "digital_root",
+  "prog": "('inc', ('mod', ('dec', 'x'), ('sq', ('inc', ('inc', ('div', 'x', 'x'))))))"
+ }
+]

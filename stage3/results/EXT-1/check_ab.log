@@ -1,0 +1,11 @@
+add {'bos': False, 'op': '+', 'arity': 2, 'rule': 'modal op-separated segment count of the training prompts'} ['x', 'r0_0', 'r0_1', 'r1_0', 'r1_1'] 24518 24518
+copy {'bos': False, 'op': None, 'arity': 1, 'rule': 'modal op-separated segment count of the training prompts'} ['r0_0'] 11 11
+mul1 {'bos': False, 'op': '*', 'arity': 2, 'rule': 'modal op-separated segment count of the training prompts'} ['x', 'r0_0', 'r0_1', 'r1_0'] 5160 5160
+prefix_sum {'bos': False, 'op': None, 'arity': 1, 'rule': 'modal op-separated segment count of the training prompts'} ['x', 'r0_0'] 120 120
+reverse {'bos': True, 'op': None, 'arity': 1, 'rule': 'modal op-separated segment count of the training prompts'} ['r0_0'] 11 11
+parity_check {'bos': True, 'op': None, 'arity': 1, 'rule': 'modal op-separated segment count of the training prompts'} ['x', 'reg'] 4 None
+cycle_navigation {'bos': True, 'op': None, 'arity': 1, 'rule': 'modal op-separated segment count of the training prompts'} ['x', 'reg'] 10 None
+missing_duplicate_string {'bos': True, 'op': None, 'arity': 1, 'rule': 'modal op-separated segment count of the training prompts'} ['x', 'reg'] 4 None
+even_pairs {'bos': True, 'op': None, 'arity': 1, 'rule': 'modal op-separated segment count of the training prompts'} ['x', 'r0_0', 'r0_1', 'r1_0', 'r1_1'] 8 None
+reverse_string {'bos': True, 'op': None, 'arity': 1, 'rule': 'modal op-separated segment count of the training prompts'} ['x', 'r0_0', 'r0_1'] 8 None
+{"a_combinators_vs_recomb": {"split": 1.0, "tokens": 1.0, "rev_list": 1.0, "concat": 1.0, "const": 1.0, "rstrip": 1.0, "fold": 1.0, "map": 1.0}, "a_pass": true, "b_mulNM_11-20": {"examples": 500, "accuracy_recomb_execute": 1.0, "accuracy_ext1_evaluator": 1.0, "expression": "fold(\u03bbacc,e. add(rstrip(concat(const(\"0\"), acc), \"0\"), mul1(X1, e)), const(\"0\"), rev_list(tokens(X2)))", "size": 13, "cpu_seconds": 2.4, "module_table_sizes": {"add": [24518, 24518], "mul1": [5160, 5160]}}, "b_pass": true, "pass": true}

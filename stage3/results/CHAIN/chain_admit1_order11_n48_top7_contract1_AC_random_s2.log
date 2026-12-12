@@ -1,0 +1,240 @@
+contract add: trims trailing ['0']
+contract mul1: trims trailing ['0']
+preloaded 33 programs from results/CHAIN/chain_admit1_order3_n18_top7_contract1.json,results/CHAIN/chain_admit1_order4_n9_top7_contract1.json,results/CHAIN/chain_admit1_order5_n9_top7_contract1.json,results/CHAIN/chain_admit1_order6_n5_top7_contract1.json
+independent tasks from seed ind:7ca86629ac6206289124911226a037247122132f:2: ind_dec0=((a*a)+(b*b)), ind_dec2=((a*b)+a), ind_dec4=(b*(a+((b*a)*b))), ind_dec6=(b*((c+(a*b))*b)), ind_bin0=(a*(b*b)), ind_bin2=(b*(b*a)), ind_bin4=(((b+a)+b)+(b*a)), ind_bin6=(((c*b)+a)*b), ind_str0=R(yrxryrx), ind_str2=rxxrx, ind_str4=xxry, ind_str6=xyry
+independent tasks from seed rep:7ca86629ac6206289124911226a037247122132f:2: rind_B0=B 2->10 ((a*a)+a), rind_A0=A b10 L->M ((b+b)+(a*a)), rind_B2=B 2->10 ((a*a)*a), rind_B3=B 2->10 (a*b), rind_A3=A b10 M->L (a*(a+a)), rind_C1=C b2 s+s with s = digit sum, rind_A4=A b2 M->M (((a+a)+a)*a), rind_C2=C b10 s*s+s with s = digit sum, rind_C4=C b10 s*s with s = digit sum, rind_B6=B 10->2 (b*(a+b)), rind_A7=A b10 M->M (a*a), rind_B7=B 10->2 (b+(b*a))
+independent tasks from seed fsm:7ca86629ac6206289124911226a037247122132f:2: fsm_P0=P hidden states 2 (of 2), inputs 3, outputs 2, fsm_P2=P hidden states 3 (of 3), inputs 4, outputs 3, fsm_P4=P hidden states 2 (of 2), inputs 3, outputs 2, fsm_RI0=RI hidden states 6 (of 6), inputs 3, outputs 2, fsm_RI2=RI hidden states 3 (of 4), inputs 2, outputs 3, fsm_RI4=RI hidden states 4 (of 4), inputs 4, outputs 3, fsm_CA0=CA hidden states 3 (of 5), inputs 2, outputs 3, fsm_CA2=CA hidden states 4 (of 4), inputs 4, outputs 3, fsm_CA4=CA hidden states 5 (of 5), inputs 2, outputs 2, fsm_CB0=CB hidden states 6 (of 6), inputs 4, outputs 3, fsm_CB2=CB hidden states 5 (of 6), inputs 3, outputs 2, fsm_CB4=CB hidden states 2 (of 2), inputs 4, outputs 3
+independent tasks from seed fin:7ca86629ac6206289124911226a037247122132f:2: fin_F10=F1 class = last output of a hidden machine (5 states, 3 inputs, 3 outputs), fin_F12=F1 class = last output of a hidden machine (2 states, 4 inputs, 3 outputs), fin_F14=F1 class = last output of a hidden machine (5 states, 3 inputs, 3 outputs), fin_F16=F1 class = last output of a hidden machine (2 states, 4 inputs, 2 outputs), fin_F20=F2 class = last output of a hidden machine (4 states, 4 inputs, 3 outputs), fin_F22=F2 class = last output of a hidden machine (2 states, 4 inputs, 3 outputs), fin_F24=F2 class = last output of a hidden machine (5 states, 4 inputs, 3 outputs), fin_F26=F2 class = last output of a hidden machine (2 states, 4 inputs, 2 outputs), fin_F30=F3 class = last output of a hidden machine (3 states, 3 inputs, 2 outputs), fin_F32=F3 class = last output of a hidden machine (6 states, 3 inputs, 3 outputs), fin_F34=F3 class = last output of a hidden machine (4 states, 4 inputs, 2 outputs), fin_F36=F3 class = last output of a hidden machine (4 states, 2 inputs, 2 outputs)
+[ind:7ca86629ac6206289124911226a037247122132f:2 round 1] ind_dec4 (library 38) rss 619 MB
+  strategy [] -> PLAN (search)
+  SOLVED round 1 cpu 0.5s calls ['dec_cubeplus', 'dec_mul']
+[ind:7ca86629ac6206289124911226a037247122132f:2 round 1] ind_bin2 (library 39) rss 682 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.7s calls ['bin_mul']
+[ind:7ca86629ac6206289124911226a037247122132f:2 round 1] ind_dec0 (library 40) rss 699 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.1s calls ['add', 'dec_sq']
+[ind:7ca86629ac6206289124911226a037247122132f:2 round 1] ind_bin4 (library 41) rss 700 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.1s calls ['bin_mul', 'binary_addition']
+[ind:7ca86629ac6206289124911226a037247122132f:2 round 1] ind_str4 (library 42) rss 702 MB
+  strategy [] -> PLAN (learned)
+  method abstracted: IN ?
+  method abstracted: UNDO ?
+  SOLVED round 1 cpu 0.0s calls ['reverse', 'str_dup']
+[ind:7ca86629ac6206289124911226a037247122132f:2 round 1] ind_bin0 (library 43) rss 702 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.1s calls ['ind_bin2']
+[ind:7ca86629ac6206289124911226a037247122132f:2 round 1] ind_dec2 (library 44) rss 703 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.0s calls ['add', 'dec_mul']
+[ind:7ca86629ac6206289124911226a037247122132f:2 round 1] ind_dec6 (library 45) rss 705 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.1s calls ['add', 'dec_mul']
+[ind:7ca86629ac6206289124911226a037247122132f:2 round 1] ind_str2 (library 46) rss 707 MB
+  strategy [] -> PLAN (learned)
+  method abstracted: PREX ('call', '?', ('X', 0))
+  SOLVED round 1 cpu 0.0s calls ['pal1', 'reverse']
+[ind:7ca86629ac6206289124911226a037247122132f:2 round 1] ind_str6 (library 47) rss 707 MB
+  strategy [] -> PLAN (learned)
+  method abstracted: SUFX ('call', '?', ('X', 1))
+  SOLVED round 1 cpu 0.0s calls ['pal1']
+[ind:7ca86629ac6206289124911226a037247122132f:2 round 1] ind_str0 (library 48) rss 708 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.0s calls ['reverse']
+[ind:7ca86629ac6206289124911226a037247122132f:2 round 1] ind_bin6 (library 49) rss 708 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.1s calls ['bin_mul', 'binary_addition', 'ind_bin0']
+[schedule random: spent 1.8s of 60s, solved 12/12]
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 1] rind_B2 (library 50) rss 730 MB
+  unsolved (1.2s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 1] rind_C1 (library 50) rss 796 MB
+  strategy [] -> FOLD (learned)
+  SOLVED round 1 cpu 0.1s calls ['bin_sqplus', 'binary_addition']
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 1] rind_B0 (library 51) rss 796 MB
+  unsolved (1.2s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 1] rind_A4 (library 51) rss 815 MB
+  strategy [['IN', 'reverse'], ['UNDO', 'reverse']] -> PLAN (search)
+  SOLVED round 1 cpu 0.2s calls ['bin_mul', 'bin_sumsq', 'binary_addition', 'reverse']
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 1] rind_A7 (library 52) rss 815 MB
+    rejected on held-out longer inputs: reverse(dec_mul(x, x))
+    rejected on held-out longer inputs: reverse(dec_sq(x))
+    rejected on held-out longer inputs: reverse(dec_sq(x))
+    rejected on held-out longer inputs: reverse(concept_rind_A7#UNDOreverseINdec_sqSTATE(dec_sq(X1)))
+  unsolved (1.2s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 1] rind_A3 (library 52) rss 815 MB
+    rejected on held-out longer inputs: add(dec_sq(x), dec_sq(x))
+    rejected on held-out longer inputs: add(dec_sq(x), dec_sq(x))
+  unsolved (1.2s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 1] rind_A0 (library 52) rss 815 MB
+    rejected by self-check on longer self-made inputs: reverse(add(X2, dec_sqplus(X1, X2)))
+  unsolved (1.2s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 1] rind_B3 (library 52) rss 815 MB
+  unsolved (1.3s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 1] rind_B6 (library 52) rss 815 MB
+  unsolved (1.5s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 1] rind_B7 (library 52) rss 815 MB
+  unsolved (1.2s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 1] rind_C4 (library 52) rss 815 MB
+  unsolved (1.1s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 1] rind_C2 (library 52) rss 818 MB
+  unsolved (1.2s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 2] rind_A7 (library 52) rss 818 MB
+    rejected on held-out longer inputs: reverse(dec_sq(x))
+    rejected on held-out longer inputs: concept_rind_A7#INdec_sqINreverseSTATE(reverse(dec_sq(X1)))
+    rejected on held-out longer inputs: reverse(dec_sq(X1))
+    rejected on held-out longer inputs: reverse(dec_sq(X1))
+    rejected on held-out longer inputs: reverse(dec_sq(X1))
+  unsolved (4.2s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 3] rind_B7 (library 52) rss 855 MB
+  unsolved (4.2s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 4] rind_A7 (library 52) rss 910 MB
+    rejected on held-out longer inputs: reverse(dec_sq(X1))
+    rejected on held-out longer inputs: reverse(dec_sq(X1))
+    rejected on held-out longer inputs: reverse(dec_sq(X1))
+  unsolved (4.2s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 5] rind_B6 (library 52) rss 911 MB
+  unsolved (4.2s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 6] rind_B7 (library 52) rss 916 MB
+  unsolved (4.2s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 7] rind_B3 (library 52) rss 918 MB
+  unsolved (4.3s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 8] rind_A3 (library 52) rss 918 MB
+  unsolved (4.2s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 9] rind_B3 (library 52) rss 918 MB
+  unsolved (4.3s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 10] rind_A7 (library 52) rss 918 MB
+  unsolved (4.2s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 11] rind_A7 (library 52) rss 918 MB
+  unsolved (4.2s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 12] rind_B3 (library 52) rss 918 MB
+  unsolved (4.2s) UNKNOWN
+[rep:7ca86629ac6206289124911226a037247122132f:2 round 13] rind_A3 (library 52) rss 918 MB
+  unsolved (1.2s) UNKNOWN
+[schedule random: spent 60.2s of 60s, solved 2/12]
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 1] fsm_P4 (library 52) rss 918 MB
+  strategy [] -> STATE (learned)
+  SOLVED round 1 cpu 0.0s calls ['concept_fsm_P4#STATE']
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 1] fsm_RI4 (library 54) rss 918 MB
+  strategy [['IN', 'reverse'], ['UNDO', 'reverse']] -> STATE (learned)
+  SOLVED round 1 cpu 0.0s calls ['concept_fsm_RI4#INreverseUNDOreverseSTATE', 'reverse']
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 1] fsm_P0 (library 56) rss 918 MB
+  strategy [] -> STATE (learned)
+  SOLVED round 1 cpu 0.0s calls ['concept_fsm_P0#STATE']
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 1] fsm_CA0 (library 58) rss 918 MB
+  new rule LASTOF: repair of CERT:mealy-length: state-inducer solutions so far all had len_eq (3 solutions), prefix_closed (3 solutions)
+  unsolved (1.7s) UNKNOWN
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 1] fsm_CB2 (library 59) rss 919 MB
+  unsolved (1.7s) UNKNOWN
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 1] fsm_RI2 (library 59) rss 919 MB
+  strategy [['IN', 'reverse'], ['UNDO', 'reverse']] -> STATE (learned)
+  SOLVED round 1 cpu 0.0s calls ['concept_fsm_RI2#INreverseUNDOreverseSTATE', 'reverse']
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 1] fsm_P2 (library 61) rss 919 MB
+  strategy [] -> STATE (learned)
+  SOLVED round 1 cpu 0.0s calls ['concept_fsm_P2#STATE']
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 1] fsm_RI0 (library 63) rss 919 MB
+  strategy [['IN', 'reverse'], ['UNDO', 'reverse']] -> STATE (learned)
+  SOLVED round 1 cpu 0.0s calls ['concept_fsm_RI0#INreverseUNDOreverseSTATE', 'reverse']
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 1] fsm_CB0 (library 65) rss 919 MB
+  unsolved (1.9s) UNKNOWN
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 1] fsm_CB4 (library 65) rss 919 MB
+  unsolved (1.7s) UNKNOWN
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 1] fsm_CA4 (library 65) rss 919 MB
+  unsolved (2.0s) UNKNOWN
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 1] fsm_CA2 (library 65) rss 919 MB
+  unsolved (1.7s) UNKNOWN
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 2] fsm_CB0 (library 65) rss 919 MB
+  unsolved (6.3s) UNKNOWN
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 3] fsm_CA4 (library 65) rss 998 MB
+  unsolved (6.4s) UNKNOWN
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 4] fsm_CB0 (library 65) rss 1094 MB
+  unsolved (6.4s) UNKNOWN
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 5] fsm_CA4 (library 65) rss 1094 MB
+  unsolved (6.3s) UNKNOWN
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 6] fsm_CA4 (library 65) rss 1108 MB
+  unsolved (6.2s) UNKNOWN
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 7] fsm_CB2 (library 65) rss 1108 MB
+  unsolved (6.2s) UNKNOWN
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 8] fsm_CA2 (library 65) rss 1108 MB
+  unsolved (6.4s) UNKNOWN
+[fsm:7ca86629ac6206289124911226a037247122132f:2 round 9] fsm_CB4 (library 65) rss 1108 MB
+  unsolved (6.3s) UNKNOWN
+[schedule random: spent 61.3s of 60s, solved 6/12]
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 1] fin_F14 (library 65) rss 1108 MB
+  strategy [['LASTOF']] -> STATE (search)
+  SOLVED round 1 cpu 0.1s calls ['concept_fin_F14#LASTOFSTATE', 'last']
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 1] fin_F22 (library 67) rss 1108 MB
+  new rule FLAT: repair of CERT:arity: state-inducer solutions so far all had one_seq (7 solutions)
+  unsolved (1.7s) UNKNOWN
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 1] fin_F10 (library 67) rss 1108 MB
+  strategy [['LASTOF']] -> STATE (learned)
+  SOLVED round 1 cpu 0.1s calls ['concept_fin_F10#LASTOFSTATE', 'last']
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 1] fin_F24 (library 69) rss 1108 MB
+  unsolved (1.7s) UNKNOWN
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 1] fin_F34 (library 69) rss 1108 MB
+  unsolved (1.7s) UNKNOWN
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 1] fin_F20 (library 69) rss 1108 MB
+  unsolved (1.7s) UNKNOWN
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 1] fin_F12 (library 69) rss 1108 MB
+  strategy [['LASTOF']] -> STATE (learned)
+  SOLVED round 1 cpu 0.0s calls ['concept_fin_F12#LASTOFSTATE', 'last']
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 1] fin_F16 (library 71) rss 1108 MB
+  strategy [['LASTOF']] -> STATE (learned)
+  SOLVED round 1 cpu 0.0s calls ['concept_fin_F16#LASTOFSTATE', 'last']
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 1] fin_F32 (library 73) rss 1108 MB
+  unsolved (1.7s) UNKNOWN
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 1] fin_F36 (library 73) rss 1108 MB
+  unsolved (1.4s) UNKNOWN
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 1] fin_F30 (library 73) rss 1108 MB
+  strategy [['LASTOF']] -> STATE (learned)
+  SOLVED round 1 cpu 0.0s calls ['concept_fin_F30#LASTOFSTATE', 'last']
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 1] fin_F26 (library 75) rss 1108 MB
+  unsolved (1.7s) UNKNOWN
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 2] fin_F34 (library 75) rss 1108 MB
+  unsolved (6.2s) UNKNOWN
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 3] fin_F36 (library 75) rss 1108 MB
+  unsolved (4.4s) UNKNOWN
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 4] fin_F36 (library 75) rss 1108 MB
+  unsolved (4.4s) UNKNOWN
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 5] fin_F36 (library 75) rss 1108 MB
+  unsolved (4.4s) UNKNOWN
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 6] fin_F32 (library 75) rss 1108 MB
+  strategy [['IN', 'reverse'], ['LASTOF']] -> STATE (search)
+  SOLVED round 6 cpu 1.7s calls ['concept_fin_F32#INreverseLASTOFSTATE', 'last', 'reverse']
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 7] fin_F34 (library 77) rss 1108 MB
+  unsolved (6.1s) UNKNOWN
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 8] fin_F22 (library 77) rss 1108 MB
+  unsolved (6.3s) UNKNOWN
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 9] fin_F34 (library 77) rss 1118 MB
+  unsolved (6.1s) UNKNOWN
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 10] fin_F24 (library 77) rss 1118 MB
+  unsolved (6.2s) UNKNOWN
+[fin:7ca86629ac6206289124911226a037247122132f:2 round 11] fin_F26 (library 77) rss 1119 MB
+  unsolved (3.6s) UNKNOWN
+[schedule random: spent 61.3s of 60s, solved 6/12]
+judge ind_dec4: {'4-5': 1.0, '6-8': 1.0}
+judge ind_bin2: {'8-14': 1.0, '20-30': 1.0}
+judge ind_dec0: {'4-5': 1.0, '6-8': 1.0}
+judge ind_bin4: {'8-14': 1.0, '20-30': 1.0}
+judge ind_str4: {'20-40': 1.0, '80-120': 1.0}
+judge ind_bin0: {'8-14': 1.0, '20-30': 1.0}
+judge ind_dec2: {'4-5': 1.0, '6-8': 1.0}
+judge ind_dec6: {'4-5': 1.0, '6-8': 1.0}
+judge ind_str2: {'20-40': 1.0, '80-120': 1.0}
+judge ind_str6: {'20-40': 1.0, '80-120': 1.0}
+judge ind_str0: {'20-40': 1.0, '80-120': 1.0}
+judge ind_bin6: {'8-14': 1.0, '20-30': 1.0}
+judge rind_C1: {'12-20': 1.0, '30-50': 1.0}
+judge rind_A4: {'8-14': 1.0, '20-30': 1.0}
+judge fsm_P4: {'30-60': 1.0, '100-200': 1.0}
+judge fsm_RI4: {'30-60': 1.0, '100-200': 1.0}
+judge fsm_P0: {'30-60': 1.0, '100-200': 1.0}
+judge fsm_RI2: {'30-60': 1.0, '100-200': 1.0}
+judge fsm_P2: {'30-60': 1.0, '100-200': 1.0}
+judge fsm_RI0: {'30-60': 1.0, '100-200': 1.0}
+judge fin_F14: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge fin_F10: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge fin_F12: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge fin_F16: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge fin_F30: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge fin_F32: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}

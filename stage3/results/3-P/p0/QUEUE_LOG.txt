@@ -1,0 +1,79 @@
+2026-11-26 11:45:14 driver start (P0)
+2026-11-26 11:52:38 exit addition__tape_rnn__lr1 code 1
+2026-11-26 12:00:42 exit mul1__tape_rnn__lr1 code 134
+2026-11-26 12:58:13 exit duplicate_string__tape_rnn__lr1 code 0
+2026-11-26 13:46:33 note: tape_rnn addition (code 1) / mul1 (code 134) died before first eval: LLVM 'Cannot allocate memory' (vm.max_map_count 65530 reached; RAM 3/15 GB). Raised to 1048576 at ~13:5x; reruns -> 3-P/p0_mmapfix via stage3/p0_run2.sh
+2026-11-26 15:45:52 exit interleave__tape_rnn__lr1 code 0
+2026-11-26 18:51:14 note: container restarted ~16:00 UTC (all runs killed; tape copy/dup/prefix_sum/reverse partial logs kept as *.interrupted1). p0.py gets checkpoint/resume; p0_run3.sh replaces p0_run.sh/p0_run2.sh
+2026-11-26 18:51:18 driver3 start (P0; vm.max_map_count=1048576)
+2026-11-26 19:34:04 exit stage3/results/3-P/p0_mmapfix mul1__tape_rnn__lr1 code 137
+2026-11-26 19:34:04 exit stage3/results/3-P/p0_mmapfix addition__tape_rnn__lr1 code 137
+2026-11-26 20:57:02 note: driver3 tape addition/mul1 (p0_mmapfix) exit 137 = memory-cgroup OOM (limit 14.0 GB; the two procs at 6.8 and 5.5 GB). Per-shape compiled code: grad ~35 MB, pred ~5 MB (addition 63 train + 696 eval shapes). mul1 tape resumed by hand with MALLOC_ARENA_MAX=2
+2026-11-26 21:14:34 exit stage3/results/3-P/p0 reverse__tape_rnn__lr1 code 0
+2026-11-26 22:08:00 note: driver3 (xargs/top) stopped; its running jobs continue. driver4 serializes addition/mul1 jobs, adds per-run lock and P0_RSS_FREE_MB=5000 eval-cache release, MALLOC_ARENA_MAX=2 (tests: identical logs)
+2026-11-26 22:08:03 driver4 start (P0; vm.max_map_count=1048576)
+2026-11-26 23:05:02 exit stage3/results/3-P/p0 pairswap__tape_rnn__lr1 code 0
+2026-11-26 23:14:09 exit stage3/results/3-P/p0 reverse_string__tape_rnn__lr1 code 0
+2026-11-26 23:23:14 exit stage3/results/3-P/p0 reverse_string__tape_rnn__lr0.5 code 0
+2026-11-26 23:32:13 exit stage3/results/3-P/p0 reverse_string__tape_rnn__lr2.0 code 0
+2026-11-26 23:37:55 exit stage3/results/3-P/p0 even_pairs__tape_rnn__lr1 code 0
+2026-11-26 23:43:52 exit stage3/results/3-P/p0 even_pairs__tape_rnn__lr0.5 code 0
+2026-11-26 23:49:51 exit stage3/results/3-P/p0 even_pairs__tape_rnn__lr2.0 code 0
+2026-11-27 02:48:03 container restart observed (uptime 0 at 02:47 UTC); driver4 relaunched
+2026-11-27 02:48:03 driver4 start (P0; vm.max_map_count=1048576)
+2026-11-27 03:02:25 exit stage3/results/3-P/p0 reverse_string__tape_rnn__lr2.0 code 0
+2026-11-27 03:14:29 exit stage3/results/3-P/p0 even_pairs__tape_rnn__lr2.0 code 0
+2026-11-27 04:09:22 container restart observed (uptime 0 at 04:09 UTC); driver4 relaunched
+2026-11-27 04:09:22 driver4 start (P0; vm.max_map_count=1048576)
+2026-11-27 04:20:16 exit stage3/results/3-P/p0 reverse_string__tape_rnn__lr2.0 code 0
+2026-11-27 04:27:21 exit stage3/results/3-P/p0 even_pairs__tape_rnn__lr2.0 code 0
+2026-11-27 04:42:59 exit stage3/results/3-P/p0 copy__tape_rnn__lr1 code 0
+2026-11-27 07:10:04 exit stage3/results/3-P/p0 prefix_sum__tape_rnn__lr1 code 0
+2026-11-27 10:30:49 exit stage3/results/3-P/p0 dup__tape_rnn__lr1 code 0
+2026-11-27 10:54:59 exit stage3/results/3-P/p0_mmapfix mul1__tape_rnn__lr1 code 0
+2026-11-27 12:29:37 exit stage3/results/3-P/p0 interleave__stack_rnn__lr1 code 0
+2026-11-27 16:40:21 exit stage3/results/3-P/p0 prefix_sum__tape_rnn__lr0.5 code 0
+2026-11-27 20:22:06 exit stage3/results/3-P/p0 interleave__stack_rnn__lr0.5 code 0
+2026-11-27 23:31:09 container restart observed (uptime 0 at 23:30 UTC); driver4 relaunched
+2026-11-27 23:31:09 driver4 start (P0; vm.max_map_count=1048576)
+2026-11-27 23:32:46 exit stage3/results/3-P/p0 reverse_string__tape_rnn__lr2.0 code 143
+2026-11-27 23:32:46 exit stage3/results/3-P/p0 even_pairs__tape_rnn__lr2.0 code 143
+2026-11-27 23:33:36 driver bug fixed: x2 skip check used __lrx2.0 (dir is __lrx2); finished reverse_string/even_pairs tape x2 runs had been restarted after the 02:47, 04:09 and 23:30 restarts. First runs restored from 9357dd5; reruns kept in *.reruns_by_restart/; the 23:30 starts killed (code 143). Running driver4 is unaffected for the rest of its life (each job calls one() once).
+2026-11-27 23:39:42 exit stage3/results/3-P/p0 dup__tape_rnn__lr0.5 code 0
+2026-11-27 23:53:54 exit stage3/results/3-P/p0 dup__tape_rnn__lr2.0 code 0
+2026-11-28 01:11:01 exit stage3/results/3-P/p0 prefix_sum__tape_rnn__lr2.0 code 0
+2026-11-28 01:37:35 exit stage3/results/3-P/p0 duplicate_string__stack_rnn__lr1 code 0
+2026-11-28 02:05:30 exit stage3/results/3-P/p0_mmapfix mul1__tape_rnn__lr0.5 code 0
+2026-11-28 03:06:40 exit stage3/results/3-P/p0 interleave__stack_rnn__lr2.0 code 0
+2026-11-28 04:16:30 exit stage3/results/3-P/p0 dup__stack_rnn__lr1 code 0
+2026-11-28 04:20:51 exit stage3/results/3-P/p0 reverse__stack_rnn__lr1 code 0
+2026-11-28 04:27:06 exit stage3/results/3-P/p0 reverse__stack_rnn__lr0.5 code 0
+2026-11-28 04:31:34 exit stage3/results/3-P/p0 reverse__stack_rnn__lr2.0 code 0
+2026-11-28 04:32:57 exit stage3/results/3-P/p0 copy__stack_rnn__lr1 code 0
+2026-11-28 04:37:32 exit stage3/results/3-P/p0 reverse_string__stack_rnn__lr1 code 0
+2026-11-28 04:42:30 exit stage3/results/3-P/p0 reverse_string__stack_rnn__lr0.5 code 0
+2026-11-28 04:47:19 exit stage3/results/3-P/p0 reverse_string__stack_rnn__lr2.0 code 0
+2026-11-28 04:50:30 exit stage3/results/3-P/p0 even_pairs__stack_rnn__lr1 code 0
+2026-11-28 04:53:45 exit stage3/results/3-P/p0 even_pairs__stack_rnn__lr0.5 code 0
+2026-11-28 04:57:03 exit stage3/results/3-P/p0 even_pairs__stack_rnn__lr2.0 code 0
+2026-11-28 05:38:42 exit stage3/results/3-P/p0 pairswap__stack_rnn__lr1 code 0
+2026-11-28 05:58:38 exit stage3/results/3-P/p0 prefix_sum__stack_rnn__lr1 code 0
+2026-11-28 08:24:04 exit stage3/results/3-P/p0_mmapfix mul1__tape_rnn__lr2.0 code 137
+2026-11-28 08:52:00 exit stage3/results/3-P/p0 prefix_sum__stack_rnn__lr0.5 code 0
+2026-11-28 09:08:00 note: mmapfix mul1__tape_rnn__lr2.0 exit 137 at 08:24:04 = memory-cgroup OOM kill (dmesg: anon-rss 6.76 GB; total ~11.3 GB used + L2b-0 H' add table 3, TF-0 addition and the L2b-0 multi_add rope evaluation running beside P0). ckpt.pt at step 53,000 kept; resumed by stage3/p0_resume_one.sh under the big-job lock.
+2026-11-28 11:09:44 exit stage3/results/3-P/p0 prefix_sum__stack_rnn__lr2.0 code 0
+2026-11-28 12:18:34 exit stage3/results/3-P/p0 mul1__stack_rnn__lr1 code 0
+2026-11-28 13:44:27 note: container restarted ~13:40; all P0 jobs stopped and resumed from checkpoints by rerunning the drivers.
+2026-11-28 13:44:33 resume stage3/results/3-P/p0_mmapfix mul1__tape_rnn__lr2.0 (p0_resume_one.sh)
+2026-11-28 13:44:38 driver4 start (P0; vm.max_map_count=1048576)
+2026-11-28 17:36:27 exit stage3/results/3-P/p0_mmapfix mul1__tape_rnn__lr2.0 code 0 (p0_resume_one.sh)
+2026-11-28 19:53:59 exit stage3/results/3-P/p0 mul1__stack_rnn__lr0.5 code 0
+2026-11-28 23:29:08 exit stage3/results/3-P/p0 mul1__stack_rnn__lr2.0 code 0
+2026-11-29 05:20:17 note: container restarted ~05:19; P0 driver rerun (jobs resume from ckpt.pt).
+2026-11-29 05:20:17 driver4 start (P0; vm.max_map_count=1048576)
+2026-11-29 06:53:41 note: container restarted again (~06:51); P0 driver rerun.
+2026-11-29 06:53:41 driver4 start (P0; vm.max_map_count=1048576)
+2026-11-29 08:25:15 note: container restarted again (~08:24; third time: restarts follow idle periods of this session with no background task -> container reclaimed for inactivity [추정]); P0 driver rerun; a background watcher now keeps the session active.
+2026-11-29 08:25:15 driver4 start (P0; vm.max_map_count=1048576)
+2026-11-29 10:06:15 exit stage3/results/3-P/p0_mmapfix addition__tape_rnn__lr1 code 137
+2026-11-29 10:08:45 note: mmapfix addition__tape_rnn__lr1 exit 137 at 10:06 = memory-cgroup OOM kill (anon-rss 9.4 GB) while the EXT-1 implementation checks (enumeration bank up to 600k entries) ran beside it; EXT-1 processes had no oom_score_adj (my omission). Resumed from its checkpoint by stage3/p0_resume_one.sh under the big-job lock.
