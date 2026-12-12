@@ -17,16 +17,17 @@ import l3s5_axiom as X, l3s6_axiom as Z, l3s7_axiom as S7, l3s8_axiom as E8  # n
 import l3s11_axiom as K11, l3s12_axiom as K12, l3s13_axiom as K13         # noqa: E402  (before the boundary)
 import l3s13_scope as SC13, l3s14_axiom as C14, l3s15_axiom as C15         # noqa: E402
 
-import l3s16_axiom as C16, l3s17_axiom as C17                              # noqa: E402
+import l3s16_axiom as C16, l3s17_axiom as C17, l3s18_axiom as C18         # noqa: E402
 
 MODE = sys.argv[1] if len(sys.argv) > 1 else "W"
 BASES = ("U0", "U1", "C", "D", "W", "WG")
 FLAGS = set()
-while MODE not in BASES and MODE and MODE[-1] in "SXABRUFP":     # suffixes: S scope (SR13), X critique (SR14),
+while MODE not in BASES and MODE and MODE[-1] in "SXABRUFPNE":     # suffixes: S scope (SR13), X critique (SR14),
     FLAGS.add(MODE[-1]); MODE = MODE[:-1]                       # A adaptive (SR15), B standard-first, R random,
 ADAPT, STD, RAND = "A" in FLAGS, "B" in FLAGS, "R" in FLAGS     # U shared state, F fit-only observations (SR16)
 PRICED = "P" in FLAGS                                          # P one priced budget (SR17)
-CRIT = "X" in FLAGS or ADAPT or STD or RAND or PRICED
+ENDS1, ENDS2 = "N" in FLAGS, "E" in FLAGS                     # N min end + analysis, E both ends + analysis (SR18)
+CRIT = "X" in FLAGS or ADAPT or STD or RAND or PRICED or ENDS1 or ENDS2
 BUDGET = None
 SCOPE, SHARE, FITONLY = "S" in FLAGS, "U" in FLAGS, "F" in FLAGS
 MAXRE = 3
@@ -329,7 +330,8 @@ def criticised(dom, obs, r, search, units=None):
     for k in range(MAXRE + 1):
         if spec is None:
             return None, crit
-        crit = (C17.critique_priced(spec, obs, dom, units, BUDGET) if PRICED else
+        crit = (C18.critique_ends(spec, obs, dom, units, both=ENDS2) if (ENDS1 or ENDS2) else
+                C17.critique_priced(spec, obs, dom, units, BUDGET) if PRICED else
                 C16.critique_std(spec, obs, dom, units) if STD else C16.critique_rand(spec, obs, dom, units) if RAND
                 else C15.critique(spec, obs, dom, units) if ADAPT else C14.critique(spec, obs, dom))
         r.setdefault("critique", []).append({"law": spec, "refuted": crit["refuted"], "cx": repr(crit["cx"]), "state": crit.get("state"),
