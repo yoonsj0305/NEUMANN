@@ -23,12 +23,13 @@ import l3ar_axiom as AR                                                    # noq
 MODE = sys.argv[1] if len(sys.argv) > 1 else "W"
 BASES = ("U0", "U1", "C", "D", "L", "W", "WG")
 FLAGS = set()
-while MODE not in BASES and MODE and MODE[-1] in "SXABRUFPNEVY":     # suffixes: S scope (SR13), X critique (SR14),
+while MODE not in BASES and MODE and MODE[-1] in "SXABRUFPNEVYQ":     # suffixes: S scope (SR13), X critique (SR14),
     FLAGS.add(MODE[-1]); MODE = MODE[:-1]                       # A adaptive (SR15), B standard-first, R random,
 ADAPT, STD, RAND = "A" in FLAGS, "B" in FLAGS, "R" in FLAGS     # U shared state, F fit-only observations (SR16)
 PRICED = "P" in FLAGS                                          # P one priced budget (SR17)
 ENDS1, ENDS2 = "N" in FLAGS, "E" in FLAGS                     # N min end + analysis, E both ends + analysis (SR18)
 RIVAL, REVISE = "V" in FLAGS, "Y" in FLAGS                     # AR1: V rival laws from the enumerator, Y premise revision
+UNIFIED = "Q" in FLAGS                                         # AR2: one conditional search (discovery, verification, revision)
 CRIT = "X" in FLAGS or ADAPT or STD or RAND or PRICED or ENDS1 or ENDS2 or RIVAL
 BUDGET = None
 SCOPE, SHARE, FITONLY = "S" in FLAGS, "U" in FLAGS, "F" in FLAGS
@@ -187,6 +188,8 @@ def fit_c2_goal(obs, stats):
                 if list(v) == ys:
                     spec = {"form": "C2", "laws": [repr(l) for l in laws], "t": X._r(t), "size": s}
                     cx = E8.first_fail(spec, obs)
+                    if cx is None and S7.excluded(spec):        # AR2: fits but not the objective -> keep scanning
+                        continue
                     if cx is None:
                         stats.update(c2_iters=it, c2_Q=len(Q), c2_concepts=len(seen)); return spec
                     if cx not in Q:
@@ -262,6 +265,14 @@ def session(dom, tasks, library, ask):
         ld = S7.LD(obs)
         return lambda spec: S7.LT(spec, len(solved)) < ld
 
+    if UNIFIED:
+        res, out_lib, inv_log = session_ar2(dom, fams, solved, lib_keys, res, O, inv_log)
+        inv_log["ingest"] = ingest_log
+        res.update({tid: _unsup_rec() for tid in unsup})
+        for tid, r in res.items():
+            if tid in cache:
+                r["queries_denied_by_cap"] = cache[tid].denied
+        return res, out_lib, inv_log
     if MODE in ("U0", "U1", "C", "D", "L"):
         res, out_lib, inv_log = session_ucs(dom, fams, solved, lib_keys, res, O, inv_log)
         inv_log["ingest"] = ingest_log
@@ -333,7 +344,7 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
     def make_unit(dom, spec, obs, crit, stage):
         ds = SC13.scope(spec) if dom == "nat" else None
         u = C14.unit(spec, obs, crit, stage, units, ds)
-        if RIVAL or REVISE:
+        if RIVAL or REVISE or UNIFIED:
             u["evidence_points"] = [[x, y] for x, y in obs.all[:AR.NEVID]]
         if crit and crit.get("state"):
             u["critique_state"] = crit["state"]
@@ -452,6 +463,175 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
     out_lib = [{"id": k, "spec": v, **({"unit": units[k]} if k in units else {})} for k, v in solved.items() if k not in lib_keys]
     out_lib += extra_out
     return res, out_lib, inv_log
+
+
+class EvidenceObs:
+    """AR2: a knowledge item's stored evidence as an observation set (no oracle: unknown labels stay unknown)"""
+    def __init__(self, ev):
+        self.fit, self.all, self.known = list(ev), list(ev), dict(ev)
+        self.queries, self.denied, self.boundary, self.excluded, self.scope = 0, 0, [], [], None
+
+    def y(self, v):
+        return self.known.get(v)
+
+    def _get(self, v):
+        return self.known.get(v)
+
+
+def _vals(spec, pts):
+    p = S7.predictor(spec)
+    return [AR._safe(p, x) for x in pts]
+
+
+def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
+    """AR2: discovery, verification and revision are the same pipeline under different objective conditions
+    (l3s7_axiom.EXCLUDE checked at every acceptance point)."""
+    units = dict(LIB_UNITS)
+    extra_out = []
+    o0 = O(fams[0])
+    consts, _ = Z.invent_constants([x for x, _ in o0.all], len(o0.boundary))
+
+    def knowledge():
+        return [(k, v) for k, v in solved.items() if k in lib_keys and v["form"] in CONCEPT_FORMS]
+
+    def discover(obs, lib, r):
+        spec, log, _ = K12.stage1(obs, dom, lib, r.setdefault("cegis", {}), "L")
+        r.setdefault("pipeline_calls", 0); r["pipeline_calls"] += 1
+        ld, nl = S7.LD(obs), max(2, len(lib))
+        if spec is None and dom == "rel":
+            sp = fit_c2_goal(obs, r["cegis"])
+            spec = sp if sp is not None and S7.LT(sp, nl) < ld else None
+        if spec is None:
+            sp = Z.fit_K(obs, consts, human=False)
+            spec = sp if sp is not None and S7.LT(sp, nl) < ld else None
+        return spec
+
+    def conditional(obs, lib, r, cond):
+        S7.EXCLUDE = cond
+        try:
+            return discover(obs, lib, r)
+        finally:
+            S7.EXCLUDE = None
+
+    def verify(H, obs, lib, r):
+        """principle 1: a rival that refutes H and fits the answer becomes the next hypothesis (no re-synthesis)"""
+        U, m_obs = AR.unlabelled(obs, dom)
+        ev = r.setdefault("verify", [])
+        while H is not None:
+            hu = _vals(H, U)
+            for i, u in enumerate(U):                      # law-semantic distinguishing input (SR15)
+                if hu[i] is None and K13.scale(u) <= m_obs and u not in obs.known:
+                    if QUERY_CAP is not None and obs.queries >= QUERY_CAP:
+                        return H, "unresolved"
+                    y = obs.y(u)
+                    if y is not None and not C15._big(y):
+                        obs.all.append((u, y)); ev.append(["undefined-in-scale refutes", H.get("form")])
+                        H = discover(obs, lib, r); break
+            else:
+                cond = lambda sp, hu=hu: not any(a is not None and b is not None and a != b for a, b in zip(_vals(sp, U), hu))
+                R = conditional(obs, lib, r, cond)
+                if R is None:
+                    ev.append(["no rival", H.get("form")]); return H, "verified"
+                ru = _vals(R, U)
+                idx = [i for i in range(len(U)) if ru[i] is not None and hu[i] is not None and ru[i] != hu[i]]
+                i = min(idx, key=lambda j: (K13.scale(U[j]), j))
+                if QUERY_CAP is not None and obs.queries >= QUERY_CAP and U[i] not in obs.known:
+                    ev.append(["unresolved", H.get("form"), R.get("form")]); return H, "unresolved"
+                y = obs.y(U[i])
+                obs.all.append((U[i], y))
+                if hu[i] == y:
+                    ev.append(["rival refuted", R.get("form")]); continue
+                if ru[i] == y and E8.first_fail(R, obs) is None:
+                    ev.append(["rival reused", H.get("form"), R.get("form")]); H = R; continue
+                ev.append(["both refuted", H.get("form"), R.get("form")])
+                H = discover(obs, lib, r)
+                if H is not None:
+                    ev.append(["rediscovered", H.get("form")])
+                continue
+        return None, "no hypothesis"
+
+    def revise(tid, obs, r):
+        """principle 2: alternatives of a knowledge item from the same search on its own evidence"""
+        xs = [x for x, _ in obs.all]
+        for key, G in knowledge():
+            unit = units.get(key)
+            EG = AR.evidence(unit)
+            if not EG:
+                continue
+            obsG = EvidenceObs(EG)
+            gt = _vals(G, xs)
+            libG = [(k, v) for k, v in knowledge() if k != key]
+            if G.get("form") == "C1":
+                libG.append(("prem:" + key, G["concept"]))
+            alts = []
+            for _ in range(3):
+                cond = lambda sp, gt=gt, alts=alts: (lambda v: v == gt or any(v == a for a in alts))(_vals(sp, xs))
+                Gp = conditional(obsG, libG, r, cond)
+                if Gp is None:
+                    break
+                alts.append(_vals(Gp, xs))
+                rk = "rev:" + key.split(":", 1)[-1]
+                lib2 = [(k, v) for k, v in knowledge() if k != key] + [(rk, Gp)]
+                L = discover(obs, lib2, r)
+                if L is None:
+                    continue
+                L, st = verify(L, obs, lib2, r)
+                if L is None:
+                    continue
+                if st == "unresolved":
+                    r["status"] = "UNKNOWN(unresolved rivals)"; r["hypothesis"] = L
+                    return None
+                uses = rk in json.dumps(L)
+                D = [x for x, _ in obs.all if AR._safe(S7.predictor(G), x) != AR._safe(S7.predictor(Gp), x)]
+                mG = max(K13.scale(x) for x, _ in EG)
+                kind = ("error" if any(K13.scale(x) <= mG for x in D) else "scope") if uses and D else None
+                if uses:
+                    r["revision"] = {"revises": key.split(":", 1)[-1], "kind": kind, "disagreement_points": len(D)}
+                    extra_out.append({"id": f"{tid}.rev", "spec": Gp,
+                                      "unit": {"revises": key.split(":", 1)[-1], "revision_kind": kind, "support": tid,
+                                               "evidence_points": [[x, y] for x, y in EG]}})
+                return L
+        return None
+
+    for tid in fams:
+        r = res.setdefault(tid, {"spec": None, "L_T": None, "status": None, "families": [], "cegis": {}, "queries": 0,
+                                 "cpu": 0.0, "stage": None})
+        obs = O(tid); t0 = time.process_time(); q0 = obs.queries
+        lib = knowledge()
+
+        def run():
+            H = discover(obs, lib, r)
+            st = None
+            if H is not None:
+                H, st = verify(H, obs, lib, r)
+            if H is None and REVISE:
+                H2 = revise(tid, obs, r)
+                if H2 is not None:
+                    return H2, "verified"
+                return None, r.get("status")
+            return H, st
+        got = _budgeted(r, run)
+        r["cpu"] = round(r["cpu"] + time.process_time() - t0, 2); r["queries"] += obs.queries - q0
+        H, st = got if got else (None, None)
+        if H is not None and st == "unresolved":
+            r["status"] = "UNKNOWN(unresolved rivals)"; r["hypothesis"] = H
+        if H is not None:
+            solved[tid] = H
+            if st != "unresolved":
+                r.update(spec=H, stage="revision" if r.get("revision") else "1")
+            units[tid] = r["unit"] = make_unit_ar2(dom, H, obs, units)
+            if st == "unresolved":
+                r["unit"]["unresolved_rivals"] = True
+    inv_log["calls"] = dict(AR.CALLS, neighbours=C14.NEIGHBOUR_CALLS[0])
+    out_lib = [{"id": k, "spec": v, **({"unit": units[k]} if k in units else {})} for k, v in solved.items() if k not in lib_keys]
+    return res, out_lib + extra_out, inv_log
+
+
+def make_unit_ar2(dom, spec, obs, units):
+    ds = SC13.scope(spec) if dom == "nat" else None
+    u = C14.unit(spec, obs, None, "ar2", units, ds)
+    u["evidence_points"] = [[x, y] for x, y in obs.all[:AR.NEVID]]
+    return u
 
 
 def criticised(dom, obs, r, search, units=None):

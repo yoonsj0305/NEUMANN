@@ -31,6 +31,8 @@ def cegis(init, solve_on, obs, expand, stats):
         for spec in solve_on(Q):
             cx = first_fail(spec, obs)
             if cx is None:
+                if S7.excluded(spec):                       # AR2: fits the observations but not the objective
+                    continue
                 stats["iters"] = stats.get("iters", 0) + it; stats["Q"] = max(stats.get("Q", 0), len(Q))
                 return spec
             new = [p for p in expand(cx) if p not in Q]

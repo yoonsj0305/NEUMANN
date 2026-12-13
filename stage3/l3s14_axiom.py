@@ -46,7 +46,11 @@ def edits(t, leaves):
     return res
 
 
+NEIGHBOUR_CALLS = [0]          # AR2 G7 instrumentation
+
+
 def neighbours(spec):
+    NEIGHBOUR_CALLS[0] += 1
     f = spec["form"]
     if f == "L1":
         fields, leaves = None, ["x", "y"]

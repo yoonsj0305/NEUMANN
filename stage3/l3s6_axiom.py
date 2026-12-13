@@ -145,6 +145,12 @@ def holds(spec, obs):
     return X.holds(predictor(spec), obs)
 
 
+def _excluded(spec):
+    """AR2 objective hook (l3s7_axiom.EXCLUDE; module looked up, no import: l3s7 imports this module)"""
+    m = sys.modules.get("l3s7_axiom")
+    return bool(m and m.excluded(spec))
+
+
 def fit_K(obs, consts, human):
     xs = [x for x, _ in obs.fit]; ys = tuple(y for _, y in obs.fit)
     for t_c, val, size in consts:
@@ -155,13 +161,13 @@ def fit_K(obs, consts, human):
         for t, s, v in X.enum_terms(leaves, ev, 3, cap=60000):
             if v == ys:
                 spec = {"form": "K2", "t": X._r(t), "size": s} | base
-                if holds(spec, obs):
+                if holds(spec, obs) and not _excluded(spec):
                     return spec
         for k, (a, b, p, q) in enumerate(X.guarded(leaves, ev, list(ys))):
             if k > 300:
                 break
             spec = {"form": "K4", "a": X._r(a), "b": X._r(b), "p": X._r(p), "q": X._r(q)} | base
-            if holds(spec, obs):
+            if holds(spec, obs) and not _excluded(spec):
                 return spec
     return None
 

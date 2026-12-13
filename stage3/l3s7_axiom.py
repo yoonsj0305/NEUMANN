@@ -7,6 +7,17 @@ import json, math, sys, time
 import loop2, loop3, splits
 import l3s5_axiom as X, l3s6_axiom as Z
 
+EXCLUDE = None     # AR2: objective condition at every acceptance point (None = discovery). A spec it rejects is skipped.
+
+
+def excluded(spec):
+    if EXCLUDE is None:
+        return False
+    try:
+        return bool(EXCLUDE(spec))
+    except Exception:
+        return True
+
 MAN = json.load(open("results/L3/FAMILY_MANIFEST.json"))
 PAIRS = [tuple(p) for p in MAN["dev"]] + [tuple(p) for p in MAN["eval_sealed"]]
 HASH = "378052d22b1596a5"

@@ -9,8 +9,11 @@ import l3ar_families as FAM
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEV = "/home/claude/neumann/deploy/neumann_worker_ar1"
 EVAL1 = "/home/claude/neumann/deploy/neumann_worker_eval1"
+DEV2 = "/home/claude/neumann/deploy/neumann_worker_ar2"
 ARMS = {"FULL": ("LVYFU", DEV, True), "NOREV": ("LVFU", DEV, True), "MEMOFF": ("LVYFU", DEV, False),
-        "FROZEN": ("DAFU", EVAL1, True), "STD": (None, None, True)}
+        "FROZEN": ("DAFU", EVAL1, True), "STD": (None, None, True),
+        "FULL2": ("LQYFU", DEV2, True), "NOREV2": ("LQFU", DEV2, True), "MEMOFF2": ("LQYFU", DEV2, False),
+        "AR1": ("LVYFU", DEV2, True)}
 
 
 def load(name):
@@ -35,6 +38,8 @@ def public_tasks(which):
 
 
 def family_tasks(fam):
+    if fam in ("E1", "E2"):
+        return family2_tasks({"E1": "D1", "E2": "D2"}[fam])
     data = json.load(open(os.path.join(HERE, "results/L3/ar1/families.json")))["families"][fam]
     dom = data["domain"]; loop3.set_dom(dom)
     out = []
@@ -50,6 +55,25 @@ def family_tasks(fam):
             out.append(T(f"{fam}-{i}-{L['label']}-g{g}", dom, g, f, fit=lambda fit=fit: fit,
                          hidden=lambda ex, hidden=hidden: [x for x in hidden if x not in ex],
                          meta={"lineage": i, "label": L["label"], "T1": L["T1"], "S1": L["S1"]}))
+    return out
+
+
+def family2_tasks(fam):
+    """AR2 lineages (results/L3/ar2/families_<fam>.json); set names E1 (rel) / E2 (nat)"""
+    data = json.load(open(os.path.join(HERE, f"results/L3/ar2/families_{fam}.json")))
+    dom = data["domain"]; loop3.set_dom(dom)
+    out = []
+    for i, L in enumerate(data["lineages"]):
+        T1, t2, t3 = (X_lit(L[k]) for k in ("T1", "t2", "t3"))
+        f1 = lambda x, T1=T1: loop2.safe(T1, x, [])
+        f2 = lambda x, f1=f1, t2=t2: (lambda v: None if v is None else ev2(t2, x, v))(f1(x))
+        f3 = lambda x, f2=f2, t3=t3: (lambda v: None if v is None else ev2(t3, x, v))(f2(x))
+        hidden = FAM.inputs(dom, "hidden", random.Random(f"AR2-hidden/{fam}/{i}"))
+        for g, f in ((1, f1), (2, f2), (3, f3)):
+            fit = [(tup(x), f(tup(x))) for x in L["fit"][str(g)]]
+            out.append(T(f"{fam}-{i}-{L['type']}-g{g}", dom, g, f, fit=lambda fit=fit: fit,
+                         hidden=lambda ex, hidden=hidden: [x for x in hidden if x not in ex],
+                         meta={"lineage": i, "type": L["type"], "T1": L["T1"], "S1": L["S1"]}))
     return out
 
 
@@ -150,12 +174,12 @@ def score(task, spec, status, fit, trace):
 
 def main(which, arm, outdir):
     os.makedirs(outdir, exist_ok=True)
-    tasks = family_tasks(which) if which in ("D1", "D2") else public_tasks(which)
+    tasks = family_tasks(which) if which in ("D1", "D2", "E1", "E2") else public_tasks(which)
     bank, rows = {}, []
     for g in sorted({t.generation for t in tasks}):
         nxt = {}
         for t in [t for t in tasks if t.generation == g]:
-            cap = 0 if (which in ("D1", "D2") and g == 1) else 16
+            cap = 0 if (which in ("D1", "D2", "E1", "E2") and g == 1) else 16
             lib = bank.get(t.domain, []) if ARMS[arm][2] else []
             fit, tid, report, trace, cpu = run_session(t, arm, lib, cap)
             rec = (report or {}).get("records", {}).get(tid, {})
@@ -170,7 +194,9 @@ def main(which, arm, outdir):
                    "revision": rec.get("revision"), "revision_candidates": rec.get("revision_candidates"),
                    "critique": [{k: c.get(k) for k in ("refuted", "queries", "cpu", "state")} for c in rec.get("critique") or []],
                    "library_in": len(lib), "library_out": len(returned), "ingest": ((report or {}).get("invention") or {}).get("ingest"),
-                   "meta": t.meta, "cpu_budget_hit": rec.get("cpu_budget_hit", False)}
+                   "meta": t.meta, "cpu_budget_hit": rec.get("cpu_budget_hit", False),
+                   "verify": rec.get("verify"), "pipeline_calls": rec.get("pipeline_calls"),
+                   "calls": ((report or {}).get("invention") or {}).get("calls")}
             rows.append(row)
             print(which, arm, t.name, verdict, rec.get("status"), (rec.get("spec") or {}).get("form"), len(trace), cpu,
                   (rec.get("revision") or ""), flush=True)

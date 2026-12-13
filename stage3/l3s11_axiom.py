@@ -93,7 +93,8 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
             sysd = X.A.axiomatize(obs.all, X.A.terms(k))
             if sysd["kind"] is None:
                 return None
-            return {"form": "L1", "kind": sysd["kind"], "axioms": sysd["axioms"], "necessary": sysd["necessary"]}
+            sp = {"form": "L1", "kind": sysd["kind"], "axioms": sysd["axioms"], "necessary": sysd["necessary"]}
+            return None if S7.excluded(sp) else sp           # AR2: next level may give a different system
         sized.append(Sized("L1", S7.TAG + 1, X.A.MAXSIZE, fit_L1))
     atomic.sort(key=lambda a: a[0])
     sized.sort(key=lambda f: f.base)
@@ -102,6 +103,8 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
 
     def consider(spec, name, t0):
         nonlocal best, bestL
+        if spec is not None and S7.excluded(spec):
+            spec = None
         l = S7.LT(spec, nlib) if spec else None
         log.append([name, round(l, 1) if l else None, round(time.process_time() - t0, 2)])
         if spec is not None and l < bestL:

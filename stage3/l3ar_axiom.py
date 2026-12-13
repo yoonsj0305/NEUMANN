@@ -15,6 +15,7 @@ import random, time
 import l3s5_axiom as X, l3s7_axiom as S7, l3s13_axiom as K13, l3s15_axiom as C15
 
 R, NU, KMAX, CAP_L2, CAP_C1, NALT, NEVID = 8, 32, 3, 30000, 20000, 32, 64
+CALLS = {"rivals": 0, "alternatives": 0}        # AR2 G7 instrumentation: the AR1 enumerators
 
 
 def _safe(p, x):
@@ -38,6 +39,7 @@ def unlabelled(obs, dom):
 
 def _rivals(xs, ys, U, lu, knowledge):
     """the enumerator's own hypotheses that fit (xs, ys) and differ from the law on U"""
+    CALLS["rivals"] += 1
     n, P, out = len(xs), list(xs) + list(U), []
     for t, s, v in X.enum_terms([("x", tuple(P))], lambda t, i: X.ev_x(t, P[i]), KMAX, cap=CAP_L2):
         if v[:n] == ys and _differs(v[n:], lu):
@@ -122,6 +124,7 @@ def _tup(v):
 
 def _alternatives(G, EG, xs_task):
     """alternatives of G's own form reproducing G's evidence and differing from G on this task's inputs"""
+    CALLS["alternatives"] += 1
     xg, yg = [x for x, _ in EG], tuple(y for _, y in EG)
     zG = S7.predictor(G)
     gt = tuple(_safe(zG, x) for x in xs_task)
