@@ -18,16 +18,18 @@ import l3s11_axiom as K11, l3s12_axiom as K12, l3s13_axiom as K13         # noqa
 import l3s13_scope as SC13, l3s14_axiom as C14, l3s15_axiom as C15         # noqa: E402
 
 import l3s16_axiom as C16, l3s17_axiom as C17, l3s18_axiom as C18         # noqa: E402
+import l3ar_axiom as AR                                                    # noqa: E402
 
 MODE = sys.argv[1] if len(sys.argv) > 1 else "W"
-BASES = ("U0", "U1", "C", "D", "W", "WG")
+BASES = ("U0", "U1", "C", "D", "L", "W", "WG")
 FLAGS = set()
-while MODE not in BASES and MODE and MODE[-1] in "SXABRUFPNE":     # suffixes: S scope (SR13), X critique (SR14),
+while MODE not in BASES and MODE and MODE[-1] in "SXABRUFPNEVY":     # suffixes: S scope (SR13), X critique (SR14),
     FLAGS.add(MODE[-1]); MODE = MODE[:-1]                       # A adaptive (SR15), B standard-first, R random,
 ADAPT, STD, RAND = "A" in FLAGS, "B" in FLAGS, "R" in FLAGS     # U shared state, F fit-only observations (SR16)
 PRICED = "P" in FLAGS                                          # P one priced budget (SR17)
 ENDS1, ENDS2 = "N" in FLAGS, "E" in FLAGS                     # N min end + analysis, E both ends + analysis (SR18)
-CRIT = "X" in FLAGS or ADAPT or STD or RAND or PRICED or ENDS1 or ENDS2
+RIVAL, REVISE = "V" in FLAGS, "Y" in FLAGS                     # AR1: V rival laws from the enumerator, Y premise revision
+CRIT = "X" in FLAGS or ADAPT or STD or RAND or PRICED or ENDS1 or ENDS2 or RIVAL
 BUDGET = None
 SCOPE, SHARE, FITONLY = "S" in FLAGS, "U" in FLAGS, "F" in FLAGS
 MAXRE = 3
@@ -239,6 +241,10 @@ def session(dom, tasks, library, ask):
     loop3.set_dom(dom)
     unsup = {t["id"] for t in tasks if not t["fit"] or not all(supported(dom, dec(x)) and supported(dom, dec(y)) for x, y in t["fit"])}
     tasks = [t for t in tasks if t["id"] not in unsup]
+    ingest_log = []
+    if REVISE and library:
+        library, ingest_log = AR.ingest(library)
+        LIB_UNITS.clear(); LIB_UNITS.update({f"lib:{e['id']}": e["unit"] for e in library if e.get("unit")})
     if not tasks:
         return {tid: _unsup_rec() for tid in unsup}, [], {}
     fams = [t["id"] for t in tasks]
@@ -258,6 +264,7 @@ def session(dom, tasks, library, ask):
 
     if MODE in ("U0", "U1", "C", "D"):
         res, out_lib, inv_log = session_ucs(dom, fams, solved, lib_keys, res, O, inv_log)
+        inv_log["ingest"] = ingest_log
         res.update({tid: _unsup_rec() for tid in unsup})
         for tid, r in res.items():
             if tid in cache:
@@ -278,6 +285,16 @@ def session(dom, tasks, library, ask):
 
 
 CONCEPT_FORMS = ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2")
+
+
+KNOWLEDGE = [lambda: []]        # AR1: the session's knowledge list, set by session_ucs (rival laws use it)
+
+
+def _unresolved(r, crit, unit):
+    """AR1: rivals left at the query cap -> the claim is withheld (UNKNOWN); the hypothesis stays as knowledge"""
+    if crit and crit.get("unresolved"):
+        r["hypothesis"] = r["spec"]; r["spec"] = None; r["status"] = "UNKNOWN(unresolved rivals)"
+        unit["unresolved_rivals"] = crit["unresolved"]
 
 
 def _unsup_rec():
@@ -309,12 +326,15 @@ def _budgeted(r, fn):
 def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
     """SR11: acquired laws are hypothesis families from the start (U1) or never (U0); the failure-time C1 stage is
     replaced by one revisit of the unsolved tasks with all knowledge"""
-    KNOW = MODE in ("U1", "C", "D")
+    KNOW = MODE in ("U1", "C", "D", "L")
     units = dict(LIB_UNITS)
+    extra_out = []
 
     def make_unit(dom, spec, obs, crit, stage):
         ds = SC13.scope(spec) if dom == "nat" else None
         u = C14.unit(spec, obs, crit, stage, units, ds)
+        if RIVAL or REVISE:
+            u["evidence_points"] = [[x, y] for x, y in obs.all[:AR.NEVID]]
         if crit and crit.get("state"):
             u["critique_state"] = crit["state"]
             lim = crit["state"].get("defined_scope_limits")
@@ -324,6 +344,7 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
 
     def library():
         return [(k, v) for k, v in solved.items() if v["form"] in CONCEPT_FORMS] if KNOW else []
+    KNOWLEDGE[0] = library
 
     def attempt(tid, stage, operators=True):
         r = res.setdefault(tid, {"spec": None, "L_T": None, "status": None, "families": [], "cegis": {}, "queries": 0,
@@ -332,7 +353,7 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
         lib = library()
 
         def search():
-            if MODE in ("C", "D"):
+            if MODE in ("C", "D", "L"):
                 spec, log, deferred = K12.stage1(obs, dom, lib, r["cegis"], MODE, operators=operators)
                 r["deferred"] = deferred
             else:
@@ -346,6 +367,34 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
             solved[tid] = spec
             r.update(spec=spec, L_T=round(S7.LT(spec, max(2, len(lib))), 1), stage=stage)
             units[tid] = r["unit"] = make_unit(dom, spec, obs, crit, stage)
+            _unresolved(r, crit, units[tid])
+
+    def revise_task(tid, obs, r):
+        """AR1 H3: revise a premise when no knowledge explains the task; the revised law must pass the rivals check"""
+        lib_units = [(k.split(":", 1)[-1], v, units.get(k)) for k, v in solved.items() if k in lib_keys]
+        t0 = time.process_time()
+        cands = AR.revise(obs, dom, lib_units)
+        r["revision_candidates"] = len(cands)
+        for cost, law, Gp, key in cands[:3]:
+            p = S7.predictor(law)
+            if not all(AR._safe(p, x) == y for x, y in obs.all):
+                continue
+            crit = AR.rivals_critique(law, obs, dom, library(), cap=QUERY_CAP)
+            r.setdefault("critique", []).append({"law": law, "refuted": crit["refuted"], "cx": repr(crit["cx"]),
+                                                "state": crit.get("state"), "queries": crit["queries"], "cpu": crit["cpu"]})
+            if crit["refuted"]:
+                obs.all.append((crit["cx"], obs.y(crit["cx"]))); continue
+            if crit.get("unresolved"):
+                r["status"] = "UNKNOWN(unresolved rivals)"; r["hypothesis"] = law
+                return None, None
+            G = next(v for k, v, u in lib_units if k == key)
+            EG = AR.evidence(next(u for k, v, u in lib_units if k == key))
+            kind = AR.revision_kind(G, Gp, EG, dom)
+            r["revision"] = {"revises": key, "kind": kind, "cpu": round(time.process_time() - t0, 3)}
+            entry = {"id": f"{tid}.rev", "spec": Gp, "unit": {"revises": key, "revision_kind": kind, "support": tid,
+                                                              "evidence_points": [[x, y] for x, y in EG]}}
+            return law, entry, crit
+        return None, None
 
     for tid in fams:
         attempt(tid, "1")
@@ -373,6 +422,7 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
             if spec is not None:
                 solved[tid] = spec; r.update(spec=spec, L_T=round(S7.LT(spec, len(solved)), 1), stage=name)
                 units[tid] = r["unit"] = make_unit(dom, spec, obs, crit, name)
+                _unresolved(r, crit, units[tid])
 
     if dom == "rel":
         stage("C2", lambda tid, obs, r: fit_c2_goal(obs, r.setdefault("cegis", {})))
@@ -384,11 +434,23 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
         for tid in fams:
             if tid not in solved:
                 attempt(tid, "revisit", operators=False)
+    if REVISE:
+        for tid in fams:
+            if tid not in solved and not res[tid].get("cpu_budget_hit"):
+                r = res[tid]; t0 = time.process_time(); obs = O(tid); q0 = obs.queries
+                got = _budgeted(r, lambda: revise_task(tid, obs, r))
+                r["cpu"] = round(r["cpu"] + time.process_time() - t0, 2); r["queries"] += obs.queries - q0
+                if got and got[0] is not None:
+                    law, rev_entry = got[0], got[1]
+                    solved[tid] = law; r.update(spec=law, stage="revision")
+                    units[tid] = r["unit"] = make_unit(dom, law, obs, got[2] if len(got) > 2 else None, "revision")
+                    extra_out.append(rev_entry)
     if MODE == "D":
         for tid in fams:
             if tid not in solved and res[tid].get("deferred"):
                 res[tid]["status"] = "UNKNOWN(knowledge deferred)"
     out_lib = [{"id": k, "spec": v, **({"unit": units[k]} if k in units else {})} for k, v in solved.items() if k not in lib_keys]
+    out_lib += extra_out
     return res, out_lib, inv_log
 
 
@@ -402,7 +464,8 @@ def criticised(dom, obs, r, search, units=None):
     for k in range(MAXRE + 1):
         if spec is None:
             return None, crit
-        crit = (C18.critique_ends(spec, obs, dom, units, both=ENDS2) if (ENDS1 or ENDS2) else
+        crit = (AR.rivals_critique(spec, obs, dom, KNOWLEDGE[0](), cap=QUERY_CAP) if RIVAL else
+                C18.critique_ends(spec, obs, dom, units, both=ENDS2) if (ENDS1 or ENDS2) else
                 C17.critique_priced(spec, obs, dom, units, BUDGET) if PRICED else
                 C16.critique_std(spec, obs, dom, units) if STD else C16.critique_rand(spec, obs, dom, units) if RAND
                 else C15.critique(spec, obs, dom, units) if ADAPT else C14.critique(spec, obs, dom))

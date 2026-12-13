@@ -1,0 +1,200 @@
+"""AR1 (contract results/L3/L3_AR1_CONTRACT.md): autonomous axiom revision on the common computation substrate.
+rivals_critique  H2: rival laws come from the same enumerator the search uses (L2 <= 3 over x, C1 <= 3 over each usable
+                 knowledge item): they reproduce every labelled observation and predict differently on unlabelled
+                 inputs U. The input where most rivals disagree with the law is queried; an answer that contradicts
+                 the law refutes it, otherwise the rivals it contradicts are removed. Rivals left when the query cap is
+                 reached -> unresolved (the task answer becomes UNKNOWN; the hypothesis is kept as knowledge).
+revise           H3: a task no knowledge explains -> for each knowledge item G with stored evidence, alternatives G' of
+                 G's own form (L2, or C1 over G's own premise) that reproduce G's evidence and differ from G on this
+                 task; a C1 over G' that explains this task is the revised candidate (checked by rivals_critique by the
+                 caller). Error vs scope: G and G' differ inside G's evidence scale -> error, only beyond -> scope.
+ingest           later sessions: an "error" revision supersedes G; dependents of G (C1 premise = G) are relinked to G'
+                 and re-checked on their own evidence (inconsistent dependents are dropped as invalidated).
+No family names, no domain branches outside input construction (l3s15_axiom.low / l3s13_axiom.candidates)."""
+import random, time
+import l3s5_axiom as X, l3s7_axiom as S7, l3s13_axiom as K13, l3s15_axiom as C15
+
+R, NU, KMAX, CAP_L2, CAP_C1, NALT, NEVID = 8, 32, 3, 30000, 20000, 32, 64
+
+
+def _safe(p, x):
+    try:
+        return p(x)
+    except Exception:
+        return None
+
+
+def _differs(v, lu):
+    return any(a is not None and a != b for a, b in zip(v, lu))
+
+
+def unlabelled(obs, dom):
+    xs = [x for x, _ in obs.all]
+    have = set(xs)
+    pool = sorted(set(C15.low(dom)) | set(K13.candidates(dom, xs)), key=repr)
+    pool = [p for p in pool if p not in have]
+    return random.Random(15).sample(pool, min(NU, len(pool))), max(K13.scale(x) for x in xs)
+
+
+def _rivals(xs, ys, U, lu, knowledge):
+    """the enumerator's own hypotheses that fit (xs, ys) and differ from the law on U"""
+    n, P, out = len(xs), list(xs) + list(U), []
+    for t, s, v in X.enum_terms([("x", tuple(P))], lambda t, i: X.ev_x(t, P[i]), KMAX, cap=CAP_L2):
+        if v[:n] == ys and _differs(v[n:], lu):
+            out.append(({"form": "L2", "t": X._r(t), "size": s}, v[n:]))
+            if len(out) >= R:
+                return out
+    for key, cs in knowledge:
+        z = S7.predictor(cs)
+        zs = tuple(_safe(z, p) for p in P)
+        if any(a is None for a in zs[:n]):
+            continue
+        for t, s, v in X.enum_terms([("u", tuple(P)), ("r", zs)], lambda t, i: X.ev_xr(t, P[i], zs[i]), KMAX, cap=CAP_C1):
+            if v[:n] == ys and "'r'" in repr(t) and _differs(v[n:], lu):
+                out.append(({"form": "C1", "concept_family": key, "concept": cs, "t": X._r(t), "size": s}, v[n:]))
+                if len(out) >= R:
+                    return out
+    return out
+
+
+def _contradicts(v, y, c, m_obs):
+    if y is None:
+        return False
+    if v is None:
+        return not C15._big(y) and K13.scale(c) <= m_obs
+    return v != y
+
+
+def rivals_critique(spec, obs, dom, knowledge, cap=None):
+    t0 = time.process_time()
+    U, m_obs = unlabelled(obs, dom)
+    pred = S7.predictor(spec)
+    lu = [_safe(pred, u) for u in U]
+    xs = [x for x, _ in obs.all]; ys = tuple(y for _, y in obs.all)
+    q0 = obs.queries
+    state = {"U": len(U)}
+    # law-semantic distinguishing input (SR15): undefined inside the scale it already claims
+    for i, u in enumerate(U):
+        if lu[i] is None and K13.scale(u) <= m_obs:
+            y = obs.y(u)
+            if _contradicts(lu[i], y, u, m_obs):
+                return _out(u, 1, obs.queries - q0, state | {"state": "refuted: undefined inside its scale"}, t0)
+    rv = _rivals(xs, ys, U, lu, knowledge)
+    state["rivals"] = len(rv)
+    asked = set()
+    while rv:
+        score = {}
+        for _, v in rv:
+            for i, a in enumerate(v):
+                if i not in asked and a is not None and a != lu[i]:
+                    score[i] = score.get(i, 0) + 1
+        if not score:
+            break
+        i = max(score, key=lambda j: (score[j], -K13.scale(U[j]), -j))
+        asked.add(i)
+        if cap is not None and obs.queries >= cap and U[i] not in obs.known:
+            state["unresolved"] = len(rv)
+            return _out(None, len(asked), obs.queries - q0, state | {"state": "unresolved rivals (query cap)"}, t0)
+        y = obs.y(U[i])
+        if y is None:
+            rv = [r for r in rv if r[1][i] is None]
+            continue
+        if _contradicts(lu[i], y, U[i], m_obs):
+            return _out(U[i], len(asked), obs.queries - q0, state | {"state": "refuted by a rival's distinguishing input"}, t0)
+        rv = [r for r in rv if r[1][i] == y]
+    state["state"] = "rivals resolved" if state["rivals"] else "no rival in the enumerator"
+    return _out(None, len(asked), obs.queries - q0, state, t0)
+
+
+def _out(cx, n, q, state, t0):
+    return {"refuted": cx is not None, "cx": cx, "points": n, "queries": q, "neighbours_consistent": 0, "max_scale": None,
+            "unresolved": state.get("unresolved", 0), "state": state, "cpu": round(time.process_time() - t0, 3)}
+
+
+# --------------------------------------------------------------------------------------------- revision (H3)
+def evidence(unit):
+    return [(_tup(x), _tup(y)) for x, y in (unit or {}).get("evidence_points", [])]
+
+
+def _tup(v):
+    return tuple(_tup(a) for a in v) if isinstance(v, list) else v
+
+
+def _alternatives(G, EG, xs_task):
+    """alternatives of G's own form reproducing G's evidence and differing from G on this task's inputs"""
+    xg, yg = [x for x, _ in EG], tuple(y for _, y in EG)
+    zG = S7.predictor(G)
+    gt = tuple(_safe(zG, x) for x in xs_task)
+    P, n, out = xg + list(xs_task), len(xg), []
+    if G.get("form") == "C1":
+        z = S7.predictor(G["concept"])
+        zs = tuple(_safe(z, p) for p in P)
+        if any(a is None for a in zs):
+            return out
+        gen = ((t, s, v, "C1") for t, s, v in X.enum_terms([("u", tuple(P)), ("r", zs)], lambda t, i: X.ev_xr(t, P[i], zs[i]), KMAX, cap=CAP_C1))
+    else:
+        gen = ((t, s, v, "L2") for t, s, v in X.enum_terms([("x", tuple(P))], lambda t, i: X.ev_x(t, P[i]), KMAX, cap=CAP_L2))
+    for t, s, v, f in gen:
+        if v[:n] == yg and v[n:] != gt and all(a is not None for a in v[n:]):
+            sp = {"form": "L2", "t": X._r(t), "size": s} if f == "L2" else dict(G, t=X._r(t), size=s)
+            out.append((sp, v[n:]))
+            if len(out) >= NALT:
+                break
+    return out
+
+
+def revise(obs, dom, library_units):
+    """library_units: [(key, spec, unit)]. Returns candidates [(cost, law_spec, revised_spec, key)] best first."""
+    xs = [x for x, _ in obs.all]; ys = tuple(y for _, y in obs.all)
+    cands = []
+    for key, G, unit in library_units:
+        EG = evidence(unit)
+        if not EG or G.get("form") not in ("L2", "C1"):
+            continue
+        for Gp, zs in _alternatives(G, EG, xs):
+            for t, s, v in X.enum_terms([("u", tuple(xs)), ("r", tuple(zs))], lambda t, i: X.ev_xr(t, xs[i], zs[i]), KMAX, cap=CAP_C1):
+                if v == ys and "'r'" in repr(t):
+                    law = {"form": "C1", "concept_family": "rev:" + key, "concept": Gp, "t": X._r(t), "size": s}
+                    cands.append((Gp.get("size", 0) + s, law, Gp, key))
+                    break
+    cands.sort(key=lambda c: (c[0], repr(c[1])))
+    return cands
+
+
+def revision_kind(G, Gp, EG, dom):
+    mG = max(K13.scale(x) for x, _ in EG)
+    W = [p for p in C15.low(dom) if K13.scale(p) <= mG] + [x for x, _ in EG]
+    zg, zp = S7.predictor(G), S7.predictor(Gp)
+    return "error" if any(_safe(zg, p) != _safe(zp, p) for p in W) else "scope"
+
+
+def ingest(library):
+    """apply revisions recorded in a library: error revisions supersede the original; dependents are relinked to the
+    revised law and kept only if they still reproduce their own evidence. Returns (entries, log)."""
+    by_id = {e["id"]: e for e in library}
+    revs = [e for e in library if (e.get("unit") or {}).get("revises")]
+    log, drop, relink = [], set(), {}
+    for r in revs:
+        u = r["unit"]; orig = u["revises"].split(":", 1)[-1]
+        if u.get("revision_kind") == "error":
+            relink[orig] = r
+            if orig in by_id:
+                drop.add(orig)
+            log.append(["superseded", orig, r["id"]])
+    out = []
+    for e in library:
+        if e["id"] in drop:
+            continue
+        sp = e["spec"]
+        if sp.get("form") == "C1" and sp.get("concept_family", "").split(":", 1)[-1] in relink:
+            r = relink[sp["concept_family"].split(":", 1)[-1]]
+            new = dict(sp, concept=r["spec"], concept_family="lib:" + r["id"])
+            EG = evidence(e.get("unit"))
+            p = S7.predictor(new)
+            if EG and all(_safe(p, x) == y for x, y in EG):
+                out.append(dict(e, spec=new)); log.append(["relinked", e["id"], r["id"]])
+            else:
+                log.append(["invalidated", e["id"], r["id"]])
+            continue
+        out.append(e)
+    return out, log

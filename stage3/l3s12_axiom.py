@@ -50,7 +50,7 @@ def stage1(obs, dom, library, stats, mode, operators=True):
     uncertain = [(k, cs) for k, cs in library if cls[k] == "uncertain"]
     n = len(library)
     spec, log = K11.stage1(obs, dom, likely, stats, operators=operators, nlib=n)
-    if mode == "C" and uncertain:
+    if (mode == "C" or (mode == "L" and spec is None)) and uncertain:       # AR1 L: uncertain = deferred, not excluded
         best = (spec, S7.LT(spec, max(2, n)) if spec else None)
         spec2, log2 = K11.stage1(obs, dom, uncertain, stats, operators=False, init=best if spec else None, nlib=n)
         log += [["deferred"] + l for l in log2]
