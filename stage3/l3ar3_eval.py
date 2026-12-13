@@ -116,11 +116,14 @@ if __name__ == "__main__":
 
 
 # ---------------------------------------------------------------- final gates (integrated candidate I)
+IA = "DR4G"   # I = B2 base + reserve 4 = exactly the DR4G options on the same deployment (no separate rerun, rule 2)
+
+
 def final():
-    out = {"I": summary("I"), "evidence": evidence("I")}
+    out = {"I_is": IA, "I": summary(IA), "evidence": evidence(IA)}
     lost, extra = [], []
     for s in PUB:
-        F = {r["name"]: r for r in rows(G, s, "I")}
+        F = {r["name"]: r for r in rows(G, s, IA)}
         A = {r["name"]: r["verdict"] for r in rows(R1, s, "FULL")}
         Z = {r["name"]: r["verdict"] for r in rows(R1, s, "FROZEN")}
         lost += [f"{s}:{n}:{F[n]['verdict']}" for n in F if (Z.get(n) == "VERIFIED" or A.get(n) == "VERIFIED") and F[n]["verdict"] != "VERIFIED"]
@@ -135,6 +138,15 @@ def final():
                 f, sd = k.split("|")
                 dev[(d, f, sd)] = (J.judge(d, f, sd, r["spec"]) if r["spec"] else ("UNKNOWN" if (r.get("status") or "").startswith("UNKNOWN") else "UNSOLVED"))
     Vd = {k for k, v in dev.items() if v == "VERIFIED"}
+    dev16 = {}
+    for d in ("nat", "list", "rel"):
+        p = f"{R3}/dev196/dev196_I16_{d}.json"
+        if os.path.exists(p):
+            for k, r in json.load(open(p))["results"].items():
+                f, sd = k.split("|")
+                dev16[(d, f, sd)] = (J.judge(d, f, sd, r["spec"]) if r["spec"] else ("UNKNOWN" if (r.get("status") or "").startswith("UNKNOWN") else "UNSOLVED"))
+    out["dev196_initial16_cap16"] = {"n": len(dev16), "outcomes": dict(Counter(dev16.values())),
+                                     "eval1_frozen_reference": "EVAL1_PROTOCOL.md section 8: certified 149, wrong 4, unsolved 43"}
     out["G1"] = {"lost": lost, "extra_wrong": extra,
                  "dev196": {"n": len(dev), "verified": len(Vd), "base_kept": base <= Vd, "lost_base": sorted(map(list, base - Vd)),
                             "wrong": sum(v == "WRONG" for v in dev.values()), "outcomes": dict(Counter(dev.values()))}}
@@ -142,7 +154,7 @@ def final():
     # G2: the library a session gets = what the previous generation's sessions returned (same domain)
     viol = []
     for s in ALL:
-        R = rows(G, s, "I")
+        R = rows(G, s, IA)
         for g in sorted({r["generation"] for r in R}):
             prev = [r for r in R if r["generation"] == g - 1]
             for r in [r for r in R if r["generation"] == g]:
@@ -150,11 +162,11 @@ def final():
                 if r["library_in"] != expect:
                     viol.append([s, r["name"], r["library_in"], expect])
     out["G2"] = {"violations": viol, "yes": not viol}
-    rs = {a: revision_stats(a) for a in ("I", "INOREV", "IMEMOFF") if arm_rows(a, DEVS)}
+    rs = {a: revision_stats(a) for a in (IA, "INOREV", "IMEMOFF") if arm_rows(a, DEVS)}
     out["revision"] = rs
     g3 = {}
     for s in DEVS:
-        I_ = rs.get("I", {}).get(s, {})
+        I_ = rs.get(IA, {}).get(s, {})
         N_ = {r["name"]: r["verdict"] for r in (rows(G, s, "INOREV") or [])}
         solved = [t for t in I_.get("verified_using_revised", [])]
         causal = [t for t in solved if N_.get(t[0]) != "VERIFIED"]
@@ -164,7 +176,7 @@ def final():
         sum(len(v["lost_without_revision"]) for v in g3.values() if isinstance(v, dict)) >= 1
     viol = []
     for s in DEVS:
-        for name, rev, verdict, typ in rs.get("I", {}).get(s, {}).get("revisions", []):
+        for name, rev, verdict, typ in rs.get(IA, {}).get(s, {}).get("revisions", []):
             if typ in ("correct", "unneeded"):
                 viol.append([s, name, "revision of a correct / unneeded memory", rev.get("kind")])
             if typ == "scope" and rev.get("kind") == "error":
@@ -177,7 +189,7 @@ def final():
     out["G6"] = {"cpu_public_I": t["cpu_public"], "cpu_public_AR1": ar1_pub, "yes": out["G1"]["yes"] and t["cpu_public"] <= ar1_pub}
     cmp_ = {}
     for name, (d, a) in {"FROZEN": (R1, "FROZEN"), "AR1": (R1, "FULL"), "AR2": (R2, "FULL2"), "STD": (G, "STDG"), "STDINC": (G, "STDINCG"),
-                         "I": (G, "I")}.items():
+                         "I": (G, IA)}.items():
         cmp_[name] = {}
         for s in ALL:
             dd, aa = d, a
