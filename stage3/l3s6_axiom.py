@@ -158,8 +158,8 @@ def fit_K(obs, consts, human):
         base = {"c": None if human else repr(t_c), "c_value": val, "c_size": size}
         leaves = [("u", tuple(xs)), ("r", cvec)]
         ev = lambda t, i: X.ev_xr(t, xs[i], cvec[i])
-        for t, s, v in X.enum_terms(leaves, ev, 3, cap=60000):
-            if v == ys:
+        for t, s, v in X.matches(leaves, ev, 3, ys, cap=60000):
+            if True:
                 spec = {"form": "K2", "t": X._r(t), "size": s} | base
                 if holds(spec, obs) and not _excluded(spec):
                     return spec

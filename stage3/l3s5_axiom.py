@@ -119,6 +119,76 @@ def enum_terms(leaves, ev, k, cap=150000):
         by[s] = cur
 
 
+# AR3 b (B2): exact reuse of enumeration state. With COMPOSE the enumeration enum_terms(leaves, ev, k, cap) for leaves
+# ["x"] / ["u", "r"] is a pure function of (leaves, k, cap). Every search that asks "which terms give ys on these points"
+# (discovery, rival search, revision) reads one shared stream: the matches found so far and the suspended enumeration,
+# continued from where it stopped (the search boundary). None = off. Reset per task.
+STREAMS = None
+LISTS = None          # full enumerations materialised by guarded() (bounded)
+MAXGEN, MAXLIST = 8, 6
+
+
+def _pure(leaves):
+    return COMPOSE and [nm for nm, _ in leaves] in (["x"], ["u", "r"])
+
+
+def _matching(gen, ys, n):
+    for t, s, v in gen:
+        if tuple(v[:n]) == ys:
+            yield t, s, v
+
+
+def matches(leaves, ev, k, ys, cap=150000):
+    """(t, s, v) of enum_terms(leaves, ev, k, cap) with v[:len(ys)] == ys, in enumeration order (exact either way)"""
+    ys = tuple(ys); n = len(ys)
+    if STREAMS is None or not _pure(leaves):
+        yield from _matching(enum_terms(leaves, ev, k, cap), ys, n)
+        return
+    key = (tuple(leaves), k, cap, ys)
+    st = STREAMS.get(key)
+    if st is None:
+        st = STREAMS[key] = {"m": [], "gen": None, "done": False, "capped": False}
+    i = 0
+    while True:
+        if i < len(st["m"]):
+            yield st["m"][i]; i += 1; continue
+        if st["done"]:
+            if st["capped"]:
+                CAP_HITS[0] += 1                    # the cut is part of the answer for every reader (completeness)
+            return
+        if st["gen"] is None:                        # first reader, or the suspended enumeration was released
+            g = _matching(enum_terms(leaves, ev, k, cap), ys, n)
+            for _ in range(len(st["m"])):
+                next(g)
+            st["gen"] = g
+            live = [s for s in STREAMS.values() if s["gen"] is not None and s is not st]
+            for s in live[:max(0, len(live) - MAXGEN + 1)]:
+                s["gen"] = None                      # bounded memory: release the oldest suspended enumerations
+        c0 = CAP_HITS[0]
+        nxt = next(st["gen"], None)
+        if nxt is None:
+            st["done"], st["gen"], st["capped"] = True, None, CAP_HITS[0] != c0
+            return
+        st["m"].append(nxt)
+
+
+def enum_list(leaves, ev, k, cap):
+    """list(enum_terms(...)), shared when pure (exact); the cap hit is replayed for every reader"""
+    if LISTS is None or not _pure(leaves):
+        return list(enum_terms(leaves, ev, k, cap))
+    key = (tuple(leaves), k, cap)
+    if key not in LISTS:
+        c0 = CAP_HITS[0]
+        LISTS[key] = (list(enum_terms(leaves, ev, k, cap)), CAP_HITS[0] != c0)
+        while len(LISTS) > MAXLIST:
+            LISTS.pop(next(iter(LISTS)))
+    else:
+        LISTS[key] = LISTS.pop(key)                  # recency
+        if LISTS[key][1]:
+            CAP_HITS[0] += 1
+    return LISTS[key][0]
+
+
 MEMO = None          # SR16: session evidence store {(term, x[, r]): value}; None = off. Terms are pure functions.
 
 
@@ -326,7 +396,7 @@ def _all_bases(h, obs):
 def guarded(leaves, ev, ys, kb=3, kg=2):
     """(a, b, p, q) with a on the examples where p == q and b elsewhere; terms by size, guards size <= kg"""
     N = len(ys); ALL = (1 << N) - 1
-    terms_ = list(enum_terms(leaves, ev, kb, cap=40000))     # change 1: memory bound for guarded laws
+    terms_ = enum_list(leaves, ev, kb, 40000)                # change 1: memory bound for guarded laws (AR3: shared)
     match = []
     for t, s, v in terms_:
         m = 0

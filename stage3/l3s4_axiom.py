@@ -65,7 +65,29 @@ def full(n):
     return (n, (1 << (n * n)) - 1)
 
 
+MODEL_MEMO = None    # AR3 b (B2): {(kind, laws, x, cap): model}; models are pure functions. None = off.
+
+
+def _memo_model(kind, laws, x, cap, f):
+    if MODEL_MEMO is None:
+        return f(laws, x, cap)
+    key = (kind, tuple(laws), x, cap)
+    if key not in MODEL_MEMO:
+        if len(MODEL_MEMO) > 400000:
+            MODEL_MEMO.clear()                       # bounded memory; recomputation is exact
+        MODEL_MEMO[key] = f(laws, x, cap)
+    return MODEL_MEMO[key]
+
+
 def least_model(lows, x, cap=200):
+    return _memo_model("l", lows, x, cap, _least_model)
+
+
+def greatest_model(ups, x, cap=200):
+    return _memo_model("g", ups, x, cap, _greatest_model)
+
+
+def _least_model(lows, x, cap=200):
     y = (x[0], 0)
     for _ in range(cap):
         m = y[1]
@@ -80,7 +102,7 @@ def least_model(lows, x, cap=200):
     return None
 
 
-def greatest_model(ups, x, cap=200):
+def _greatest_model(ups, x, cap=200):
     y = full(x[0])
     for _ in range(cap):
         m = y[1]

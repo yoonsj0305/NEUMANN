@@ -7,19 +7,27 @@ import loop2
 import l3s5_axiom as X, l3s7_axiom as S7, l3s8_axiom as E8
 
 
-def _cegis_terms(obs, leaves_of, init, expand, make_spec, k, stats):
-    """smallest term of size <= k over leaves_of(Q) matching the target on Q and then on all observations"""
+def _cegis_terms(obs, leaves_of, init, expand, make_spec, k, stats, scope_leaves=None):
+    """smallest term of size <= k over leaves_of(Q) matching the target on Q and then on all observations.
+    AR3 c (C-S): with S7.SCOPE_PTS set and a label-free family (scope_leaves given), terms are kept apart by their values
+    on Q + S, so terms that fit Q but differ on the verification points S are separate candidates."""
     def solve_on(Q):
         ys = [obs.y(q) for q in Q]
         leaves = leaves_of(Q)
         if leaves is None:
             return
         n = len(Q)
-        ev = lambda t, i: X.ev_xr(t, Q[i], leaves[1][1][i]) if len(leaves) > 1 else X.ev_x(t, Q[i])
-        for t, s, v in X.enum_terms(leaves, ev, k):
-            if list(v) == ys and t not in ("u", "x"):
+        P = list(Q)
+        S = S7.SCOPE_PTS if scope_leaves is not None else None
+        if S:
+            extra = scope_leaves(S)
+            leaves = [(nm, tuple(v) + tuple(e)) for (nm, v), e in zip(leaves, extra)]
+            P = P + list(S)
+        ev = lambda t, i: X.ev_xr(t, P[i], leaves[1][1][i]) if len(leaves) > 1 else X.ev_x(t, P[i])
+        for t, s, v in X.matches(leaves, ev, k, ys):
+            if t not in ("u", "x"):
                 yield make_spec(t, s)
-            elif list(v) == ys and len(leaves) == 1:
+            elif len(leaves) == 1:
                 yield make_spec(t, s)
     return E8.cegis(init, solve_on, obs, expand, stats)
 
@@ -83,7 +91,7 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
     # L2 over x
     def fit_L2(k, st):
         return _cegis_terms(obs, lambda Q: [("x", tuple(Q))], E8.spread(xs, E8.NQ), lambda x: [x],
-                            lambda t, s: {"form": "L2", "t": X._r(t), "size": s}, k, st)
+                            lambda t, s: {"form": "L2", "t": X._r(t), "size": s}, k, st, scope_leaves=lambda S: [S])
     if operators:
         sized.append(Sized("L2", S7.TAG, 4, fit_L2))
     # L3 over progressive h
@@ -121,8 +129,17 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
                 if any(v is None for v in zs):
                     return None
                 return [("u", tuple(Q)), ("r", tuple(zs))]
+            def scope_of(S):
+                zs = []
+                for q in S:
+                    try:
+                        zs.append(z(q))
+                    except Exception:
+                        zs.append(None)
+                return [S, zs]
             return _cegis_terms(obs, leaves_of, E8.spread(xs, E8.NQ), lambda x: [x],
-                                lambda t, s: {"form": "C1", "concept_family": key, "concept": cs, "t": X._r(t), "size": s}, k, st)
+                                lambda t, s: {"form": "C1", "concept_family": key, "concept": cs, "t": X._r(t), "size": s}, k, st,
+                                scope_leaves=scope_of)
         sized.append(Sized(f"C1[{key}]", S7.TAG + math.log2(nlib), 3, fit_C1, key=("C1", key, json.dumps(cs, sort_keys=True, default=str))))
     if operators:
         atomic.append((S7.TAG + 4 * node, "L4x", lambda st: E8.fit_direct(obs, "L4x", False, st)))

@@ -61,8 +61,8 @@ def fit_direct(obs, form, allq, stats):
     def solve_on(Q):
         ys = [obs.y(q) for q in Q]
         if form == "L2":
-            for t, s, v in X.enum_terms([("x", tuple(Q))], lambda t, i: X.ev_x(t, Q[i]), 4):
-                if list(v) == ys:
+            for t, s, v in X.matches([("x", tuple(Q))], lambda t, i: X.ev_x(t, Q[i]), 4, ys):
+                if True:
                     yield {"form": "L2", "t": X._r(t), "size": s}
         else:
             for k, (a, b, p, q) in enumerate(X.guarded([("x", tuple(Q))], lambda t, i: X.ev_x(t, Q[i]), ys)):
@@ -107,8 +107,8 @@ def fit_rec(obs, form, hname, allq, stats):
         leaves = [("u", tuple(Q)), ("r", tuple(rs))]
         ev = lambda t, i: X.ev_xr(t, Q[i], rs[i])
         if form == "L3":
-            for t, s, v in X.enum_terms(leaves, ev, 4):
-                if list(v) == ys and t != "u":
+            for t, s, v in X.matches(leaves, ev, 4, ys):
+                if t != "u":
                     yield {"form": "L3", "h": hname, "t": X._r(t), "size": s, "base": base}
         else:
             for k, (a, b, p, q) in enumerate(X.guarded(leaves, ev, ys)):

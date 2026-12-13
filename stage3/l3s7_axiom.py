@@ -7,6 +7,7 @@ import json, math, sys, time
 import loop2, loop3, splits
 import l3s5_axiom as X, l3s6_axiom as Z
 
+SCOPE_PTS = None   # AR3 c (C-S): unlabelled verification points added to the equivalence key of label-free term families
 EXCL_HITS = [0]    # AR3: specs tested against an objective condition (a level with a test is condition-dependent)
 EXCLUDE = None     # AR2: objective condition at every acceptance point (None = discovery). A spec it rejects is skipped.
 

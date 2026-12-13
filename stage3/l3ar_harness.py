@@ -15,8 +15,8 @@ ARMS = {"FULL": ("LVYFU", DEV, True), "NOREV": ("LVFU", DEV, True), "MEMOFF": ("
         "FULL2": ("LQYFU", DEV2, True), "NOREV2": ("LQFU", DEV2, True), "MEMOFF2": ("LQYFU", DEV2, False),
         "AR1": ("LVYFU", DEV2, True),
         "DIAG3": ("LQYFU", "/home/claude/neumann/deploy/neumann_worker_ar3diag", True)}
-DEV3 = "/home/claude/neumann/deploy/neumann_worker_ar3"
-AR3_OPTS = {"A0": {}, "B1": {"reuse": True},
+DEV3 = os.environ.get("AR3_DEV", "/home/claude/neumann/deploy/neumann_worker_ar3")   # AR3: deployment for the AR3 arms
+AR3_OPTS = {"A0": {}, "A0F": {}, "B1": {"reuse": True}, "B2": {"reuse": True, "streams": True},
             "CS": {"reuse": True, "scope_dedup": True}, "CX": {"reuse": True, "exhaustive": True},
             "DR2": {"reuse": True, "reserve": 2}, "DR4": {"reuse": True, "reserve": 4}, "DR8": {"reuse": True, "reserve": 8},
             "DA": {"reuse": True, "adaptive": True},
@@ -133,6 +133,9 @@ def run_session(task, arm, library, cap):
         cmd, cwd = [sys.executable, "-B", os.path.join(HERE, "ar1_public", "standards_memory.py")], HERE
     else:
         cmd, cwd = [sys.executable, "-B", "l3w_worker.py", mode], deploy
+        if os.environ.get("AR3_PROFILE"):           # diagnosis only: profile the worker process
+            cmd = ["py-spy", "record", "-r", "250", "-f", "raw", "-o", os.path.join(os.environ["AR3_PROFILE"], tid + ".txt"), "--",
+                   sys.executable, "-B", "l3w_worker.py", mode]
     r0 = resource.getrusage(resource.RUSAGE_CHILDREN)
     def limits():                                   # external OS limit (one task per session): CPU 25 s, memory 3 GiB
         resource.setrlimit(resource.RLIMIT_CPU, (25, 26))
@@ -142,6 +145,8 @@ def run_session(task, arm, library, cap):
     child.stdin.write(json.dumps({"kind": "law-session", "public": pub}) + "\n"); child.stdin.flush()
     trace, report = [], None
     for line in child.stdout:
+        if not line.startswith("["):                # py-spy's own messages when profiling (diagnosis only)
+            continue
         msg = json.loads(line)
         if msg[0] == "result":
             report = msg[1]; break
