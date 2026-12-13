@@ -13,7 +13,8 @@ DEV2 = "/home/claude/neumann/deploy/neumann_worker_ar2"
 ARMS = {"FULL": ("LVYFU", DEV, True), "NOREV": ("LVFU", DEV, True), "MEMOFF": ("LVYFU", DEV, False),
         "FROZEN": ("DAFU", EVAL1, True), "STD": (None, None, True),
         "FULL2": ("LQYFU", DEV2, True), "NOREV2": ("LQFU", DEV2, True), "MEMOFF2": ("LQYFU", DEV2, False),
-        "AR1": ("LVYFU", DEV2, True)}
+        "AR1": ("LVYFU", DEV2, True),
+        "DIAG3": ("LQYFU", "/home/claude/neumann/deploy/neumann_worker_ar3diag", True)}
 
 
 def load(name):

@@ -534,6 +534,9 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                     ev.append(["no rival", H.get("form")]); return H, "verified"
                 ru = _vals(R, U)
                 idx = [i for i in range(len(U)) if ru[i] is not None and hu[i] is not None and ru[i] != hu[i]]
+                nl = max(2, len(lib))
+                ev.append(["rival", H.get("form"), round(S7.LT(H, nl), 1), R.get("form"), round(S7.LT(R, nl), 1), len(idx),
+                           json.dumps(R, default=str)[:400]])
                 i = min(idx, key=lambda j: (K13.scale(U[j]), j))
                 if QUERY_CAP is not None and obs.queries >= QUERY_CAP and U[i] not in obs.known:
                     ev.append(["unresolved", H.get("form"), R.get("form")]); return H, "unresolved"
