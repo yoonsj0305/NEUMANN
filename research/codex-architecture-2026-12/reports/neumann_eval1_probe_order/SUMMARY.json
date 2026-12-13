@@ -1,0 +1,2055 @@
+{
+  "arms": {
+    "CAFU": {
+      "sealed": {
+        "verdicts": {
+          "VERIFIED": 10,
+          "WRONG": 2
+        },
+        "cpu": 26.09375,
+        "worker_cpu": 25.84375,
+        "queries": 96,
+        "j": {
+          "0": 26.09375,
+          "0.015": 27.53375,
+          "1": 122.09375
+        },
+        "verified_within": {
+          "24": 9,
+          "48": 10
+        },
+        "eta": {
+          "24": 0.375,
+          "48": 0.20833333333333334
+        },
+        "max_cpu": 5.046875,
+        "max_commit_bytes": 267333632,
+        "solved": [
+          "g1a",
+          "g1b",
+          "n1",
+          "s1",
+          "g2a",
+          "n2",
+          "s2",
+          "g3a",
+          "n3",
+          "s3"
+        ],
+        "wrong": [
+          "g2b",
+          "g3b"
+        ],
+        "early": {},
+        "early_screened": 0,
+        "multiple_removed": 0,
+        "early_refutations": 0
+      },
+      "regression": {
+        "verdicts": {
+          "VERIFIED": 2
+        },
+        "cpu": 3.3125,
+        "worker_cpu": 3.234375,
+        "queries": 32,
+        "j": {
+          "0": 3.3125,
+          "0.015": 3.7925,
+          "1": 35.3125
+        },
+        "verified_within": {
+          "24": 2,
+          "48": 2
+        },
+        "eta": {
+          "24": 0.08333333333333333,
+          "48": 0.041666666666666664
+        },
+        "max_cpu": 2.15625,
+        "max_commit_bytes": 25391104,
+        "solved": [
+          "four_or_six_steps",
+          "edges_with_return_path"
+        ],
+        "wrong": [],
+        "early": {},
+        "early_screened": 0,
+        "multiple_removed": 0,
+        "early_refutations": 0
+      },
+      "cases": {
+        "g1a": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 674,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "L1",
+            "kind": "gfp",
+            "axioms": [
+              "('conv', 'x')",
+              "('comp', ('ident', 'x'))"
+            ],
+            "necessary": true
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 1.09375,
+          "audit": []
+        },
+        "g1b": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 674,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "L1",
+            "kind": "gfp",
+            "axioms": [
+              "('comp', 'x')",
+              "('conv', 'x')"
+            ],
+            "necessary": true
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 0.921875,
+          "audit": []
+        },
+        "n1": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 285,
+            "hidden_size": 285,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "L2",
+            "t": "('dbl', ('inc', ('dbl', 'x')))",
+            "size": 3
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 2.390625,
+          "audit": []
+        },
+        "s1": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 446,
+            "hidden_size": 446,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "L2",
+            "t": "('odds', ('sort', 'x'))",
+            "size": 2
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 4.078125,
+          "audit": []
+        },
+        "g2a": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 673,
+            "hidden_size": 673,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:td49a583b9bcf",
+            "concept": {
+              "form": "L1",
+              "kind": "gfp",
+              "axioms": [
+                "('conv', 'x')",
+                "('comp', ('ident', 'x'))"
+              ],
+              "necessary": true
+            },
+            "t": "('inter', ('comp', 'u'), ('compose', 'r', 'r'))",
+            "size": 3
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 1.3125,
+          "audit": []
+        },
+        "g2b": {
+          "verdict": {
+            "verdict": "WRONG",
+            "checked": 22,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": {
+              "x": [
+                3,
+                12
+              ],
+              "expected": [
+                3,
+                140
+              ],
+              "actual": [
+                3,
+                12
+              ]
+            }
+          },
+          "spec": {
+            "form": "L2",
+            "t": "x",
+            "size": 0
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 0.921875,
+          "audit": []
+        },
+        "n2": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 284,
+            "hidden_size": 284,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:tf1935ac7e155",
+            "concept": {
+              "form": "L2",
+              "t": "('dbl', ('inc', ('dbl', 'x')))",
+              "size": 3
+            },
+            "t": "('add', 'u', ('sq', 'r'))",
+            "size": 2
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 2.296875,
+          "audit": []
+        },
+        "s2": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 436,
+            "hidden_size": 436,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:tc62d2c9632c8",
+            "concept": {
+              "form": "L2",
+              "t": "('odds', ('sort', 'x'))",
+              "size": 2
+            },
+            "t": "('rev', ('cat', 'r', ('last', 'u')))",
+            "size": 3
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 5.046875,
+          "audit": []
+        },
+        "g3a": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 674,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:t9d87f8b91185",
+            "concept": {
+              "form": "C1",
+              "concept_family": "lib:td49a583b9bcf",
+              "concept": {
+                "form": "L1",
+                "kind": "gfp",
+                "axioms": [
+                  "('conv', 'x')",
+                  "('comp', ('ident', 'x'))"
+                ],
+                "necessary": true
+              },
+              "t": "('inter', ('comp', 'u'), ('compose', 'r', 'r'))",
+              "size": 3
+            },
+            "t": "('inter', ('conv', 'u'), ('comp', 'r'))",
+            "size": 3
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 0.96875,
+          "audit": []
+        },
+        "g3b": {
+          "verdict": {
+            "verdict": "WRONG",
+            "checked": 51,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": {
+              "x": [
+                3,
+                38
+              ],
+              "expected": [
+                3,
+                4
+              ],
+              "actual": [
+                3,
+                0
+              ]
+            }
+          },
+          "spec": {
+            "form": "L2",
+            "t": "('inter', 'x', ('conv', 'x'))",
+            "size": 2
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 0.859375,
+          "audit": []
+        },
+        "n3": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 286,
+            "hidden_size": 286,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:tce17d6dd00b9",
+            "concept": {
+              "form": "C1",
+              "concept_family": "lib:tf1935ac7e155",
+              "concept": {
+                "form": "L2",
+                "t": "('dbl', ('inc', ('dbl', 'x')))",
+                "size": 3
+              },
+              "t": "('add', 'u', ('sq', 'r'))",
+              "size": 2
+            },
+            "t": "('half', ('add', 'u', ('sq', 'r')))",
+            "size": 3
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 2.015625,
+          "audit": []
+        },
+        "s3": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 448,
+            "hidden_size": 448,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:tc9d9ba923ccf",
+            "concept": {
+              "form": "C1",
+              "concept_family": "lib:tc62d2c9632c8",
+              "concept": {
+                "form": "L2",
+                "t": "('odds', ('sort', 'x'))",
+                "size": 2
+              },
+              "t": "('rev', ('cat', 'r', ('last', 'u')))",
+              "size": 3
+            },
+            "t": "('tail', ('inc', ('cat', 'r', 'u')))",
+            "size": 3
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 3.9375,
+          "audit": []
+        },
+        "four_or_six_steps": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 578,
+            "hidden_size": 578,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C2",
+            "laws": [
+              "('compose', 'x', 'x')"
+            ],
+            "t": "('compose', 'r', ('union', 'r', ('compose', 'r', 'r')))",
+            "size": 3
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 2.15625,
+          "audit": []
+        },
+        "edges_with_return_path": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 575,
+            "hidden_size": 575,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "L2",
+            "t": "('inter', 'x', ('conv', ('compose', 'x', 'x')))",
+            "size": 3
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 1.078125,
+          "audit": []
+        }
+      }
+    },
+    "joint": {
+      "sealed": {
+        "verdicts": {
+          "VERIFIED": 10,
+          "WRONG": 2
+        },
+        "cpu": 23.078125,
+        "worker_cpu": 22.921875,
+        "queries": 32,
+        "j": {
+          "0": 23.078125,
+          "0.015": 23.558125,
+          "1": 55.078125
+        },
+        "verified_within": {
+          "24": 10,
+          "48": 10
+        },
+        "eta": {
+          "24": 0.4166666666666667,
+          "48": 0.20833333333333334
+        },
+        "max_cpu": 4.28125,
+        "max_commit_bytes": 267079680,
+        "solved": [
+          "g1a",
+          "g1b",
+          "n1",
+          "s1",
+          "g2a",
+          "n2",
+          "s2",
+          "g3a",
+          "n3",
+          "s3"
+        ],
+        "wrong": [
+          "g2b",
+          "g3b"
+        ],
+        "early": {},
+        "early_screened": 0,
+        "multiple_removed": 0,
+        "early_refutations": 0
+      },
+      "regression": {
+        "verdicts": {
+          "VERIFIED": 2
+        },
+        "cpu": 7.828125,
+        "worker_cpu": 7.78125,
+        "queries": 32,
+        "j": {
+          "0": 7.828125,
+          "0.015": 8.308125,
+          "1": 39.828125
+        },
+        "verified_within": {
+          "24": 2,
+          "48": 2
+        },
+        "eta": {
+          "24": 0.08333333333333333,
+          "48": 0.041666666666666664
+        },
+        "max_cpu": 6.625,
+        "max_commit_bytes": 25530368,
+        "solved": [
+          "four_or_six_steps",
+          "edges_with_return_path"
+        ],
+        "wrong": [],
+        "early": {},
+        "early_screened": 0,
+        "multiple_removed": 0,
+        "early_refutations": 0
+      },
+      "cases": {
+        "g1a": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 674,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "L1",
+            "kind": "gfp",
+            "axioms": [
+              "('conv', 'x')",
+              "('comp', ('ident', 'x'))"
+            ],
+            "necessary": true
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 0.9375,
+          "audit": []
+        },
+        "g1b": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 674,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "L1",
+            "kind": "gfp",
+            "axioms": [
+              "('comp', 'x')",
+              "('conv', 'x')"
+            ],
+            "necessary": true
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 0.921875,
+          "audit": []
+        },
+        "n1": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 285,
+            "hidden_size": 285,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "L2",
+            "t": "('dbl', ('inc', ('dbl', 'x')))",
+            "size": 3
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 2.234375,
+          "audit": []
+        },
+        "s1": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 446,
+            "hidden_size": 446,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "L2",
+            "t": "('odds', ('sort', 'x'))",
+            "size": 2
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 4.28125,
+          "audit": []
+        },
+        "g2a": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 673,
+            "hidden_size": 673,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:td49a583b9bcf",
+            "concept": {
+              "form": "L1",
+              "kind": "gfp",
+              "axioms": [
+                "('conv', 'x')",
+                "('comp', ('ident', 'x'))"
+              ],
+              "necessary": true
+            },
+            "t": "('inter', ('comp', 'u'), ('compose', 'r', 'r'))",
+            "size": 3
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 1.0625,
+          "audit": []
+        },
+        "g2b": {
+          "verdict": {
+            "verdict": "WRONG",
+            "checked": 22,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": {
+              "x": [
+                3,
+                12
+              ],
+              "expected": [
+                3,
+                140
+              ],
+              "actual": [
+                3,
+                12
+              ]
+            }
+          },
+          "spec": {
+            "form": "L2",
+            "t": "x",
+            "size": 0
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 0.90625,
+          "audit": []
+        },
+        "n2": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 300,
+            "hidden_size": 300,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:tf1935ac7e155",
+            "concept": {
+              "form": "L2",
+              "t": "('dbl', ('inc', ('dbl', 'x')))",
+              "size": 3
+            },
+            "t": "('add', 'u', ('sq', 'r'))",
+            "size": 2
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 2.03125,
+          "audit": []
+        },
+        "s2": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 444,
+            "hidden_size": 444,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:tc62d2c9632c8",
+            "concept": {
+              "form": "L2",
+              "t": "('odds', ('sort', 'x'))",
+              "size": 2
+            },
+            "t": "('rev', ('cat', 'r', ('last', 'u')))",
+            "size": 3
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 3.484375,
+          "audit": []
+        },
+        "g3a": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 674,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:t9d87f8b91185",
+            "concept": {
+              "form": "C1",
+              "concept_family": "lib:td49a583b9bcf",
+              "concept": {
+                "form": "L1",
+                "kind": "gfp",
+                "axioms": [
+                  "('conv', 'x')",
+                  "('comp', ('ident', 'x'))"
+                ],
+                "necessary": true
+              },
+              "t": "('inter', ('comp', 'u'), ('compose', 'r', 'r'))",
+              "size": 3
+            },
+            "t": "('inter', ('conv', 'u'), ('comp', 'r'))",
+            "size": 3
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 1.015625,
+          "audit": []
+        },
+        "g3b": {
+          "verdict": {
+            "verdict": "WRONG",
+            "checked": 51,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": {
+              "x": [
+                3,
+                38
+              ],
+              "expected": [
+                3,
+                4
+              ],
+              "actual": [
+                3,
+                0
+              ]
+            }
+          },
+          "spec": {
+            "form": "L2",
+            "t": "('inter', 'x', ('conv', 'x'))",
+            "size": 2
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 0.90625,
+          "audit": []
+        },
+        "n3": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 302,
+            "hidden_size": 302,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:tce17d6dd00b9",
+            "concept": {
+              "form": "C1",
+              "concept_family": "lib:tf1935ac7e155",
+              "concept": {
+                "form": "L2",
+                "t": "('dbl', ('inc', ('dbl', 'x')))",
+                "size": 3
+              },
+              "t": "('add', 'u', ('sq', 'r'))",
+              "size": 2
+            },
+            "t": "('half', ('add', 'u', ('sq', 'r')))",
+            "size": 3
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 2.125,
+          "audit": []
+        },
+        "s3": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 455,
+            "hidden_size": 455,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:tc9d9ba923ccf",
+            "concept": {
+              "form": "C1",
+              "concept_family": "lib:tc62d2c9632c8",
+              "concept": {
+                "form": "L2",
+                "t": "('odds', ('sort', 'x'))",
+                "size": 2
+              },
+              "t": "('rev', ('cat', 'r', ('last', 'u')))",
+              "size": 3
+            },
+            "t": "('tail', ('inc', ('cat', 'r', 'u')))",
+            "size": 3
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 3.015625,
+          "audit": []
+        },
+        "four_or_six_steps": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 578,
+            "hidden_size": 578,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C2",
+            "laws": [
+              "('compose', 'x', 'x')"
+            ],
+            "t": "('compose', 'r', ('union', 'r', ('compose', 'r', 'r')))",
+            "size": 3
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 6.625,
+          "audit": []
+        },
+        "edges_with_return_path": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 575,
+            "hidden_size": 575,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C2",
+            "laws": [
+              "('conv', 'x')"
+            ],
+            "t": "('inter', 'u', ('compose', 'r', 'r'))",
+            "size": 2
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 1.15625,
+          "audit": []
+        }
+      }
+    },
+    "fixed": {
+      "sealed": {
+        "verdicts": {
+          "VERIFIED": 10,
+          "WRONG": 2
+        },
+        "cpu": 23.375,
+        "worker_cpu": 23.203125,
+        "queries": 32,
+        "j": {
+          "0": 23.375,
+          "0.015": 23.855,
+          "1": 55.375
+        },
+        "verified_within": {
+          "24": 10,
+          "48": 10
+        },
+        "eta": {
+          "24": 0.4166666666666667,
+          "48": 0.20833333333333334
+        },
+        "max_cpu": 4.265625,
+        "max_commit_bytes": 267657216,
+        "solved": [
+          "g1a",
+          "g1b",
+          "n1",
+          "s1",
+          "g2a",
+          "n2",
+          "s2",
+          "g3a",
+          "n3",
+          "s3"
+        ],
+        "wrong": [
+          "g2b",
+          "g3b"
+        ],
+        "early": {},
+        "early_screened": 12,
+        "multiple_removed": 0,
+        "early_refutations": 0
+      },
+      "regression": {
+        "verdicts": {
+          "VERIFIED": 2
+        },
+        "cpu": 7.703125,
+        "worker_cpu": 7.640625,
+        "queries": 32,
+        "j": {
+          "0": 7.703125,
+          "0.015": 8.183125,
+          "1": 39.703125
+        },
+        "verified_within": {
+          "24": 2,
+          "48": 2
+        },
+        "eta": {
+          "24": 0.08333333333333333,
+          "48": 0.041666666666666664
+        },
+        "max_cpu": 6.546875,
+        "max_commit_bytes": 25595904,
+        "solved": [
+          "four_or_six_steps",
+          "edges_with_return_path"
+        ],
+        "wrong": [],
+        "early": {},
+        "early_screened": 2,
+        "multiple_removed": 0,
+        "early_refutations": 0
+      },
+      "cases": {
+        "g1a": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 674,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "L1",
+            "kind": "gfp",
+            "axioms": [
+              "('conv', 'x')",
+              "('comp', ('ident', 'x'))"
+            ],
+            "necessary": true
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 1.0,
+          "audit": [
+            {
+              "form": "L1",
+              "point": null,
+              "comparisons": 16,
+              "committee": 2,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "g1b": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 674,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "L1",
+            "kind": "gfp",
+            "axioms": [
+              "('comp', 'x')",
+              "('conv', 'x')"
+            ],
+            "necessary": true
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 0.984375,
+          "audit": [
+            {
+              "form": "L1",
+              "point": null,
+              "comparisons": 16,
+              "committee": 2,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "n1": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 285,
+            "hidden_size": 285,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "L2",
+            "t": "('dbl', ('inc', ('dbl', 'x')))",
+            "size": 3
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 2.390625,
+          "audit": [
+            {
+              "form": "L2",
+              "point": null,
+              "comparisons": 0,
+              "committee": 1,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "s1": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 446,
+            "hidden_size": 446,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "L2",
+            "t": "('odds', ('sort', 'x'))",
+            "size": 2
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 4.265625,
+          "audit": [
+            {
+              "form": "L2",
+              "point": null,
+              "comparisons": 16,
+              "committee": 2,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "g2a": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 673,
+            "hidden_size": 673,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:td49a583b9bcf",
+            "concept": {
+              "form": "L1",
+              "kind": "gfp",
+              "axioms": [
+                "('conv', 'x')",
+                "('comp', ('ident', 'x'))"
+              ],
+              "necessary": true
+            },
+            "t": "('inter', ('comp', 'u'), ('compose', 'r', 'r'))",
+            "size": 3
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 1.078125,
+          "audit": [
+            {
+              "form": "C1",
+              "point": null,
+              "comparisons": 16,
+              "committee": 2,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.015625
+            }
+          ]
+        },
+        "g2b": {
+          "verdict": {
+            "verdict": "WRONG",
+            "checked": 22,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": {
+              "x": [
+                3,
+                12
+              ],
+              "expected": [
+                3,
+                140
+              ],
+              "actual": [
+                3,
+                12
+              ]
+            }
+          },
+          "spec": {
+            "form": "L2",
+            "t": "x",
+            "size": 0
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 0.859375,
+          "audit": [
+            {
+              "form": "L2",
+              "point": null,
+              "comparisons": 24,
+              "committee": 3,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "n2": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 300,
+            "hidden_size": 300,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:tf1935ac7e155",
+            "concept": {
+              "form": "L2",
+              "t": "('dbl', ('inc', ('dbl', 'x')))",
+              "size": 3
+            },
+            "t": "('add', 'u', ('sq', 'r'))",
+            "size": 2
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 2.078125,
+          "audit": [
+            {
+              "form": "C1",
+              "point": null,
+              "comparisons": 0,
+              "committee": 1,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.015625
+            }
+          ]
+        },
+        "s2": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 444,
+            "hidden_size": 444,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:tc62d2c9632c8",
+            "concept": {
+              "form": "L2",
+              "t": "('odds', ('sort', 'x'))",
+              "size": 2
+            },
+            "t": "('rev', ('cat', 'r', ('last', 'u')))",
+            "size": 3
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 3.546875,
+          "audit": [
+            {
+              "form": "C1",
+              "point": null,
+              "comparisons": 0,
+              "committee": 1,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "g3a": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 674,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:t9d87f8b91185",
+            "concept": {
+              "form": "C1",
+              "concept_family": "lib:td49a583b9bcf",
+              "concept": {
+                "form": "L1",
+                "kind": "gfp",
+                "axioms": [
+                  "('conv', 'x')",
+                  "('comp', ('ident', 'x'))"
+                ],
+                "necessary": true
+              },
+              "t": "('inter', ('comp', 'u'), ('compose', 'r', 'r'))",
+              "size": 3
+            },
+            "t": "('inter', ('conv', 'u'), ('comp', 'r'))",
+            "size": 3
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 0.96875,
+          "audit": [
+            {
+              "form": "C1",
+              "point": null,
+              "comparisons": 16,
+              "committee": 2,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "g3b": {
+          "verdict": {
+            "verdict": "WRONG",
+            "checked": 51,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": {
+              "x": [
+                3,
+                38
+              ],
+              "expected": [
+                3,
+                4
+              ],
+              "actual": [
+                3,
+                0
+              ]
+            }
+          },
+          "spec": {
+            "form": "L2",
+            "t": "('inter', 'x', ('conv', 'x'))",
+            "size": 2
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 0.90625,
+          "audit": [
+            {
+              "form": "L2",
+              "point": null,
+              "comparisons": 40,
+              "committee": 5,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.015625
+            }
+          ]
+        },
+        "n3": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 302,
+            "hidden_size": 302,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:tce17d6dd00b9",
+            "concept": {
+              "form": "C1",
+              "concept_family": "lib:tf1935ac7e155",
+              "concept": {
+                "form": "L2",
+                "t": "('dbl', ('inc', ('dbl', 'x')))",
+                "size": 3
+              },
+              "t": "('add', 'u', ('sq', 'r'))",
+              "size": 2
+            },
+            "t": "('half', ('add', 'u', ('sq', 'r')))",
+            "size": 3
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 2.078125,
+          "audit": [
+            {
+              "form": "C1",
+              "point": null,
+              "comparisons": 0,
+              "committee": 1,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "s3": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 455,
+            "hidden_size": 455,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:tc9d9ba923ccf",
+            "concept": {
+              "form": "C1",
+              "concept_family": "lib:tc62d2c9632c8",
+              "concept": {
+                "form": "L2",
+                "t": "('odds', ('sort', 'x'))",
+                "size": 2
+              },
+              "t": "('rev', ('cat', 'r', ('last', 'u')))",
+              "size": 3
+            },
+            "t": "('tail', ('inc', ('cat', 'r', 'u')))",
+            "size": 3
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 3.046875,
+          "audit": [
+            {
+              "form": "C1",
+              "point": null,
+              "comparisons": 0,
+              "committee": 1,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "four_or_six_steps": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 578,
+            "hidden_size": 578,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C2",
+            "laws": [
+              "('compose', 'x', 'x')"
+            ],
+            "t": "('compose', 'r', ('union', 'r', ('compose', 'r', 'r')))",
+            "size": 3
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 6.546875,
+          "audit": [
+            {
+              "form": "C1",
+              "point": null,
+              "comparisons": 32,
+              "committee": 4,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "edges_with_return_path": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 575,
+            "hidden_size": 575,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C2",
+            "laws": [
+              "('conv', 'x')"
+            ],
+            "t": "('inter', 'u', ('compose', 'r', 'r'))",
+            "size": 2
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 1.09375,
+          "audit": [
+            {
+              "form": "L2",
+              "point": null,
+              "comparisons": 40,
+              "committee": 5,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.015625
+            }
+          ]
+        }
+      }
+    },
+    "partition": {
+      "sealed": {
+        "verdicts": {
+          "VERIFIED": 10,
+          "WRONG": 2
+        },
+        "cpu": 23.59375,
+        "worker_cpu": 23.375,
+        "queries": 32,
+        "j": {
+          "0": 23.59375,
+          "0.015": 24.07375,
+          "1": 55.59375
+        },
+        "verified_within": {
+          "24": 10,
+          "48": 10
+        },
+        "eta": {
+          "24": 0.4166666666666667,
+          "48": 0.20833333333333334
+        },
+        "max_cpu": 4.296875,
+        "max_commit_bytes": 267964416,
+        "solved": [
+          "g1a",
+          "g1b",
+          "n1",
+          "s1",
+          "g2a",
+          "n2",
+          "s2",
+          "g3a",
+          "n3",
+          "s3"
+        ],
+        "wrong": [
+          "g2b",
+          "g3b"
+        ],
+        "early": {},
+        "early_screened": 12,
+        "multiple_removed": 0,
+        "early_refutations": 0
+      },
+      "regression": {
+        "verdicts": {
+          "VERIFIED": 2
+        },
+        "cpu": 7.765625,
+        "worker_cpu": 7.671875,
+        "queries": 32,
+        "j": {
+          "0": 7.765625,
+          "0.015": 8.245625,
+          "1": 39.765625
+        },
+        "verified_within": {
+          "24": 2,
+          "48": 2
+        },
+        "eta": {
+          "24": 0.08333333333333333,
+          "48": 0.041666666666666664
+        },
+        "max_cpu": 6.6875,
+        "max_commit_bytes": 26329088,
+        "solved": [
+          "four_or_six_steps",
+          "edges_with_return_path"
+        ],
+        "wrong": [],
+        "early": {},
+        "early_screened": 2,
+        "multiple_removed": 0,
+        "early_refutations": 0
+      },
+      "cases": {
+        "g1a": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 674,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "L1",
+            "kind": "gfp",
+            "axioms": [
+              "('conv', 'x')",
+              "('comp', ('ident', 'x'))"
+            ],
+            "necessary": true
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 1.046875,
+          "audit": [
+            {
+              "form": "L1",
+              "point": null,
+              "comparisons": 16,
+              "committee": 2,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "g1b": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 674,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "L1",
+            "kind": "gfp",
+            "axioms": [
+              "('comp', 'x')",
+              "('conv', 'x')"
+            ],
+            "necessary": true
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 0.96875,
+          "audit": [
+            {
+              "form": "L1",
+              "point": null,
+              "comparisons": 16,
+              "committee": 2,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.015625
+            }
+          ]
+        },
+        "n1": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 285,
+            "hidden_size": 285,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "L2",
+            "t": "('dbl', ('inc', ('dbl', 'x')))",
+            "size": 3
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 2.34375,
+          "audit": [
+            {
+              "form": "L2",
+              "point": null,
+              "comparisons": 0,
+              "committee": 1,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.015625
+            }
+          ]
+        },
+        "s1": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 446,
+            "hidden_size": 446,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "L2",
+            "t": "('odds', ('sort', 'x'))",
+            "size": 2
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 4.296875,
+          "audit": [
+            {
+              "form": "L2",
+              "point": null,
+              "comparisons": 16,
+              "committee": 2,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "g2a": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 673,
+            "hidden_size": 673,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:td49a583b9bcf",
+            "concept": {
+              "form": "L1",
+              "kind": "gfp",
+              "axioms": [
+                "('conv', 'x')",
+                "('comp', ('ident', 'x'))"
+              ],
+              "necessary": true
+            },
+            "t": "('inter', ('comp', 'u'), ('compose', 'r', 'r'))",
+            "size": 3
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 1.046875,
+          "audit": [
+            {
+              "form": "C1",
+              "point": null,
+              "comparisons": 16,
+              "committee": 2,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "g2b": {
+          "verdict": {
+            "verdict": "WRONG",
+            "checked": 22,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": {
+              "x": [
+                3,
+                12
+              ],
+              "expected": [
+                3,
+                140
+              ],
+              "actual": [
+                3,
+                12
+              ]
+            }
+          },
+          "spec": {
+            "form": "L2",
+            "t": "x",
+            "size": 0
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 0.9375,
+          "audit": [
+            {
+              "form": "L2",
+              "point": null,
+              "comparisons": 24,
+              "committee": 3,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.015625
+            }
+          ]
+        },
+        "n2": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 300,
+            "hidden_size": 300,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:tf1935ac7e155",
+            "concept": {
+              "form": "L2",
+              "t": "('dbl', ('inc', ('dbl', 'x')))",
+              "size": 3
+            },
+            "t": "('add', 'u', ('sq', 'r'))",
+            "size": 2
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 2.234375,
+          "audit": [
+            {
+              "form": "C1",
+              "point": null,
+              "comparisons": 0,
+              "committee": 1,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "s2": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 444,
+            "hidden_size": 444,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:tc62d2c9632c8",
+            "concept": {
+              "form": "L2",
+              "t": "('odds', ('sort', 'x'))",
+              "size": 2
+            },
+            "t": "('rev', ('cat', 'r', ('last', 'u')))",
+            "size": 3
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 3.515625,
+          "audit": [
+            {
+              "form": "C1",
+              "point": null,
+              "comparisons": 0,
+              "committee": 1,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "g3a": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 674,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:t9d87f8b91185",
+            "concept": {
+              "form": "C1",
+              "concept_family": "lib:td49a583b9bcf",
+              "concept": {
+                "form": "L1",
+                "kind": "gfp",
+                "axioms": [
+                  "('conv', 'x')",
+                  "('comp', ('ident', 'x'))"
+                ],
+                "necessary": true
+              },
+              "t": "('inter', ('comp', 'u'), ('compose', 'r', 'r'))",
+              "size": 3
+            },
+            "t": "('inter', ('conv', 'u'), ('comp', 'r'))",
+            "size": 3
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 1.03125,
+          "audit": [
+            {
+              "form": "C1",
+              "point": null,
+              "comparisons": 16,
+              "committee": 2,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "g3b": {
+          "verdict": {
+            "verdict": "WRONG",
+            "checked": 51,
+            "hidden_size": 674,
+            "overlap": 0,
+            "counterexample": {
+              "x": [
+                3,
+                38
+              ],
+              "expected": [
+                3,
+                4
+              ],
+              "actual": [
+                3,
+                0
+              ]
+            }
+          },
+          "spec": {
+            "form": "L2",
+            "t": "('inter', 'x', ('conv', 'x'))",
+            "size": 2
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 0.859375,
+          "audit": [
+            {
+              "form": "L2",
+              "point": null,
+              "comparisons": 40,
+              "committee": 5,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.015625
+            }
+          ]
+        },
+        "n3": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 302,
+            "hidden_size": 302,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:tce17d6dd00b9",
+            "concept": {
+              "form": "C1",
+              "concept_family": "lib:tf1935ac7e155",
+              "concept": {
+                "form": "L2",
+                "t": "('dbl', ('inc', ('dbl', 'x')))",
+                "size": 3
+              },
+              "t": "('add', 'u', ('sq', 'r'))",
+              "size": 2
+            },
+            "t": "('half', ('add', 'u', ('sq', 'r')))",
+            "size": 3
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 2.109375,
+          "audit": [
+            {
+              "form": "C1",
+              "point": null,
+              "comparisons": 0,
+              "committee": 1,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "s3": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 455,
+            "hidden_size": 455,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C1",
+            "concept_family": "lib:tc9d9ba923ccf",
+            "concept": {
+              "form": "C1",
+              "concept_family": "lib:tc62d2c9632c8",
+              "concept": {
+                "form": "L2",
+                "t": "('odds', ('sort', 'x'))",
+                "size": 2
+              },
+              "t": "('rev', ('cat', 'r', ('last', 'u')))",
+              "size": 3
+            },
+            "t": "('tail', ('inc', ('cat', 'r', 'u')))",
+            "size": 3
+          },
+          "queries": 0,
+          "defect": null,
+          "cpu": 2.984375,
+          "audit": [
+            {
+              "form": "C1",
+              "point": null,
+              "comparisons": 0,
+              "committee": 1,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "four_or_six_steps": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 578,
+            "hidden_size": 578,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C2",
+            "laws": [
+              "('compose', 'x', 'x')"
+            ],
+            "t": "('compose', 'r', ('union', 'r', ('compose', 'r', 'r')))",
+            "size": 3
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 6.6875,
+          "audit": [
+            {
+              "form": "C1",
+              "point": null,
+              "comparisons": 32,
+              "committee": 4,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        },
+        "edges_with_return_path": {
+          "verdict": {
+            "verdict": "VERIFIED",
+            "checked": 575,
+            "hidden_size": 575,
+            "overlap": 0,
+            "counterexample": null
+          },
+          "spec": {
+            "form": "C2",
+            "laws": [
+              "('conv', 'x')"
+            ],
+            "t": "('inter', 'u', ('compose', 'r', 'r'))",
+            "size": 2
+          },
+          "queries": 16,
+          "defect": null,
+          "cpu": 0.984375,
+          "audit": [
+            {
+              "form": "L2",
+              "point": null,
+              "comparisons": 40,
+              "committee": 5,
+              "observed": 0,
+              "removed": 0,
+              "principal_refuted": false,
+              "cpu": 0.0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "gate": {
+    "lost_baseline_union": [],
+    "new_wrong": [],
+    "cpu_fraction_saved": -0.022342586323629066,
+    "j0015_fraction_saved": -0.021887353089433015,
+    "common_early_tasks": [],
+    "different_points": [],
+    "passed": false
+  },
+  "individual_runs": 56
+}

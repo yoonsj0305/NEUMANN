@@ -90,3 +90,17 @@ Follow the study reports for reproduction prerequisites and evaluation scope.
 The manifest records the provenance of reproducible and public copies.
 
 [SHA-256 checksums](SHA256SUMS.txt) · [Publication manifest](MANIFEST.json)
+
+## EVAL1 assessment and follow-up research · 2026-12-13
+
+Seven completed studies join the archive, for 85 studies and 81 reproduction bundles. The additions include raw execution records, failure cases, preregistrations and reproduction sources. [EVAL1 reproduction notes](REPRODUCE_EVAL1.md).
+
+| Study | Reproduction bundle | Report |
+| --- | --- | --- |
+| Independent EVAL1 assessment | [ZIP](bundles/NEUMANN_EVAL1_INDEPENDENT.zip) | [Report](reports/neumann_eval1_independent/REPORT.md) |
+| Memory-path diagnosis | [ZIP](bundles/NEUMANN_EVAL1_MEMORY_FOLLOWUP.zip) | [Report](reports/neumann_eval1_memory_followup/REPORT.md) |
+| Adaptive attention and three-generation reuse | [ZIP](bundles/NEUMANN_EVAL1_ADAPTIVE_ATTENTION.zip) | [Report](reports/neumann_eval1_adaptive_attention/REPORT.md) |
+| Joint selection and synthesis | [ZIP](bundles/NEUMANN_EVAL1_JOINT_SELECTION.zip) | [Report](reports/neumann_eval1_joint_selection/REPORT.md) |
+| Computation-path audit | [ZIP](bundles/NEUMANN_EVAL1_PATH_AUDIT.zip) | [Report](reports/neumann_eval1_path_audit/REPORT.md) |
+| Competing-hypothesis probe order | [ZIP](bundles/NEUMANN_EVAL1_PROBE_ORDER.zip) | [Report](reports/neumann_eval1_probe_order/REPORT.md) |
+| Alternative laws and memory repair | [ZIP](bundles/NEUMANN_EVAL1_ALTERNATIVE_LAWS.zip) | [Report](reports/neumann_eval1_alternative_laws/REPORT.md) |
