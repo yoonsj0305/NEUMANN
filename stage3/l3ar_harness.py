@@ -117,8 +117,11 @@ def run_session(task, arm, library, cap):
     else:
         cmd, cwd = [sys.executable, "-B", "l3w_worker.py", mode], deploy
     r0 = resource.getrusage(resource.RUSAGE_CHILDREN)
+    def limits():                                   # external OS limit (one task per session): CPU 25 s, memory 3 GiB
+        resource.setrlimit(resource.RLIMIT_CPU, (25, 26))
+        resource.setrlimit(resource.RLIMIT_AS, (3 * 2 ** 30, 3 * 2 ** 30))
     child = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                             env=dict(os.environ, AR1_DEPLOY=EVAL1))
+                             env=dict(os.environ, AR1_DEPLOY=EVAL1), preexec_fn=limits)
     child.stdin.write(json.dumps({"kind": "law-session", "public": pub}) + "\n"); child.stdin.flush()
     trace, report = [], None
     for line in child.stdout:

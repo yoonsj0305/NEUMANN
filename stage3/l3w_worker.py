@@ -38,8 +38,8 @@ QUERY_CAP, TASK_CPU = None, None            # EVAL1 interface: per-task query ca
 _DENIED = object()
 
 
-class TaskBudget(Exception):
-    pass
+class TaskBudget(BaseException):
+    """BaseException: generic `except Exception` handlers inside the search must not swallow the budget signal"""
 
 
 def _prof(*a):
@@ -324,7 +324,7 @@ def _budgeted(r, fn):
         r["cpu_budget_hit"] = True; r["status"] = "UNKNOWN(cpu budget)"
         return None, None
     signal.signal(signal.SIGPROF, _prof)
-    signal.setitimer(signal.ITIMER_PROF, left)
+    signal.setitimer(signal.ITIMER_PROF, left, 0.25)                # re-fires every 0.25 s until the task stops
     try:
         return fn()
     except TaskBudget:
