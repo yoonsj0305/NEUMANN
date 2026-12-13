@@ -22,6 +22,8 @@ def compare(d, sets, a, b):
             ra, rb = A[n], B[n]
             if ra.get("cpu_budget_hit") or rb.get("cpu_budget_hit"):
                 out["budget_skipped"] += 1; continue
+            if ra.get("library_in") != rb.get("library_in"):     # the input differs (library from an earlier generation whose task hit the budget in one arm)
+                out.setdefault("input_differs", []).append([s, n, ra.get("library_in"), rb.get("library_in")]); continue
             ka = (norm(ra["spec"]), ra["status"], ra["verdict"], json.dumps(ra.get("trace")), norm(ra.get("hypothesis")))
             kb = (norm(rb["spec"]), rb["status"], rb["verdict"], json.dumps(rb.get("trace")), norm(rb.get("hypothesis")))
             if ka == kb:

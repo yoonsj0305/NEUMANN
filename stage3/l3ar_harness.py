@@ -22,7 +22,7 @@ AR3_OPTS = {"A0": {}, "A0F": {}, "B1": {"reuse": True}, "B2": {"reuse": True, "s
             "DA": {"reuse": True, "adaptive": True},
             "ET": {"reuse": True, "triggers": True}, "ETNOREV": {"reuse": True, "triggers": True},
             "ETMEMOFF": {"reuse": True, "triggers": True}}
-AR3_OPTS.update({"DBG0": {"debug": True}, "DBG1": {"reuse": True, "debug": True}})
+AR3_OPTS.update({"DBG0": {"debug": True}, "DBG1": {"reuse": True, "debug": True}, "DBG2": {"reuse": True, "streams": True, "debug": True}})
 # AR3 runs after the two harness/budget fixes (deterministic ids, setup charged to the budget): suffix G.
 # c, d, e arms on the B2 base (reuse + shared streams); amendment 1 picks the base after gate b.
 _B2 = {"reuse": True, "streams": True}
@@ -31,9 +31,13 @@ AR3_OPTS.update({"A0G": {}, "B1G": {"reuse": True}, "B2G": dict(_B2),
                  "DR2G": dict(_B2, reserve=2), "DR4G": dict(_B2, reserve=4), "DR8G": dict(_B2, reserve=8),
                  "DAG": dict(_B2, adaptive=True),
                  "ETG": dict(_B2, triggers=True), "ETNOREVG": dict(_B2, triggers=True), "ETMEMOFFG": dict(_B2, triggers=True)})
+_I = os.path.join(HERE, "results/L3/ar3/I_OPTS.json")       # AR3 f: integrated candidate, fixed by the adoption rule
+if os.path.exists(_I):
+    _io = json.load(open(_I))
+    AR3_OPTS.update({"I": dict(_io), "INOREV": dict(_io), "IMEMOFF": dict(_io)})
 for _a, _o in AR3_OPTS.items():
-    ARMS[_a] = ("LQFU" if _a.startswith("ETNOREV") else "LQYFU", DEV3, not _a.startswith("ETMEMOFF"))
-ARMS["STDINC"] = (None, None, True)          # AR3 f: standard incremental synthesis + memory (l3ar3_stdinc.py)
+    ARMS[_a] = ("LQFU" if (_a.startswith("ETNOREV") or _a == "INOREV") else "LQYFU", DEV3, not (_a.startswith("ETMEMOFF") or _a == "IMEMOFF"))
+ARMS["STDINC"] = ARMS["STDG"] = ARMS["STDINCG"] = (None, None, True)          # AR3 f: standard incremental synthesis + memory (l3ar3_stdinc.py)
 MEM_LIMIT = 2 * 2 ** 30                    # AR3: external memory limit = the contract's 2 GiB (AR2 used 3 GiB)
 
 
@@ -136,11 +140,11 @@ def run_session(task, arm, library, cap):
            "query_cap": cap, "task_cpu": 24, "price": 0}
     if arm in AR3_OPTS:
         pub["ar3"] = AR3_OPTS[arm]
-    if arm in ("STD", "STDINC"):
+    if arm in ("STD", "STDINC", "STDG", "STDINCG"):
         if task.form != "regular":
             return fit, tid, {"records": {tid: {"spec": None, "status": "UNSUPPORTED(input/output format)"}}, "library": []}, [], 0.0
         pub["probe_pool"] = [enc(x) for x in std_pool(task.domain, fit)]
-        cmd, cwd = [sys.executable, "-B", os.path.join(HERE, "ar1_public", "standards_memory.py") if arm == "STD"
+        cmd, cwd = [sys.executable, "-B", os.path.join(HERE, "ar1_public", "standards_memory.py") if arm in ("STD", "STDG")
                     else os.path.join(HERE, "l3ar3_stdinc.py")], HERE
     else:
         cmd, cwd = [sys.executable, "-B", "l3w_worker.py", mode], deploy
@@ -242,7 +246,7 @@ def main(which, arm, outdir):
                    "stderr_tail": LAST_ERR[0] if report is None else None,
                    "trace": [[enc(x), enc(y)] for x, y in trace], "rusage": dict(LAST_RUSAGE[0]),
                    "queries_by_phase": rec.get("queries_by_phase"), "levels": rec.get("levels"), "evidence": rec.get("evidence"),
-                   "arm_opts": AR3_OPTS.get(arm), "levellog": rec.get("levellog")}
+                   "arm_opts": AR3_OPTS.get(arm), "levellog": rec.get("levellog"), "streams": rec.get("streams")}
             rows.append(row)
             print(which, arm, t.name, verdict, rec.get("status"), (rec.get("spec") or {}).get("form"), len(trace), cpu,
                   (rec.get("revision") or ""), flush=True)

@@ -739,6 +739,8 @@ def _task_end(r):
         a = fam.setdefault(f, [0, 0.0, 0.0, 0])
         a[0] += 1; a[1] += cpu; a[2] += cpu if redundant else 0.0; a[3] += skipped
     r["queries_by_phase"] = dict(QBY)
+    r["streams"] = {"hit": X.SSTAT[0], "new": X.SSTAT[1], "n": len(X.STREAMS or {}), "models": len(X.A.MODEL_MEMO or {})}
+    X.SSTAT[0] = X.SSTAT[1] = 0
     if OPTS.get("debug"):
         r["levellog"] = lv
     r["levels"] = {"n": len(lv), "cpu": round(sum(e[3] for e in lv), 3), "redundant_cpu": round(sum(e[3] for e in lv if e[5]), 3),

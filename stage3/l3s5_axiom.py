@@ -126,6 +126,7 @@ def enum_terms(leaves, ev, k, cap=150000):
 STREAMS = None
 LISTS = None          # full enumerations materialised by guarded() (bounded)
 MAXGEN, MAXLIST = 8, 6
+SSTAT = [0, 0]        # stream reads that found an existing stream / started a new one (diagnosis)
 
 
 def _pure(leaves):
@@ -146,6 +147,7 @@ def matches(leaves, ev, k, ys, cap=150000):
         return
     key = (tuple(leaves), k, cap, ys)
     st = STREAMS.get(key)
+    SSTAT[0 if st is not None else 1] += 1
     if st is None:
         st = STREAMS[key] = {"m": [], "gen": None, "done": False, "capped": False}
     i = 0

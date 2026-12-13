@@ -88,7 +88,8 @@ def main():
     TASK_CPU = float(sys.argv[sys.argv.index("--task-cpu") + 1]) if "--task-cpu" in sys.argv else None
     FIT_N = int(sys.argv[sys.argv.index("--fit-n") + 1]) if "--fit-n" in sys.argv else None
     global AR3
-    AR3 = json.loads(sys.argv[sys.argv.index("--ar3") + 1]) if "--ar3" in sys.argv else None
+    a3 = sys.argv[sys.argv.index("--ar3") + 1] if "--ar3" in sys.argv else None
+    AR3 = None if a3 is None else (json.load(open(a3)) if a3.endswith(".json") else json.loads(a3))
     which = sys.argv[sys.argv.index("--set") + 1] if "--set" in sys.argv else "all"
     lib_in = json.load(open(sys.argv[sys.argv.index("--library") + 1])) if "--library" in sys.argv else {}
     splits.guard(S7.PAIRS, S7.HASH, allow_eval=True)
