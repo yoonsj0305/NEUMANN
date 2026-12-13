@@ -262,7 +262,7 @@ def session(dom, tasks, library, ask):
         ld = S7.LD(obs)
         return lambda spec: S7.LT(spec, len(solved)) < ld
 
-    if MODE in ("U0", "U1", "C", "D"):
+    if MODE in ("U0", "U1", "C", "D", "L"):
         res, out_lib, inv_log = session_ucs(dom, fams, solved, lib_keys, res, O, inv_log)
         inv_log["ingest"] = ingest_log
         res.update({tid: _unsup_rec() for tid in unsup})
