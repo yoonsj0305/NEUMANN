@@ -72,6 +72,7 @@ def enc(v):
 
 
 def std_pool(dom, fit):
+    loop3.set_dom(dom)
     xs = [x for x, _ in fit]
     pool = sorted(set(C15.low(dom)) | set(K13.candidates(dom, xs)), key=repr)
     pool = [p for p in pool if p not in set(xs)]
