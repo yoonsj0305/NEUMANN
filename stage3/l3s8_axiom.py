@@ -10,6 +10,7 @@ import loop2, loop3, splits
 import l3s5_axiom as X, l3s6_axiom as Z, l3s7_axiom as S7
 
 NQ, MAXIT, NGUARD = 12, 64, 300
+CUT = [0]          # AR3: CEGIS / guard enumerations cut by MAXIT or NGUARD (completeness flag for reuse)
 
 
 def first_fail(spec, obs):
@@ -40,6 +41,8 @@ def cegis(init, solve_on, obs, expand, stats):
                 Q += new; grown = True; break
         if not grown:
             break
+    else:
+        CUT[0] += 1
     stats["iters"] = stats.get("iters", 0) + it; stats["Q"] = max(stats.get("Q", 0), len(Q))
     return None
 
@@ -64,6 +67,7 @@ def fit_direct(obs, form, allq, stats):
         else:
             for k, (a, b, p, q) in enumerate(X.guarded([("x", tuple(Q))], lambda t, i: X.ev_x(t, Q[i]), ys)):
                 if k > NGUARD:
+                    CUT[0] += 1
                     return
                 yield {"form": "L4x", "a": X._r(a), "b": X._r(b), "p": X._r(p), "q": X._r(q)}
     return cegis(xs if allq else spread(xs, NQ), solve_on, obs, lambda x: [x], stats)
@@ -109,6 +113,7 @@ def fit_rec(obs, form, hname, allq, stats):
         else:
             for k, (a, b, p, q) in enumerate(X.guarded(leaves, ev, ys)):
                 if k > NGUARD:
+                    CUT[0] += 1
                     return
                 yield {"form": "L4r", "h": hname, "a": X._r(a), "b": X._r(b), "p": X._r(p), "q": X._r(q), "base": base}
     return cegis(pts if allq else spread(pts, NQ), solve_on, obs, lambda x: chain(h, x), stats)

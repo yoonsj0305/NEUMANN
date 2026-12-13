@@ -34,6 +34,9 @@ CRIT = "X" in FLAGS or ADAPT or STD or RAND or PRICED or ENDS1 or ENDS2 or RIVAL
 BUDGET = None
 SCOPE, SHARE, FITONLY = "S" in FLAGS, "U" in FLAGS, "F" in FLAGS
 MAXRE = 3
+OPTS = {}                                   # AR3: options from the request ("ar3": {...}); {} = AR2 behaviour
+PHASE = ["discover"]                        # AR3: who asked a query (discover / rival / verify / revise)
+QBY = {}
 QUERY_CAP, TASK_CPU = None, None            # EVAL1 interface: per-task query cap and CPU budget (None = unlimited)
 _DENIED = object()
 
@@ -151,6 +154,7 @@ class ObsW:
                 self.denied += 1
                 return _DENIED                    # not asked, not cached: the label stays unknown
             self.queries += 1
+            QBY[PHASE[0]] = QBY.get(PHASE[0], 0) + 1
             self.known[v] = self.ask(self.tid, v)
         return self.known[v]
 
@@ -508,10 +512,11 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
 
     def conditional(obs, lib, r, cond):
         S7.EXCLUDE = cond
+        ph, PHASE[0] = PHASE[0], ("rival" if PHASE[0] != "revise" else "revise")
         try:
             return discover(obs, lib, r)
         finally:
-            S7.EXCLUDE = None
+            S7.EXCLUDE = None; PHASE[0] = ph
 
     def verify(H, obs, lib, r):
         """principle 1: a rival that refutes H and fits the answer becomes the next hypothesis (no re-synthesis)"""
@@ -523,7 +528,8 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 if hu[i] is None and K13.scale(u) <= m_obs and u not in obs.known:
                     if QUERY_CAP is not None and obs.queries >= QUERY_CAP:
                         return H, "unresolved"
-                    y = obs.y(u)
+                    ph, PHASE[0] = PHASE[0], "verify"
+                    y = obs.y(u); PHASE[0] = ph
                     if y is not None and not C15._big(y):
                         obs.all.append((u, y)); ev.append(["undefined-in-scale refutes", H.get("form")])
                         H = discover(obs, lib, r); break
@@ -540,7 +546,8 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 i = min(idx, key=lambda j: (K13.scale(U[j]), j))
                 if QUERY_CAP is not None and obs.queries >= QUERY_CAP and U[i] not in obs.known:
                     ev.append(["unresolved", H.get("form"), R.get("form")]); return H, "unresolved"
-                y = obs.y(U[i])
+                ph, PHASE[0] = PHASE[0], "verify"
+                y = obs.y(U[i]); PHASE[0] = ph
                 obs.all.append((U[i], y))
                 if hu[i] == y:
                     ev.append(["rival refuted", R.get("form")]); continue
@@ -599,6 +606,7 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
     for tid in fams:
         r = res.setdefault(tid, {"spec": None, "L_T": None, "status": None, "families": [], "cegis": {}, "queries": 0,
                                  "cpu": 0.0, "stage": None})
+        _task_start(OPTS)
         obs = O(tid); t0 = time.process_time(); q0 = obs.queries
         lib = knowledge()
 
@@ -608,6 +616,7 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
             if H is not None:
                 H, st = verify(H, obs, lib, r)
             if H is None and REVISE:
+                PHASE[0] = "revise"
                 H2 = revise(tid, obs, r)
                 if H2 is not None:
                     return H2, "verified"
@@ -615,6 +624,7 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
             return H, st
         got = _budgeted(r, run)
         r["cpu"] = round(r["cpu"] + time.process_time() - t0, 2); r["queries"] += obs.queries - q0
+        _task_end(r)
         H, st = got if got else (None, None)
         if H is not None and st == "unresolved":
             r["status"] = "UNKNOWN(unresolved rivals)"; r["hypothesis"] = H
@@ -628,6 +638,23 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
     inv_log["calls"] = dict(AR.CALLS, neighbours=C14.NEIGHBOUR_CALLS[0])
     out_lib = [{"id": k, "spec": v, **({"unit": units[k]} if k in units else {})} for k, v in solved.items() if k not in lib_keys]
     return res, out_lib + extra_out, inv_log
+
+
+def _task_start(opts):
+    PHASE[0] = "discover"; QBY.clear()
+    K11.SHADOW = {}; K11.REUSE = {} if opts.get("reuse") else None; K11.LEVELLOG = []
+
+
+def _task_end(r):
+    lv = K11.LEVELLOG or []
+    fam = {}
+    for name, k, found, cpu, complete, redundant, skipped in lv:
+        f = name.split("[")[0]
+        a = fam.setdefault(f, [0, 0.0, 0.0, 0])
+        a[0] += 1; a[1] += cpu; a[2] += cpu if redundant else 0.0; a[3] += skipped
+    r["queries_by_phase"] = dict(QBY)
+    r["levels"] = {"n": len(lv), "cpu": round(sum(e[3] for e in lv), 3), "redundant_cpu": round(sum(e[3] for e in lv if e[5]), 3),
+                   "skipped": sum(e[6] for e in lv), "by_family": {f: [a[0], round(a[1], 3), round(a[2], 3), a[3]] for f, a in fam.items()}}
 
 
 def make_unit_ar2(dom, spec, obs, units):
@@ -687,6 +714,7 @@ def main():
         global BUDGET, QUERY_CAP, TASK_CPU
         BUDGET = C17.Budget(pub.get("price", 0.0))
         QUERY_CAP, TASK_CPU = pub.get("query_cap"), pub.get("task_cpu")
+        OPTS.update(pub.get("ar3") or {})
 
         def ask(tid, v):
             send(["observe", tid, enc(v)])

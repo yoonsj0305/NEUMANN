@@ -15,6 +15,16 @@ ARMS = {"FULL": ("LVYFU", DEV, True), "NOREV": ("LVFU", DEV, True), "MEMOFF": ("
         "FULL2": ("LQYFU", DEV2, True), "NOREV2": ("LQFU", DEV2, True), "MEMOFF2": ("LQYFU", DEV2, False),
         "AR1": ("LVYFU", DEV2, True),
         "DIAG3": ("LQYFU", "/home/claude/neumann/deploy/neumann_worker_ar3diag", True)}
+DEV3 = "/home/claude/neumann/deploy/neumann_worker_ar3"
+AR3_OPTS = {"A0": {}, "B1": {"reuse": True},
+            "CS": {"reuse": True, "scope_dedup": True}, "CX": {"reuse": True, "exhaustive": True},
+            "DR2": {"reuse": True, "reserve": 2}, "DR4": {"reuse": True, "reserve": 4}, "DR8": {"reuse": True, "reserve": 8},
+            "DA": {"reuse": True, "adaptive": True},
+            "ET": {"reuse": True, "triggers": True}, "ETNOREV": {"reuse": True, "triggers": True},
+            "ETMEMOFF": {"reuse": True, "triggers": True}}
+for _a, _o in AR3_OPTS.items():
+    ARMS[_a] = ("LQFU" if _a == "ETNOREV" else "LQYFU", DEV3, _a != "ETMEMOFF")
+MEM_LIMIT = 2 * 2 ** 30                    # AR3: external memory limit = the contract's 2 GiB (AR2 used 3 GiB)
 
 
 def load(name):
@@ -105,6 +115,7 @@ def std_pool(dom, fit):
 
 
 LAST_ERR = [""]
+LAST_RUSAGE = [{}]
 
 
 def run_session(task, arm, library, cap):
@@ -113,6 +124,8 @@ def run_session(task, arm, library, cap):
     tid = "t" + str(abs(hash(("AR1", task.name))) % 10 ** 12)
     pub = {"domain": task.domain, "tasks": [{"id": tid, "fit": [[enc(x), enc(y)] for x, y in fit]}], "library": library,
            "query_cap": cap, "task_cpu": 24, "price": 0}
+    if arm in AR3_OPTS:
+        pub["ar3"] = AR3_OPTS[arm]
     if arm == "STD":
         if task.form != "regular":
             return fit, tid, {"records": {tid: {"spec": None, "status": "UNSUPPORTED(input/output format)"}}, "library": []}, [], 0.0
@@ -123,7 +136,7 @@ def run_session(task, arm, library, cap):
     r0 = resource.getrusage(resource.RUSAGE_CHILDREN)
     def limits():                                   # external OS limit (one task per session): CPU 25 s, memory 3 GiB
         resource.setrlimit(resource.RLIMIT_CPU, (25, 26))
-        resource.setrlimit(resource.RLIMIT_AS, (3 * 2 ** 30, 3 * 2 ** 30))
+        resource.setrlimit(resource.RLIMIT_AS, (MEM_LIMIT, MEM_LIMIT))
     child = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                              env=dict(os.environ, AR1_DEPLOY=EVAL1), preexec_fn=limits)
     child.stdin.write(json.dumps({"kind": "law-session", "public": pub}) + "\n"); child.stdin.flush()
@@ -142,10 +155,13 @@ def run_session(task, arm, library, cap):
             y = None
         trace.append((x, y))
         child.stdin.write(json.dumps(enc(y)) + "\n"); child.stdin.flush()
-    child.stdin.close(); child.wait()
+    child.stdin.close()
     err = child.stderr.read()[-1500:]
-    r1 = resource.getrusage(resource.RUSAGE_CHILDREN)
-    cpu = round((r1.ru_utime + r1.ru_stime) - (r0.ru_utime + r0.ru_stime), 3)
+    _, wst, ru = os.wait4(child.pid, 0)                # per-child usage (CPU, max RSS) and how it ended
+    child.returncode = os.waitstatus_to_exitcode(wst)
+    cpu = round(ru.ru_utime + ru.ru_stime, 3)
+    LAST_RUSAGE[0] = {"maxrss_mb": round(ru.ru_maxrss / 1024, 1), "signal": os.WTERMSIG(wst) if os.WIFSIGNALED(wst) else None,
+                      "exit": os.WEXITSTATUS(wst) if os.WIFEXITED(wst) else None}
     if report is not None and "records" not in report:
         report = None
     if report is None:
@@ -207,7 +223,10 @@ def main(which, arm, outdir):
                    "meta": t.meta, "cpu_budget_hit": rec.get("cpu_budget_hit", False),
                    "verify": rec.get("verify"), "pipeline_calls": rec.get("pipeline_calls"),
                    "calls": ((report or {}).get("invention") or {}).get("calls"),
-                   "stderr_tail": LAST_ERR[0] if report is None else None}
+                   "stderr_tail": LAST_ERR[0] if report is None else None,
+                   "trace": [[enc(x), enc(y)] for x, y in trace], "rusage": dict(LAST_RUSAGE[0]),
+                   "queries_by_phase": rec.get("queries_by_phase"), "levels": rec.get("levels"), "evidence": rec.get("evidence"),
+                   "arm_opts": AR3_OPTS.get(arm)}
             rows.append(row)
             print(which, arm, t.name, verdict, rec.get("status"), (rec.get("spec") or {}).get("form"), len(trace), cpu,
                   (rec.get("revision") or ""), flush=True)

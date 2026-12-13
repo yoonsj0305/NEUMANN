@@ -17,6 +17,7 @@ def dev_families(dom):
 
 
 # ---------------------------------------------------------------- term enumeration (yields every target match)
+CAP_HITS = [0]     # AR3: enumerations cut by their cap (completeness flag for reuse)
 COMPOSE, CHECK = False, False       # SR16: compose children's value vectors (exact); CHECK compares with ev (test only)
 
 
@@ -45,6 +46,7 @@ def _enum_compose(leaves, ev, k, cap):
         for c in cands:
             n += 1
             if n > cap:
+                CAP_HITS[0] += 1
                 return
             if len(c) == 2:
                 op, (pt, _, pr) = c; f = U[op]; t = (op, pt)
@@ -107,6 +109,7 @@ def enum_terms(leaves, ev, k, cap=150000):
         for t in cands:
             n += 1
             if n > cap:
+                CAP_HITS[0] += 1
                 return
             v = tuple(ev(t, i) for i in range(len(leaves[0][1])))
             if all(x is None for x in v) or v in seen:

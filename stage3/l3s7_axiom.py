@@ -7,12 +7,14 @@ import json, math, sys, time
 import loop2, loop3, splits
 import l3s5_axiom as X, l3s6_axiom as Z
 
+EXCL_HITS = [0]    # AR3: specs tested against an objective condition (a level with a test is condition-dependent)
 EXCLUDE = None     # AR2: objective condition at every acceptance point (None = discovery). A spec it rejects is skipped.
 
 
 def excluded(spec):
     if EXCLUDE is None:
         return False
+    EXCL_HITS[0] += 1
     try:
         return bool(EXCLUDE(spec))
     except Exception:
@@ -269,6 +271,9 @@ def predictor(spec):
         z = z_fn(loop2.UNARY[spec["h"]], X._lit(spec["beta"]), X._lit(spec["sigma"]))
         t = X._lit(spec["t"])
         return lambda x: (lambda r: None if r is None else X.ev_xr(t, x, r))(z(x))
+    if spec["form"] == "C1":                 # AR3 a: the concept may be any form (K2/K4/R raised in X.predictor)
+        z, t = predictor(spec["concept"]), X._lit(spec["t"])
+        return lambda x: (lambda zv: None if zv is None else X.ev_xr(t, x, zv))(z(x))
     return Z.predictor(spec)
 
 

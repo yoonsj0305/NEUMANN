@@ -2,7 +2,7 @@
 hypothesis families C1[G] in the same space as the operator families; all sized families are searched together by
 size level in order of description length (uniform-cost over L(T)); atomic families run by lower bound. Same law
 language, encoding, compression condition, counterexample points and caps as SR9."""
-import math, time
+import json, math, time
 import loop2
 import l3s5_axiom as X, l3s7_axiom as S7, l3s8_axiom as E8
 
@@ -25,8 +25,48 @@ def _cegis_terms(obs, leaves_of, init, expand, make_spec, k, stats):
 
 
 class Sized:
-    def __init__(self, name, base, kmax, fit):
+    def __init__(self, name, base, kmax, fit, key=None, pure=True):
         self.name, self.base, self.kmax, self.fit, self.done = name, base, kmax, fit, False
+        self.key, self.pure = key or name, pure        # AR3: level identity; pure = makes no queries
+
+
+# AR3 b: exact monotone reuse of empty levels. Within a task the observations only grow, so a level (family, size)
+# where no candidate fits observations O, with a complete enumeration (no cap / cut / denied query / condition test),
+# has none under any O' >= O. REUSE[(obs token, level)] = True marks such levels; None = reuse off.
+REUSE = None
+SHADOW = {}             # the same marks, always kept: measures the restart cost even when REUSE is off
+LEVELLOG = None         # list of [name, k, found, cpu, complete, redundant, skipped] or None
+_TOK = [0]
+
+
+def _tok(obs):
+    t = getattr(obs, "_ar3_tok", None)
+    if t is None:
+        _TOK[0] += 1; t = obs._ar3_tok = _TOK[0]
+    return t
+
+
+def _counters(obs):
+    return (X.CAP_HITS[0], E8.CUT[0], S7.EXCL_HITS[0], getattr(obs, "denied", 0))
+
+
+def run_level(obs, key, k, pure, fn, name):
+    lk = (_tok(obs), key, k)
+    redundant = lk in SHADOW
+    if REUSE is not None and pure and lk in REUSE:
+        if LEVELLOG is not None:
+            LEVELLOG.append([name, k, False, 0.0, True, True, True])
+        return None
+    c0, t0 = _counters(obs), time.process_time()
+    spec = fn()
+    complete = _counters(obs) == c0
+    if spec is None and complete:
+        SHADOW[lk] = pure
+        if REUSE is not None and pure:
+            REUSE[lk] = True
+    if LEVELLOG is not None:
+        LEVELLOG.append([name, k, spec is not None, round(time.process_time() - t0, 4), complete, redundant, False])
+    return spec
 
 
 def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
@@ -65,7 +105,7 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
                 return [("u", tuple(Q)), ("r", tuple(rs))]
             return _cegis_terms(obs, leaves_of, E8.spread(pts, E8.NQ), lambda x: E8.chain(hf, x),
                                 lambda t, s: {"form": "L3", "h": h, "t": X._r(t), "size": s, "base": base}, k, st)
-        sized.append(Sized(f"L3[{h}]", S7.TAG + hb + bb, 4, fit_L3))
+        sized.append(Sized(f"L3[{h}]", S7.TAG + hb + bb, 4, fit_L3, key=(f"L3[{h}]", repr(base)), pure=False))
         atomic.append((S7.TAG + hb + bb + 4 * node, f"L4r[{h}]", lambda st, h=h: E8.fit_rec(obs, "L4r", h, False, st)))
     # acquired laws as concepts
     nlib = max(2, nlib if nlib is not None else len(library))
@@ -83,7 +123,7 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
                 return [("u", tuple(Q)), ("r", tuple(zs))]
             return _cegis_terms(obs, leaves_of, E8.spread(xs, E8.NQ), lambda x: [x],
                                 lambda t, s: {"form": "C1", "concept_family": key, "concept": cs, "t": X._r(t), "size": s}, k, st)
-        sized.append(Sized(f"C1[{key}]", S7.TAG + math.log2(nlib), 3, fit_C1))
+        sized.append(Sized(f"C1[{key}]", S7.TAG + math.log2(nlib), 3, fit_C1, key=("C1", key, json.dumps(cs, sort_keys=True, default=str))))
     if operators:
         atomic.append((S7.TAG + 4 * node, "L4x", lambda st: E8.fit_direct(obs, "L4x", False, st)))
     if dom == "rel" and operators:                                         # L1 by axiom size: a system first found at level k
@@ -117,7 +157,7 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
             if name not in ran and lb <= frontier and lb < bestL:
                 ran.add(name); t0 = time.process_time()
                 try:
-                    consider(run(stats), name, t0)
+                    consider(run_level(obs, name, 0, name == "L4x", lambda: run(stats), name), name, t0)
                 except MemoryError:
                     stats["memory_errors"] = stats.get("memory_errors", 0) + 1
         for f in sized:
@@ -125,7 +165,7 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
                 continue
             t0 = time.process_time()
             try:
-                spec = f.fit(s, stats)
+                spec = run_level(obs, f.key, s, f.pure, lambda: f.fit(s, stats), f.name)
             except MemoryError:
                 stats["memory_errors"] = stats.get("memory_errors", 0) + 1; f.done = True; continue
             if spec is not None:
@@ -138,7 +178,7 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
         if name not in ran and lb < bestL:
             ran.add(name); t0 = time.process_time()
             try:
-                consider(run(stats), name, t0)
+                consider(run_level(obs, name, 0, name == "L4x", lambda: run(stats), name), name, t0)
             except MemoryError:
                 stats["memory_errors"] = stats.get("memory_errors", 0) + 1
     return best, log
