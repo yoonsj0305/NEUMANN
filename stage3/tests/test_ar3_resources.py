@@ -181,6 +181,6 @@ def test_p3_budget_stops_worker(seed):
     child.stdin.close(); child.wait(timeout=60)
     assert child.returncode == 0 and report is not None, child.stderr.read()[-800:]
     rec = report["records"]["t1"]
-    assert rec["cpu"] <= budget + 0.5, (task.name, budget, rec["cpu"])
+    assert rec["cpu"] <= max(budget, rec.get("setup_cpu", 0)) + 0.5, (task.name, budget, rec["cpu"])   # setup is charged first
     if rec.get("cpu_budget_hit"):
         assert rec["status"] == "UNKNOWN(cpu budget)"

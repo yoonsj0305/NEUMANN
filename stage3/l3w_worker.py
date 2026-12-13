@@ -636,9 +636,10 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 return L
         return None
 
-    for tid in fams:
+    setup = round(time.process_time(), 2)        # AR3 a: process start, request and constant invention are charged to the
+    for j, tid in enumerate(fams):              # first task's budget (external 25 s limit = budget + setup otherwise)
         r = res.setdefault(tid, {"spec": None, "L_T": None, "status": None, "families": [], "cegis": {}, "queries": 0,
-                                 "cpu": 0.0, "stage": None})
+                                 "cpu": setup if j == 0 else 0.0, "stage": None, "setup_cpu": setup if j == 0 else 0.0})
         _task_start(OPTS)
         obs = O(tid); t0 = time.process_time(); q0 = obs.queries
         lib = knowledge()
@@ -738,6 +739,8 @@ def _task_end(r):
         a = fam.setdefault(f, [0, 0.0, 0.0, 0])
         a[0] += 1; a[1] += cpu; a[2] += cpu if redundant else 0.0; a[3] += skipped
     r["queries_by_phase"] = dict(QBY)
+    if OPTS.get("debug"):
+        r["levellog"] = lv
     r["levels"] = {"n": len(lv), "cpu": round(sum(e[3] for e in lv), 3), "redundant_cpu": round(sum(e[3] for e in lv if e[5]), 3),
                    "skipped": sum(e[6] for e in lv), "by_family": {f: [a[0], round(a[1], 3), round(a[2], 3), a[3]] for f, a in fam.items()}}
 

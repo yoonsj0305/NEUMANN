@@ -34,6 +34,7 @@ WORKER_DIR = None
 
 PRICE = 0.0       # SR17: CPU seconds per oracle query, passed to the worker's budget
 QUERY_CAP, TASK_CPU, FIT_N = None, None, None      # EVAL1 interface (None = unlimited / all fit points)
+AR3 = None                                          # AR3: worker options ("ar3" in the request), None = not sent
 
 
 def run_session(mode, dom, seed, fams, library):
@@ -47,6 +48,8 @@ def run_session(mode, dom, seed, fams, library):
         tasks.append({"id": tid, "fit": fitl[:FIT_N] if FIT_N else fitl})
     req = {"kind": "law-session", "public": {"domain": dom, "tasks": tasks, "library": library, "price": PRICE,
                                              "query_cap": QUERY_CAP, "task_cpu": TASK_CPU}}
+    if AR3 is not None:
+        req["public"]["ar3"] = AR3
     asked = {}
     child = subprocess.Popen([sys.executable, "-B", "l3w_worker.py", mode], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                              text=True, cwd=WORKER_DIR)
@@ -84,6 +87,8 @@ def main():
     QUERY_CAP = int(sys.argv[sys.argv.index("--query-cap") + 1]) if "--query-cap" in sys.argv else None
     TASK_CPU = float(sys.argv[sys.argv.index("--task-cpu") + 1]) if "--task-cpu" in sys.argv else None
     FIT_N = int(sys.argv[sys.argv.index("--fit-n") + 1]) if "--fit-n" in sys.argv else None
+    global AR3
+    AR3 = json.loads(sys.argv[sys.argv.index("--ar3") + 1]) if "--ar3" in sys.argv else None
     which = sys.argv[sys.argv.index("--set") + 1] if "--set" in sys.argv else "all"
     lib_in = json.load(open(sys.argv[sys.argv.index("--library") + 1])) if "--library" in sys.argv else {}
     splits.guard(S7.PAIRS, S7.HASH, allow_eval=True)

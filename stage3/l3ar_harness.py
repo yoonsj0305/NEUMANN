@@ -2,7 +2,7 @@
 g-1 of the same domain (only what workers returned: no evaluator memory edits). Scoring on hidden inputs.
 Usage: python3 l3ar_harness.py SET ARM OUTDIR
   SET: eval1 | probe | attention | memory | D1 | D2      ARM: FULL | NOREV | MEMOFF | FROZEN | STD"""
-import importlib.util, json, os, random, resource, subprocess, sys, time
+import hashlib, importlib.util, json, os, random, resource, subprocess, sys, time
 import loop2, loop3, l3s7_axiom as S7, l3s13_axiom as K13, l3s15_axiom as C15
 import l3ar_families as FAM
 
@@ -22,8 +22,18 @@ AR3_OPTS = {"A0": {}, "A0F": {}, "B1": {"reuse": True}, "B2": {"reuse": True, "s
             "DA": {"reuse": True, "adaptive": True},
             "ET": {"reuse": True, "triggers": True}, "ETNOREV": {"reuse": True, "triggers": True},
             "ETMEMOFF": {"reuse": True, "triggers": True}}
+AR3_OPTS.update({"DBG0": {"debug": True}, "DBG1": {"reuse": True, "debug": True}})
+# AR3 runs after the two harness/budget fixes (deterministic ids, setup charged to the budget): suffix G.
+# c, d, e arms on the B2 base (reuse + shared streams); amendment 1 picks the base after gate b.
+_B2 = {"reuse": True, "streams": True}
+AR3_OPTS.update({"A0G": {}, "B1G": {"reuse": True}, "B2G": dict(_B2),
+                 "CSG": dict(_B2, scope_dedup=True), "CXG": dict(_B2, exhaustive=True),
+                 "DR2G": dict(_B2, reserve=2), "DR4G": dict(_B2, reserve=4), "DR8G": dict(_B2, reserve=8),
+                 "DAG": dict(_B2, adaptive=True),
+                 "ETG": dict(_B2, triggers=True), "ETNOREVG": dict(_B2, triggers=True), "ETMEMOFFG": dict(_B2, triggers=True)})
 for _a, _o in AR3_OPTS.items():
-    ARMS[_a] = ("LQFU" if _a == "ETNOREV" else "LQYFU", DEV3, _a != "ETMEMOFF")
+    ARMS[_a] = ("LQFU" if _a.startswith("ETNOREV") else "LQYFU", DEV3, not _a.startswith("ETMEMOFF"))
+ARMS["STDINC"] = (None, None, True)          # AR3 f: standard incremental synthesis + memory (l3ar3_stdinc.py)
 MEM_LIMIT = 2 * 2 ** 30                    # AR3: external memory limit = the contract's 2 GiB (AR2 used 3 GiB)
 
 
@@ -121,16 +131,17 @@ LAST_RUSAGE = [{}]
 def run_session(task, arm, library, cap):
     mode, deploy, _ = ARMS[arm]
     fit = task._fit()
-    tid = "t" + str(abs(hash(("AR1", task.name))) % 10 ** 12)
+    tid = "t" + str(int(hashlib.sha256(f"AR1|{task.name}".encode()).hexdigest(), 16) % 10 ** 12)   # AR3: deterministic (was str hash)
     pub = {"domain": task.domain, "tasks": [{"id": tid, "fit": [[enc(x), enc(y)] for x, y in fit]}], "library": library,
            "query_cap": cap, "task_cpu": 24, "price": 0}
     if arm in AR3_OPTS:
         pub["ar3"] = AR3_OPTS[arm]
-    if arm == "STD":
+    if arm in ("STD", "STDINC"):
         if task.form != "regular":
             return fit, tid, {"records": {tid: {"spec": None, "status": "UNSUPPORTED(input/output format)"}}, "library": []}, [], 0.0
         pub["probe_pool"] = [enc(x) for x in std_pool(task.domain, fit)]
-        cmd, cwd = [sys.executable, "-B", os.path.join(HERE, "ar1_public", "standards_memory.py")], HERE
+        cmd, cwd = [sys.executable, "-B", os.path.join(HERE, "ar1_public", "standards_memory.py") if arm == "STD"
+                    else os.path.join(HERE, "l3ar3_stdinc.py")], HERE
     else:
         cmd, cwd = [sys.executable, "-B", "l3w_worker.py", mode], deploy
         if os.environ.get("AR3_PROFILE"):           # diagnosis only: profile the worker process
@@ -231,7 +242,7 @@ def main(which, arm, outdir):
                    "stderr_tail": LAST_ERR[0] if report is None else None,
                    "trace": [[enc(x), enc(y)] for x, y in trace], "rusage": dict(LAST_RUSAGE[0]),
                    "queries_by_phase": rec.get("queries_by_phase"), "levels": rec.get("levels"), "evidence": rec.get("evidence"),
-                   "arm_opts": AR3_OPTS.get(arm)}
+                   "arm_opts": AR3_OPTS.get(arm), "levellog": rec.get("levellog")}
             rows.append(row)
             print(which, arm, t.name, verdict, rec.get("status"), (rec.get("spec") or {}).get("form"), len(trace), cpu,
                   (rec.get("revision") or ""), flush=True)
