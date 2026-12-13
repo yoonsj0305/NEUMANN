@@ -70,7 +70,7 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
     # acquired laws as concepts
     nlib = max(2, nlib if nlib is not None else len(library))
     for key, cs in library:
-        z = X.predictor(cs)
+        z = S7.predictor(cs)                 # AR2 fix: K2/K4 knowledge is usable as a concept (X.predictor lacks K forms)
 
         def fit_C1(k, st, key=key, cs=cs, z=z):
             def leaves_of(Q):

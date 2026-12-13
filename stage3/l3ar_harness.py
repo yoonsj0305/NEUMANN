@@ -103,6 +103,9 @@ def std_pool(dom, fit):
     return random.Random(15).sample(pool, min(96, len(pool)))
 
 
+LAST_ERR = [""]
+
+
 def run_session(task, arm, library, cap):
     mode, deploy, _ = ARMS[arm]
     fit = task._fit()
@@ -139,10 +142,13 @@ def run_session(task, arm, library, cap):
         trace.append((x, y))
         child.stdin.write(json.dumps(enc(y)) + "\n"); child.stdin.flush()
     child.stdin.close(); child.wait()
+    err = child.stderr.read()[-1500:]
     r1 = resource.getrusage(resource.RUSAGE_CHILDREN)
     cpu = round((r1.ru_utime + r1.ru_stime) - (r0.ru_utime + r0.ru_stime), 3)
     if report is not None and "records" not in report:
         report = None
+    if report is None:
+        LAST_ERR[0] = err
     return fit, tid, report, trace, cpu
 
 
@@ -199,7 +205,8 @@ def main(which, arm, outdir):
                    "library_in": len(lib), "library_out": len(returned), "ingest": ((report or {}).get("invention") or {}).get("ingest"),
                    "meta": t.meta, "cpu_budget_hit": rec.get("cpu_budget_hit", False),
                    "verify": rec.get("verify"), "pipeline_calls": rec.get("pipeline_calls"),
-                   "calls": ((report or {}).get("invention") or {}).get("calls")}
+                   "calls": ((report or {}).get("invention") or {}).get("calls"),
+                   "stderr_tail": LAST_ERR[0] if report is None else None}
             rows.append(row)
             print(which, arm, t.name, verdict, rec.get("status"), (rec.get("spec") or {}).get("form"), len(trace), cpu,
                   (rec.get("revision") or ""), flush=True)
