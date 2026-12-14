@@ -60,7 +60,7 @@ def main():
                 revs.append([s, key[1], r["revision"]["kind"], r["meta"].get("type"), r["verdict"]])
                 if r["meta"].get("type") in ("correct", "unneeded"):
                     unjust.append(key[1])
-            uses = '"rev:' in json.dumps(r.get("spec"), default=str)
+            uses = '"rev:' in json.dumps(r.get("spec"), default=str) or ".rev" in json.dumps(r.get("spec"), default=str)
             if r["verdict"] == "VERIFIED" and (uses or r.get("revision")) and N.get(key, {}).get("verdict") != "VERIFIED":
                 causal.append([s, key[1], r["generation"]])
     out["revision"] = {"revisions": revs, "causal": causal, "later_generation": [c for c in causal if c[2] == 3], "unjust": unjust}

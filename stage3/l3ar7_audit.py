@@ -4,7 +4,7 @@ import l3ar_harness as H, loop3, l3s7_axiom as S7, l3s15_axiom as C15
 tasks = {}
 def task(s, name):
     if s not in tasks:
-        tasks[s] = {t.name: t for t in (H.family_tasks(s) if s in ("E1","E2","R1","R2") else H.public_tasks(s))}
+        tasks[s] = {t.name: t for t in (H.family_tasks(s) if s in ("E1","E2","R1","R2","S1","TC") else H.public_tasks(s))}
     return tasks[s][name]
 out = collections.Counter(); ex = []
 for f in sorted(glob.glob(sys.argv[1])):
