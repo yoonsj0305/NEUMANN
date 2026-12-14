@@ -20,6 +20,7 @@ import l3s11_axiom as K11, l3s12_axiom as K12, l3s13_axiom as K13, l3s15_axiom a
 M_POOL, QMAX, DEADLINE_SHARE = 8, 24, 0.5
 STATS = {}
 ABLATE = set()          # ablation arms: family names removed (L1, L3, L4r, L4x, K, C2, C1, PROOF)
+PROBES = 0              # falsification probes: unused verification queries test the answer beyond the observed scale
 LAZY_K = False          # the K family (invented constants) runs only when nothing else explains the task
 TARGETED = False        # re-search only the families whose law was refuted (the others keep their first fitting law)
 
@@ -227,6 +228,18 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
                     break
             else:
                 rec["proven_eq_bounded"] = len(C) - 1          # equal on the bounded domain, not refuted on larger inputs
+        if split is None and PROBES and C and len(C) >= 1 and STATS.get("probes", 0) < PROBES and \
+                (cap is None or obs.queries < cap):
+            # no rival separates the candidates on P: test the answer where observational equivalence is weakest
+            if B is None:
+                B = bounded(dom) + larger(dom, xs)
+            far = [b for b in larger(dom, xs, k=32, seed=5) if b not in obs.known]
+            if far:
+                d = far[0]
+                for cc in C:
+                    cc["vals"][d] = _safe(S7.predictor(cc["spec"]), d)
+                STATS["probes"] = STATS.get("probes", 0) + 1
+                split = d
         if split is None:
             break
         if cap is not None and obs.queries >= cap:
@@ -236,6 +249,9 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
         y = obs.y(split)
         if y is None and split not in obs.known:                   # denied
             break
+        if y is None and STATS.get("probes") and split not in U + extra:     # undefined target: no information
+            obs.known[split] = None
+            continue
         obs.all.append((split, y)); queries += 1
         refuted_fams = {family(c["spec"]) for c in C if not c["exact"] and c["vals"].get(split) != y}
         refuted_search = bool(refuted_fams)
@@ -272,7 +288,7 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
             C = sorted([c for c in C if c["L"] < ld], key=lambda c: c["L"])
             STATS["rediscover"] = STATS.get("rediscover", 0) + 1
     rec.update(queries_verify=queries, scope_extension=STATS.get("scope_extension", 0), rediscover=STATS.get("rediscover", 0),
-               research=STATS.get("research", 0),
+               research=STATS.get("research", 0), probes=STATS.get("probes", 0),
                vs_regrow=STATS.get("vs_regrow", 0), classes_left=len(C), exact_cut=ex_cut, search_cut=se_cut)
     if not C:
         rec["state"] = "UNSOLVED"

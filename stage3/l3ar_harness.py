@@ -34,7 +34,9 @@ AR3_OPTS.update({"A0G": {}, "B1G": {"reuse": True}, "B2G": dict(_B2),
 # AR4 B: semantic-space substrate arms (deployment AR3_DEV = the AR4 deployment); base = AR3 B2 + reserve 4
 _SS = dict(_B2, reserve=4, ss=True, pool=8)
 AR3_OPTS.update({"SS": dict(_SS), "SSE": dict(_SS, evidence=True)})
-AR3_OPTS.update({"SS3": dict(_SS, lazy_k=True), "SSR3": dict(_SS, lazy_k=True, ss_revise=True),
+AR3_OPTS.update({"SS4": dict(_SS, lazy_k=True, ss_revise=True, probe=4), "SS4NOREV": dict(_SS, lazy_k=True, probe=4),
+                 "SS4MEMOFF": dict(_SS, lazy_k=True, probe=4),
+                 "SS3": dict(_SS, lazy_k=True), "SSR3": dict(_SS, lazy_k=True, ss_revise=True),
                  "SSMEMOFF3": dict(_SS, lazy_k=True), "SS2": dict(_SS, targeted=True), "SSR": dict(_SS, ss_revise=True), "SSMEMOFF": dict(_SS)})
 for _f in ("L1", "L3", "L4x", "K", "C2", "C1", "PROOF"):     # ablations of the SS candidate (L3 removes L3 and L4r)
     AR3_OPTS["SS-" + _f] = dict(_SS, ablate=["L3", "L4r"] if _f == "L3" else [_f])
@@ -43,7 +45,7 @@ if os.path.exists(_I):
     _io = json.load(open(_I))
     AR3_OPTS.update({"I": dict(_io), "INOREV": dict(_io), "IMEMOFF": dict(_io)})
 for _a, _o in AR3_OPTS.items():
-    ARMS[_a] = ("LQFU" if (_a.startswith("ETNOREV") or _a == "INOREV") else "LQYFU", DEV3, not (_a.startswith("ETMEMOFF") or _a in ("IMEMOFF", "SSMEMOFF", "SSMEMOFF3")))
+    ARMS[_a] = ("LQFU" if (_a.startswith("ETNOREV") or _a == "INOREV") else "LQYFU", DEV3, not (_a.startswith("ETMEMOFF") or _a in ("IMEMOFF", "SSMEMOFF", "SSMEMOFF3", "SS4MEMOFF")))
 ARMS["STDINC"] = ARMS["STDG"] = ARMS["STDINCG"] = (None, None, True)
 # AR4 A: incremental semantic space (l3ar4_iss.py), modules from the AR3 G deployment
 ISS_OPTS = {"ISS8": {"m": 8}, "ISS16": {"m": 16}, "ISS32": {"m": 32}, "ISS96": {"m": 96}, "ISS16E": {"m": 16, "evidence": True}}
