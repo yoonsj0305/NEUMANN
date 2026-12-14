@@ -685,6 +685,7 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 SS.SINGLE_RULE = bool(OPTS.get("single_rule"))
                 SS.LOW_FIRST = bool(OPTS.get("low_first"))
                 SS.EVIDENCE_ALL = bool(OPTS.get("evidence_all"))
+                SS.EVIDENCE_K = bool(OPTS.get("evidence_k"))
                 SS.PROBE_UNTESTED = bool(OPTS.get("probe_untested"))
                 SS.LAZY_CHAIN = bool(OPTS.get("lazy_chain"))
                 SS.NO_RESEARCH = bool(OPTS.get("no_research"))

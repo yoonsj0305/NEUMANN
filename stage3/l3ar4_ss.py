@@ -20,6 +20,7 @@ import l3s11_axiom as K11, l3s12_axiom as K12, l3s13_axiom as K13, l3s15_axiom a
 M_POOL, QMAX, DEADLINE_SHARE = 8, 24, 0.5
 STATS = {}
 ABLATE = set()          # ablation arms: family names removed (L1, L3, L4r, L4x, K, C2, C1, PROOF)
+EVIDENCE_K = False      # AR7 P0 (I7E2): the lazy K family runs when every waiting law failed the evidence
 EVIDENCE_ALL = False    # AR7 P0: every valid observation constrains every candidate and the returned law
 SEMANTIC = False        # AR5 E-A: labels outside the executor's range or undefined targets are not evidence
 SINGLE_RULE = False     # AR5 E-A: an answer never tested by a label is HYPOTHESIS (external UNKNOWN)
@@ -230,6 +231,18 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
     C = sorted([c for c in C if c["L"] < ld], key=lambda c: c["L"])
     if EVIDENCE_ALL:                       # labels asked by the search after the exact fragments were built
         C = [c for c in C if evidence_conflict(c["spec"], obs) is None]
+        if not C and LAZY_K and STATS.get("exact_found") and EVIDENCE_K:
+            # the laws that kept the K family waiting do not reproduce the evidence: nothing explains the task yet
+            STATS["exact_found"] = False
+            se2, c2 = search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, only={"K"})
+            se_cut |= c2
+            ld = S7.LD(obs)
+            for sp in se2:
+                if evidence_conflict(sp, obs) is None and S7.LT(sp, nl) < ld:
+                    p = S7.predictor(sp)
+                    C.append({"spec": sp, "vals": {u: _safe(p, u) for u in U if u not in obs.known}, "exact": False,
+                              "L": S7.LT(sp, nl)})
+            STATS["evidence_k"] = 1
     rec["candidates"] = len(C); rec["families"] = sorted({c["spec"]["form"] for c in C})
     extra = []                                                     # computed distinguishing inputs (scope extension)
     queries = 0
