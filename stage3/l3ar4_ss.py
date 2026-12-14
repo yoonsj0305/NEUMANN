@@ -20,6 +20,16 @@ import l3s11_axiom as K11, l3s12_axiom as K12, l3s13_axiom as K13, l3s15_axiom a
 M_POOL, QMAX, DEADLINE_SHARE = 8, 24, 0.5
 STATS = {}
 ABLATE = set()          # ablation arms: family names removed (L1, L3, L4r, L4x, K, C2, C1, PROOF)
+TARGETED = False        # re-search only the families whose law was refuted (the others keep their first fitting law)
+
+
+def family(spec):
+    f = spec["form"]
+    if f in ("L3", "L4r"):
+        return f"{f}[{spec['h']}]"
+    if f in ("K2", "K4"):
+        return "K"
+    return f
 
 
 def pool(dom, xs, m):
@@ -126,21 +136,23 @@ def exact_candidates(obs, lib, U):
 
 
 # ---------------------------------------------------------------- search fragments (one collecting pass)
-def search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline):
+def search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, only=None):
     K11.COLLECT, K11.SKIP, K11.DEADLINE = [], {"L2", "C1"} | (ABLATE & {"L1", "L3", "L4r", "L4x"}), deadline
+    K11.ONLY = None if only is None else {f for f in only if f not in ("C2", "K")}
     try:
-        K12.stage1(obs, dom, lib, stats, "L")
+        if only is None or K11.ONLY:
+            K12.stage1(obs, dom, lib, stats, "L")
         cands = list(K11.COLLECT)
         cut = K11.DEADLINE_HIT[0]
     finally:
-        K11.COLLECT, K11.SKIP, K11.DEADLINE = None, set(), None
+        K11.COLLECT, K11.SKIP, K11.DEADLINE, K11.ONLY = None, set(), None, None
         K11.DEADLINE_HIT[0] = False
     if time.process_time() < deadline:
-        if dom == "rel" and c2_fit is not None and "C2" not in ABLATE:
+        if dom == "rel" and c2_fit is not None and "C2" not in ABLATE and (only is None or "C2" in only):
             sp = c2_fit(obs, stats)
             if sp is not None:
                 cands.append(sp)
-        sp = Z.fit_K(obs, consts, human=False) if "K" not in ABLATE else None
+        sp = Z.fit_K(obs, consts, human=False) if "K" not in ABLATE and (only is None or "K" in only) else None
         if sp is not None:
             cands.append(sp)
     else:
@@ -208,13 +220,15 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
         if y is None and split not in obs.known:                   # denied
             break
         obs.all.append((split, y)); queries += 1
-        refuted_search = any(not c["exact"] and c["vals"].get(split) != y for c in C)
+        refuted_fams = {family(c["spec"]) for c in C if not c["exact"] and c["vals"].get(split) != y}
+        refuted_search = bool(refuted_fams)
         C = [c for c in C if c["vals"].get(split) == y]
         if C and refuted_search and time.process_time() < t0 + budget_left * 0.8:
             # a search family lost its law: only the search fragments look again (the exact classes just filter)
             have = {json.dumps(c["spec"], sort_keys=True, default=str) for c in C}
             se, c2 = search_candidates(obs, dom, lib, stats, consts, c2_fit,
-                                       time.process_time() + DEADLINE_SHARE * max(0.0, budget_left - (time.process_time() - t0)))
+                                       time.process_time() + DEADLINE_SHARE * max(0.0, budget_left - (time.process_time() - t0)),
+                                       only=refuted_fams if TARGETED else None)
             se_cut |= c2
             ld = S7.LD(obs)
             for sp in se:

@@ -45,6 +45,7 @@ REUSE = None
 # AR4 B: collecting pass. COLLECT (a list) receives the first fitting law of every family below L(D) (no pruning at the
 # best so far); SKIP = family names left to the exact semantic-space fragments; DEADLINE = process time to stop at.
 COLLECT, SKIP, DEADLINE = None, set(), None
+ONLY = None             # AR4 B (targeted re-search): run only these family names (None = all)
 DEADLINE_HIT = [False]
 
 
@@ -190,7 +191,7 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
         if _late():
             break
         for lb, name, run in atomic:                         # atomic families whose bound is now reached
-            if name.split("[")[0] in SKIP or _late():
+            if name.split("[")[0] in SKIP or (ONLY is not None and name not in ONLY) or _late():
                 continue
             if name not in ran and lb <= frontier and lb < bestL:
                 ran.add(name); t0 = time.process_time()
@@ -199,7 +200,8 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
                 except MemoryError:
                     stats["memory_errors"] = stats.get("memory_errors", 0) + 1
         for f in sized:
-            if f.done or s > f.kmax or f.base + (s + 1) * node >= bestL or f.name.split("[")[0] in SKIP or _late():
+            if f.done or s > f.kmax or f.base + (s + 1) * node >= bestL or f.name.split("[")[0] in SKIP or \
+                    (ONLY is not None and f.name not in ONLY) or _late():
                 continue
             t0 = time.process_time()
             try:
@@ -213,7 +215,7 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
                 all(name in ran or lb >= bestL for lb, name, _ in atomic):
             break
     for lb, name, run in atomic:                             # bounds above the last level
-        if name.split("[")[0] in SKIP or _late():
+        if name.split("[")[0] in SKIP or (ONLY is not None and name not in ONLY) or _late():
             continue
         if name not in ran and lb < bestL:
             ran.add(name); t0 = time.process_time()

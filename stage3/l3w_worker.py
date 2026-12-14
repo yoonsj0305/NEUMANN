@@ -652,6 +652,7 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 PHASE[0] = "discover"
                 left = (TASK_CPU or 24) - r["cpu"] - (time.process_time() - t0)
                 SS.ABLATE = set(OPTS.get("ablate") or [])
+                SS.TARGETED = bool(OPTS.get("targeted"))
                 H, st, rec = SS.solve(obs, dom, lib, r["cegis"], consts, fit_c2_goal, left, m=OPTS.get("pool", SS.M_POOL),
                                       cap=QUERY_CAP, evidence=bool(OPTS.get("evidence")), ask_phase=ph)
                 PHASE[0] = "discover"
