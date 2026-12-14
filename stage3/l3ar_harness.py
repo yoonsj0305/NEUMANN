@@ -54,6 +54,9 @@ AR3_OPTS.update({"I7NOREV": _I7FN, "I7MEMOFF": dict(_I7FN)})     # AR6: I5 rerun
 _A8 = dict(_I7c, consts_snapshot=True)                                 # AR8 A: evidence integrity + constant value, I5 chain policy
 AR3_OPTS.update({"BASE8": dict(_I5), "A8": dict(_A8), "C8M": dict(_A8, chain_gate=True), "D8G": dict(_A8, gate_all=True), "V8": dict(_A8, gate_all=True, chain_virtual=True),
                  "V8B": dict(_A8, gate_all=True, chain_virtual=True, virtual_rank=True)})
+_I8 = dict(_A8, gate_all=True, chain_virtual=True, virtual_rank=True, guard_lazy=True)   # AR8 integrated candidate
+_I8N = {k: v for k, v in _I8.items() if k != "ss_revise"}
+AR3_OPTS.update({"I8": dict(_I8), "I8NOREV": _I8N, "I8MEMOFF": dict(_I8N)})
 _I5N = {k: v for k, v in _I5.items() if k != "ss_revise"}
 AR3_OPTS.update({"I5NOREV": _I5N, "I5MEMOFF": dict(_I5N)})
 AR3_OPTS.update({"SS4": dict(_SS, lazy_k=True, ss_revise=True, probe=4), "SS4NOREV": dict(_SS, lazy_k=True, probe=4),
