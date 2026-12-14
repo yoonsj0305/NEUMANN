@@ -34,7 +34,7 @@ AR3_OPTS.update({"A0G": {}, "B1G": {"reuse": True}, "B2G": dict(_B2),
 # AR4 B: semantic-space substrate arms (deployment AR3_DEV = the AR4 deployment); base = AR3 B2 + reserve 4
 _SS = dict(_B2, reserve=4, ss=True, pool=8)
 AR3_OPTS.update({"SS": dict(_SS), "SSE": dict(_SS, evidence=True)})
-AR3_OPTS.update({"SS2": dict(_SS, targeted=True)})
+AR3_OPTS.update({"SS2": dict(_SS, targeted=True), "SSR": dict(_SS, ss_revise=True), "SSMEMOFF": dict(_SS)})
 for _f in ("L1", "L3", "L4x", "K", "C2", "C1", "PROOF"):     # ablations of the SS candidate (L3 removes L3 and L4r)
     AR3_OPTS["SS-" + _f] = dict(_SS, ablate=["L3", "L4r"] if _f == "L3" else [_f])
 _I = os.path.join(HERE, "results/L3/ar3/I_OPTS.json")       # AR3 f: integrated candidate, fixed by the adoption rule
@@ -42,7 +42,7 @@ if os.path.exists(_I):
     _io = json.load(open(_I))
     AR3_OPTS.update({"I": dict(_io), "INOREV": dict(_io), "IMEMOFF": dict(_io)})
 for _a, _o in AR3_OPTS.items():
-    ARMS[_a] = ("LQFU" if (_a.startswith("ETNOREV") or _a == "INOREV") else "LQYFU", DEV3, not (_a.startswith("ETMEMOFF") or _a == "IMEMOFF"))
+    ARMS[_a] = ("LQFU" if (_a.startswith("ETNOREV") or _a == "INOREV") else "LQYFU", DEV3, not (_a.startswith("ETMEMOFF") or _a in ("IMEMOFF", "SSMEMOFF")))
 ARMS["STDINC"] = ARMS["STDG"] = ARMS["STDINCG"] = (None, None, True)
 # AR4 A: incremental semantic space (l3ar4_iss.py), modules from the AR3 G deployment
 ISS_OPTS = {"ISS8": {"m": 8}, "ISS16": {"m": 16}, "ISS32": {"m": 32}, "ISS96": {"m": 96}, "ISS16E": {"m": 16, "evidence": True}}
@@ -76,6 +76,8 @@ def public_tasks(which):
 def family_tasks(fam):
     if fam in ("E1", "E2"):
         return family2_tasks({"E1": "D1", "E2": "D2"}[fam])
+    if fam in ("R1", "R2"):
+        return family3_tasks(fam)
     data = json.load(open(os.path.join(HERE, "results/L3/ar1/families.json")))["families"][fam]
     dom = data["domain"]; loop3.set_dom(dom)
     out = []
@@ -91,6 +93,29 @@ def family_tasks(fam):
             out.append(T(f"{fam}-{i}-{L['label']}-g{g}", dom, g, f, fit=lambda fit=fit: fit,
                          hidden=lambda ex, hidden=hidden: [x for x in hidden if x not in ex],
                          meta={"lineage": i, "label": L["label"], "T1": L["T1"], "S1": L["S1"]}))
+    return out
+
+
+def family3_tasks(fam):
+    """AR4 C lineages (results/L3/ar4/families_<fam>.json): g2 = t2(x, T1(x)), g3 = t3(x, T1(x)); unneeded: plain laws"""
+    data = json.load(open(os.path.join(HERE, f"results/L3/ar4/families_{fam}.json")))
+    dom = data["domain"]; loop3.set_dom(dom)
+    out = []
+    for i, L in enumerate(data["lineages"]):
+        T1, t2, t3 = (X_lit(L[k]) for k in ("T1", "t2", "t3"))
+        f1 = lambda x, T1=T1: loop2.safe(T1, x, [])
+        if L["type"] == "unneeded":
+            f2 = lambda x, t2=t2: loop2.safe(t2, x, [])
+            f3 = lambda x, t3=t3: loop2.safe(t3, x, [])
+        else:
+            f2 = lambda x, f1=f1, t2=t2: (lambda v: None if v is None else ev2(t2, x, v))(f1(x))
+            f3 = lambda x, f1=f1, t3=t3: (lambda v: None if v is None else ev2(t3, x, v))(f1(x))
+        hidden = FAM.inputs(dom, "hidden", random.Random(f"AR4-hidden/{fam}/{i}"))
+        for g, f in ((1, f1), (2, f2), (3, f3)):
+            fit = [(tup(x), f(tup(x))) for x in L["fit"][str(g)]]
+            out.append(T(f"{fam}-{i}-{L['type']}-g{g}", dom, g, f, fit=lambda fit=fit: fit,
+                         hidden=lambda ex, hidden=hidden: [x for x in hidden if x not in ex],
+                         meta={"lineage": i, "type": L["type"], "T1": L["T1"], "H1": L["H1"]}))
     return out
 
 
@@ -233,12 +258,12 @@ def score(task, spec, status, fit, trace):
 
 def main(which, arm, outdir):
     os.makedirs(outdir, exist_ok=True)
-    tasks = family_tasks(which) if which in ("D1", "D2", "E1", "E2") else public_tasks(which)
+    tasks = family_tasks(which) if which in ("D1", "D2", "E1", "E2", "R1", "R2") else public_tasks(which)
     bank, rows = {}, []
     for g in sorted({t.generation for t in tasks}):
         nxt = {}
         for t in [t for t in tasks if t.generation == g]:
-            cap = 0 if (which in ("D1", "D2", "E1", "E2") and g == 1) else 16
+            cap = 0 if (which in ("D1", "D2", "E1", "E2", "R1", "R2") and g == 1) else 16
             lib = bank.get(t.domain, []) if ARMS[arm][2] else []
             fit, tid, report, trace, cpu = run_session(t, arm, lib, cap)
             rec = (report or {}).get("records", {}).get(tid, {})

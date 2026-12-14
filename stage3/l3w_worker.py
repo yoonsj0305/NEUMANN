@@ -659,10 +659,20 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 r["evidence"] = rec
                 if st == "unsolved":
                     H, st = None, None
-                if H is None and REVISE and OPTS.get("ss_revise"):
+                if H is None and REVISE and OPTS.get("ss_revise"):     # AR4 C: revision in the same semantic space
                     PHASE[0] = "revise"
-                    H2 = revise(tid, obs, r)
+                    left = (TASK_CPU or 24) - r["cpu"] - (time.process_time() - t0)
+                    H2, info, rec2 = SS.revise(obs, dom, lib, lambda k: AR.evidence(units.get(k)), r["cegis"], consts,
+                                               fit_c2_goal, left, m=OPTS.get("pool", SS.M_POOL), cap=QUERY_CAP,
+                                               evidence=bool(OPTS.get("evidence")), ask_phase=ph)
+                    PHASE[0] = "discover"
+                    r["revision_search"] = {k: v for k, v in info.items() if k != "alternative"}
                     if H2 is not None:
+                        r["revision"] = {k: v for k, v in info.items() if k != "alternative"}
+                        r["evidence"] = rec2
+                        extra_out.append({"id": f"{tid}.rev", "spec": info["alternative"],
+                                          "unit": {"revises": info["revises"], "revision_kind": info["kind"], "support": tid,
+                                                   "evidence_points": [[x, y] for x, y in AR.evidence(units.get(info["key"]))]}})
                         return H2, "verified"
                 return H, st
             if OPTS.get("adaptive"):                       # AR3 d: fit-only discovery first; queries only if it finds nothing

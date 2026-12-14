@@ -271,3 +271,59 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
     rec["state"] = "VERIFIED(P)"
     rec["equivalence"] = "PROVEN-EQ(bounded) among surviving laws" if rec.get("proven_eq_bounded") else "OBS-EQ(P)"
     return H, "verified", rec
+
+
+# ---------------------------------------------------------------- revision in the same space (step C)
+NALT = 64
+
+
+def revise(obs, dom, lib, evidence_of, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None, evidence=False, ask_phase=None):
+    """The task has no explanation. For each memory G with stored evidence: its alternatives are the classes of the same
+    exact space consistent with G's own evidence, kept apart on the current task's points (P = G's evidence + task points
+    + U). An alternative that makes the task explainable (C1 over it) is tried with the full solve; accepted only when the
+    task law uses it and is verified. Kind: error if G and the alternative differ at a point within G's evidence scale,
+    else scope (G stays right on its own scale)."""
+    t0 = time.process_time()
+    Uq = pool(dom, [x for x, _ in obs.fit], m)
+    xs_task = list(dict.fromkeys(x for x, _ in obs.all))
+    cur = list(dict.fromkeys(xs_task + Uq))
+    tried = []
+    for key, G in lib:
+        EG = evidence_of(key)
+        if not EG or time.process_time() - t0 > 0.8 * budget_left:
+            continue
+        ex = list(dict.fromkeys(x for x, _ in EG))
+        lab = dict(EG)
+        ey = tuple(lab[x] for x in ex)
+        P = ex + [c for c in cur if c not in set(ex)]
+        n = len(ex)
+        gp = S7.predictor(G)
+        gv = [_safe(gp, c) for c in P[n:]]
+        alts = [{"form": "L2", "t": X._r(t), "size": s}
+                for t, s, v in X.matches([("x", tuple(P))], lambda t, i: X.ev_x(t, P[i]), 4, ey) if list(v[n:]) != gv]
+        alts = sorted(alts, key=lambda a: S7.LT(a, 2))[:NALT]
+        Q = xs_task
+        ys = tuple(obs.y(q) for q in Q)
+        for G2 in alts:
+            if time.process_time() - t0 > 0.8 * budget_left:
+                break
+            p2 = S7.predictor(G2)
+            zs = tuple(_safe(p2, q) for q in Q)
+            if any(z is None for z in zs):
+                continue
+            if not any(t not in ("u", "x") for t, s, v in
+                       X.matches([("u", tuple(Q)), ("r", zs)], lambda t, i: X.ev_xr(t, Q[i], zs[i]), 3, ys)):
+                continue
+            tried.append(G2["t"])
+            rk = "rev:" + key.split(":", 1)[-1]
+            lib2 = [(k, v) for k, v in lib if k != key] + [(rk, G2)]
+            H, st, rec = solve(obs, dom, lib2, stats, consts, c2_fit, budget_left - (time.process_time() - t0), m=m, cap=cap,
+                               evidence=evidence, ask_phase=ask_phase)
+            if H is not None and st == "verified" and f'"{rk}"' in json.dumps(H, default=str):
+                mG = max(K13.scale(x) for x in ex)
+                D = [c for c in cur if _safe(gp, c) != _safe(p2, c)]
+                kind = "error" if any(K13.scale(c) <= mG for c in D) else "scope"
+                return H, {"key": key, "revises": key.split(":", 1)[-1], "kind": kind, "alternative": G2, "disagreement_points": len(D),
+                           "evidence_scale": mG, "alternatives_screened": len(alts), "alternatives_tried": len(tried),
+                           "inferred_from": "task labels at points where the memory and the alternative differ"}, rec
+    return None, {"alternatives_tried": len(tried)}, None
