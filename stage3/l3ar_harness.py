@@ -37,7 +37,12 @@ if os.path.exists(_I):
     AR3_OPTS.update({"I": dict(_io), "INOREV": dict(_io), "IMEMOFF": dict(_io)})
 for _a, _o in AR3_OPTS.items():
     ARMS[_a] = ("LQFU" if (_a.startswith("ETNOREV") or _a == "INOREV") else "LQYFU", DEV3, not (_a.startswith("ETMEMOFF") or _a == "IMEMOFF"))
-ARMS["STDINC"] = ARMS["STDG"] = ARMS["STDINCG"] = (None, None, True)          # AR3 f: standard incremental synthesis + memory (l3ar3_stdinc.py)
+ARMS["STDINC"] = ARMS["STDG"] = ARMS["STDINCG"] = (None, None, True)
+# AR4 A: incremental semantic space (l3ar4_iss.py), modules from the AR3 G deployment
+ISS_OPTS = {"ISS8": {"m": 8}, "ISS16": {"m": 16}, "ISS32": {"m": 32}, "ISS96": {"m": 96}, "ISS16E": {"m": 16, "evidence": True}}
+ISS_DEPLOY = "/home/claude/neumann/deploy/neumann_worker_ar3g"
+for _a in ISS_OPTS:
+    ARMS[_a] = (None, None, True)          # AR3 f: standard incremental synthesis + memory (l3ar3_stdinc.py)
 MEM_LIMIT = 2 * 2 ** 30                    # AR3: external memory limit = the contract's 2 GiB (AR2 used 3 GiB)
 
 
@@ -140,12 +145,14 @@ def run_session(task, arm, library, cap):
            "query_cap": cap, "task_cpu": 24, "price": 0}
     if arm in AR3_OPTS:
         pub["ar3"] = AR3_OPTS[arm]
-    if arm in ("STD", "STDINC", "STDG", "STDINCG"):
+    if arm in ("STD", "STDINC", "STDG", "STDINCG") or arm in ISS_OPTS:
         if task.form != "regular":
             return fit, tid, {"records": {tid: {"spec": None, "status": "UNSUPPORTED(input/output format)"}}, "library": []}, [], 0.0
         pub["probe_pool"] = [enc(x) for x in std_pool(task.domain, fit)]
         cmd, cwd = [sys.executable, "-B", os.path.join(HERE, "ar1_public", "standards_memory.py") if arm in ("STD", "STDG")
-                    else os.path.join(HERE, "l3ar3_stdinc.py")], HERE
+                    else os.path.join(HERE, "l3ar4_iss.py") if arm in ISS_OPTS else os.path.join(HERE, "l3ar3_stdinc.py")], HERE
+        if arm in ISS_OPTS:
+            pub["iss"] = ISS_OPTS[arm]
     else:
         cmd, cwd = [sys.executable, "-B", "l3w_worker.py", mode], deploy
         if os.environ.get("AR3_PROFILE"):           # diagnosis only: profile the worker process
@@ -156,7 +163,7 @@ def run_session(task, arm, library, cap):
         resource.setrlimit(resource.RLIMIT_CPU, (25, 26))
         resource.setrlimit(resource.RLIMIT_AS, (MEM_LIMIT, MEM_LIMIT))
     child = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                             env=dict(os.environ, AR1_DEPLOY=EVAL1), preexec_fn=limits)
+                             env=dict(os.environ, AR1_DEPLOY=ISS_DEPLOY if arm in ISS_OPTS else EVAL1), preexec_fn=limits)
     child.stdin.write(json.dumps({"kind": "law-session", "public": pub}) + "\n"); child.stdin.flush()
     trace, report = [], None
     for line in child.stdout:
