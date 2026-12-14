@@ -199,5 +199,20 @@ def ingest(library):
             else:
                 log.append(["invalidated", e["id"], r["id"]])
             continue
+        if sp.get("form") == "LC":                        # AR10 C: a law using a superseded acquired operation
+            hit = {n: relink[n.split(":")[-1]] for n in sp.get("ops", {}) if n.split(":")[-1] in relink}
+            if hit:
+                t, ops = sp["t"], dict(sp["ops"])
+                for n, r in hit.items():
+                    nn = "lib:lib:" + r["id"]
+                    t = t.replace(repr(n), repr(nn)); ops.pop(n); ops[nn] = r["spec"]
+                new = dict(sp, t=t, ops=ops)
+                EG = evidence(e.get("unit"))
+                p = S7.predictor(new)
+                if EG and all(_safe(p, x) == y for x, y in EG):
+                    out.append(dict(e, spec=new)); log.append(["relinked", e["id"], [r["id"] for r in hit.values()]])
+                else:
+                    log.append(["invalidated", e["id"], [r["id"] for r in hit.values()]])
+                continue
         out.append(e)
     return out, log

@@ -29,6 +29,8 @@ PROBE_UNTESTED = False  # AR7 P1: falsification probes only for an answer no dis
 LAZY_CHAIN = False      # AR7 P1: the search asks for recursion-chain labels only when nothing explains the task
 LOW_FIRST = False       # AR5 E-A (SS6): probe the scale below the observed inputs first (ascending), then above
 PROBES = 0              # falsification probes: unused verification queries test the answer beyond the observed scale
+LC = False             # AR10 C: acquired laws as composable operations (fragment LC) when the exact fragments explain nothing
+LC_K = 3
 GATE_ALL = False       # AR8 D (D8G): every search family (L1, L4x, C2, K) builds only laws shorter than the explanation in hand
 GATE = [None]          # the current bound (read by the worker's C2 fit)
 VIRTUAL_RANK = False   # AR8 C (V8b): a law built on predicted labels ranks after the laws built on real labels until a
@@ -176,6 +178,37 @@ def exact_candidates(obs, lib, U):
     return out, cut
 
 
+def _lc_ops(t, acc):
+    if isinstance(t, tuple):
+        if t[0].startswith("lib:"):
+            acc.add(t[0])
+        for a in t[1:]:
+            _lc_ops(a, acc)
+    return acc
+
+
+def lc_candidates(obs, lib, U):
+    """AR10 C: the exact L2 fragment over the base operations plus every acquired law as a unary operation (size <= LC_K);
+    only terms that use an acquired operation (the others are the L2 fragment's)."""
+    if not lib:
+        return [], False
+    specs = {"lib:" + k: cs for k, cs in lib}
+    U0, st, ls = loop2.UNARY, X.STREAMS, X.LISTS
+    loop2.UNARY = dict(U0)
+    for name, cs in specs.items():
+        loop2.UNARY[name] = S7.lc_op(S7.predictor(cs))
+    X.STREAMS = X.LISTS = None                       # the shared enumeration caches are keyed without the operation set
+    try:
+        cls, cut = vs_fragment(obs, lambda P, n: [("x", tuple(P))], LC_K, 150000,
+                               lambda t, s: {"form": "LC", "t": X._r(t), "size": s,
+                                             "ops": {k: specs[k] for k in sorted(_lc_ops(t, set()))}},
+                               U, lambda t: bool(_lc_ops(t, set())))
+    finally:
+        loop2.UNARY, X.STREAMS, X.LISTS = U0, st, ls
+    STATS["lc_classes"] = STATS.get("lc_classes", 0) + len(cls)
+    return cls, cut
+
+
 # ---------------------------------------------------------------- search fragments (one collecting pass)
 def search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, only=None, bound=None, best=None):
     K11.COLLECT, K11.SKIP, K11.DEADLINE = [], {"L2", "C1"} | (ABLATE & {"L1", "L3", "L4r", "L4x"}), deadline
@@ -260,6 +293,9 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
     deadline = time.process_time() + DEADLINE_SHARE * budget_left
     t0 = time.process_time()
     ex, ex_cut = exact_candidates(obs, lib, U)
+    if LC and not ex:                              # nothing in the current representation explains: extend it
+        lc, lc_cut = lc_candidates(obs, lib, U)
+        ex += lc; ex_cut |= lc_cut
     STATS["exact_found"] = bool(ex)
     t1 = time.process_time()
     if LAZY_CHAIN and ask_phase:
@@ -395,6 +431,9 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
             STATS["research"] = STATS.get("research", 0) + 1
         if not C:                                                  # everything refuted: discover again from the new labels
             ex, c1 = exact_candidates(obs, lib, U)
+            if LC and not ex:
+                lc, lc_cut = lc_candidates(obs, lib, U)
+                ex += lc; c1 |= lc_cut
             STATS["exact_found"] = bool(ex)
             se, c2 = search_candidates(obs, dom, lib, stats, consts, c2_fit, time.process_time() + DEADLINE_SHARE * max(0.0, budget_left - (time.process_time() - t0)),
                                        bound=_bound([sp for sp, _ in ex], nl), best=_best([sp for sp, _ in ex], nl))
@@ -415,7 +454,7 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
         rec["evidence_dropped"] = n0 - len(C)
     rec.update(queries_verify=queries, scope_extension=STATS.get("scope_extension", 0), rediscover=STATS.get("rediscover", 0),
                research=STATS.get("research", 0), probes=STATS.get("probes", 0), chain_gated=K11.GATED[0],
-               virtual_laws=len(VKEYS), virtual_tested=len(VKEYS & VTESTED),
+               virtual_laws=len(VKEYS), virtual_tested=len(VKEYS & VTESTED), lc_classes=STATS.get("lc_classes", 0),
                vs_regrow=STATS.get("vs_regrow", 0), classes_left=len(C), exact_cut=ex_cut, search_cut=se_cut)
     if not C:
         rec["state"] = "UNSOLVED"

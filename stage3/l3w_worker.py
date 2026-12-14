@@ -353,7 +353,7 @@ def session(dom, tasks, library, ask):
     return res, out_lib, inv_log
 
 
-CONCEPT_FORMS = ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2")
+CONCEPT_FORMS = ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2", "LC")   # LC: AR10 (exists only with the lc option)
 
 
 KNOWLEDGE = [lambda: []]        # AR1: the session's knowledge list, set by session_ucs (rival laws use it)
@@ -708,6 +708,7 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 SS.LAZY_CHAIN = bool(OPTS.get("lazy_chain"))
                 SS.CHAIN_GATE = bool(OPTS.get("chain_gate"))
                 SS.GATE_ALL = bool(OPTS.get("gate_all"))
+                SS.LC = bool(OPTS.get("lc"))
                 SS.CHAIN_VIRTUAL = bool(OPTS.get("chain_virtual"))
                 SS.VIRTUAL_RANK = bool(OPTS.get("virtual_rank"))
                 SS.NO_RESEARCH = bool(OPTS.get("no_research"))

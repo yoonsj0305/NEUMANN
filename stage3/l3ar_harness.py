@@ -58,6 +58,10 @@ _I8 = dict(_A8, gate_all=True, chain_virtual=True, virtual_rank=True, guard_lazy
 _I8N = {k: v for k, v in _I8.items() if k != "ss_revise"}
 AR3_OPTS.update({"I8": dict(_I8), "I8NOREV": _I8N, "I8MEMOFF": dict(_I8N)})
 _A9 = dict(_I8, k_screen=True)                                          # AR9 A-H1
+_C10 = dict(_A9, lc=True)                                                # AR10 C: acquired laws as composable operations
+AR3_OPTS.update({"BASE10": dict(_A9), "C10": dict(_C10), "M10": dict(_C10), "C10NOREV": {k: v for k, v in _C10.items() if k != "ss_revise"},
+                 "C10MEMOFF": {k: v for k, v in _C10.items() if k != "ss_revise"}})
+MACRO = ("M10",)
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
 AR3_OPTS.update({"BASE9": dict(_I8), "A9": dict(_A9), "A9NOREV": _A9N, "A9MEMOFF": dict(_A9N)})
 _I5N = {k: v for k, v in _I5.items() if k != "ss_revise"}
@@ -73,7 +77,7 @@ if os.path.exists(_I):
     _io = json.load(open(_I))
     AR3_OPTS.update({"I": dict(_io), "INOREV": dict(_io), "IMEMOFF": dict(_io)})
 for _a, _o in AR3_OPTS.items():
-    ARMS[_a] = ("LQFU" if (_a.startswith("ETNOREV") or _a == "INOREV") else "LQYFU", DEV3, not (_a.startswith("ETMEMOFF") or _a in ("IMEMOFF", "SSMEMOFF", "SSMEMOFF3", "SS4MEMOFF", "I5MEMOFF", "I7MEMOFF", "I8MEMOFF", "A9MEMOFF")))
+    ARMS[_a] = ("LQFU" if (_a.startswith("ETNOREV") or _a == "INOREV") else "LQYFU", DEV3, not (_a.startswith("ETMEMOFF") or _a in ("IMEMOFF", "SSMEMOFF", "SSMEMOFF3", "SS4MEMOFF", "I5MEMOFF", "I7MEMOFF", "I8MEMOFF", "A9MEMOFF", "C10MEMOFF")))
 ARMS["STDINC"] = ARMS["STDG"] = ARMS["STDINCG"] = (None, None, True)
 # AR4 A: incremental semantic space (l3ar4_iss.py), modules from the AR3 G deployment
 ISS_OPTS = {"ISS8": {"m": 8}, "ISS16": {"m": 16}, "ISS32": {"m": 32}, "ISS96": {"m": 96}, "ISS16E": {"m": 16, "evidence": True}}
@@ -105,6 +109,9 @@ def public_tasks(which):
 
 
 def family_tasks(fam):
+    if fam in ("S1", "TC"):                          # AR10 C (l3ar10_lineages.py)
+        import l3ar10_lineages as L10
+        return L10.tasks_S1(T) if fam == "S1" else L10.tasks_TC(T)
     if fam in ("E1", "E2"):
         return family2_tasks({"E1": "D1", "E2": "D2"}[fam])
     if fam in ("R1", "R2"):
@@ -289,13 +296,16 @@ def score(task, spec, status, fit, trace):
 
 def main(which, arm, outdir):
     os.makedirs(outdir, exist_ok=True)
-    tasks = family_tasks(which) if which in ("D1", "D2", "E1", "E2", "R1", "R2") else public_tasks(which)
+    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC")
+    tasks = family_tasks(which) if which in FAMS else public_tasks(which)
     bank, rows = {}, []
     for g in sorted({t.generation for t in tasks}):
         nxt = {}
         for t in [t for t in tasks if t.generation == g]:
-            cap = 0 if (which in ("D1", "D2", "E1", "E2", "R1", "R2") and g == 1) else 16
+            cap = 0 if (which in FAMS and g == 1) else 16
             lib = bank.get(t.domain, []) if ARMS[arm][2] else []
+            if arm in MACRO:                              # AR10 macro control: the true laws given by a human
+                lib = list(t.meta.get("macro", []))
             fit, tid, report, trace, cpu = run_session(t, arm, lib, cap)
             rec = (report or {}).get("records", {}).get(tid, {})
             t0 = time.process_time()

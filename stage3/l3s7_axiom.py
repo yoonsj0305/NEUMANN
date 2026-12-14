@@ -73,6 +73,8 @@ def LT(spec, n_solved=1):
         return TAG + math.log2(max(2, n_solved)) + tbits(spec["t"])
     if f == "C2":
         return TAG + sum(tbits(l) for l in spec["laws"]) + tbits(spec["t"])
+    if f == "LC":                        # AR10 C: a term over the base operations and acquired laws used as operations
+        return TAG + nodes(X._lit(spec["t"])) * math.log2(len(loop2.UNARY) + len(loop2.BINARY) + 3 + max(2, n_solved))
     if f == "K2":
         return TAG + tbits(spec["t"]) + (tbits(spec["c"]) if spec.get("c") else vbits(spec["c_value"]))
     if f == "K4":
@@ -266,8 +268,41 @@ def _norm(spec):
     return spec
 
 
+def lc_op(p):
+    """AR10 C: an acquired law as a unary operation (undefined input or result -> the term is undefined); the same
+    wrapper is used by the enumeration (injected into loop2.UNARY) and by the law's predictor"""
+    def g(a):
+        if a is None:
+            raise ValueError("undefined")
+        v = p(a)
+        if v is None:
+            raise ValueError("undefined")
+        return v
+    return g
+
+
+def lc_eval(t, x, fns):
+    U, B = loop2.UNARY, loop2.BINARY
+
+    def rec(t):
+        if t == "x":
+            return x
+        if len(t) == 2:
+            return (fns.get(t[0]) or U[t[0]])(rec(t[1]))
+        return B[t[0]](rec(t[1]), rec(t[2]))
+    try:
+        v = rec(t)
+    except Exception:
+        return None
+    return None if v is None or loop2.DOM["big"](v) else v
+
+
 def predictor(spec):
     spec = _norm(spec)
+    if spec["form"] == "LC":
+        fns = {k: lc_op(predictor(v)) for k, v in spec["ops"].items()}
+        t = X._lit(spec["t"])
+        return lambda x: lc_eval(t, x, fns)
     if spec["form"] == "R":
         z = z_fn(loop2.UNARY[spec["h"]], X._lit(spec["beta"]), X._lit(spec["sigma"]))
         t = X._lit(spec["t"])
