@@ -534,7 +534,11 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
     extra_out = []
     o0 = O(fams[0])
     if OPTS.get("lazy_k"):                      # AR4: constants are invented only when the K family is needed
-        consts = SS.LazyConsts(lambda: Z.invent_constants([x for x, _ in o0.all], len(o0.boundary))[0])
+        if OPTS.get("consts_snapshot"):         # AR8 A: the lazy invention reads the session-start observations
+            P0, nb0 = [x for x, _ in o0.all], len(o0.boundary)   # (= the eager invention); later labels do not change it
+            consts = SS.LazyConsts(lambda: Z.invent_constants(P0, nb0)[0])
+        else:
+            consts = SS.LazyConsts(lambda: Z.invent_constants([x for x, _ in o0.all], len(o0.boundary))[0])
     else:
         consts, _ = Z.invent_constants([x for x, _ in o0.all], len(o0.boundary))
 

@@ -51,6 +51,8 @@ AR3_OPTS.update({"I7E4": dict(_I7c), "I7LC4": dict(_I7c, lazy_chain=True)})     
 _I7F = dict(_I7c, lazy_chain=True)                                     # AR7 integrated candidate (= I7LC4 options)
 _I7FN = {k: v for k, v in _I7F.items() if k != "ss_revise"}
 AR3_OPTS.update({"I7NOREV": _I7FN, "I7MEMOFF": dict(_I7FN)})     # AR6: I5 rerun / + monotone failure memory
+_A8 = dict(_I7c, consts_snapshot=True)                                 # AR8 A: evidence integrity + constant value, I5 chain policy
+AR3_OPTS.update({"BASE8": dict(_I5), "A8": dict(_A8), "C8M": dict(_A8, chain_gate=True), "C8V": dict(_A8, chain_gate=True, chain_virtual=True)})
 _I5N = {k: v for k, v in _I5.items() if k != "ss_revise"}
 AR3_OPTS.update({"I5NOREV": _I5N, "I5MEMOFF": dict(_I5N)})
 AR3_OPTS.update({"SS4": dict(_SS, lazy_k=True, ss_revise=True, probe=4), "SS4NOREV": dict(_SS, lazy_k=True, probe=4),
@@ -64,7 +66,7 @@ if os.path.exists(_I):
     _io = json.load(open(_I))
     AR3_OPTS.update({"I": dict(_io), "INOREV": dict(_io), "IMEMOFF": dict(_io)})
 for _a, _o in AR3_OPTS.items():
-    ARMS[_a] = ("LQFU" if (_a.startswith("ETNOREV") or _a == "INOREV") else "LQYFU", DEV3, not (_a.startswith("ETMEMOFF") or _a in ("IMEMOFF", "SSMEMOFF", "SSMEMOFF3", "SS4MEMOFF", "I5MEMOFF", "I7MEMOFF")))
+    ARMS[_a] = ("LQFU" if (_a.startswith("ETNOREV") or _a == "INOREV") else "LQYFU", DEV3, not (_a.startswith("ETMEMOFF") or _a in ("IMEMOFF", "SSMEMOFF", "SSMEMOFF3", "SS4MEMOFF", "I5MEMOFF", "I7MEMOFF", "I8MEMOFF")))
 ARMS["STDINC"] = ARMS["STDG"] = ARMS["STDINCG"] = (None, None, True)
 # AR4 A: incremental semantic space (l3ar4_iss.py), modules from the AR3 G deployment
 ISS_OPTS = {"ISS8": {"m": 8}, "ISS16": {"m": 16}, "ISS32": {"m": 32}, "ISS96": {"m": 96}, "ISS16E": {"m": 16, "evidence": True}}
