@@ -510,7 +510,10 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
     units = dict(LIB_UNITS)
     extra_out = []
     o0 = O(fams[0])
-    consts, _ = Z.invent_constants([x for x, _ in o0.all], len(o0.boundary))
+    if OPTS.get("lazy_k"):                      # AR4: constants are invented only when the K family is needed
+        consts = SS.LazyConsts(lambda: Z.invent_constants([x for x, _ in o0.all], len(o0.boundary))[0])
+    else:
+        consts, _ = Z.invent_constants([x for x, _ in o0.all], len(o0.boundary))
 
     def knowledge():
         return [(k, v) for k, v in solved.items() if k in lib_keys and v["form"] in CONCEPT_FORMS]
@@ -523,7 +526,7 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
             sp = fit_c2_goal(obs, r["cegis"])
             spec = sp if sp is not None and S7.LT(sp, nl) < ld else None
         if spec is None:
-            sp = Z.fit_K(obs, consts, human=False)
+            sp = Z.fit_K(obs, SS._consts(consts), human=False)
             spec = sp if sp is not None and S7.LT(sp, nl) < ld else None
         return spec
 
@@ -653,6 +656,7 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 left = (TASK_CPU or 24) - r["cpu"] - (time.process_time() - t0)
                 SS.ABLATE = set(OPTS.get("ablate") or [])
                 SS.TARGETED = bool(OPTS.get("targeted"))
+                SS.LAZY_K = bool(OPTS.get("lazy_k"))
                 H, st, rec = SS.solve(obs, dom, lib, r["cegis"], consts, fit_c2_goal, left, m=OPTS.get("pool", SS.M_POOL),
                                       cap=QUERY_CAP, evidence=bool(OPTS.get("evidence")), ask_phase=ph)
                 PHASE[0] = "discover"

@@ -20,7 +20,22 @@ import l3s11_axiom as K11, l3s12_axiom as K12, l3s13_axiom as K13, l3s15_axiom a
 M_POOL, QMAX, DEADLINE_SHARE = 8, 24, 0.5
 STATS = {}
 ABLATE = set()          # ablation arms: family names removed (L1, L3, L4r, L4x, K, C2, C1, PROOF)
+LAZY_K = False          # the K family (invented constants) runs only when nothing else explains the task
 TARGETED = False        # re-search only the families whose law was refuted (the others keep their first fitting law)
+
+
+class LazyConsts:
+    def __init__(self, make):
+        self.make, self.v = make, None
+
+    def get(self):
+        if self.v is None:
+            self.v = self.make()
+        return self.v
+
+
+def _consts(c):
+    return c.get() if isinstance(c, LazyConsts) else c
 
 
 def family(spec):
@@ -152,7 +167,8 @@ def search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, only=None)
             sp = c2_fit(obs, stats)
             if sp is not None:
                 cands.append(sp)
-        sp = Z.fit_K(obs, consts, human=False) if "K" not in ABLATE and (only is None or "K" in only) else None
+        want_k = "K" not in ABLATE and (only is None or "K" in only) and not (LAZY_K and (cands or STATS.get("exact_found")))
+        sp = Z.fit_K(obs, _consts(consts), human=False) if want_k else None
         if sp is not None:
             cands.append(sp)
     else:
@@ -171,6 +187,7 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
     deadline = time.process_time() + DEADLINE_SHARE * budget_left
     t0 = time.process_time()
     ex, ex_cut = exact_candidates(obs, lib, U)
+    STATS["exact_found"] = bool(ex)
     t1 = time.process_time()
     se, se_cut = search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline)
     t2 = time.process_time()
@@ -241,6 +258,7 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
             STATS["research"] = STATS.get("research", 0) + 1
         if not C:                                                  # everything refuted: discover again from the new labels
             ex, c1 = exact_candidates(obs, lib, U)
+            STATS["exact_found"] = bool(ex)
             se, c2 = search_candidates(obs, dom, lib, stats, consts, c2_fit, time.process_time() + DEADLINE_SHARE * max(0.0, budget_left - (time.process_time() - t0)))
             ex_cut |= c1; se_cut |= c2
             C = [{"spec": sp, "vals": vu, "exact": True} for sp, vu in ex]
