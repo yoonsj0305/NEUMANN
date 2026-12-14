@@ -39,7 +39,10 @@ AR3_OPTS.update({"BASE5": dict(_R3), "SS5": dict(_R3, probe=4, semantic=True), "
                  "GD1": dict(_R3, goal=True), "L1G": dict(_R3, lawmemo=True),
                  "SS6": dict(_R3, goal=True, probe=4, semantic=True, low_first=True)})
 _I5 = dict(_R3, goal=True, probe=4, semantic=True, low_first=True)      # AR5 integrated candidate (= SS6 options)
-AR3_OPTS.update({"BASE6": dict(_I5), "FM": dict(_I5, fail_memo=True)})     # AR6: I5 rerun / + monotone failure memory
+AR3_OPTS.update({"BASE6": dict(_I5), "FM": dict(_I5, fail_memo=True)})
+_I7 = dict(_I5, evidence_all=True)                                     # AR7 P0: evidence integrity
+AR3_OPTS.update({"BASE7": dict(_I5), "I7E": dict(_I7), "I7PU": dict(_I7, probe_untested=True), "I7LC": dict(_I7, lazy_chain=True),
+                 "I7NR": dict(_I7, no_research=True)})     # AR6: I5 rerun / + monotone failure memory
 _I5N = {k: v for k, v in _I5.items() if k != "ss_revise"}
 AR3_OPTS.update({"I5NOREV": _I5N, "I5MEMOFF": dict(_I5N)})
 AR3_OPTS.update({"SS4": dict(_SS, lazy_k=True, ss_revise=True, probe=4), "SS4NOREV": dict(_SS, lazy_k=True, probe=4),

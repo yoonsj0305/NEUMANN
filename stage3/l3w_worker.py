@@ -148,6 +148,7 @@ class ObsW:
                     continue
                 self.all.append((p, y)); used += 1
             self.scope["frontier_points_used"] = used
+        self._ready = True
 
     def _get(self, v):
         if v not in self.known:
@@ -157,6 +158,9 @@ class ObsW:
             self.queries += 1
             QBY[PHASE[0]] = QBY.get(PHASE[0], 0) + 1
             self.known[v] = self.ask(self.tid, v)
+            a = self.known[v]
+            if OPTS.get("evidence_all") and getattr(self, "_ready", False) and a is not None and not C15._big(a):
+                self.all.append((v, a))           # AR7 P0: every valid answer is evidence, whoever asked for it
         return self.known[v]
 
     def y(self, v):
@@ -168,6 +172,8 @@ def _phase_denied():
     """AR3 d: D-A denies search-evaluation queries in fit-only discovery and in the rival search; D-Rr keeps r queries
     for verification (distinguishing points) only"""
     if OPTS.get("adaptive") and PHASE[0] in ("discover0", "rival"):
+        return True
+    if OPTS.get("lazy_chain") and PHASE[0] == "discover0":
         return True
     rv = OPTS.get("reserve")
     if rv and PHASE[0] != "verify" and QUERY_CAP is not None and sum(v for k, v in QBY.items() if k != "verify") >= QUERY_CAP - rv:
@@ -678,6 +684,10 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 SS.SEMANTIC = bool(OPTS.get("semantic"))
                 SS.SINGLE_RULE = bool(OPTS.get("single_rule"))
                 SS.LOW_FIRST = bool(OPTS.get("low_first"))
+                SS.EVIDENCE_ALL = bool(OPTS.get("evidence_all"))
+                SS.PROBE_UNTESTED = bool(OPTS.get("probe_untested"))
+                SS.LAZY_CHAIN = bool(OPTS.get("lazy_chain"))
+                SS.NO_RESEARCH = bool(OPTS.get("no_research"))
                 H, st, rec = SS.solve(obs, dom, lib, r["cegis"], consts, fit_c2_goal, left, m=OPTS.get("pool", SS.M_POOL),
                                       cap=QUERY_CAP, evidence=bool(OPTS.get("evidence")), ask_phase=ph)
                 PHASE[0] = "discover"

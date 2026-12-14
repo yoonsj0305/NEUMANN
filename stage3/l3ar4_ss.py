@@ -20,8 +20,12 @@ import l3s11_axiom as K11, l3s12_axiom as K12, l3s13_axiom as K13, l3s15_axiom a
 M_POOL, QMAX, DEADLINE_SHARE = 8, 24, 0.5
 STATS = {}
 ABLATE = set()          # ablation arms: family names removed (L1, L3, L4r, L4x, K, C2, C1, PROOF)
+EVIDENCE_ALL = False    # AR7 P0: every valid observation constrains every candidate and the returned law
 SEMANTIC = False        # AR5 E-A: labels outside the executor's range or undefined targets are not evidence
 SINGLE_RULE = False     # AR5 E-A: an answer never tested by a label is HYPOTHESIS (external UNKNOWN)
+NO_RESEARCH = False     # AR7 deletion test: no re-search of the search fragments while some candidate still explains
+PROBE_UNTESTED = False  # AR7 P1: falsification probes only for an answer no discriminating label has tested yet
+LAZY_CHAIN = False      # AR7 P1: the search asks for recursion-chain labels only when nothing explains the task
 LOW_FIRST = False       # AR5 E-A (SS6): probe the scale below the observed inputs first (ascending), then above
 PROBES = 0              # falsification probes: unused verification queries test the answer beyond the observed scale
 LAZY_K = False          # the K family (invented constants) runs only when nothing else explains the task
@@ -73,6 +77,17 @@ def bounded(dom):
                 rec(pre + [a], k - 1)
         rec([], n)
     return out
+
+
+def evidence_conflict(spec, obs):
+    """the first valid observation (label defined and representable) the law does not reproduce, or None"""
+    p = S7.predictor(spec)
+    for x, y in list(obs.known.items()):
+        if y is None or C15._big(y):
+            continue
+        if _safe(p, x) != y:
+            return x
+    return None
 
 
 def larger(dom, xs, k=96, seed=4):
@@ -193,7 +208,15 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
     ex, ex_cut = exact_candidates(obs, lib, U)
     STATS["exact_found"] = bool(ex)
     t1 = time.process_time()
-    se, se_cut = search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline)
+    if LAZY_CHAIN and ask_phase:
+        ask_phase("discover0")                      # search-evaluation queries denied (worker _phase_denied)
+        se, se_cut = search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline)
+        ask_phase("discover")
+        if not ex and not se:
+            se, se_cut = search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline)
+            STATS["chain_needed"] = 1
+    else:
+        se, se_cut = search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline)
     t2 = time.process_time()
     rec["cpu_exact"], rec["cpu_search"] = round(t1 - t0, 3), round(t2 - t1, 3)
     C = [{"spec": sp, "vals": vu, "exact": True} for sp, vu in ex]
@@ -205,6 +228,8 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
     for c in C:
         c["L"] = S7.LT(c["spec"], nl)
     C = sorted([c for c in C if c["L"] < ld], key=lambda c: c["L"])
+    if EVIDENCE_ALL:                       # labels asked by the search after the exact fragments were built
+        C = [c for c in C if evidence_conflict(c["spec"], obs) is None]
     rec["candidates"] = len(C); rec["families"] = sorted({c["spec"]["form"] for c in C})
     extra = []                                                     # computed distinguishing inputs (scope extension)
     queries = 0
@@ -232,7 +257,8 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
             else:
                 rec["proven_eq_bounded"] = len(C) - 1          # equal on the bounded domain, not refuted on larger inputs
         if split is None and PROBES and C and len(C) >= 1 and STATS.get("probes", 0) < PROBES and \
-                (cap is None or obs.queries < cap):
+                (cap is None or obs.queries < cap) and not (PROBE_UNTESTED and
+                    json.dumps(C[0]["spec"], sort_keys=True, default=str) in STATS.get("tested", set())):
             # no rival separates the candidates on P: test the answer where observational equivalence is weakest
             if B is None:
                 B = bounded(dom) + larger(dom, xs)
@@ -266,20 +292,26 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
         if SEMANTIC and (y is None or C15._big(y)):                # not evidence: no candidate can be tested here
             STATS["non_evidence"] = STATS.get("non_evidence", 0) + 1
             continue
-        obs.all.append((split, y)); queries += 1
+        if not (EVIDENCE_ALL and (split, y) in obs.all):
+            obs.all.append((split, y))
+        queries += 1
         hkey = json.dumps(C[0]["spec"], sort_keys=True, default=str) if C else None
         refuted_fams = {family(c["spec"]) for c in C if not c["exact"] and c["vals"].get(split) != y}
         refuted_search = bool(refuted_fams)
         C = [c for c in C if c["vals"].get(split) == y]
         if hkey and any(json.dumps(c["spec"], sort_keys=True, default=str) == hkey for c in C):
             STATS.setdefault("tested", set()).add(hkey)
-        if C and refuted_search and time.process_time() < t0 + budget_left * 0.8:
+        if C and refuted_search and not NO_RESEARCH and time.process_time() < t0 + budget_left * 0.8:
             # a search family lost its law: only the search fragments look again (the exact classes just filter)
             have = {json.dumps(c["spec"], sort_keys=True, default=str) for c in C}
+            if LAZY_CHAIN and ask_phase:
+                ask_phase("discover0")                 # something still explains: no new chain labels
             se, c2 = search_candidates(obs, dom, lib, stats, consts, c2_fit,
                                        time.process_time() + DEADLINE_SHARE * max(0.0, budget_left - (time.process_time() - t0)),
                                        only=refuted_fams if TARGETED else None)
             se_cut |= c2
+            if LAZY_CHAIN and ask_phase:
+                ask_phase("verify")
             ld = S7.LD(obs)
             for sp in se:
                 k = json.dumps(sp, sort_keys=True, default=str)
@@ -304,6 +336,10 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
                 c["L"] = S7.LT(c["spec"], nl)
             C = sorted([c for c in C if c["L"] < ld], key=lambda c: c["L"])
             STATS["rediscover"] = STATS.get("rediscover", 0) + 1
+    if EVIDENCE_ALL:                       # invariant on every return path: the law reproduces every valid observation
+        n0 = len(C)
+        C = [c for c in C if evidence_conflict(c["spec"], obs) is None]
+        rec["evidence_dropped"] = n0 - len(C)
     rec.update(queries_verify=queries, scope_extension=STATS.get("scope_extension", 0), rediscover=STATS.get("rediscover", 0),
                research=STATS.get("research", 0), probes=STATS.get("probes", 0),
                vs_regrow=STATS.get("vs_regrow", 0), classes_left=len(C), exact_cut=ex_cut, search_cut=se_cut)
