@@ -42,6 +42,19 @@ class Sized:
 # where no candidate fits observations O, with a complete enumeration (no cap / cut / denied query / condition test),
 # has none under any O' >= O. REUSE[(obs token, level)] = True marks such levels; None = reuse off.
 REUSE = None
+# AR4 B: collecting pass. COLLECT (a list) receives the first fitting law of every family below L(D) (no pruning at the
+# best so far); SKIP = family names left to the exact semantic-space fragments; DEADLINE = process time to stop at.
+COLLECT, SKIP, DEADLINE = None, set(), None
+DEADLINE_HIT = [False]
+
+
+def _late():
+    if DEADLINE is not None and time.process_time() > DEADLINE:
+        DEADLINE_HIT[0] = True
+        return True
+    return False
+
+
 SHADOW = {}             # the same marks, always kept: measures the restart cost even when REUSE is off
 LEVELLOG = None         # list of [name, k, found, cpu, complete, redundant, skipped] or None
 _TOK = [0]
@@ -164,13 +177,21 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
             spec = None
         l = S7.LT(spec, nlib) if spec else None
         log.append([name, round(l, 1) if l else None, round(time.process_time() - t0, 2)])
+        if spec is not None and COLLECT is not None:
+            if l < LD:
+                COLLECT.append(spec)
+            return
         if spec is not None and l < bestL:
             best, bestL = spec, l
 
     ran = set()
     for s in range(0, 5):
         frontier = S7.TAG + (s + 1) * node                # cheapest cost reachable at this level
+        if _late():
+            break
         for lb, name, run in atomic:                         # atomic families whose bound is now reached
+            if name.split("[")[0] in SKIP or _late():
+                continue
             if name not in ran and lb <= frontier and lb < bestL:
                 ran.add(name); t0 = time.process_time()
                 try:
@@ -178,7 +199,7 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
                 except MemoryError:
                     stats["memory_errors"] = stats.get("memory_errors", 0) + 1
         for f in sized:
-            if f.done or s > f.kmax or f.base + (s + 1) * node >= bestL:
+            if f.done or s > f.kmax or f.base + (s + 1) * node >= bestL or f.name.split("[")[0] in SKIP or _late():
                 continue
             t0 = time.process_time()
             try:
@@ -192,6 +213,8 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
                 all(name in ran or lb >= bestL for lb, name, _ in atomic):
             break
     for lb, name, run in atomic:                             # bounds above the last level
+        if name.split("[")[0] in SKIP or _late():
+            continue
         if name not in ran and lb < bestL:
             ran.add(name); t0 = time.process_time()
             try:

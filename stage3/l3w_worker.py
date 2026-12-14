@@ -19,6 +19,7 @@ import l3s13_scope as SC13, l3s14_axiom as C14, l3s15_axiom as C15         # noq
 
 import l3s16_axiom as C16, l3s17_axiom as C17, l3s18_axiom as C18         # noqa: E402
 import l3ar_axiom as AR                                                    # noqa: E402
+import l3ar4_ss as SS                                                      # noqa: E402  (AR4 semantic space)
 
 MODE = sys.argv[1] if len(sys.argv) > 1 else "W"
 BASES = ("U0", "U1", "C", "D", "L", "W", "WG")
@@ -645,6 +646,24 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
         lib = knowledge()
 
         def run():
+            if OPTS.get("ss"):                             # AR4 B: semantic space substrate (discovery + verification)
+                def ph(p):
+                    PHASE[0] = p
+                PHASE[0] = "discover"
+                left = (TASK_CPU or 24) - r["cpu"] - (time.process_time() - t0)
+                SS.ABLATE = set(OPTS.get("ablate") or [])
+                H, st, rec = SS.solve(obs, dom, lib, r["cegis"], consts, fit_c2_goal, left, m=OPTS.get("pool", SS.M_POOL),
+                                      cap=QUERY_CAP, evidence=bool(OPTS.get("evidence")), ask_phase=ph)
+                PHASE[0] = "discover"
+                r["evidence"] = rec
+                if st == "unsolved":
+                    H, st = None, None
+                if H is None and REVISE and OPTS.get("ss_revise"):
+                    PHASE[0] = "revise"
+                    H2 = revise(tid, obs, r)
+                    if H2 is not None:
+                        return H2, "verified"
+                return H, st
             if OPTS.get("adaptive"):                       # AR3 d: fit-only discovery first; queries only if it finds nothing
                 PHASE[0] = "discover0"
                 H = discover(obs, lib, r)

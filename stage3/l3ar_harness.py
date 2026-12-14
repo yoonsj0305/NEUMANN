@@ -31,6 +31,11 @@ AR3_OPTS.update({"A0G": {}, "B1G": {"reuse": True}, "B2G": dict(_B2),
                  "DR2G": dict(_B2, reserve=2), "DR4G": dict(_B2, reserve=4), "DR8G": dict(_B2, reserve=8),
                  "DAG": dict(_B2, adaptive=True),
                  "ETG": dict(_B2, triggers=True), "ETNOREVG": dict(_B2, triggers=True), "ETMEMOFFG": dict(_B2, triggers=True)})
+# AR4 B: semantic-space substrate arms (deployment AR3_DEV = the AR4 deployment); base = AR3 B2 + reserve 4
+_SS = dict(_B2, reserve=4, ss=True, pool=8)
+AR3_OPTS.update({"SS": dict(_SS), "SSE": dict(_SS, evidence=True)})
+for _f in ("L1", "L3", "L4x", "K", "C2", "C1", "PROOF"):     # ablations of the SS candidate (L3 removes L3 and L4r)
+    AR3_OPTS["SS-" + _f] = dict(_SS, ablate=["L3", "L4r"] if _f == "L3" else [_f])
 _I = os.path.join(HERE, "results/L3/ar3/I_OPTS.json")       # AR3 f: integrated candidate, fixed by the adoption rule
 if os.path.exists(_I):
     _io = json.load(open(_I))

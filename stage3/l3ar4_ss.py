@@ -1,0 +1,259 @@
+"""AR4 B: the semantic space as the common substrate of discovery, verification and revision
+(contract results/L3/L3_AR4_CONTRACT.md, step B; amendment 1 fixes the details).
+
+P = Q + U. Q = the labelled inputs (all of them when there are few; otherwise a CEGIS subset grown by observed
+counterexamples). U = the first m points of the fixed unlabelled pool (the same pool order as the STD-INC baseline).
+- exact fragments (term families): L2 and C1 (one per memory item) are enumerated once over P with observational
+  equivalence on P; their classes consistent with the labels are kept with their values on U.
+- search fragments (NEUMANN families): one UCS pass collects the first fitting law of every other family below L(D)
+  (L1, L3, L4r, L4x, K..., C2) in cost order until a CPU deadline; their values on U come from their predictors.
+Verification: the candidates (classes and laws) disagree on a point of U -> that point is queried; a label inside P only
+filters candidates. Candidates that agree on P but are different laws are compared exhaustively on a bounded domain:
+PROVEN-EQ(bounded) or a computed distinguishing input that joins U (counterexample-guided scope extension).
+States: VERIFIED(P) / HYPOTHESIS (a fragment or the collection was cut) / UNKNOWN (classes disagree after the cap) /
+UNSOLVED."""
+import json, random, time
+import loop2, loop3
+import l3s5_axiom as X, l3s6_axiom as Z, l3s7_axiom as S7, l3s8_axiom as E8
+import l3s11_axiom as K11, l3s12_axiom as K12, l3s13_axiom as K13, l3s15_axiom as C15
+
+M_POOL, QMAX, DEADLINE_SHARE = 8, 24, 0.5
+STATS = {}
+ABLATE = set()          # ablation arms: family names removed (L1, L3, L4r, L4x, K, C2, C1, PROOF)
+
+
+def pool(dom, xs, m):
+    """the STD-INC pool order (harness std_pool), first m points"""
+    p = sorted(set(C15.low(dom)) | set(K13.candidates(dom, xs)), key=repr)
+    p = [q for q in p if q not in set(xs)]
+    return random.Random(15).sample(p, min(96, len(p)))[:m]
+
+
+def bounded(dom):
+    """bounded exhaustive domain for semantic equality checks"""
+    if dom == "rel":
+        return [(n, mk) for n in (1, 2, 3) for mk in range(1 << (n * n))]
+    if dom == "nat":
+        return list(range(0, 300))
+    out = [()]
+    for n in range(1, 5):
+        def rec(pre, k):
+            if k == 0:
+                out.append(tuple(pre)); return
+            for a in range(4):
+                rec(pre + [a], k - 1)
+        rec([], n)
+    return out
+
+
+def larger(dom, xs, k=96, seed=4):
+    """random inputs beyond the observed scale (refutation search, not proof)"""
+    r = random.Random(seed)
+    m = max(K13.scale(x) for x in xs)
+    out = []
+    for _ in range(k):
+        if dom == "rel":
+            n = r.randrange(max(4, m), max(4, m) + 3)
+            out.append((n, r.getrandbits(n * n)))
+        elif dom == "nat":
+            out.append(r.randrange(max(300, m), max(100000, 4 * m)))
+        else:
+            al = sorted({a for x in xs for a in x}) or [0, 1, 2, 3]
+            out.append(tuple(r.choice(al) for _ in range(r.randrange(max(5, m), max(5, m) + 8))))
+    return out
+
+
+def _safe(p, x):
+    try:
+        return p(x)
+    except Exception:
+        return None
+
+
+# ---------------------------------------------------------------- exact fragments
+def vs_fragment(obs, leaves_of, k, cap, make_spec, U, leaf_ok):
+    """classes of the fragment consistent with every observation: [(spec, values on U)], cut flag"""
+    lab = [x for x, _ in obs.all]
+    small = len(lab) <= QMAX
+    Q = list(dict.fromkeys(lab)) if small else list(dict.fromkeys(E8.spread([x for x, _ in obs.fit], E8.NQ)))
+    Uq = [u for u in U if u not in obs.known]
+    for _ in range(E8.MAXIT):
+        P = Q + Uq
+        leaves = leaves_of(P, len(Q))
+        if leaves is None:
+            return [], False
+        ys = tuple(obs.y(q) for q in Q)
+        n = len(Q)
+        names = [nm for nm, _ in leaves]
+        ev = (lambda t, i: X.ev_x(t, P[i])) if names == ["x"] else (lambda t, i: X.ev_xr(t, P[i], leaves[1][1][i]))
+        c0 = X.CAP_HITS[0]
+        cls = [(make_spec(t, s), v[n:]) for t, s, v in X.matches(leaves, ev, k, ys, cap) if leaf_ok(t)]
+        cut = X.CAP_HITS[0] != c0
+        if small:
+            return [(sp, dict(zip(Uq, vu))) for sp, vu in cls], cut
+        grown = False
+        out = []
+        for sp, vu in cls:
+            cx = E8.first_fail(sp, obs)
+            if cx is None:
+                out.append((sp, dict(zip(Uq, vu))))
+            elif cx not in Q:
+                Q.append(cx); grown = True; STATS["vs_regrow"] = STATS.get("vs_regrow", 0) + 1
+                break
+        if not grown:
+            return out, cut
+    return [], True
+
+
+def exact_candidates(obs, lib, U):
+    out, cut = [], False
+    cls, c = vs_fragment(obs, lambda P, n: [("x", tuple(P))], 4, 150000,
+                         lambda t, s: {"form": "L2", "t": X._r(t), "size": s}, U, lambda t: True)
+    out += cls; cut |= c
+    for key, cs in ([] if "C1" in ABLATE else lib):
+        z = S7.predictor(cs)
+
+        def leaves_of(P, n, z=z):
+            zs = [_safe(z, p) for p in P]
+            if any(v is None for v in zs[:n]):
+                return None
+            return [("u", tuple(P)), ("r", tuple(zs))]
+        cls, c = vs_fragment(obs, leaves_of, 3, 150000,
+                             lambda t, s, key=key, cs=cs: {"form": "C1", "concept_family": key, "concept": cs, "t": X._r(t), "size": s},
+                             U, lambda t: t not in ("u", "x"))
+        out += cls; cut |= c
+    return out, cut
+
+
+# ---------------------------------------------------------------- search fragments (one collecting pass)
+def search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline):
+    K11.COLLECT, K11.SKIP, K11.DEADLINE = [], {"L2", "C1"} | (ABLATE & {"L1", "L3", "L4r", "L4x"}), deadline
+    try:
+        K12.stage1(obs, dom, lib, stats, "L")
+        cands = list(K11.COLLECT)
+        cut = K11.DEADLINE_HIT[0]
+    finally:
+        K11.COLLECT, K11.SKIP, K11.DEADLINE = None, set(), None
+        K11.DEADLINE_HIT[0] = False
+    if time.process_time() < deadline:
+        if dom == "rel" and c2_fit is not None and "C2" not in ABLATE:
+            sp = c2_fit(obs, stats)
+            if sp is not None:
+                cands.append(sp)
+        sp = Z.fit_K(obs, consts, human=False) if "K" not in ABLATE else None
+        if sp is not None:
+            cands.append(sp)
+    else:
+        cut = True
+    return cands, cut
+
+
+# ---------------------------------------------------------------- the task
+def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None, evidence=False, ask_phase=None):
+    """returns (spec or None, status-key, record)"""
+    STATS.clear()
+    xs = [x for x, _ in obs.fit]
+    U = pool(dom, xs, m)
+    nl = max(2, len(lib))
+    rec = {"pool": m}
+    deadline = time.process_time() + DEADLINE_SHARE * budget_left
+    t0 = time.process_time()
+    ex, ex_cut = exact_candidates(obs, lib, U)
+    t1 = time.process_time()
+    se, se_cut = search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline)
+    t2 = time.process_time()
+    rec["cpu_exact"], rec["cpu_search"] = round(t1 - t0, 3), round(t2 - t1, 3)
+    C = [{"spec": sp, "vals": vu, "exact": True} for sp, vu in ex]
+    for sp in se:
+        if E8.first_fail(sp, obs) is None:
+            p = S7.predictor(sp)
+            C.append({"spec": sp, "vals": {u: _safe(p, u) for u in U if u not in obs.known}, "exact": False})
+    ld = S7.LD(obs)
+    for c in C:
+        c["L"] = S7.LT(c["spec"], nl)
+    C = sorted([c for c in C if c["L"] < ld], key=lambda c: c["L"])
+    rec["candidates"] = len(C); rec["families"] = sorted({c["spec"]["form"] for c in C})
+    extra = []                                                     # computed distinguishing inputs (scope extension)
+    queries = 0
+    B = None
+    while True:
+        open_pts = [u for u in U + extra if u not in obs.known]
+        top = C if evidence else C[:32]
+        split = next((u for u in open_pts if len({json.dumps(c["vals"].get(u), default=str) for c in top}) > 1), None)
+        if split is None and len(C) > 1 and "PROOF" not in ABLATE:  # agree on P: same law, or prove it on a bounded domain
+            if B is None:
+                B = bounded(dom) + larger(dom, xs)
+            H = C[0]; hp = S7.predictor(H["spec"])
+            for c in C[1:]:
+                if json.dumps(c["spec"], sort_keys=True, default=str) == json.dumps(H["spec"], sort_keys=True, default=str):
+                    continue
+                cp = S7.predictor(c["spec"])
+                d = next((b for b in B if b not in obs.known and _safe(hp, b) != _safe(cp, b)), None)
+                if d is not None and len(extra) < 16:
+                    extra.append(d)
+                    for cc in C:
+                        cc["vals"][d] = _safe(S7.predictor(cc["spec"]), d)
+                    STATS["scope_extension"] = STATS.get("scope_extension", 0) + 1
+                    split = d
+                    break
+            else:
+                rec["proven_eq_bounded"] = len(C) - 1          # equal on the bounded domain, not refuted on larger inputs
+        if split is None:
+            break
+        if cap is not None and obs.queries >= cap:
+            break
+        if ask_phase:
+            ask_phase("verify")
+        y = obs.y(split)
+        if y is None and split not in obs.known:                   # denied
+            break
+        obs.all.append((split, y)); queries += 1
+        refuted_search = any(not c["exact"] and c["vals"].get(split) != y for c in C)
+        C = [c for c in C if c["vals"].get(split) == y]
+        if C and refuted_search and time.process_time() < t0 + budget_left * 0.8:
+            # a search family lost its law: only the search fragments look again (the exact classes just filter)
+            have = {json.dumps(c["spec"], sort_keys=True, default=str) for c in C}
+            se, c2 = search_candidates(obs, dom, lib, stats, consts, c2_fit,
+                                       time.process_time() + DEADLINE_SHARE * max(0.0, budget_left - (time.process_time() - t0)))
+            se_cut |= c2
+            ld = S7.LD(obs)
+            for sp in se:
+                k = json.dumps(sp, sort_keys=True, default=str)
+                if k not in have and E8.first_fail(sp, obs) is None and S7.LT(sp, nl) < ld:
+                    p = S7.predictor(sp)
+                    C.append({"spec": sp, "vals": {u: _safe(p, u) for u in U + extra if u not in obs.known}, "exact": False,
+                              "L": S7.LT(sp, nl)})
+            C.sort(key=lambda c: c["L"])
+            STATS["research"] = STATS.get("research", 0) + 1
+        if not C:                                                  # everything refuted: discover again from the new labels
+            ex, c1 = exact_candidates(obs, lib, U)
+            se, c2 = search_candidates(obs, dom, lib, stats, consts, c2_fit, time.process_time() + DEADLINE_SHARE * max(0.0, budget_left - (time.process_time() - t0)))
+            ex_cut |= c1; se_cut |= c2
+            C = [{"spec": sp, "vals": vu, "exact": True} for sp, vu in ex]
+            for sp in se:
+                if E8.first_fail(sp, obs) is None:
+                    p = S7.predictor(sp)
+                    C.append({"spec": sp, "vals": {u: _safe(p, u) for u in U + extra if u not in obs.known}, "exact": False})
+            ld = S7.LD(obs)
+            for c in C:
+                c["L"] = S7.LT(c["spec"], nl)
+            C = sorted([c for c in C if c["L"] < ld], key=lambda c: c["L"])
+            STATS["rediscover"] = STATS.get("rediscover", 0) + 1
+    rec.update(queries_verify=queries, scope_extension=STATS.get("scope_extension", 0), rediscover=STATS.get("rediscover", 0),
+               research=STATS.get("research", 0),
+               vs_regrow=STATS.get("vs_regrow", 0), classes_left=len(C), exact_cut=ex_cut, search_cut=se_cut)
+    if not C:
+        rec["state"] = "UNSOLVED"
+        return None, "unsolved", rec
+    open_pts = [u for u in U + extra if u not in obs.known]
+    unresolved = any(len({json.dumps(c["vals"].get(u), default=str) for c in C}) > 1 for u in open_pts)
+    H = C[0]["spec"]
+    if unresolved:
+        rec["state"] = "UNKNOWN"
+        return H, ("unresolved" if evidence else "verified"), rec
+    if ex_cut or se_cut:
+        rec["state"] = "HYPOTHESIS"
+        return H, ("hypothesis" if evidence else "verified"), rec
+    rec["state"] = "VERIFIED(P)"
+    rec["equivalence"] = "PROVEN-EQ(bounded) among surviving laws" if rec.get("proven_eq_bounded") else "OBS-EQ(P)"
+    return H, "verified", rec
