@@ -823,7 +823,8 @@ def _task_start(opts):
     C2FAIL = {} if opts.get("fail_memo") else None           # AR6: monotone failure memory (C2 concepts, K constants)
     Z.KCACHE = {} if opts.get("fail_memo") else None
     Z.CONST_SEMANTIC = bool(opts.get("const_semantic"))
-    X.GUARD_LAZY = bool(opts.get("guard_lazy"))             # AR8 D: guards built only for branch pairs that need them
+    X.GUARD_LAZY = bool(opts.get("guard_lazy"))
+    Z.K_SCREEN = bool(opts.get("k_screen"))                  # AR9 A-H1             # AR8 D: guards built only for branch pairs that need them
 
 
 def _task_end(r):

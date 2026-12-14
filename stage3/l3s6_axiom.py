@@ -197,6 +197,32 @@ def k_lower_bound():
     return S7.TAG + 2 * S7.tbits("x")
 
 
+K_SCREEN = False   # AR9 A-H1: absence of a K law for a constant is proven on 3 fit points first (minimal refuting evidence)
+KSTATS = [0, 0, 0]  # constants screened, refuted on the 3 points, screens without a conclusion (cap hit)
+
+
+def _k_possible(xs, ys, val, k2max, k4):
+    """False only if no K2 (size <= k2max) and no K4 law with constant val exists on 3 of the fit points: then none exists
+    on all of them (observational-equivalence enumeration is complete on the subset and prunes less there)."""
+    KSTATS[0] += 1
+    idx = sorted(set(int(i * len(xs) / 3) for i in range(3)))
+    xq = [xs[i] for i in idx]; yq = [ys[i] for i in idx]
+    cv = tuple(val for _ in xq)
+    leaves = [("u", tuple(xq)), ("r", cv)]
+    ev = lambda t, i: X.ev_xr(t, xq[i], cv[i])
+    c0 = X.CAP_HITS[0]
+    k = 3 if k4 else k2max                      # a K4 branch term alone may explain all 3 points
+    if k >= 0 and next(X.matches(leaves, ev, k, yq, cap=60000), None) is not None:
+        return True
+    if k4 and next(X.guarded(leaves, ev, yq), None) is not None:
+        return True
+    if X.CAP_HITS[0] != c0:
+        KSTATS[2] += 1
+        return True
+    KSTATS[1] += 1
+    return False
+
+
 def fit_K(obs, consts, human):
     xs = [x for x, _ in obs.fit]; ys = tuple(y for _, y in obs.fit)
     if K_BOUND is not None:                 # AR8 D: constants and terms in cost order, only below the bound
@@ -207,12 +233,16 @@ def fit_K(obs, consts, human):
             if room <= nb:
                 continue
             k2max = min(3, int(room / nb - 1e-9) - 1)   # a term of size s has at least s + 1 nodes
+            if K_SCREEN and len(xs) > 3 and not _k_possible(xs, ys, val, k2max, room > 4 * nb):
+                continue
             specs = _k_specs(xs, ys, t_c, val, size, human, k2max=k2max, k4=room > 4 * nb)
             for spec in specs:
                 if S7.LT(spec) < K_BOUND and holds(spec, obs) and not _excluded(spec):
                     return spec
         return None
     for t_c, val, size in consts:
+        if K_SCREEN and len(xs) > 3 and not _k_possible(xs, ys, val, 3, True):
+            continue
         if KCACHE is None:
             specs = _k_specs(xs, ys, t_c, val, size, human)
         else:                                       # same fit inputs and labels -> the same candidate sequence
