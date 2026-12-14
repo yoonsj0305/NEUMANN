@@ -852,6 +852,7 @@ def _task_start(opts):
     Z.KCACHE = {} if opts.get("fail_memo") else None
     Z.CONST_SEMANTIC = bool(opts.get("const_semantic"))
     X.GUARD_LAZY = bool(opts.get("guard_lazy"))
+    SS.CERTS.clear(); SS.ABSENCE_CERT = bool(opts.get("absence_cert"))   # AR14 A: certificates live within one task
     Z.K_SCREEN = bool(opts.get("k_screen"))                  # AR9 A-H1             # AR8 D: guards built only for branch pairs that need them
 
 
