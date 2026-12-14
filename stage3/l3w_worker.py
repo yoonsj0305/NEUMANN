@@ -353,6 +353,30 @@ def session(dom, tasks, library, ask):
     return res, out_lib, inv_log
 
 
+STRATEGY = {}           # AR11 B: experience of the answers' representations {"L2"|"C1"|"LC"|"search": count} (domain)
+STRATEGY_DELTA = {}
+
+
+def _rep_of(spec):
+    f = spec.get("form")
+    return f if f in ("L2", "C1", "LC") else "search"
+
+
+def _strategy_add(spec):
+    k = _rep_of(spec)
+    STRATEGY[k] = STRATEGY.get(k, 0) + 1; STRATEGY_DELTA[k] = STRATEGY_DELTA.get(k, 0) + 1
+
+
+def _lc_first():
+    """AR11 B: acquired representation first when experience says it answers more often than the base ones (strategy),
+    or always (fixed_lc_first, the F11 control)"""
+    if OPTS.get("fixed_lc_first"):
+        return True
+    if OPTS.get("strategy"):
+        return STRATEGY.get("LC", 0) > STRATEGY.get("L2", 0) + STRATEGY.get("C1", 0)
+    return False
+
+
 CONCEPT_FORMS = ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2", "LC")   # LC: AR10 (exists only with the lc option)
 
 
@@ -709,6 +733,7 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 SS.CHAIN_GATE = bool(OPTS.get("chain_gate"))
                 SS.GATE_ALL = bool(OPTS.get("gate_all"))
                 SS.LC = bool(OPTS.get("lc"))
+                SS.LC_FIRST = _lc_first()                # AR11 B: learned (strategy) or fixed (F11) representation order
                 SS.CHAIN_VIRTUAL = bool(OPTS.get("chain_virtual"))
                 SS.VIRTUAL_RANK = bool(OPTS.get("virtual_rank"))
                 SS.NO_RESEARCH = bool(OPTS.get("no_research"))
@@ -792,6 +817,7 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
         if H is not None:
             solved[tid] = H
             if st not in ("unresolved", "hypothesis"):
+                _strategy_add(H)
                 r.update(spec=H, stage="revision" if r.get("revision") else "1")
             units[tid] = r["unit"] = make_unit_ar2(dom, H, obs, units)
             if st in ("unresolved", "hypothesis"):
@@ -902,6 +928,8 @@ def main():
         BUDGET = C17.Budget(pub.get("price", 0.0))
         QUERY_CAP, TASK_CPU = pub.get("query_cap"), pub.get("task_cpu")
         OPTS.update(pub.get("ar3") or {})
+        STRATEGY.clear(); STRATEGY.update(pub.get("strategy") or {}); STRATEGY_DELTA.clear()
+        AR.LC_RIPPLE = OPTS.get("lc_ripple", True)
 
         def ask(tid, v):
             send(["observe", tid, enc(v)])
@@ -909,6 +937,7 @@ def main():
         LIB_UNITS.update({f"lib:{e['id']}": e["unit"] for e in pub.get("library", []) if e.get("unit")})
         res, lib, inv = session(pub["domain"], pub["tasks"], pub.get("library", []), ask)
         send(["result", {"records": res, "library": lib, "invention": inv, "denied_access": len(DENIED),
+                         "strategy_delta": dict(STRATEGY_DELTA), "strategy_in": pub.get("strategy") or {},
                          "budget": {"price": BUDGET.price, "hist": {f"{a}|{k}": v for (a, k), v in BUDGET.hist.items()},
                                     "c_cost": BUDGET.cost["c"]},
                          "cpu": round(time.process_time() - t0, 2)}])

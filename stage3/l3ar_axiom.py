@@ -171,6 +171,9 @@ def revision_kind(G, Gp, EG, dom):
     return "error" if any(_safe(zg, p) != _safe(zp, p) for p in W) else "scope"
 
 
+LC_RIPPLE = True   # AR11 R: False = the RIP0 control (LC dependents keep the superseded operation)
+
+
 def ingest(library):
     """apply revisions recorded in a library: error revisions supersede the original; dependents are relinked to the
     revised law and kept only if they still reproduce their own evidence. Returns (entries, log)."""
@@ -199,7 +202,7 @@ def ingest(library):
             else:
                 log.append(["invalidated", e["id"], r["id"]])
             continue
-        if sp.get("form") == "LC":                        # AR10 C: a law using a superseded acquired operation
+        if sp.get("form") == "LC" and LC_RIPPLE:          # AR10 C: a law using a superseded acquired operation
             hit = {n: relink[n.split(":")[-1]] for n in sp.get("ops", {}) if n.split(":")[-1] in relink}
             if hit:
                 t, ops = sp["t"], dict(sp["ops"])

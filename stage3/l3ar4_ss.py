@@ -12,7 +12,7 @@ filters candidates. Candidates that agree on P but are different laws are compar
 PROVEN-EQ(bounded) or a computed distinguishing input that joins U (counterexample-guided scope extension).
 States: VERIFIED(P) / HYPOTHESIS (a fragment or the collection was cut) / UNKNOWN (classes disagree after the cap) /
 UNSOLVED."""
-import json, random, time
+import json, math, random, time
 import loop2, loop3
 import l3s5_axiom as X, l3s6_axiom as Z, l3s7_axiom as S7, l3s8_axiom as E8
 import l3s11_axiom as K11, l3s12_axiom as K12, l3s13_axiom as K13, l3s15_axiom as C15
@@ -31,6 +31,7 @@ LOW_FIRST = False       # AR5 E-A (SS6): probe the scale below the observed inpu
 PROBES = 0              # falsification probes: unused verification queries test the answer beyond the observed scale
 LC = False             # AR10 C: acquired laws as composable operations (fragment LC) when the exact fragments explain nothing
 LC_K = 3
+LC_FIRST = False       # AR11 B: the acquired representation is tried first (learned strategy or the fixed F11 control)
 GATE_ALL = False       # AR8 D (D8G): every search family (L1, L4x, C2, K) builds only laws shorter than the explanation in hand
 GATE = [None]          # the current bound (read by the worker's C2 fit)
 VIRTUAL_RANK = False   # AR8 C (V8b): a law built on predicted labels ranks after the laws built on real labels until a
@@ -158,12 +159,22 @@ def vs_fragment(obs, leaves_of, k, cap, make_spec, U, leaf_ok):
     return [], True
 
 
-def exact_candidates(obs, lib, U):
+def _k_below(bound, extra, kmax):
+    """AR11 B: largest term size whose shortest law (size s -> at least s + 1 nodes) is still below the bound"""
+    if bound is None:
+        return kmax
+    nb = S7.tbits("x")
+    return min(kmax, int((bound - S7.TAG - extra) / nb - 1e-9) - 1)
+
+
+def exact_candidates(obs, lib, U, bound=None):
     out, cut = [], False
-    cls, c = vs_fragment(obs, lambda P, n: [("x", tuple(P))], 4, 150000,
+    k2 = _k_below(bound, 0.0, 4)
+    cls, c = ([], False) if k2 < 0 else vs_fragment(obs, lambda P, n: [("x", tuple(P))], k2, 150000,
                          lambda t, s: {"form": "L2", "t": X._r(t), "size": s}, U, lambda t: True)
     out += cls; cut |= c
-    for key, cs in ([] if "C1" in ABLATE else lib):
+    kc = _k_below(bound, math.log2(max(2, len(lib))), 3)
+    for key, cs in ([] if ("C1" in ABLATE or kc < 0) else lib):
         z = S7.predictor(cs)
 
         def leaves_of(P, n, z=z):
@@ -171,7 +182,7 @@ def exact_candidates(obs, lib, U):
             if any(v is None for v in zs[:n]):
                 return None
             return [("u", tuple(P)), ("r", tuple(zs))]
-        cls, c = vs_fragment(obs, leaves_of, 3, 150000,
+        cls, c = vs_fragment(obs, leaves_of, kc, 150000,
                              lambda t, s, key=key, cs=cs: {"form": "C1", "concept_family": key, "concept": cs, "t": X._r(t), "size": s},
                              U, lambda t: t not in ("u", "x"))
         out += cls; cut |= c
@@ -292,10 +303,20 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
     rec = {"pool": m}
     deadline = time.process_time() + DEADLINE_SHARE * budget_left
     t0 = time.process_time()
-    ex, ex_cut = exact_candidates(obs, lib, U)
-    if LC and not ex:                              # nothing in the current representation explains: extend it
+    if LC and LC_FIRST and lib:                    # AR11 B: acquired representation first; the base fragments only below it
         lc, lc_cut = lc_candidates(obs, lib, U)
-        ex += lc; ex_cut |= lc_cut
+        STATS["lc_first"] = 1
+        if lc:
+            ex, ex_cut = exact_candidates(obs, lib, U, bound=min(S7.LT(sp, max(2, len(lib))) for sp, _ in lc))
+            ex = lc + ex; ex_cut |= lc_cut
+        else:                                      # it explains nothing: back to the base order (complete)
+            ex, ex_cut = exact_candidates(obs, lib, U)
+            ex_cut |= lc_cut
+    else:
+        ex, ex_cut = exact_candidates(obs, lib, U)
+        if LC and not ex:                          # nothing in the current representation explains: extend it
+            lc, lc_cut = lc_candidates(obs, lib, U)
+            ex += lc; ex_cut |= lc_cut
     STATS["exact_found"] = bool(ex)
     t1 = time.process_time()
     if LAZY_CHAIN and ask_phase:
@@ -454,7 +475,7 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
         rec["evidence_dropped"] = n0 - len(C)
     rec.update(queries_verify=queries, scope_extension=STATS.get("scope_extension", 0), rediscover=STATS.get("rediscover", 0),
                research=STATS.get("research", 0), probes=STATS.get("probes", 0), chain_gated=K11.GATED[0],
-               virtual_laws=len(VKEYS), virtual_tested=len(VKEYS & VTESTED), lc_classes=STATS.get("lc_classes", 0),
+               virtual_laws=len(VKEYS), virtual_tested=len(VKEYS & VTESTED), lc_classes=STATS.get("lc_classes", 0), lc_first=STATS.get("lc_first", 0),
                vs_regrow=STATS.get("vs_regrow", 0), classes_left=len(C), exact_cut=ex_cut, search_cut=se_cut)
     if not C:
         rec["state"] = "UNSOLVED"

@@ -62,6 +62,8 @@ _C10 = dict(_A9, lc=True)                                                # AR10 
 AR3_OPTS.update({"BASE10": dict(_A9), "C10": dict(_C10), "M10": dict(_C10), "C10NOREV": {k: v for k, v in _C10.items() if k != "ss_revise"},
                  "C10MEMOFF": {k: v for k, v in _C10.items() if k != "ss_revise"}})
 MACRO = ("M10",)
+AR3_OPTS.update({"B11": dict(_C10, strategy=True), "F11": dict(_C10, fixed_lc_first=True), "RIP0": dict(_C10, lc_ripple=False),
+                 "C11": dict(_C10)})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
 AR3_OPTS.update({"BASE9": dict(_I8), "A9": dict(_A9), "A9NOREV": _A9N, "A9MEMOFF": dict(_A9N)})
 _I5N = {k: v for k, v in _I5.items() if k != "ss_revise"}
@@ -112,6 +114,9 @@ def family_tasks(fam):
     if fam in ("S1", "TC"):                          # AR10 C (l3ar10_lineages.py)
         import l3ar10_lineages as L10
         return L10.tasks_S1(T) if fam == "S1" else L10.tasks_TC(T)
+    if fam in ("S2", "S3"):                          # AR11 (l3ar11_lineages.py)
+        import l3ar11_lineages as L11
+        return L11.tasks_S2(T) if fam == "S2" else L11.tasks_S3(T)
     if fam in ("E1", "E2"):
         return family2_tasks({"E1": "D1", "E2": "D2"}[fam])
     if fam in ("R1", "R2"):
@@ -206,7 +211,7 @@ LAST_ERR = [""]
 LAST_RUSAGE = [{}]
 
 
-def run_session(task, arm, library, cap):
+def run_session(task, arm, library, cap, strategy=None):
     mode, deploy, _ = ARMS[arm]
     fit = task._fit()
     tid = "t" + str(int(hashlib.sha256(f"AR1|{task.name}".encode()).hexdigest(), 16) % 10 ** 12)   # AR3: deterministic (was str hash)
@@ -214,6 +219,8 @@ def run_session(task, arm, library, cap):
            "query_cap": cap, "task_cpu": 24, "price": 0}
     if arm in AR3_OPTS:
         pub["ar3"] = AR3_OPTS[arm]
+    if strategy:                                     # AR11 B: the system's own strategy memory, relayed like the library
+        pub["strategy"] = dict(strategy)
     if arm in ("STD", "STDINC", "STDG", "STDINCG") or arm in ISS_OPTS:
         if task.form != "regular":
             return fit, tid, {"records": {tid: {"spec": None, "status": "UNSUPPORTED(input/output format)"}}, "library": []}, [], 0.0
@@ -296,24 +303,29 @@ def score(task, spec, status, fit, trace):
 
 def main(which, arm, outdir):
     os.makedirs(outdir, exist_ok=True)
-    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC")
+    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3")
+    CUMUL = which == "S3"                            # AR11 R: every earlier generation's laws are passed on
+    strat = {}
     tasks = family_tasks(which) if which in FAMS else public_tasks(which)
     bank, rows = {}, []
     for g in sorted({t.generation for t in tasks}):
-        nxt = {}
+        nxt = {d: list(v) for d, v in bank.items()} if CUMUL else {}
+        sdelta = {}
         for t in [t for t in tasks if t.generation == g]:
             cap = 0 if (which in FAMS and g == 1) else 16
             lib = bank.get(t.domain, []) if ARMS[arm][2] else []
             if arm in MACRO:                              # AR10 macro control: the true laws given by a human
                 lib = list(t.meta.get("macro", []))
-            fit, tid, report, trace, cpu = run_session(t, arm, lib, cap)
+            fit, tid, report, trace, cpu = run_session(t, arm, lib, cap, strat.get(t.domain))
             rec = (report or {}).get("records", {}).get(tid, {})
             t0 = time.process_time()
             verdict, checked = ("DEFECT", 0) if report is None else score(t, rec.get("spec"), rec.get("status"), fit, trace)
             vcpu = round(time.process_time() - t0, 3)
             returned = (report or {}).get("library", []) if t.form == "regular" else []
             nxt.setdefault(t.domain, []).extend(returned)
-            row = {"set": which, "arm": arm, "name": t.name, "domain": t.domain, "generation": g, "verdict": verdict,
+            for k, v in ((report or {}).get("strategy_delta") or {}).items():
+                sdelta.setdefault(t.domain, {})[k] = sdelta.setdefault(t.domain, {}).get(k, 0) + v
+            row = {"set": which, "arm": arm, "name": t.name, "strategy_in": (report or {}).get("strategy_in"), "domain": t.domain, "generation": g, "verdict": verdict,
                    "checked": checked, "status": rec.get("status"), "spec": rec.get("spec"), "hypothesis": rec.get("hypothesis"),
                    "queries": len(trace), "worker_task_cpu": rec.get("cpu"), "process_cpu": cpu, "score_cpu": vcpu,
                    "revision": rec.get("revision"), "revision_candidates": rec.get("revision_candidates"),
@@ -330,6 +342,9 @@ def main(which, arm, outdir):
             print(which, arm, t.name, verdict, rec.get("status"), (rec.get("spec") or {}).get("form"), len(trace), cpu,
                   (rec.get("revision") or ""), flush=True)
         bank = nxt
+        for d, dl in sdelta.items():
+            for k, v in dl.items():
+                strat.setdefault(d, {})[k] = strat.setdefault(d, {}).get(k, 0) + v
     json.dump(rows, open(os.path.join(outdir, f"{which}_{arm}.json"), "w"), indent=1, default=str)
 
 
