@@ -146,11 +146,28 @@ def _shared_ev(obs):
     return val
 
 
+LAWEV = None   # AR5 E-C: {(law, x, y): value} shared within a task (ev is pure); None = off
+
+
 def discover(obs, T):
     """laws holding on every observation: lower 't <= y' and upper 'y <= t', monotone in y only"""
     lows, ups, n_eval = [], [], 0
     obs = list(obs)
     val = _shared_ev(obs) if SHARE else None
+    if LAWEV is not None:
+        base = val
+        memo = LAWEV
+        if len(memo) > 600000:
+            memo.clear()
+
+        def val(t, i, base=base):
+            x, y = obs[i]
+            key = (t, x, y)
+            v = memo.get(key, memo)
+            if v is memo:
+                v = base(t, i) if base else ev(t, x, y)
+                memo[key] = v
+            return v
     for t, s in T:
         pol = polarity(t)
         if -1 in pol:

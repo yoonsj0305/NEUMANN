@@ -139,11 +139,102 @@ def _matching(gen, ys, n):
             yield t, s, v
 
 
+GOAL = False          # AR5 E-B: goal-directed last level (exact): candidates of the last size are tested point by point
+
+
+def _source(leaves, ev, k, cap, ys, n):
+    if GOAL and _pure(leaves):
+        return _enum_goal(leaves, k, cap, ys, n)
+    return _matching(enum_terms(leaves, ev, k, cap), ys, n)
+
+
+def _enum_goal(leaves, k, cap, ys, n):
+    """the matches of _enum_compose(leaves, ., k, cap) against ys on the first n points, in the same order and with the
+    same cap accounting. Levels below k are built in full (they are children); a candidate of the last level is
+    evaluated on the labelled points first and dropped at the first mismatch (it cannot be a match, and a non-matching
+    vector never decides whether a matching one is new). GSTAT counts last-level point evaluations."""
+    kind = "x" if len(leaves) == 1 else "xr"
+    EXC = _EXC
+    U, B, big = loop2.UNARY, loop2.BINARY, loop2.DOM["big"]
+    N = len(leaves[0][1])
+
+    def one(c, i):
+        if len(c) == 2:
+            op, (pt, _, pr) = c
+            a = pr[i]
+            if a is EXC or (kind == "xr" and a is None):
+                return EXC if kind == "x" else None
+            try:
+                w = U[op](a)
+            except Exception:
+                return EXC if kind == "x" else None
+        else:
+            op, (pt, _, pr), (qt, _, qr) = c
+            a, b = pr[i], qr[i]
+            if a is EXC or b is EXC or (kind == "xr" and (a is None or b is None)):
+                return EXC if kind == "x" else None
+            try:
+                w = B[op](a, b)
+            except Exception:
+                return EXC if kind == "x" else None
+        if kind == "xr" and w is not None and big(w):
+            return None
+        return w
+
+    def fin1(a):
+        return None if (a is EXC or a is None or big(a)) else a
+
+    # rebuild the lower levels exactly as _enum_compose does (we need their raw vectors as children)
+    by = {0: [(name, v, v) for name, v in leaves]}
+    seen = {v for _, v in leaves}
+    nc = 0
+    for name, v in leaves:
+        if v[:n] == ys:
+            yield name, 0, v
+    for s in range(1, k + 1):
+        cur = []
+        cands = [(op, p) for op in U for p in by[s - 1]]
+        cands += [(op, p, q) for op in B for s1 in range(s) for p in by[s1] for q in by[s - 1 - s1]]
+        last = s == k
+        for c in cands:
+            nc += 1
+            if nc > cap:
+                CAP_HITS[0] += 1
+                return
+            if last:
+                ok = True
+                for i in range(n):
+                    GSTAT[0] += 1
+                    w = one(c, i)
+                    if (fin1(w) if kind == "x" else w) != ys[i]:
+                        ok = False
+                        break
+                if not ok:
+                    continue
+                raw = [one(c, i) for i in range(N)]
+            else:
+                raw = [one(c, i) for i in range(N)]
+                GSTAT[1] += N
+            v = tuple(fin1(a) for a in raw) if kind == "x" else tuple(raw)
+            t = (c[0], c[1][0]) if len(c) == 2 else (c[0], c[1][0], c[2][0])
+            if all(x is None for x in v) or v in seen:
+                continue
+            seen.add(v)
+            if not last:
+                cur.append((t, v, tuple(raw)))
+            if v[:n] == ys:
+                yield t, s, v
+        by[s] = cur
+
+
+GSTAT = [0, 0]        # last-level point evaluations / lower-level point evaluations (diagnosis)
+
+
 def matches(leaves, ev, k, ys, cap=150000):
     """(t, s, v) of enum_terms(leaves, ev, k, cap) with v[:len(ys)] == ys, in enumeration order (exact either way)"""
     ys = tuple(ys); n = len(ys)
     if STREAMS is None or not _pure(leaves):
-        yield from _matching(enum_terms(leaves, ev, k, cap), ys, n)
+        yield from _source(leaves, ev, k, cap, ys, n)
         return
     key = (tuple(leaves), k, cap, ys)
     st = STREAMS.get(key)
@@ -159,7 +250,7 @@ def matches(leaves, ev, k, ys, cap=150000):
                 CAP_HITS[0] += 1                    # the cut is part of the answer for every reader (completeness)
             return
         if st["gen"] is None:                        # first reader, or the suspended enumeration was released
-            g = _matching(enum_terms(leaves, ev, k, cap), ys, n)
+            g = _source(leaves, ev, k, cap, ys, n)
             for _ in range(len(st["m"])):
                 next(g)
             st["gen"] = g

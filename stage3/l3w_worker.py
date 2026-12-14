@@ -658,6 +658,8 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 SS.TARGETED = bool(OPTS.get("targeted"))
                 SS.LAZY_K = bool(OPTS.get("lazy_k"))
                 SS.PROBES = int(OPTS.get("probe") or 0)
+                SS.SEMANTIC = bool(OPTS.get("semantic"))
+                SS.SINGLE_RULE = bool(OPTS.get("single_rule"))
                 H, st, rec = SS.solve(obs, dom, lib, r["cegis"], consts, fit_c2_goal, left, m=OPTS.get("pool", SS.M_POOL),
                                       cap=QUERY_CAP, evidence=bool(OPTS.get("evidence")), ask_phase=ph)
                 PHASE[0] = "discover"
@@ -764,6 +766,8 @@ def _task_start(opts):
     K11.SHADOW = {}; K11.REUSE = {} if opts.get("reuse") else None; K11.LEVELLOG = []
     on = bool(opts.get("streams"))
     X.STREAMS, X.LISTS, X.A.MODEL_MEMO = ({} if on else None), ({} if on else None), ({} if on else None)
+    X.GOAL = bool(opts.get("goal"))                         # AR5 E-B
+    X.A.LAWEV = {} if opts.get("lawmemo") else None         # AR5 E-C
 
 
 def _task_end(r):

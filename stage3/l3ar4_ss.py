@@ -20,6 +20,8 @@ import l3s11_axiom as K11, l3s12_axiom as K12, l3s13_axiom as K13, l3s15_axiom a
 M_POOL, QMAX, DEADLINE_SHARE = 8, 24, 0.5
 STATS = {}
 ABLATE = set()          # ablation arms: family names removed (L1, L3, L4r, L4x, K, C2, C1, PROOF)
+SEMANTIC = False        # AR5 E-A: labels outside the executor's range or undefined targets are not evidence
+SINGLE_RULE = False     # AR5 E-A: an answer never tested by a label is HYPOTHESIS (external UNKNOWN)
 PROBES = 0              # falsification probes: unused verification queries test the answer beyond the observed scale
 LAZY_K = False          # the K family (invented constants) runs only when nothing else explains the task
 TARGETED = False        # re-search only the families whose law was refuted (the others keep their first fitting law)
@@ -234,6 +236,9 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
             if B is None:
                 B = bounded(dom) + larger(dom, xs)
             far = [b for b in larger(dom, xs, k=32, seed=5) if b not in obs.known]
+            if SEMANTIC:                                            # test only where the answer is executable
+                hp0 = S7.predictor(C[0]["spec"])
+                far = [b for b in far if _safe(hp0, b) is not None]
             if far:
                 d = far[0]
                 for cc in C:
@@ -252,10 +257,16 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
         if y is None and STATS.get("probes") and split not in U + extra:     # undefined target: no information
             obs.known[split] = None
             continue
+        if SEMANTIC and (y is None or C15._big(y)):                # not evidence: no candidate can be tested here
+            STATS["non_evidence"] = STATS.get("non_evidence", 0) + 1
+            continue
         obs.all.append((split, y)); queries += 1
+        hkey = json.dumps(C[0]["spec"], sort_keys=True, default=str) if C else None
         refuted_fams = {family(c["spec"]) for c in C if not c["exact"] and c["vals"].get(split) != y}
         refuted_search = bool(refuted_fams)
         C = [c for c in C if c["vals"].get(split) == y]
+        if hkey and any(json.dumps(c["spec"], sort_keys=True, default=str) == hkey for c in C):
+            STATS.setdefault("tested", set()).add(hkey)
         if C and refuted_search and time.process_time() < t0 + budget_left * 0.8:
             # a search family lost its law: only the search fragments look again (the exact classes just filter)
             have = {json.dumps(c["spec"], sort_keys=True, default=str) for c in C}
@@ -296,6 +307,11 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
     open_pts = [u for u in U + extra if u not in obs.known]
     unresolved = any(len({json.dumps(c["vals"].get(u), default=str) for c in C}) > 1 for u in open_pts)
     H = C[0]["spec"]
+    rec["tested"] = json.dumps(H, sort_keys=True, default=str) in STATS.get("tested", set())
+    rec["non_evidence"] = STATS.get("non_evidence", 0)
+    if SINGLE_RULE and not unresolved and not rec["tested"]:
+        rec["state"] = "HYPOTHESIS(untested)"
+        return H, "hypothesis", rec
     if unresolved:
         rec["state"] = "UNKNOWN"
         return H, ("unresolved" if evidence else "verified"), rec
