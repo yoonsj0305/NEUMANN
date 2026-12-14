@@ -188,6 +188,7 @@ def _cuts(obs):
 
 # ---------------------------------------------------------------- goal-directed C2 (mode WG)
 C2FAIL = None
+_LBITS = {}             # AR8 D: description bits of a C2 axiom set (task independent)
 
 
 def fit_c2_goal(obs, stats):
@@ -205,6 +206,18 @@ def fit_c2_goal(obs, stats):
     cands = [((b,), sb) for b, sb in base] + [((b, r), sb + sr) for (b, sb) in base for (r, sr) in T if r != b]
     cands.sort(key=lambda z: z[1])
     cands = cands[:40000]
+    gate = SS.GATE[0] if OPTS.get("gate_all") else None   # AR8 D (D8G): only C2 laws shorter than the explanation in hand
+    room = {}
+    if gate is not None:
+        nb = S7.tbits("x")
+        for laws, _ in cands:
+            lb = _LBITS.get(laws)
+            if lb is None:
+                lb = _LBITS[laws] = sum(S7.tbits(l) for l in laws)
+            r = gate - S7.TAG - lb
+            if r > nb:
+                room[laws] = min(3, int(r / nb - 1e-9) - 1)
+        cands = [c for c in cands if c[0] in room]
     fail = C2FAIL                                    # AR6: concepts proven useless on a subset of Q (monotone), or None
     for it in range(E8.MAXIT):
         ys = [obs.y(q) for q in Q]
@@ -225,7 +238,8 @@ def fit_c2_goal(obs, stats):
             seen.add(beh)
             leaves = [("u", tuple(Q)), ("r", beh)]
             hit, cap0 = False, X.CAP_HITS[0]
-            for t, s, v in X.matches(leaves, lambda t, i: X.ev_xr(t, Q[i], beh[i]), 3, ys, cap=60000):
+            for t, s, v in X.matches(leaves, lambda t, i: X.ev_xr(t, Q[i], beh[i]), room.get(laws, 3) if gate is not None else 3,
+                                     ys, cap=60000):
                 hit = True
                 if True:
                     spec = {"form": "C2", "laws": [repr(l) for l in laws], "t": X._r(t), "size": s}
@@ -692,6 +706,8 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 SS.EVIDENCE_K = bool(OPTS.get("evidence_k"))
                 SS.PROBE_UNTESTED = bool(OPTS.get("probe_untested"))
                 SS.LAZY_CHAIN = bool(OPTS.get("lazy_chain"))
+                SS.CHAIN_GATE = bool(OPTS.get("chain_gate"))
+                SS.GATE_ALL = bool(OPTS.get("gate_all"))
                 SS.NO_RESEARCH = bool(OPTS.get("no_research"))
                 H, st, rec = SS.solve(obs, dom, lib, r["cegis"], consts, fit_c2_goal, left, m=OPTS.get("pool", SS.M_POOL),
                                       cap=QUERY_CAP, evidence=bool(OPTS.get("evidence")), ask_phase=ph)

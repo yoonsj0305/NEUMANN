@@ -155,15 +155,18 @@ CONST_SEMANTIC = False   # AR7 P0-2: restore an invented constant as the total e
 KCACHE = None   # AR6: {(constant, fit inputs, fit labels): (K2 specs, K4 specs)}; the enumerations read obs.fit only
 
 
-def _k_specs(xs, ys, t_c, val, size, human):
+def _k_specs(xs, ys, t_c, val, size, human, k2max=3, k4=True):
     cvec = tuple(val for _ in xs)
     base = {"c": None if human else repr(t_c), "c_value": val, "c_size": size}
     if CONST_SEMANTIC and not human:            # AR7: the invented constant is executed as its value (its meaning on every
         base["c_exec"] = "value"                # observed input); the defining term stays its description
     leaves = [("u", tuple(xs)), ("r", cvec)]
     ev = lambda t, i: X.ev_xr(t, xs[i], cvec[i])
-    for t, s, v in X.matches(leaves, ev, 3, ys, cap=60000):
-        yield {"form": "K2", "t": X._r(t), "size": s} | base
+    if k2max >= 0:
+        for t, s, v in X.matches(leaves, ev, k2max, ys, cap=60000):
+            yield {"form": "K2", "t": X._r(t), "size": s} | base
+    if not k4:
+        return
     for k, (a, b, p, q) in enumerate(X.guarded(leaves, ev, list(ys))):
         if k > 300:
             break
@@ -185,8 +188,30 @@ def _cached(st):
         st["list"].append(nxt)
 
 
+K_BOUND = None   # AR8 D (D8G): only K laws shorter than this (the explanation in hand); None = no bound
+
+
+def k_lower_bound():
+    """shortest possible K law: a one-node term over r and a one-node constant description"""
+    S7 = sys.modules["l3s7_axiom"]
+    return S7.TAG + 2 * S7.tbits("x")
+
+
 def fit_K(obs, consts, human):
     xs = [x for x, _ in obs.fit]; ys = tuple(y for _, y in obs.fit)
+    if K_BOUND is not None:                 # AR8 D: constants and terms in cost order, only below the bound
+        S7 = sys.modules["l3s7_axiom"]
+        for t_c, val, size in consts:
+            nb = S7.tbits("x")
+            room = K_BOUND - S7.TAG - (S7.vbits(val) if human else S7.tbits(t_c))   # bits left for the law's terms
+            if room <= nb:
+                continue
+            k2max = min(3, int(room / nb - 1e-9) - 1)   # a term of size s has at least s + 1 nodes
+            specs = _k_specs(xs, ys, t_c, val, size, human, k2max=k2max, k4=room > 4 * nb)
+            for spec in specs:
+                if S7.LT(spec) < K_BOUND and holds(spec, obs) and not _excluded(spec):
+                    return spec
+        return None
     for t_c, val, size in consts:
         if KCACHE is None:
             specs = _k_specs(xs, ys, t_c, val, size, human)

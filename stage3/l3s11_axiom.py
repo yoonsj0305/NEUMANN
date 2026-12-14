@@ -47,6 +47,21 @@ REUSE = None
 COLLECT, SKIP, DEADLINE = None, set(), None
 ONLY = None             # AR4 B (targeted re-search): run only these family names (None = all)
 DEADLINE_HIT = [False]
+# AR8 C (chain_gate): recursion-chain labels are observed only while the chain family's description-length lower bound is
+# below the shortest explanation found so far in this task (CHAIN_GATE = its length from the exact fragments, None = off).
+CHAIN_GATE = None
+GATE_ALL = False        # AR8 D (D8G): the same bound for every search family (L1, L4x, ...), not only the chain families
+GATED = [0]
+
+
+def _gated(lb, nlib):
+    if CHAIN_GATE is None:
+        return False
+    cur = min([CHAIN_GATE] + [S7.LT(sp, max(2, nlib)) for sp in (COLLECT or [])])
+    if lb >= cur:
+        GATED[0] += 1
+        return True
+    return False
 
 
 def _late():
@@ -116,10 +131,17 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
         pts, _ = X.chain_points(hf, xs)
         if not pts:
             continue
-        base = E8.base_of(hf, obs)
-        bb = sum(S7.vbits(X._lit(k)) + S7.vbits(S7._tup(v)) for k, v in base)
+        if CHAIN_GATE is None:
+            base = E8.base_of(hf, obs)
+            bb = sum(S7.vbits(X._lit(k)) + S7.vbits(S7._tup(v)) for k, v in base)
+        else:                                   # AR8 C: base labels not asked yet; their bits count 0 (a lower bound)
+            base = None
+            bb = sum(S7.vbits(b) + (S7.vbits(S7._tup(obs.known[b])) if obs.known.get(b) is not None else 0)
+                     for b in X._all_bases(hf, obs))
 
         def fit_L3(k, st, hf=hf, h=h, pts=pts, base=base):
+            if base is None:
+                base = E8.base_of(hf, obs)
             def leaves_of(Q):
                 rs = [obs.y(hf(u)) for u in Q]
                 if any(r is None for r in rs) or any(obs.y(u) is None for u in Q):
@@ -194,6 +216,8 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
             if name.split("[")[0] in SKIP or (ONLY is not None and name not in ONLY) or _late():
                 continue
             if name not in ran and lb <= frontier and lb < bestL:
+                if (name.startswith("L4r") or GATE_ALL) and _gated(lb, nlib):
+                    ran.add(name); continue
                 ran.add(name); t0 = time.process_time()
                 try:
                     consider(run_level(obs, name, 0, name == "L4x", lambda: run(stats), name), name, t0)
@@ -203,6 +227,8 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
             if f.done or s > f.kmax or f.base + (s + 1) * node >= bestL or f.name.split("[")[0] in SKIP or \
                     (ONLY is not None and f.name not in ONLY) or _late():
                 continue
+            if (not f.pure or GATE_ALL) and _gated(f.base + (s + 1) * node, nlib):
+                f.done = True; continue                # AR8 C: this structure can no longer be the shortest explanation
             t0 = time.process_time()
             try:
                 spec = run_level(obs, f.key, s, f.pure, lambda: f.fit(s, stats), f.name)
@@ -218,6 +244,8 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
         if name.split("[")[0] in SKIP or (ONLY is not None and name not in ONLY) or _late():
             continue
         if name not in ran and lb < bestL:
+            if (name.startswith("L4r") or GATE_ALL) and _gated(lb, nlib):
+                ran.add(name); continue
             ran.add(name); t0 = time.process_time()
             try:
                 consider(run_level(obs, name, 0, name == "L4x", lambda: run(stats), name), name, t0)

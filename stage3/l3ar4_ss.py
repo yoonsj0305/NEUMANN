@@ -29,6 +29,9 @@ PROBE_UNTESTED = False  # AR7 P1: falsification probes only for an answer no dis
 LAZY_CHAIN = False      # AR7 P1: the search asks for recursion-chain labels only when nothing explains the task
 LOW_FIRST = False       # AR5 E-A (SS6): probe the scale below the observed inputs first (ascending), then above
 PROBES = 0              # falsification probes: unused verification queries test the answer beyond the observed scale
+GATE_ALL = False       # AR8 D (D8G): every search family (L1, L4x, C2, K) builds only laws shorter than the explanation in hand
+GATE = [None]          # the current bound (read by the worker's C2 fit)
+CHAIN_GATE = False     # AR8 C (C8M): chain labels only while the chain family can still be the shortest explanation
 LAZY_K = False          # the K family (invented constants) runs only when nothing else explains the task
 TARGETED = False        # re-search only the families whose law was refuted (the others keep their first fitting law)
 
@@ -171,8 +174,10 @@ def exact_candidates(obs, lib, U):
 
 
 # ---------------------------------------------------------------- search fragments (one collecting pass)
-def search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, only=None):
+def search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, only=None, bound=None):
     K11.COLLECT, K11.SKIP, K11.DEADLINE = [], {"L2", "C1"} | (ABLATE & {"L1", "L3", "L4r", "L4x"}), deadline
+    K11.CHAIN_GATE = bound if (CHAIN_GATE or GATE_ALL) else None
+    K11.GATE_ALL = GATE_ALL
     K11.ONLY = None if only is None else {f for f in only if f not in ("C2", "K")}
     try:
         if only is None or K11.ONLY:
@@ -180,14 +185,24 @@ def search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, only=None)
         cands = list(K11.COLLECT)
         cut = K11.DEADLINE_HIT[0]
     finally:
-        K11.COLLECT, K11.SKIP, K11.DEADLINE, K11.ONLY = None, set(), None, None
+        K11.COLLECT, K11.SKIP, K11.DEADLINE, K11.ONLY, K11.CHAIN_GATE = None, set(), None, None, None
+        K11.GATE_ALL = False
         K11.DEADLINE_HIT[0] = False
+    if GATE_ALL and bound is not None:                 # shortest explanation in hand, including the laws just collected
+        GATE[0] = min([bound] + [S7.LT(sp, max(2, len(lib))) for sp in cands])
+    else:
+        GATE[0] = None
+    Z.K_BOUND = GATE[0]
     if time.process_time() < deadline:
-        if dom == "rel" and c2_fit is not None and "C2" not in ABLATE and (only is None or "C2" in only):
+        c2_gated = GATE[0] is not None and _c2_lower_bound() >= GATE[0]
+        K11.GATED[0] += c2_gated and dom == "rel"
+        if dom == "rel" and c2_fit is not None and "C2" not in ABLATE and (only is None or "C2" in only) and not c2_gated:
             sp = c2_fit(obs, stats)
             if sp is not None:
                 cands.append(sp)
         want_k = "K" not in ABLATE and (only is None or "K" in only) and not (LAZY_K and (cands or STATS.get("exact_found")))
+        if want_k and GATE[0] is not None and Z.k_lower_bound() >= GATE[0]:
+            want_k = False; K11.GATED[0] += 1           # no K law can be shorter: no constants are invented
         if not want_k and LAZY_K and "K" not in ABLATE and (only is None or "K" in only):
             STATS["k_waiting"] = True                  # K was kept waiting by other laws
         sp = Z.fit_K(obs, _consts(consts), human=False) if want_k else None
@@ -198,10 +213,21 @@ def search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, only=None)
     return cands, cut
 
 
+def _c2_lower_bound():
+    """shortest possible C2 law: one one-node axiom and the term r"""
+    return S7.TAG + 2 * S7.tbits("x")
+
+
+def _bound(specs, nl):
+    """AR8 C: description length of the shortest explanation in hand (None = nothing explains yet)"""
+    return min((S7.LT(sp, nl) for sp in specs), default=None)
+
+
 # ---------------------------------------------------------------- the task
 def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None, evidence=False, ask_phase=None):
     """returns (spec or None, status-key, record)"""
     STATS.clear()
+    K11.GATED[0] = 0
     xs = [x for x, _ in obs.fit]
     U = pool(dom, xs, m)
     nl = max(2, len(lib))
@@ -219,7 +245,7 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
             se, se_cut = search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline)
             STATS["chain_needed"] = 1
     else:
-        se, se_cut = search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline)
+        se, se_cut = search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, bound=_bound([sp for sp, _ in ex], nl))
     t2 = time.process_time()
     rec["cpu_exact"], rec["cpu_search"] = round(t1 - t0, 3), round(t2 - t1, 3)
     C = [{"spec": sp, "vals": vu, "exact": True} for sp, vu in ex]
@@ -323,7 +349,7 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
                 ask_phase("discover0")                 # something still explains: no new chain labels
             se, c2 = search_candidates(obs, dom, lib, stats, consts, c2_fit,
                                        time.process_time() + DEADLINE_SHARE * max(0.0, budget_left - (time.process_time() - t0)),
-                                       only=refuted_fams if TARGETED else None)
+                                       only=refuted_fams if TARGETED else None, bound=_bound([c["spec"] for c in C], nl))
             se_cut |= c2
             if LAZY_CHAIN and ask_phase:
                 ask_phase("verify")
@@ -339,7 +365,8 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
         if not C:                                                  # everything refuted: discover again from the new labels
             ex, c1 = exact_candidates(obs, lib, U)
             STATS["exact_found"] = bool(ex)
-            se, c2 = search_candidates(obs, dom, lib, stats, consts, c2_fit, time.process_time() + DEADLINE_SHARE * max(0.0, budget_left - (time.process_time() - t0)))
+            se, c2 = search_candidates(obs, dom, lib, stats, consts, c2_fit, time.process_time() + DEADLINE_SHARE * max(0.0, budget_left - (time.process_time() - t0)),
+                                       bound=_bound([sp for sp, _ in ex], nl))
             ex_cut |= c1; se_cut |= c2
             C = [{"spec": sp, "vals": vu, "exact": True} for sp, vu in ex]
             for sp in se:
@@ -356,7 +383,7 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
         C = [c for c in C if evidence_conflict(c["spec"], obs) is None]
         rec["evidence_dropped"] = n0 - len(C)
     rec.update(queries_verify=queries, scope_extension=STATS.get("scope_extension", 0), rediscover=STATS.get("rediscover", 0),
-               research=STATS.get("research", 0), probes=STATS.get("probes", 0),
+               research=STATS.get("research", 0), probes=STATS.get("probes", 0), chain_gated=K11.GATED[0],
                vs_regrow=STATS.get("vs_regrow", 0), classes_left=len(C), exact_cut=ex_cut, search_cut=se_cut)
     if not C:
         rec["state"] = "UNSOLVED"
