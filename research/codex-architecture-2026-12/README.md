@@ -112,3 +112,13 @@ The archive now contains 86 studies and 82 reproduction bundles. The I5 addition
 - [Evaluation report](reports/neumann_i5_independent/REPORT.md)
 - [Reproduction notes](reports/neumann_i5_independent/REPRODUCE.md)
 - [Reproduction bundle](bundles/NEUMANN_I5_INDEPENDENT.zip)
+
+## C10 and AR11 scientific validation · 2026-12-14
+
+This assessment adds prospective four-generation evaluation, removal and supplied-macro controls, corrected independent scoring, AR11 error propagation and source audits, and a primary-literature comparison. The archive now contains 87 studies and 83 reproduction bundles.
+
+- [Independent report](reports/neumann_c10_independent/REPORT.md)
+- [Audit and counterexamples](reports/neumann_c10_independent/AUDIT.md)
+- [Comparators and prior work](reports/neumann_c10_independent/PRIOR_ART.md)
+- [Reproduction notes](reports/neumann_c10_independent/REPRODUCE.md)
+- [Reproduction bundle](bundles/NEUMANN_C10_INDEPENDENT.zip)
