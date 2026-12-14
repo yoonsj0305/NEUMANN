@@ -181,6 +181,9 @@ def _cuts(obs):
 
 
 # ---------------------------------------------------------------- goal-directed C2 (mode WG)
+C2FAIL = None
+
+
 def fit_c2_goal(obs, stats):
     """C2 on a small point set Q: start from the examples the target changes most (Codex order), grow Q by
     counterexamples (SR8). Same law language and caps as l3s5_axiom.invent_concepts / fit_concept."""
@@ -196,16 +199,28 @@ def fit_c2_goal(obs, stats):
     cands = [((b,), sb) for b, sb in base] + [((b, r), sb + sr) for (b, sb) in base for (r, sr) in T if r != b]
     cands.sort(key=lambda z: z[1])
     cands = cands[:40000]
+    fail = C2FAIL                                    # AR6: concepts proven useless on a subset of Q (monotone), or None
     for it in range(E8.MAXIT):
         ys = [obs.y(q) for q in Q]
         seen, grown = set(), False
+        Qs = set(Q)
         for laws, _ in cands:
+            if fail is not None:
+                f = fail.get(laws)
+                if f is not None and f <= Qs:
+                    continue
             beh = tuple(X.A.least_model(list(laws), q) for q in Q)
-            if any(v is None for v in beh) or beh in seen:
+            if any(v is None for v in beh):
+                if fail is not None:
+                    fail[laws] = frozenset(Q)
+                continue
+            if beh in seen:
                 continue
             seen.add(beh)
             leaves = [("u", tuple(Q)), ("r", beh)]
+            hit, cap0 = False, X.CAP_HITS[0]
             for t, s, v in X.matches(leaves, lambda t, i: X.ev_xr(t, Q[i], beh[i]), 3, ys, cap=60000):
+                hit = True
                 if True:
                     spec = {"form": "C2", "laws": [repr(l) for l in laws], "t": X._r(t), "size": s}
                     cx = E8.first_fail(spec, obs)
@@ -216,6 +231,8 @@ def fit_c2_goal(obs, stats):
                     if cx not in Q:
                         Q.append(cx); grown = True
                     break
+            if not hit and fail is not None and X.CAP_HITS[0] == cap0:
+                fail[laws] = frozenset(Q)            # no term of the fragment gives ys on Q: none can on any Q' >= Q
             if grown:
                 break
         if not grown:
@@ -769,6 +786,9 @@ def _task_start(opts):
     X.STREAMS, X.LISTS, X.A.MODEL_MEMO = ({} if on else None), ({} if on else None), ({} if on else None)
     X.GOAL = bool(opts.get("goal"))                         # AR5 E-B
     X.A.LAWEV = {} if opts.get("lawmemo") else None         # AR5 E-C
+    global C2FAIL
+    C2FAIL = {} if opts.get("fail_memo") else None           # AR6: monotone failure memory (C2 concepts, K constants)
+    Z.KCACHE = {} if opts.get("fail_memo") else None
 
 
 def _task_end(r):

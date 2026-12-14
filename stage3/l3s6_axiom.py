@@ -151,22 +151,48 @@ def _excluded(spec):
     return bool(m and m.excluded(spec))
 
 
+KCACHE = None   # AR6: {(constant, fit inputs, fit labels): (K2 specs, K4 specs)}; the enumerations read obs.fit only
+
+
+def _k_specs(xs, ys, t_c, val, size, human):
+    cvec = tuple(val for _ in xs)
+    base = {"c": None if human else repr(t_c), "c_value": val, "c_size": size}
+    leaves = [("u", tuple(xs)), ("r", cvec)]
+    ev = lambda t, i: X.ev_xr(t, xs[i], cvec[i])
+    for t, s, v in X.matches(leaves, ev, 3, ys, cap=60000):
+        yield {"form": "K2", "t": X._r(t), "size": s} | base
+    for k, (a, b, p, q) in enumerate(X.guarded(leaves, ev, list(ys))):
+        if k > 300:
+            break
+        yield {"form": "K4", "a": X._r(a), "b": X._r(b), "p": X._r(p), "q": X._r(q)} | base
+
+
+def _cached(st):
+    """read a shared lazy sequence: the items produced so far, then continue the same generator"""
+    i = 0
+    while True:
+        if i < len(st["list"]):
+            yield st["list"][i]; i += 1; continue
+        if st["gen"] is None:
+            return
+        nxt = next(st["gen"], None)
+        if nxt is None:
+            st["gen"] = None
+            return
+        st["list"].append(nxt)
+
+
 def fit_K(obs, consts, human):
     xs = [x for x, _ in obs.fit]; ys = tuple(y for _, y in obs.fit)
     for t_c, val, size in consts:
-        cvec = tuple(val for _ in xs)
-        base = {"c": None if human else repr(t_c), "c_value": val, "c_size": size}
-        leaves = [("u", tuple(xs)), ("r", cvec)]
-        ev = lambda t, i: X.ev_xr(t, xs[i], cvec[i])
-        for t, s, v in X.matches(leaves, ev, 3, ys, cap=60000):
-            if True:
-                spec = {"form": "K2", "t": X._r(t), "size": s} | base
-                if holds(spec, obs) and not _excluded(spec):
-                    return spec
-        for k, (a, b, p, q) in enumerate(X.guarded(leaves, ev, list(ys))):
-            if k > 300:
-                break
-            spec = {"form": "K4", "a": X._r(a), "b": X._r(b), "p": X._r(p), "q": X._r(q)} | base
+        if KCACHE is None:
+            specs = _k_specs(xs, ys, t_c, val, size, human)
+        else:                                       # same fit inputs and labels -> the same candidate sequence
+            key = (repr(t_c), repr(val), size, human, repr(xs), repr(ys))
+            if key not in KCACHE:
+                KCACHE[key] = {"list": [], "gen": _k_specs(xs, ys, t_c, val, size, human)}
+            specs = _cached(KCACHE[key])
+        for spec in specs:
             if holds(spec, obs) and not _excluded(spec):
                 return spec
     return None
