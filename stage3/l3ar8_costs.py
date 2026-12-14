@@ -1,12 +1,14 @@
 """AR8 (diagnosis): residual cost map of I8 from py-spy raw stacks (results/L3/ar8/prof, runs results/L3/ar8/profile_runs).
 Attribution by function names on the stack (no line numbers): the stage (setup / exact / search / verify / revise) and,
 inside search, the family. Samples are scaled to each task's measured process CPU. Also splits every stage by whether the
-family that spent it is the family of the task's answer. Usage: python3 l3ar8_costs.py"""
+family that spent it is the family of the task's answer. Usage: python3 l3ar8_costs.py [<prof dir> <runs dir> <arm> <out json>]"""
 import json, os
 from collections import Counter, defaultdict
 import l3ar6_costs as A
 
-PROF, RUNS = "results/L3/ar8/prof", "results/L3/ar8/profile_runs"
+import sys
+PROF, RUNS, ARM, OUT = (sys.argv[1:5] if len(sys.argv) > 4 else
+                        ("results/L3/ar8/prof", "results/L3/ar8/profile_runs", "I8", "results/L3/ar8/costs_I8.json"))
 
 
 def family(names):
@@ -43,7 +45,7 @@ FORM = {"K2": "K", "K4": "K", "C2": "C2", "L1": "L1", "L3": "L3/L4r", "L4r": "L3
 def main():
     st, fam, fam_ans, n, total = Counter(), Counter(), Counter(), 0, 0.0
     for s in A.SETS:
-        p = f"{RUNS}/{s}_I8.json"
+        p = f"{RUNS}/{s}_{ARM}.json"
         if not os.path.exists(p):
             continue
         for r in json.load(open(p)):
@@ -69,7 +71,7 @@ def main():
            "search_by_family": {k: [round(v, 1), round(100 * v / T, 1)] for k, v in fam.most_common()},
            "search_family_by_answer": {f"{a}|{b}": round(v, 1) for (a, b), v in fam_ans.most_common()},
            "amdahl_if_removed": {k: round(1 / (1 - v / T), 2) for k, v in st.items() if v < T}}
-    json.dump(out, open("results/L3/ar8/costs_I8.json", "w"), indent=1)
+    json.dump(out, open(OUT, "w"), indent=1)
     return out
 
 

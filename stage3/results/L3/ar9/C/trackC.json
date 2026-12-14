@@ -1,0 +1,220 @@
+{
+ "gen1": {
+  "G_a": {
+   "law": "('inc', ('add', 'x', ('sq', 'x')))",
+   "size": 3,
+   "hidden_correct": true,
+   "cpu": 0.002,
+   "fit_x": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    8,
+    10,
+    11,
+    12,
+    14,
+    16,
+    18,
+    19,
+    21,
+    23,
+    29
+   ]
+  },
+  "G_b": {
+   "law": "('half', ('add', 'x', ('sq', 'x')))",
+   "size": 3,
+   "hidden_correct": true,
+   "cpu": 0.003,
+   "fit_x": [
+    0,
+    2,
+    3,
+    4,
+    6,
+    12,
+    13,
+    15,
+    16,
+    17,
+    18,
+    22,
+    25,
+    27,
+    28,
+    29
+   ]
+  }
+ },
+ "gen2": {
+  "c1_Ga_of_dbl": {
+   "N": {
+    "law": "None",
+    "correct": false,
+    "cpu": 0.21
+   },
+   "C1": {
+    "law": null,
+    "correct": false,
+    "cpu": 0.309
+   },
+   "OP": {
+    "law": "('G_a', ('dbl', 'x'))",
+    "size": 2,
+    "correct": true,
+    "cpu": 0.001
+   }
+  },
+  "c2_Ga_of_Ga": {
+   "N": {
+    "law": "None",
+    "correct": false,
+    "cpu": 0.138
+   },
+   "C1": {
+    "law": "C1[G_a]:('inc', ('add', 'r', ('sq', 'r')))",
+    "correct": true,
+    "cpu": 0.132
+   },
+   "OP": {
+    "law": "('G_a', ('G_a', 'x'))",
+    "size": 2,
+    "correct": true,
+    "cpu": 0.001
+   }
+  },
+  "c3_Ga_plus_Gb": {
+   "N": {
+    "law": "None",
+    "correct": false,
+    "cpu": 0.182
+   },
+   "C1": {
+    "law": "C1[G_a]:('add', 'r', ('half', 'r'))",
+    "correct": true,
+    "cpu": 0.012
+   },
+   "OP": {
+    "law": "('add', ('G_a', 'x'), ('G_b', 'x'))",
+    "size": 3,
+    "correct": true,
+    "cpu": 0.015
+   }
+  },
+  "c4_Gb_of_Ga": {
+   "N": {
+    "law": "None",
+    "correct": false,
+    "cpu": 0.181
+   },
+   "C1": {
+    "law": "C1[G_a]:('half', ('add', 'r', ('sq', 'r')))",
+    "correct": true,
+    "cpu": 0.175
+   },
+   "OP": {
+    "law": "('G_b', ('G_a', 'x'))",
+    "size": 2,
+    "correct": true,
+    "cpu": 0.001
+   }
+  },
+  "c5_Ga_of_half": {
+   "N": {
+    "law": "None",
+    "correct": false,
+    "cpu": 0.192
+   },
+   "C1": {
+    "law": null,
+    "correct": false,
+    "cpu": 0.274
+   },
+   "OP": {
+    "law": "('G_a', ('half', 'x'))",
+    "size": 2,
+    "correct": true,
+    "cpu": 0.001
+   }
+  },
+  "c6_Gb_of_dbl_inc": {
+   "N": {
+    "law": "None",
+    "correct": false,
+    "cpu": 0.18
+   },
+   "C1": {
+    "law": null,
+    "correct": false,
+    "cpu": 0.299
+   },
+   "OP": {
+    "law": "('G_b', ('dbl', ('inc', 'x')))",
+    "size": 3,
+    "correct": true,
+    "cpu": 0.013
+   }
+  },
+  "c7_Ga_inc_minus_Ga": {
+   "N": {
+    "law": "('dbl', ('inc', 'x'))",
+    "correct": true,
+    "cpu": 0.0
+   },
+   "C1": {
+    "law": "C1[G_a]:('dbl', ('inc', 'u'))",
+    "correct": true,
+    "cpu": 0.002
+   },
+   "OP": {
+    "law": "('dbl', ('inc', 'x'))",
+    "size": 2,
+    "correct": true,
+    "cpu": 0.0
+   }
+  },
+  "c8_max_Gb_Ga_dec": {
+   "N": {
+    "law": "('inc', ('sub', ('sq', 'x'), 'x'))",
+    "correct": true,
+    "cpu": 0.002
+   },
+   "C1": {
+    "law": "C1[G_a]:('sub', 'r', ('dbl', 'u'))",
+    "correct": true,
+    "cpu": 0.013
+   },
+   "OP": {
+    "law": "('G_a', ('dec', 'x'))",
+    "size": 2,
+    "correct": true,
+    "cpu": 0.001
+   }
+  }
+ },
+ "summary": {
+  "N": {
+   "solved_correct": 2,
+   "wrong": 0,
+   "cpu": 1.08
+  },
+  "C1": {
+   "solved_correct": 5,
+   "wrong": 0,
+   "cpu": 1.22
+  },
+  "OP": {
+   "solved_correct": 8,
+   "wrong": 0,
+   "cpu": 0.03
+  },
+  "only_OP": [
+   "c1_Ga_of_dbl",
+   "c5_Ga_of_half",
+   "c6_Gb_of_dbl_inc"
+  ]
+ }
+}
