@@ -708,6 +708,7 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 SS.LAZY_CHAIN = bool(OPTS.get("lazy_chain"))
                 SS.CHAIN_GATE = bool(OPTS.get("chain_gate"))
                 SS.GATE_ALL = bool(OPTS.get("gate_all"))
+                SS.CHAIN_VIRTUAL = bool(OPTS.get("chain_virtual"))
                 SS.NO_RESEARCH = bool(OPTS.get("no_research"))
                 H, st, rec = SS.solve(obs, dom, lib, r["cegis"], consts, fit_c2_goal, left, m=OPTS.get("pool", SS.M_POOL),
                                       cap=QUERY_CAP, evidence=bool(OPTS.get("evidence")), ask_phase=ph)
@@ -821,6 +822,7 @@ def _task_start(opts):
     C2FAIL = {} if opts.get("fail_memo") else None           # AR6: monotone failure memory (C2 concepts, K constants)
     Z.KCACHE = {} if opts.get("fail_memo") else None
     Z.CONST_SEMANTIC = bool(opts.get("const_semantic"))
+    X.GUARD_LAZY = bool(opts.get("guard_lazy"))             # AR8 D: guards built only for branch pairs that need them
 
 
 def _task_end(r):

@@ -31,6 +31,7 @@ LOW_FIRST = False       # AR5 E-A (SS6): probe the scale below the observed inpu
 PROBES = 0              # falsification probes: unused verification queries test the answer beyond the observed scale
 GATE_ALL = False       # AR8 D (D8G): every search family (L1, L4x, C2, K) builds only laws shorter than the explanation in hand
 GATE = [None]          # the current bound (read by the worker's C2 fit)
+CHAIN_VIRTUAL = False  # AR8 C (C8V): chain labels predicted by the shortest explanation in hand, not asked
 CHAIN_GATE = False     # AR8 C (C8M): chain labels only while the chain family can still be the shortest explanation
 LAZY_K = False          # the K family (invented constants) runs only when nothing else explains the task
 TARGETED = False        # re-search only the families whose law was refuted (the others keep their first fitting law)
@@ -174,10 +175,11 @@ def exact_candidates(obs, lib, U):
 
 
 # ---------------------------------------------------------------- search fragments (one collecting pass)
-def search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, only=None, bound=None):
+def search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, only=None, bound=None, best=None):
     K11.COLLECT, K11.SKIP, K11.DEADLINE = [], {"L2", "C1"} | (ABLATE & {"L1", "L3", "L4r", "L4x"}), deadline
     K11.CHAIN_GATE = bound if (CHAIN_GATE or GATE_ALL) else None
     K11.GATE_ALL = GATE_ALL
+    K11.CHAIN_VIRTUAL = S7.predictor(best) if (CHAIN_VIRTUAL and best is not None) else None
     K11.ONLY = None if only is None else {f for f in only if f not in ("C2", "K")}
     try:
         if only is None or K11.ONLY:
@@ -187,6 +189,7 @@ def search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, only=None,
     finally:
         K11.COLLECT, K11.SKIP, K11.DEADLINE, K11.ONLY, K11.CHAIN_GATE = None, set(), None, None, None
         K11.GATE_ALL = False
+        K11.CHAIN_VIRTUAL = None
         K11.DEADLINE_HIT[0] = False
     if GATE_ALL and bound is not None:                 # shortest explanation in hand, including the laws just collected
         GATE[0] = min([bound] + [S7.LT(sp, max(2, len(lib))) for sp in cands])
@@ -223,6 +226,11 @@ def _bound(specs, nl):
     return min((S7.LT(sp, nl) for sp in specs), default=None)
 
 
+def _best(specs, nl):
+    """AR8 C: the shortest explanation in hand (None = nothing explains yet)"""
+    return min(specs, key=lambda sp: S7.LT(sp, nl), default=None)
+
+
 # ---------------------------------------------------------------- the task
 def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None, evidence=False, ask_phase=None):
     """returns (spec or None, status-key, record)"""
@@ -245,7 +253,8 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
             se, se_cut = search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline)
             STATS["chain_needed"] = 1
     else:
-        se, se_cut = search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, bound=_bound([sp for sp, _ in ex], nl))
+        se, se_cut = search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, bound=_bound([sp for sp, _ in ex], nl),
+                                      best=_best([sp for sp, _ in ex], nl))
     t2 = time.process_time()
     rec["cpu_exact"], rec["cpu_search"] = round(t1 - t0, 3), round(t2 - t1, 3)
     C = [{"spec": sp, "vals": vu, "exact": True} for sp, vu in ex]
@@ -349,7 +358,8 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
                 ask_phase("discover0")                 # something still explains: no new chain labels
             se, c2 = search_candidates(obs, dom, lib, stats, consts, c2_fit,
                                        time.process_time() + DEADLINE_SHARE * max(0.0, budget_left - (time.process_time() - t0)),
-                                       only=refuted_fams if TARGETED else None, bound=_bound([c["spec"] for c in C], nl))
+                                       only=refuted_fams if TARGETED else None, bound=_bound([c["spec"] for c in C], nl),
+                                       best=_best([c["spec"] for c in C], nl))
             se_cut |= c2
             if LAZY_CHAIN and ask_phase:
                 ask_phase("verify")
@@ -366,7 +376,7 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
             ex, c1 = exact_candidates(obs, lib, U)
             STATS["exact_found"] = bool(ex)
             se, c2 = search_candidates(obs, dom, lib, stats, consts, c2_fit, time.process_time() + DEADLINE_SHARE * max(0.0, budget_left - (time.process_time() - t0)),
-                                       bound=_bound([sp for sp, _ in ex], nl))
+                                       bound=_bound([sp for sp, _ in ex], nl), best=_best([sp for sp, _ in ex], nl))
             ex_cut |= c1; se_cut |= c2
             C = [{"spec": sp, "vals": vu, "exact": True} for sp, vu in ex]
             for sp in se:

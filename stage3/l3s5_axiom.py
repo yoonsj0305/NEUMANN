@@ -486,8 +486,15 @@ def _all_bases(h, obs):
     return base
 
 
+GUARD_LAZY = False      # AR8 D: same output sequence; the guard table is built only when a branch pair needs a guard,
+GSTATS = [0, 0, 0]     # and only as far as the consumer reads (counts: calls, calls without any branch pair, guard pairs)
+
+
 def guarded(leaves, ev, ys, kb=3, kg=2):
     """(a, b, p, q) with a on the examples where p == q and b elsewhere; terms by size, guards size <= kg"""
+    if GUARD_LAZY:
+        yield from _guarded_lazy(leaves, ev, ys, kb, kg)
+        return
     N = len(ys); ALL = (1 << N) - 1
     terms_ = enum_list(leaves, ev, kb, 40000)                # change 1: memory bound for guarded laws (AR3: shared)
     match = []
@@ -518,6 +525,57 @@ def guarded(leaves, ev, ys, kb=3, kg=2):
                     continue
                 if (ma & e) | (mb & ~e & ALL) == ALL:
                     yield a, b, p, q
+
+
+def _guarded_lazy(leaves, ev, ys, kb, kg):
+    """AR8 D: the conditional law is derived from the observations its branches leave unexplained. Branch pairs (a, b)
+    that together explain every example come first (same order as guarded); the equality guards (p, q) are produced in
+    the same insertion order as guarded's table, but only while a branch pair is being served. No branch pair -> no
+    guard is enumerated. Identical yields in identical order."""
+    GSTATS[0] += 1
+    N = len(ys); ALL = (1 << N) - 1
+    terms_ = enum_list(leaves, ev, kb, 40000)
+    match = []
+    for t, s, v in terms_:
+        m = 0
+        for i in range(N):
+            if v[i] == ys[i]:
+                m |= 1 << i
+        if m:
+            match.append((t, s, m))
+    match.sort(key=lambda z: z[1])
+    pairs = ((a, b, ma, mb) for a, sa, ma in match for b, sb, mb in match if a != b and ma | mb == ALL)
+    first = next(pairs, None)
+    if first is None:
+        GSTATS[1] += 1
+        return
+    gl = [(t, v) for t, s, v in terms_ if s <= kg]
+    combos = itertools.combinations(gl, 2)
+    seen, table = set(), []
+
+    def eqs():
+        i = 0
+        while True:
+            if i < len(table):
+                yield table[i]; i += 1; continue
+            for (t1, v1), (t2, v2) in combos:
+                GSTATS[2] += 1
+                e = 0
+                for j in range(N):
+                    if v1[j] is not None and v1[j] == v2[j]:
+                        e |= 1 << j
+                if e not in seen and e not in (0, ALL):
+                    seen.add(e); table.append((e, (t1, t2)))
+                    break
+            else:
+                return
+    for a, b, ma, mb in itertools.chain([first], pairs):
+        need1, need0 = ma & ~mb, mb & ~ma
+        for e, (p, q) in eqs():
+            if need1 & ~e or need0 & e:
+                continue
+            if (ma & e) | (mb & ~e & ALL) == ALL:
+                yield a, b, p, q
 
 
 def _r(t):

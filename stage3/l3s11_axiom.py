@@ -50,8 +50,27 @@ DEADLINE_HIT = [False]
 # AR8 C (chain_gate): recursion-chain labels are observed only while the chain family's description-length lower bound is
 # below the shortest explanation found so far in this task (CHAIN_GATE = its length from the exact fragments, None = off).
 CHAIN_GATE = None
+CHAIN_VIRTUAL = None    # AR8 C (C8V): predictor of the shortest explanation in hand; chain labels not observed yet are
+                        # taken from it (no query). The recursive law built on them is kept only if it fits every real label.
 GATE_ALL = False        # AR8 D (D8G): the same bound for every search family (L1, L4x, ...), not only the chain families
 GATED = [0]
+
+
+class VObs:
+    """the observations, with unobserved labels predicted by the explanation in hand instead of asked"""
+    def __init__(self, obs, pred):
+        self._o, self._p = obs, pred
+
+    def __getattr__(self, k):
+        return getattr(self._o, k)
+
+    def y(self, p):
+        if p in self._o.known:
+            return self._o.known[p]
+        try:
+            return self._p(p)
+        except Exception:
+            return None
 
 
 def _gated(lb, nlib):
@@ -124,6 +143,7 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
     if operators:
         sized.append(Sized("L2", S7.TAG, 4, fit_L2))
     # L3 over progressive h
+    vo = VObs(obs, CHAIN_VIRTUAL) if CHAIN_VIRTUAL is not None else obs
     for h in (prog if operators else []):
         hf = loop2.UNARY[h]
         if not X.converging(hf, [x for x, _ in obs.all]) or all(hf(x) == x for x in xs):
@@ -141,16 +161,16 @@ def stage1(obs, dom, library, stats, operators=True, init=None, nlib=None):
 
         def fit_L3(k, st, hf=hf, h=h, pts=pts, base=base):
             if base is None:
-                base = E8.base_of(hf, obs)
+                base = E8.base_of(hf, vo)
             def leaves_of(Q):
-                rs = [obs.y(hf(u)) for u in Q]
-                if any(r is None for r in rs) or any(obs.y(u) is None for u in Q):
+                rs = [vo.y(hf(u)) for u in Q]
+                if any(r is None for r in rs) or any(vo.y(u) is None for u in Q):
                     return None
                 return [("u", tuple(Q)), ("r", tuple(rs))]
-            return _cegis_terms(obs, leaves_of, E8.spread(pts, E8.NQ), lambda x: E8.chain(hf, x),
+            return _cegis_terms(vo, leaves_of, E8.spread(pts, E8.NQ), lambda x: E8.chain(hf, x),
                                 lambda t, s: {"form": "L3", "h": h, "t": X._r(t), "size": s, "base": base}, k, st)
         sized.append(Sized(f"L3[{h}]", S7.TAG + hb + bb, 4, fit_L3, key=(f"L3[{h}]", repr(base)), pure=False))
-        atomic.append((S7.TAG + hb + bb + 4 * node, f"L4r[{h}]", lambda st, h=h: E8.fit_rec(obs, "L4r", h, False, st)))
+        atomic.append((S7.TAG + hb + bb + 4 * node, f"L4r[{h}]", lambda st, h=h: E8.fit_rec(vo, "L4r", h, False, st)))
     # acquired laws as concepts
     nlib = max(2, nlib if nlib is not None else len(library))
     for key, cs in library:
