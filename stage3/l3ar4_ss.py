@@ -188,6 +188,8 @@ def search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, only=None)
             if sp is not None:
                 cands.append(sp)
         want_k = "K" not in ABLATE and (only is None or "K" in only) and not (LAZY_K and (cands or STATS.get("exact_found")))
+        if not want_k and LAZY_K and "K" not in ABLATE and (only is None or "K" in only):
+            STATS["k_waiting"] = True                  # K was kept waiting by other laws
         sp = Z.fit_K(obs, _consts(consts), human=False) if want_k else None
         if sp is not None:
             cands.append(sp)
@@ -231,7 +233,7 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
     C = sorted([c for c in C if c["L"] < ld], key=lambda c: c["L"])
     if EVIDENCE_ALL:                       # labels asked by the search after the exact fragments were built
         C = [c for c in C if evidence_conflict(c["spec"], obs) is None]
-        if not C and LAZY_K and STATS.get("exact_found") and EVIDENCE_K:
+        if not C and LAZY_K and STATS.get("k_waiting") and EVIDENCE_K:
             # the laws that kept the K family waiting do not reproduce the evidence: nothing explains the task yet
             STATS["exact_found"] = False
             se2, c2 = search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, only={"K"})
