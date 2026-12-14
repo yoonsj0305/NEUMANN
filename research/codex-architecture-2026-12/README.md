@@ -104,3 +104,11 @@ Seven completed studies join the archive, for 85 studies and 81 reproduction bun
 | Computation-path audit | [ZIP](bundles/NEUMANN_EVAL1_PATH_AUDIT.zip) | [Report](reports/neumann_eval1_path_audit/REPORT.md) |
 | Competing-hypothesis probe order | [ZIP](bundles/NEUMANN_EVAL1_PROBE_ORDER.zip) | [Report](reports/neumann_eval1_probe_order/REPORT.md) |
 | Alternative laws and memory repair | [ZIP](bundles/NEUMANN_EVAL1_ALTERNATIVE_LAWS.zip) | [Report](reports/neumann_eval1_alternative_laws/REPORT.md) |
+
+## I5 independent evaluation · 2026-12-14
+
+The archive now contains 86 studies and 82 reproduction bundles. The I5 addition includes the independent reliability finding, frozen sources, scored runs, paired repeats and observer replays.
+
+- [Evaluation report](reports/neumann_i5_independent/REPORT.md)
+- [Reproduction notes](reports/neumann_i5_independent/REPRODUCE.md)
+- [Reproduction bundle](bundles/NEUMANN_I5_INDEPENDENT.zip)
