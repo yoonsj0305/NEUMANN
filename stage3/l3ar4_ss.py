@@ -31,6 +31,8 @@ LOW_FIRST = False       # AR5 E-A (SS6): probe the scale below the observed inpu
 PROBES = 0              # falsification probes: unused verification queries test the answer beyond the observed scale
 GATE_ALL = False       # AR8 D (D8G): every search family (L1, L4x, C2, K) builds only laws shorter than the explanation in hand
 GATE = [None]          # the current bound (read by the worker's C2 fit)
+VIRTUAL_RANK = False   # AR8 C (V8b): a law built on predicted labels ranks after the laws built on real labels until a
+VKEYS, VTESTED = set(), set()   # real discriminating label has tested it (keys of virtual-built laws / of tested ones)
 CHAIN_VIRTUAL = False  # AR8 C (C8V): chain labels predicted by the shortest explanation in hand, not asked
 CHAIN_GATE = False     # AR8 C (C8M): chain labels only while the chain family can still be the shortest explanation
 LAZY_K = False          # the K family (invented constants) runs only when nothing else explains the task
@@ -186,6 +188,8 @@ def search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, only=None,
             K12.stage1(obs, dom, lib, stats, "L")
         cands = list(K11.COLLECT)
         cut = K11.DEADLINE_HIT[0]
+        if K11.CHAIN_VIRTUAL is not None:
+            VKEYS.update(_key(sp) for sp in cands if sp["form"] in ("L3", "L4r"))
     finally:
         K11.COLLECT, K11.SKIP, K11.DEADLINE, K11.ONLY, K11.CHAIN_GATE = None, set(), None, None, None
         K11.GATE_ALL = False
@@ -226,9 +230,21 @@ def _bound(specs, nl):
     return min((S7.LT(sp, nl) for sp in specs), default=None)
 
 
+def _key(sp):
+    return json.dumps(sp, sort_keys=True, default=str)
+
+
+def _untested_virtual(sp):
+    return VIRTUAL_RANK and _key(sp) in VKEYS and _key(sp) not in VTESTED
+
+
+def _rank(c):
+    return (1 if _untested_virtual(c["spec"]) else 0, c["L"])
+
+
 def _best(specs, nl):
-    """AR8 C: the shortest explanation in hand (None = nothing explains yet)"""
-    return min(specs, key=lambda sp: S7.LT(sp, nl), default=None)
+    """AR8 C: the shortest explanation in hand (None = nothing explains yet); V8b: built on real labels or tested"""
+    return min((sp for sp in specs if not _untested_virtual(sp)), key=lambda sp: S7.LT(sp, nl), default=None)
 
 
 # ---------------------------------------------------------------- the task
@@ -236,6 +252,7 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
     """returns (spec or None, status-key, record)"""
     STATS.clear()
     K11.GATED[0] = 0
+    VKEYS.clear(); VTESTED.clear()
     xs = [x for x, _ in obs.fit]
     U = pool(dom, xs, m)
     nl = max(2, len(lib))
@@ -265,7 +282,7 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
     ld = S7.LD(obs)
     for c in C:
         c["L"] = S7.LT(c["spec"], nl)
-    C = sorted([c for c in C if c["L"] < ld], key=lambda c: c["L"])
+    C = sorted([c for c in C if c["L"] < ld], key=_rank if VIRTUAL_RANK else (lambda c: c["L"]))
     if EVIDENCE_ALL:                       # labels asked by the search after the exact fragments were built
         C = [c for c in C if evidence_conflict(c["spec"], obs) is None]
         if not C and LAZY_K and STATS.get("k_waiting") and EVIDENCE_K:
@@ -348,7 +365,11 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
         hkey = json.dumps(C[0]["spec"], sort_keys=True, default=str) if C else None
         refuted_fams = {family(c["spec"]) for c in C if not c["exact"] and c["vals"].get(split) != y}
         refuted_search = bool(refuted_fams)
+        refuted_any = any(c["vals"].get(split) != y for c in C)
         C = [c for c in C if c["vals"].get(split) == y]
+        if VIRTUAL_RANK and refuted_any:                   # a discriminating real label: the survivors are tested by it
+            VTESTED.update(_key(c["spec"]) for c in C)
+            C.sort(key=_rank)
         if hkey and any(json.dumps(c["spec"], sort_keys=True, default=str) == hkey for c in C):
             STATS.setdefault("tested", set()).add(hkey)
         if C and refuted_search and not NO_RESEARCH and time.process_time() < t0 + budget_left * 0.8:
@@ -370,7 +391,7 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
                     p = S7.predictor(sp)
                     C.append({"spec": sp, "vals": {u: _safe(p, u) for u in U + extra if u not in obs.known}, "exact": False,
                               "L": S7.LT(sp, nl)})
-            C.sort(key=lambda c: c["L"])
+            C.sort(key=_rank if VIRTUAL_RANK else (lambda c: c["L"]))
             STATS["research"] = STATS.get("research", 0) + 1
         if not C:                                                  # everything refuted: discover again from the new labels
             ex, c1 = exact_candidates(obs, lib, U)
@@ -386,7 +407,7 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
             ld = S7.LD(obs)
             for c in C:
                 c["L"] = S7.LT(c["spec"], nl)
-            C = sorted([c for c in C if c["L"] < ld], key=lambda c: c["L"])
+            C = sorted([c for c in C if c["L"] < ld], key=_rank if VIRTUAL_RANK else (lambda c: c["L"]))
             STATS["rediscover"] = STATS.get("rediscover", 0) + 1
     if EVIDENCE_ALL:                       # invariant on every return path: the law reproduces every valid observation
         n0 = len(C)
@@ -394,6 +415,7 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
         rec["evidence_dropped"] = n0 - len(C)
     rec.update(queries_verify=queries, scope_extension=STATS.get("scope_extension", 0), rediscover=STATS.get("rediscover", 0),
                research=STATS.get("research", 0), probes=STATS.get("probes", 0), chain_gated=K11.GATED[0],
+               virtual_laws=len(VKEYS), virtual_tested=len(VKEYS & VTESTED),
                vs_regrow=STATS.get("vs_regrow", 0), classes_left=len(C), exact_cut=ex_cut, search_cut=se_cut)
     if not C:
         rec["state"] = "UNSOLVED"

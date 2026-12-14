@@ -709,6 +709,7 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 SS.CHAIN_GATE = bool(OPTS.get("chain_gate"))
                 SS.GATE_ALL = bool(OPTS.get("gate_all"))
                 SS.CHAIN_VIRTUAL = bool(OPTS.get("chain_virtual"))
+                SS.VIRTUAL_RANK = bool(OPTS.get("virtual_rank"))
                 SS.NO_RESEARCH = bool(OPTS.get("no_research"))
                 H, st, rec = SS.solve(obs, dom, lib, r["cegis"], consts, fit_c2_goal, left, m=OPTS.get("pool", SS.M_POOL),
                                       cap=QUERY_CAP, evidence=bool(OPTS.get("evidence")), ask_phase=ph)

@@ -32,3 +32,4 @@
 - 2026-12-13 · AR3 a 속성 시험 P4가 찾음: `l3s7_axiom.predictor`가 C1을 `l3s5_axiom.predictor`에 넘겨, 개념이 K2·K4·R일 때 `ValueError`를 냈다(AR2 E2 결함 3건과 같은 부류, l3s11만 고쳤던 것의 나머지). S7.predictor가 C1을 스스로 풀도록 고쳤다. EVAL1·AR1·AR2 배포본에는 그대로 있다.
 - 2026-12-13 · AR3 b: 하네스의 과제 id가 `hash(("AR1", name))`(프로세스마다 무작위인 문자열 해시)라, 실행마다 라이브러리 id가 달랐다. 그 id 순서가 동점 처리에 영향을 줘 같은 코드가 다른 경쟁 법칙을 고를 수 있었다(eval1 four_step_loops: 같은 코드 두 실행에서 C2/C1). sha256 기반 고정 id로 바꿨다. AR1·AR2·A0·A0F·B1·B2 실행은 바꾸기 전 id로 돌았다.
 - 2026-12-13 · AR3 b: 과제 예산(24 s)이 세션 준비(가져오기·상수 발명, nat에서 1–2 s)를 세지 않아, 외부 한도 25 s에 걸려 결함으로 끝난 과제가 생겼다(A0F E2 2건, B1 E2 1건, B2 E1 1건; A0에서는 0건). 준비 CPU를 첫 과제 예산에 넣도록 고쳤다.
+- 2026-12-14 · AR8: l3ar7_eval.py가 요약을 results/L3/ar5/summary.json에 쓴다(AR5 평가기에서 경로를 그대로 복사함). 그래서 AR7 실행이 작업 트리의 AR5 요약을 덮어썼다(커밋되지는 않음). git에서 되살렸다. AR7 관문 출력은 results/L3/ar7/eval.out에 있다. AR8 평가기는 results/L3/ar8/summary.json에 쓴다.
