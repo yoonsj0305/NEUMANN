@@ -64,7 +64,8 @@ AR3_OPTS.update({"BASE10": dict(_A9), "C10": dict(_C10), "M10": dict(_C10), "C10
 MACRO = ("M10",)
 AR3_OPTS.update({"B11": dict(_C10, strategy=True), "F11": dict(_C10, fixed_lc_first=True), "RIP0": dict(_C10, lc_ripple=False),
                  "C11": dict(_C10)})
-AR3_OPTS.update({"X12": dict(_C10, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})   # AR12 A2: exact fragments only                  # AR11: C11 = C10 options on the ar11a deployment
+AR3_OPTS.update({"X12": dict(_C10, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})   # AR12 A2: exact fragments only
+AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
 AR3_OPTS.update({"BASE9": dict(_I8), "A9": dict(_A9), "A9NOREV": _A9N, "A9MEMOFF": dict(_A9N)})
 _I5N = {k: v for k, v in _I5.items() if k != "ss_revise"}

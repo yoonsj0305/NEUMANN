@@ -733,6 +733,7 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 SS.CHAIN_GATE = bool(OPTS.get("chain_gate"))
                 SS.GATE_ALL = bool(OPTS.get("gate_all"))
                 SS.LC = bool(OPTS.get("lc"))
+                SS.TRACE = bool(OPTS.get("trace"))
                 SS.LC_FIRST = _lc_first()                # AR11 B: learned (strategy) or fixed (F11) representation order
                 SS.CHAIN_VIRTUAL = bool(OPTS.get("chain_virtual"))
                 SS.VIRTUAL_RANK = bool(OPTS.get("virtual_rank"))

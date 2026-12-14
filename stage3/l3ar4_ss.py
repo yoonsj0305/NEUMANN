@@ -31,6 +31,7 @@ LOW_FIRST = False       # AR5 E-A (SS6): probe the scale below the observed inpu
 PROBES = 0              # falsification probes: unused verification queries test the answer beyond the observed scale
 LC = False             # AR10 C: acquired laws as composable operations (fragment LC) when the exact fragments explain nothing
 LC_K = 3
+TRACE = False          # AR13 A: record-only trace of the search (families, levels, C2/K, passes) and the coverage probe
 LC_FIRST = False       # AR11 B: the acquired representation is tried first (learned strategy or the fixed F11 control)
 GATE_ALL = False       # AR8 D (D8G): every search family (L1, L4x, C2, K) builds only laws shorter than the explanation in hand
 GATE = [None]          # the current bound (read by the worker's C2 fit)
@@ -221,7 +222,13 @@ def lc_candidates(obs, lib, U):
 
 
 # ---------------------------------------------------------------- search fragments (one collecting pass)
+def _tr(*e):
+    if TRACE and K11.LEVELLOG is not None:
+        K11.LEVELLOG.append(list(e))
+
+
 def search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, only=None, bound=None, best=None):
+    _tr("PASS", -1, False, 0.0, True, False, 0)
     K11.COLLECT, K11.SKIP, K11.DEADLINE = [], {"L2", "C1"} | (ABLATE & {"L1", "L3", "L4r", "L4x"}), deadline
     K11.CHAIN_GATE = bound if (CHAIN_GATE or GATE_ALL) else None
     K11.GATE_ALL = GATE_ALL
@@ -248,7 +255,9 @@ def search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, only=None,
         c2_gated = GATE[0] is not None and _c2_lower_bound() >= GATE[0]
         K11.GATED[0] += c2_gated and dom == "rel"
         if dom == "rel" and c2_fit is not None and "C2" not in ABLATE and (only is None or "C2" in only) and not c2_gated:
+            tc = time.process_time()
             sp = c2_fit(obs, stats)
+            _tr("C2", -1, sp is not None, round(time.process_time() - tc, 4), True, False, 0)
             if sp is not None:
                 cands.append(sp)
         want_k = "K" not in ABLATE and (only is None or "K" in only) and not (LAZY_K and (cands or STATS.get("exact_found")))
@@ -256,7 +265,10 @@ def search_candidates(obs, dom, lib, stats, consts, c2_fit, deadline, only=None,
             want_k = False; K11.GATED[0] += 1           # no K law can be shorter: no constants are invented
         if not want_k and LAZY_K and "K" not in ABLATE and (only is None or "K" in only):
             STATS["k_waiting"] = True                  # K was kept waiting by other laws
+        tc = time.process_time()
         sp = Z.fit_K(obs, _consts(consts), human=False) if want_k else None
+        if want_k:
+            _tr("K", -1, sp is not None, round(time.process_time() - tc, 4), True, False, 0)
         if sp is not None:
             cands.append(sp)
     else:
@@ -296,6 +308,13 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
     """returns (spec or None, status-key, record)"""
     STATS.clear()
     K11.GATED[0] = 0
+    if TRACE:
+        tc = time.process_time()
+        fx = [x for x, _ in obs.fit]; fy = [y for _, y in obs.fit]
+        best_cov = 0
+        for t, s_, v in X.enum_terms([("x", tuple(fx))], lambda t, i: X.ev_x(t, fx[i]), 2):
+            best_cov = max(best_cov, sum(a == b for a, b in zip(v, fy)))
+        STATS["coverage2"] = (round(best_cov / max(1, len(fy)), 3), round(time.process_time() - tc, 4))
     VKEYS.clear(); VTESTED.clear()
     xs = [x for x, _ in obs.fit]
     U = pool(dom, xs, m)
@@ -475,7 +494,8 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
         rec["evidence_dropped"] = n0 - len(C)
     rec.update(queries_verify=queries, scope_extension=STATS.get("scope_extension", 0), rediscover=STATS.get("rediscover", 0),
                research=STATS.get("research", 0), probes=STATS.get("probes", 0), chain_gated=K11.GATED[0],
-               virtual_laws=len(VKEYS), virtual_tested=len(VKEYS & VTESTED), lc_classes=STATS.get("lc_classes", 0), lc_first=STATS.get("lc_first", 0),
+               virtual_laws=len(VKEYS), virtual_tested=len(VKEYS & VTESTED),
+               trace=(list(K11.LEVELLOG or []) if TRACE else None), coverage2=STATS.get("coverage2"), lc_classes=STATS.get("lc_classes", 0), lc_first=STATS.get("lc_first", 0),
                vs_regrow=STATS.get("vs_regrow", 0), classes_left=len(C), exact_cut=ex_cut, search_cut=se_cut)
     if not C:
         rec["state"] = "UNSOLVED"
