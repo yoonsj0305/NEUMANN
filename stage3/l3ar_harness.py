@@ -36,7 +36,8 @@ _SS = dict(_B2, reserve=4, ss=True, pool=8)
 AR3_OPTS.update({"SS": dict(_SS), "SSE": dict(_SS, evidence=True)})
 _R3 = dict(_SS, lazy_k=True, ss_revise=True)              # AR4 candidate SSR3
 AR3_OPTS.update({"BASE5": dict(_R3), "SS5": dict(_R3, probe=4, semantic=True), "SS5S": dict(_R3, probe=4, semantic=True, single_rule=True),
-                 "GD1": dict(_R3, goal=True), "L1G": dict(_R3, lawmemo=True)})
+                 "GD1": dict(_R3, goal=True), "L1G": dict(_R3, lawmemo=True),
+                 "SS6": dict(_R3, goal=True, probe=4, semantic=True, low_first=True)})
 AR3_OPTS.update({"SS4": dict(_SS, lazy_k=True, ss_revise=True, probe=4), "SS4NOREV": dict(_SS, lazy_k=True, probe=4),
                  "SS4MEMOFF": dict(_SS, lazy_k=True, probe=4),
                  "SS3": dict(_SS, lazy_k=True), "SSR3": dict(_SS, lazy_k=True, ss_revise=True),

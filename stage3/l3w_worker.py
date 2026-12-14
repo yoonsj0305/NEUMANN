@@ -660,6 +660,7 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 SS.PROBES = int(OPTS.get("probe") or 0)
                 SS.SEMANTIC = bool(OPTS.get("semantic"))
                 SS.SINGLE_RULE = bool(OPTS.get("single_rule"))
+                SS.LOW_FIRST = bool(OPTS.get("low_first"))
                 H, st, rec = SS.solve(obs, dom, lib, r["cegis"], consts, fit_c2_goal, left, m=OPTS.get("pool", SS.M_POOL),
                                       cap=QUERY_CAP, evidence=bool(OPTS.get("evidence")), ask_phase=ph)
                 PHASE[0] = "discover"

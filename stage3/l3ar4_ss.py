@@ -22,6 +22,7 @@ STATS = {}
 ABLATE = set()          # ablation arms: family names removed (L1, L3, L4r, L4x, K, C2, C1, PROOF)
 SEMANTIC = False        # AR5 E-A: labels outside the executor's range or undefined targets are not evidence
 SINGLE_RULE = False     # AR5 E-A: an answer never tested by a label is HYPOTHESIS (external UNKNOWN)
+LOW_FIRST = False       # AR5 E-A (SS6): probe the scale below the observed inputs first (ascending), then above
 PROBES = 0              # falsification probes: unused verification queries test the answer beyond the observed scale
 LAZY_K = False          # the K family (invented constants) runs only when nothing else explains the task
 TARGETED = False        # re-search only the families whose law was refuted (the others keep their first fitting law)
@@ -236,6 +237,11 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
             if B is None:
                 B = bounded(dom) + larger(dom, xs)
             far = [b for b in larger(dom, xs, k=32, seed=5) if b not in obs.known]
+            if LOW_FIRST:
+                lo = min(K13.scale(x) for x in xs)
+                below = sorted((b for b in bounded(dom) if K13.scale(b) < lo and b not in obs.known),
+                               key=lambda b: (K13.scale(b), repr(b)))
+                far = below + far
             if SEMANTIC:                                            # test only where the answer is executable
                 hp0 = S7.predictor(C[0]["spec"])
                 far = [b for b in far if _safe(hp0, b) is not None]
