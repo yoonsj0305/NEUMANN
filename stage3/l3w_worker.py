@@ -800,6 +800,7 @@ def _task_start(opts):
     global C2FAIL
     C2FAIL = {} if opts.get("fail_memo") else None           # AR6: monotone failure memory (C2 concepts, K constants)
     Z.KCACHE = {} if opts.get("fail_memo") else None
+    Z.CONST_SEMANTIC = bool(opts.get("const_semantic"))
 
 
 def _task_end(r):

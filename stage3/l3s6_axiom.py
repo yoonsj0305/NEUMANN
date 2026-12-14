@@ -119,7 +119,7 @@ def sub(t, c):
 def predictor(spec):
     f = spec["form"]
     if f in ("K2", "K4"):
-        if spec.get("c") is not None:                       # invented: the concept is its definition, evaluated at x
+        if spec.get("c") is not None and spec.get("c_exec") != "value":   # invented: the concept is its definition
             ct = X._lit(spec["c"])
             cf = lambda x: X.ev_x(ct, x)
         else:                                               # human primitive constant
@@ -151,12 +151,15 @@ def _excluded(spec):
     return bool(m and m.excluded(spec))
 
 
+CONST_SEMANTIC = False   # AR7 P0-2: restore an invented constant as the total executable law of its value
 KCACHE = None   # AR6: {(constant, fit inputs, fit labels): (K2 specs, K4 specs)}; the enumerations read obs.fit only
 
 
 def _k_specs(xs, ys, t_c, val, size, human):
     cvec = tuple(val for _ in xs)
     base = {"c": None if human else repr(t_c), "c_value": val, "c_size": size}
+    if CONST_SEMANTIC and not human:            # AR7: the invented constant is executed as its value (its meaning on every
+        base["c_exec"] = "value"                # observed input); the defining term stays its description
     leaves = [("u", tuple(xs)), ("r", cvec)]
     ev = lambda t, i: X.ev_xr(t, xs[i], cvec[i])
     for t, s, v in X.matches(leaves, ev, 3, ys, cap=60000):
