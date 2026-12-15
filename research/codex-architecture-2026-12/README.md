@@ -130,3 +130,11 @@ This assessment adds prospective four-generation evaluation, removal and supplie
 - [Independent report](reports/neumann_ar14_independent/REPORT.md)
 - [Computational novelty audit](reports/neumann_ar14_independent/NOVELTY.md)
 - [Reproduction bundle](bundles/NEUMANN_AR14_INDEPENDENT.zip)
+
+## Eight-generation independent validation · 2026-12-15
+
+The evaluation covers four new eight-generation lineages per domain, matched memory removal, a standard shared-fragment control, repair and contamination diagnostics, and a one-factor cost audit of the previous 5.88× measurement. The archive now lists 89 studies.
+
+- [Independent report](reports/neumann_eight_generation/REPORT.md)
+- [Efficiency controls](reports/neumann_eight_generation/BENCHMARK.md)
+- [Reproduction bundle](bundles/NEUMANN_EIGHT_GENERATION.zip)
