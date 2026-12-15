@@ -164,3 +164,12 @@ New observations refuted thirteen hypotheses on the consumed natural-number case
 - [Benchmark](reports/neumann_reconstruction_phase3/BENCHMARK.md)
 - [Audit](reports/neumann_reconstruction_phase3/AUDIT.md)
 - [Reproduction bundle](bundles/NEUMANN_RECONSTRUCTION_PHASE3.zip)
+
+## Selective Reconstruction Phase IV · 2026-12-15
+
+Twelve sealed goals were certified while multiple structures remained possible. Three standard representations matched the independently verified minimum observation cost, including the exact affine representation, which reduced CPU and serialized state in these finite assays. The open-world C10 regression withheld authority even when available proposals agreed. The report preserves unsuccessful goal-identification, improper-scope and evidence-retraction controls.
+
+- [Report](reports/neumann_reconstruction_phase4/REPORT.md)
+- [Benchmark](reports/neumann_reconstruction_phase4/BENCHMARK.md)
+- [Audit](reports/neumann_reconstruction_phase4/AUDIT.md)
+- [Reproduction bundle](bundles/NEUMANN_RECONSTRUCTION_PHASE4.zip)
