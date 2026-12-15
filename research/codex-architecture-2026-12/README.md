@@ -146,3 +146,12 @@ The first deliverable is a source-linked decision table and exhaustive index of 
 - [Decision table](reports/neumann_selective_reconstruction/DECISIONS.md)
 - [First experiment and adoption decision](reports/neumann_selective_reconstruction/REPORT.md)
 - [Reproduction bundle](bundles/NEUMANN_SELECTIVE_RECONSTRUCTION.zip)
+
+## Selective Reconstruction Phase II · 2026-12-15
+
+An isolated worker replaced the C1/LC ingest update with standard topological traversal and the existing evidence checker. The paired 112-task regression preserved verdicts, expressions, and query traces, including fifteen existing wrong results. A finite pullback implementation replaced actual sequence and arithmetic constraint computations. The arithmetic control was faster. The authority audit records where point observations could support later hypothesis generation while a proof obligation remained unresolved.
+
+- [Report](reports/neumann_reconstruction_phase2/REPORT.md)
+- [Benchmark and negative results](reports/neumann_reconstruction_phase2/BENCHMARK.md)
+- [Audit](reports/neumann_reconstruction_phase2/AUDIT.md)
+- [Reproduction bundle](bundles/NEUMANN_RECONSTRUCTION_PHASE2.zip)
