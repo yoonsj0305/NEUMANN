@@ -138,3 +138,11 @@ The evaluation covers four new eight-generation lineages per domain, matched mem
 - [Independent report](reports/neumann_eight_generation/REPORT.md)
 - [Efficiency controls](reports/neumann_eight_generation/BENCHMARK.md)
 - [Reproduction bundle](bundles/NEUMANN_EIGHT_GENERATION.zip)
+
+## Selective reconstruction audit · 2026-12-15
+
+The first deliverable is a source-linked decision table and exhaustive index of the pinned stage-three research scripts and C10 modules. The follow-up replaces AR11's relink entry point in an isolated replay and records preserved behavior, a transitive repair, and the matched standard control. The experimental replacement was kept outside the frozen candidate.
+
+- [Decision table](reports/neumann_selective_reconstruction/DECISIONS.md)
+- [First experiment and adoption decision](reports/neumann_selective_reconstruction/REPORT.md)
+- [Reproduction bundle](bundles/NEUMANN_SELECTIVE_RECONSTRUCTION.zip)

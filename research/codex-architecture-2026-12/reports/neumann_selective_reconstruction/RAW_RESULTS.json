@@ -1,0 +1,4249 @@
+{
+  "checks": {
+    "direct-and-indirect": {
+      "frozen": {
+        "rows": [
+          {
+            "id": "upper",
+            "spec": {
+              "form": "LC",
+              "t": "('lib:lib:lower.rev', ('inc', 'x'))",
+              "size": 2,
+              "ops": {
+                "lib:lib:lower.rev": {
+                  "form": "L2",
+                  "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                  "size": 4
+                }
+              }
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  10,
+                  22
+                ],
+                [
+                  11,
+                  24
+                ],
+                [
+                  12,
+                  26
+                ],
+                [
+                  13,
+                  28
+                ],
+                [
+                  14,
+                  30
+                ],
+                [
+                  15,
+                  32
+                ],
+                [
+                  16,
+                  34
+                ],
+                [
+                  17,
+                  36
+                ],
+                [
+                  18,
+                  38
+                ],
+                [
+                  19,
+                  40
+                ]
+              ]
+            }
+          },
+          {
+            "id": "second-order",
+            "spec": {
+              "form": "LC",
+              "t": "('lib:lib:upper', ('inc', 'x'))",
+              "size": 2,
+              "ops": {
+                "lib:lib:upper": {
+                  "form": "LC",
+                  "t": "('lib:lib:lower', ('inc', 'x'))",
+                  "size": 2,
+                  "ops": {
+                    "lib:lib:lower": {
+                      "form": "L2",
+                      "t": "('dbl', 'x')",
+                      "size": 1
+                    }
+                  }
+                }
+              }
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  10,
+                  24
+                ],
+                [
+                  11,
+                  26
+                ],
+                [
+                  12,
+                  28
+                ],
+                [
+                  13,
+                  30
+                ],
+                [
+                  14,
+                  32
+                ],
+                [
+                  15,
+                  34
+                ],
+                [
+                  16,
+                  36
+                ],
+                [
+                  17,
+                  38
+                ],
+                [
+                  18,
+                  40
+                ],
+                [
+                  19,
+                  42
+                ]
+              ]
+            }
+          },
+          {
+            "id": "untouched",
+            "spec": {
+              "form": "L2",
+              "t": "('inc', 'x')",
+              "size": 1
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  0,
+                  1
+                ]
+              ]
+            }
+          },
+          {
+            "id": "lower.rev",
+            "spec": {
+              "form": "L2",
+              "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+              "size": 4
+            },
+            "unit": {
+              "revises": "lower",
+              "revision_kind": "error",
+              "evidence_points": [
+                [
+                  12,
+                  24
+                ],
+                [
+                  13,
+                  26
+                ],
+                [
+                  14,
+                  28
+                ],
+                [
+                  15,
+                  30
+                ],
+                [
+                  16,
+                  32
+                ],
+                [
+                  17,
+                  34
+                ],
+                [
+                  18,
+                  36
+                ],
+                [
+                  19,
+                  38
+                ],
+                [
+                  20,
+                  40
+                ],
+                [
+                  21,
+                  42
+                ],
+                [
+                  22,
+                  44
+                ],
+                [
+                  23,
+                  46
+                ],
+                [
+                  24,
+                  48
+                ],
+                [
+                  25,
+                  50
+                ],
+                [
+                  26,
+                  52
+                ],
+                [
+                  27,
+                  54
+                ]
+              ]
+            }
+          }
+        ],
+        "log": [
+          [
+            "superseded",
+            "lower",
+            "lower.rev"
+          ],
+          [
+            "relinked",
+            "upper",
+            [
+              "lower.rev"
+            ]
+          ],
+          [
+            "invalidated",
+            "inconsistent",
+            [
+              "lower.rev"
+            ]
+          ]
+        ],
+        "count": {
+          "evidence_checks": 11
+        },
+        "check": {
+          "upper_errors": [],
+          "indirect_errors": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            7
+          ],
+          "present": [
+            "lower.rev",
+            "second-order",
+            "untouched",
+            "upper"
+          ]
+        }
+      },
+      "candidate": {
+        "rows": [
+          {
+            "id": "upper",
+            "spec": {
+              "form": "LC",
+              "t": "('lib:lib:lower.rev', ('inc', 'x'))",
+              "size": 2,
+              "ops": {
+                "lib:lib:lower.rev": {
+                  "form": "L2",
+                  "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                  "size": 4
+                }
+              }
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  10,
+                  22
+                ],
+                [
+                  11,
+                  24
+                ],
+                [
+                  12,
+                  26
+                ],
+                [
+                  13,
+                  28
+                ],
+                [
+                  14,
+                  30
+                ],
+                [
+                  15,
+                  32
+                ],
+                [
+                  16,
+                  34
+                ],
+                [
+                  17,
+                  36
+                ],
+                [
+                  18,
+                  38
+                ],
+                [
+                  19,
+                  40
+                ]
+              ]
+            }
+          },
+          {
+            "id": "second-order",
+            "spec": {
+              "form": "LC",
+              "t": "('lib:lib:upper', ('inc', 'x'))",
+              "size": 2,
+              "ops": {
+                "lib:lib:upper": {
+                  "form": "LC",
+                  "t": "('lib:lib:lower.rev', ('inc', 'x'))",
+                  "size": 2,
+                  "ops": {
+                    "lib:lib:lower.rev": {
+                      "form": "L2",
+                      "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                      "size": 4
+                    }
+                  }
+                }
+              }
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  10,
+                  24
+                ],
+                [
+                  11,
+                  26
+                ],
+                [
+                  12,
+                  28
+                ],
+                [
+                  13,
+                  30
+                ],
+                [
+                  14,
+                  32
+                ],
+                [
+                  15,
+                  34
+                ],
+                [
+                  16,
+                  36
+                ],
+                [
+                  17,
+                  38
+                ],
+                [
+                  18,
+                  40
+                ],
+                [
+                  19,
+                  42
+                ]
+              ]
+            }
+          },
+          {
+            "id": "untouched",
+            "spec": {
+              "form": "L2",
+              "t": "('inc', 'x')",
+              "size": 1
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  0,
+                  1
+                ]
+              ]
+            }
+          },
+          {
+            "id": "lower.rev",
+            "spec": {
+              "form": "L2",
+              "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+              "size": 4
+            },
+            "unit": {
+              "revises": "lower",
+              "revision_kind": "error",
+              "evidence_points": [
+                [
+                  12,
+                  24
+                ],
+                [
+                  13,
+                  26
+                ],
+                [
+                  14,
+                  28
+                ],
+                [
+                  15,
+                  30
+                ],
+                [
+                  16,
+                  32
+                ],
+                [
+                  17,
+                  34
+                ],
+                [
+                  18,
+                  36
+                ],
+                [
+                  19,
+                  38
+                ],
+                [
+                  20,
+                  40
+                ],
+                [
+                  21,
+                  42
+                ],
+                [
+                  22,
+                  44
+                ],
+                [
+                  23,
+                  46
+                ],
+                [
+                  24,
+                  48
+                ],
+                [
+                  25,
+                  50
+                ],
+                [
+                  26,
+                  52
+                ],
+                [
+                  27,
+                  54
+                ]
+              ]
+            }
+          }
+        ],
+        "log": [
+          [
+            "superseded",
+            "lower",
+            "lower.rev"
+          ],
+          [
+            "relinked",
+            "upper",
+            [
+              "lower.rev"
+            ]
+          ],
+          [
+            "invalidated",
+            "inconsistent",
+            "evidence"
+          ],
+          [
+            "relinked",
+            "second-order",
+            [
+              "upper"
+            ]
+          ]
+        ],
+        "count": {
+          "evidence_checks": 37,
+          "common_checks": 4,
+          "revalidated": 4,
+          "records": 6,
+          "edges": 3
+        },
+        "check": {
+          "upper_errors": [],
+          "indirect_errors": [],
+          "present": [
+            "lower.rev",
+            "second-order",
+            "untouched",
+            "upper"
+          ]
+        }
+      },
+      "standard": {
+        "rows": [
+          {
+            "id": "upper",
+            "spec": {
+              "form": "LC",
+              "t": "('lib:lib:lower.rev', ('inc', 'x'))",
+              "size": 2,
+              "ops": {
+                "lib:lib:lower.rev": {
+                  "form": "L2",
+                  "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                  "size": 4
+                }
+              }
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  10,
+                  22
+                ],
+                [
+                  11,
+                  24
+                ],
+                [
+                  12,
+                  26
+                ],
+                [
+                  13,
+                  28
+                ],
+                [
+                  14,
+                  30
+                ],
+                [
+                  15,
+                  32
+                ],
+                [
+                  16,
+                  34
+                ],
+                [
+                  17,
+                  36
+                ],
+                [
+                  18,
+                  38
+                ],
+                [
+                  19,
+                  40
+                ]
+              ]
+            }
+          },
+          {
+            "id": "second-order",
+            "spec": {
+              "form": "LC",
+              "t": "('lib:lib:upper', ('inc', 'x'))",
+              "size": 2,
+              "ops": {
+                "lib:lib:upper": {
+                  "form": "LC",
+                  "t": "('lib:lib:lower.rev', ('inc', 'x'))",
+                  "size": 2,
+                  "ops": {
+                    "lib:lib:lower.rev": {
+                      "form": "L2",
+                      "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                      "size": 4
+                    }
+                  }
+                }
+              }
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  10,
+                  24
+                ],
+                [
+                  11,
+                  26
+                ],
+                [
+                  12,
+                  28
+                ],
+                [
+                  13,
+                  30
+                ],
+                [
+                  14,
+                  32
+                ],
+                [
+                  15,
+                  34
+                ],
+                [
+                  16,
+                  36
+                ],
+                [
+                  17,
+                  38
+                ],
+                [
+                  18,
+                  40
+                ],
+                [
+                  19,
+                  42
+                ]
+              ]
+            }
+          },
+          {
+            "id": "untouched",
+            "spec": {
+              "form": "L2",
+              "t": "('inc', 'x')",
+              "size": 1
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  0,
+                  1
+                ]
+              ]
+            }
+          },
+          {
+            "id": "lower.rev",
+            "spec": {
+              "form": "L2",
+              "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+              "size": 4
+            },
+            "unit": {
+              "revises": "lower",
+              "revision_kind": "error",
+              "evidence_points": [
+                [
+                  12,
+                  24
+                ],
+                [
+                  13,
+                  26
+                ],
+                [
+                  14,
+                  28
+                ],
+                [
+                  15,
+                  30
+                ],
+                [
+                  16,
+                  32
+                ],
+                [
+                  17,
+                  34
+                ],
+                [
+                  18,
+                  36
+                ],
+                [
+                  19,
+                  38
+                ],
+                [
+                  20,
+                  40
+                ],
+                [
+                  21,
+                  42
+                ],
+                [
+                  22,
+                  44
+                ],
+                [
+                  23,
+                  46
+                ],
+                [
+                  24,
+                  48
+                ],
+                [
+                  25,
+                  50
+                ],
+                [
+                  26,
+                  52
+                ],
+                [
+                  27,
+                  54
+                ]
+              ]
+            }
+          }
+        ],
+        "log": [
+          [
+            "superseded",
+            "lower",
+            "lower.rev"
+          ],
+          [
+            "relinked",
+            "upper",
+            [
+              "lower.rev"
+            ]
+          ],
+          [
+            "invalidated",
+            "inconsistent",
+            "evidence"
+          ],
+          [
+            "relinked",
+            "second-order",
+            [
+              "upper"
+            ]
+          ]
+        ],
+        "count": {
+          "evidence_checks": 37,
+          "common_checks": 0,
+          "revalidated": 4,
+          "records": 6,
+          "edges": 3
+        },
+        "check": {
+          "upper_errors": [],
+          "indirect_errors": [],
+          "present": [
+            "lower.rev",
+            "second-order",
+            "untouched",
+            "upper"
+          ]
+        }
+      }
+    },
+    "evidence-removed": {
+      "frozen": {
+        "rows": [
+          {
+            "id": "second-order",
+            "spec": {
+              "form": "LC",
+              "t": "('lib:lib:upper', ('inc', 'x'))",
+              "size": 2,
+              "ops": {
+                "lib:lib:upper": {
+                  "form": "LC",
+                  "t": "('lib:lib:lower', ('inc', 'x'))",
+                  "size": 2,
+                  "ops": {
+                    "lib:lib:lower": {
+                      "form": "L2",
+                      "t": "('dbl', 'x')",
+                      "size": 1
+                    }
+                  }
+                }
+              }
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  10,
+                  24
+                ],
+                [
+                  11,
+                  26
+                ],
+                [
+                  12,
+                  28
+                ],
+                [
+                  13,
+                  30
+                ],
+                [
+                  14,
+                  32
+                ],
+                [
+                  15,
+                  34
+                ],
+                [
+                  16,
+                  36
+                ],
+                [
+                  17,
+                  38
+                ],
+                [
+                  18,
+                  40
+                ],
+                [
+                  19,
+                  42
+                ]
+              ]
+            }
+          },
+          {
+            "id": "untouched",
+            "spec": {
+              "form": "L2",
+              "t": "('inc', 'x')",
+              "size": 1
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  0,
+                  1
+                ]
+              ]
+            }
+          },
+          {
+            "id": "lower.rev",
+            "spec": {
+              "form": "L2",
+              "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+              "size": 4
+            },
+            "unit": {
+              "revises": "lower",
+              "revision_kind": "error",
+              "evidence_points": [
+                [
+                  12,
+                  24
+                ],
+                [
+                  13,
+                  26
+                ],
+                [
+                  14,
+                  28
+                ],
+                [
+                  15,
+                  30
+                ],
+                [
+                  16,
+                  32
+                ],
+                [
+                  17,
+                  34
+                ],
+                [
+                  18,
+                  36
+                ],
+                [
+                  19,
+                  38
+                ],
+                [
+                  20,
+                  40
+                ],
+                [
+                  21,
+                  42
+                ],
+                [
+                  22,
+                  44
+                ],
+                [
+                  23,
+                  46
+                ],
+                [
+                  24,
+                  48
+                ],
+                [
+                  25,
+                  50
+                ],
+                [
+                  26,
+                  52
+                ],
+                [
+                  27,
+                  54
+                ]
+              ]
+            }
+          }
+        ],
+        "log": [
+          [
+            "superseded",
+            "lower",
+            "lower.rev"
+          ],
+          [
+            "invalidated",
+            "upper",
+            [
+              "lower.rev"
+            ]
+          ],
+          [
+            "invalidated",
+            "inconsistent",
+            [
+              "lower.rev"
+            ]
+          ]
+        ],
+        "count": {
+          "evidence_checks": 1
+        },
+        "check": {
+          "upper_errors": [],
+          "indirect_errors": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            7
+          ],
+          "present": [
+            "lower.rev",
+            "second-order",
+            "untouched"
+          ]
+        }
+      },
+      "candidate": {
+        "rows": [
+          {
+            "id": "untouched",
+            "spec": {
+              "form": "L2",
+              "t": "('inc', 'x')",
+              "size": 1
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  0,
+                  1
+                ]
+              ]
+            }
+          },
+          {
+            "id": "lower.rev",
+            "spec": {
+              "form": "L2",
+              "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+              "size": 4
+            },
+            "unit": {
+              "revises": "lower",
+              "revision_kind": "error",
+              "evidence_points": [
+                [
+                  12,
+                  24
+                ],
+                [
+                  13,
+                  26
+                ],
+                [
+                  14,
+                  28
+                ],
+                [
+                  15,
+                  30
+                ],
+                [
+                  16,
+                  32
+                ],
+                [
+                  17,
+                  34
+                ],
+                [
+                  18,
+                  36
+                ],
+                [
+                  19,
+                  38
+                ],
+                [
+                  20,
+                  40
+                ],
+                [
+                  21,
+                  42
+                ],
+                [
+                  22,
+                  44
+                ],
+                [
+                  23,
+                  46
+                ],
+                [
+                  24,
+                  48
+                ],
+                [
+                  25,
+                  50
+                ],
+                [
+                  26,
+                  52
+                ],
+                [
+                  27,
+                  54
+                ]
+              ]
+            }
+          }
+        ],
+        "log": [
+          [
+            "superseded",
+            "lower",
+            "lower.rev"
+          ],
+          [
+            "invalidated",
+            "upper",
+            "evidence"
+          ],
+          [
+            "invalidated",
+            "inconsistent",
+            "evidence"
+          ],
+          [
+            "invalidated",
+            "second-order",
+            "missing_or_invalid_dependency",
+            "upper"
+          ]
+        ],
+        "count": {
+          "evidence_checks": 17,
+          "common_checks": 2,
+          "revalidated": 3,
+          "records": 6,
+          "edges": 3
+        },
+        "check": {
+          "upper_errors": [],
+          "indirect_errors": [],
+          "present": [
+            "lower.rev",
+            "untouched"
+          ]
+        }
+      },
+      "standard": {
+        "rows": [
+          {
+            "id": "untouched",
+            "spec": {
+              "form": "L2",
+              "t": "('inc', 'x')",
+              "size": 1
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  0,
+                  1
+                ]
+              ]
+            }
+          },
+          {
+            "id": "lower.rev",
+            "spec": {
+              "form": "L2",
+              "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+              "size": 4
+            },
+            "unit": {
+              "revises": "lower",
+              "revision_kind": "error",
+              "evidence_points": [
+                [
+                  12,
+                  24
+                ],
+                [
+                  13,
+                  26
+                ],
+                [
+                  14,
+                  28
+                ],
+                [
+                  15,
+                  30
+                ],
+                [
+                  16,
+                  32
+                ],
+                [
+                  17,
+                  34
+                ],
+                [
+                  18,
+                  36
+                ],
+                [
+                  19,
+                  38
+                ],
+                [
+                  20,
+                  40
+                ],
+                [
+                  21,
+                  42
+                ],
+                [
+                  22,
+                  44
+                ],
+                [
+                  23,
+                  46
+                ],
+                [
+                  24,
+                  48
+                ],
+                [
+                  25,
+                  50
+                ],
+                [
+                  26,
+                  52
+                ],
+                [
+                  27,
+                  54
+                ]
+              ]
+            }
+          }
+        ],
+        "log": [
+          [
+            "superseded",
+            "lower",
+            "lower.rev"
+          ],
+          [
+            "invalidated",
+            "upper",
+            "evidence"
+          ],
+          [
+            "invalidated",
+            "inconsistent",
+            "evidence"
+          ],
+          [
+            "invalidated",
+            "second-order",
+            "missing_or_invalid_dependency",
+            "upper"
+          ]
+        ],
+        "count": {
+          "evidence_checks": 17,
+          "common_checks": 0,
+          "revalidated": 3,
+          "records": 6,
+          "edges": 3
+        },
+        "check": {
+          "upper_errors": [],
+          "indirect_errors": [],
+          "present": [
+            "lower.rev",
+            "untouched"
+          ]
+        }
+      }
+    },
+    "existing-continuation-memory": {
+      "frozen": {
+        "rows": [
+          {
+            "id": "upper",
+            "spec": {
+              "form": "LC",
+              "t": "('lib:lib:wkrepairon.rev', ('sq', ('inc', 'x')))",
+              "size": 3,
+              "ops": {
+                "lib:lib:wkrepairon.rev": {
+                  "form": "L2",
+                  "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                  "size": 4
+                }
+              }
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  9,
+                  200
+                ],
+                [
+                  10,
+                  242
+                ],
+                [
+                  11,
+                  288
+                ],
+                [
+                  12,
+                  338
+                ],
+                [
+                  13,
+                  392
+                ],
+                [
+                  14,
+                  450
+                ],
+                [
+                  15,
+                  512
+                ],
+                [
+                  16,
+                  578
+                ],
+                [
+                  17,
+                  648
+                ],
+                [
+                  18,
+                  722
+                ],
+                [
+                  19,
+                  800
+                ],
+                [
+                  20,
+                  882
+                ],
+                [
+                  21,
+                  968
+                ],
+                [
+                  22,
+                  1058
+                ],
+                [
+                  23,
+                  1152
+                ],
+                [
+                  24,
+                  1250
+                ]
+              ]
+            }
+          },
+          {
+            "id": "correct",
+            "spec": {
+              "form": "L2",
+              "t": "('half', 'x')",
+              "size": 1
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ],
+                [
+                  6,
+                  3
+                ],
+                [
+                  7,
+                  3
+                ],
+                [
+                  8,
+                  4
+                ],
+                [
+                  9,
+                  4
+                ],
+                [
+                  10,
+                  5
+                ],
+                [
+                  11,
+                  5
+                ],
+                [
+                  12,
+                  6
+                ],
+                [
+                  13,
+                  6
+                ],
+                [
+                  14,
+                  7
+                ],
+                [
+                  15,
+                  7
+                ],
+                [
+                  16,
+                  8
+                ],
+                [
+                  17,
+                  8
+                ],
+                [
+                  18,
+                  9
+                ],
+                [
+                  19,
+                  9
+                ],
+                [
+                  20,
+                  10
+                ],
+                [
+                  21,
+                  10
+                ],
+                [
+                  22,
+                  11
+                ],
+                [
+                  23,
+                  11
+                ],
+                [
+                  24,
+                  12
+                ]
+              ]
+            }
+          },
+          {
+            "id": "wkrepairon",
+            "spec": {
+              "form": "C1",
+              "concept_family": "lib:wkrepairon.rev",
+              "concept": {
+                "form": "L2",
+                "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                "size": 4
+              },
+              "t": "('sub', ('sq', ('add', 'u', 'r')), 'u')",
+              "size": 3
+            },
+            "unit": {
+              "law": {
+                "form": "C1",
+                "concept_family": "rev:donor",
+                "concept": {
+                  "form": "L2",
+                  "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                  "size": 4
+                },
+                "t": "('sub', ('sq', ('add', 'u', 'r')), 'u')",
+                "size": 3
+              },
+              "derivation": {
+                "form": "C1",
+                "stage": "ar2"
+              },
+              "premise": [
+                {
+                  "concept": "rev:donor",
+                  "concept_certified_scope": null
+                }
+              ],
+              "defined_scope": {
+                "guarantee": "none"
+              },
+              "certified_scope": {
+                "checked_inputs": 32,
+                "observed_inputs": 32,
+                "critique_points": 0,
+                "max_scale_checked": 97527,
+                "claim": "correct on the checked inputs only; no claim beyond them"
+              },
+              "evidence": {
+                "pool": 8,
+                "cpu_exact": 0.094,
+                "cpu_search": 0.547,
+                "candidates": 1,
+                "families": [
+                  "C1"
+                ],
+                "evidence_dropped": 0,
+                "queries_verify": 4,
+                "scope_extension": 0,
+                "rediscover": 0,
+                "research": 0,
+                "probes": 4,
+                "chain_gated": 0,
+                "virtual_laws": 0,
+                "virtual_tested": 0,
+                "lc_classes": 0,
+                "lc_first": 0,
+                "vs_regrow": 0,
+                "classes_left": 1,
+                "exact_cut": false,
+                "search_cut": false,
+                "tested": true,
+                "non_evidence": 0,
+                "state": "VERIFIED(P)",
+                "equivalence": "OBS-EQ(P)"
+              },
+              "evidence_points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  7
+                ],
+                [
+                  3,
+                  13
+                ],
+                [
+                  4,
+                  60
+                ],
+                [
+                  5,
+                  76
+                ],
+                [
+                  6,
+                  219
+                ],
+                [
+                  7,
+                  249
+                ],
+                [
+                  8,
+                  568
+                ],
+                [
+                  10,
+                  890
+                ],
+                [
+                  13,
+                  1508
+                ],
+                [
+                  17,
+                  2584
+                ],
+                [
+                  21,
+                  3948
+                ],
+                [
+                  26,
+                  6058
+                ],
+                [
+                  31,
+                  8618
+                ],
+                [
+                  35,
+                  10990
+                ],
+                [
+                  12,
+                  1284
+                ],
+                [
+                  16,
+                  2288
+                ],
+                [
+                  18,
+                  2898
+                ],
+                [
+                  24,
+                  5160
+                ],
+                [
+                  28,
+                  7028
+                ],
+                [
+                  34,
+                  10370
+                ],
+                [
+                  9,
+                  616
+                ],
+                [
+                  11,
+                  1078
+                ],
+                [
+                  15,
+                  2010
+                ],
+                [
+                  20,
+                  3580
+                ],
+                [
+                  23,
+                  4738
+                ],
+                [
+                  30,
+                  8070
+                ],
+                [
+                  81944,
+                  60433290280
+                ],
+                [
+                  33781,
+                  10270369868
+                ],
+                [
+                  97527,
+                  85603544034
+                ],
+                [
+                  47293,
+                  20129603348
+                ]
+              ]
+            }
+          },
+          {
+            "id": "wkrepairon.rev",
+            "spec": {
+              "form": "L2",
+              "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+              "size": 4
+            },
+            "unit": {
+              "revises": "donor",
+              "revision_kind": "error",
+              "support": "wkrepairon",
+              "evidence_points": [
+                [
+                  16,
+                  32
+                ],
+                [
+                  17,
+                  34
+                ],
+                [
+                  18,
+                  36
+                ],
+                [
+                  19,
+                  38
+                ],
+                [
+                  20,
+                  40
+                ],
+                [
+                  21,
+                  42
+                ],
+                [
+                  22,
+                  44
+                ],
+                [
+                  23,
+                  46
+                ],
+                [
+                  24,
+                  48
+                ],
+                [
+                  25,
+                  50
+                ],
+                [
+                  26,
+                  52
+                ],
+                [
+                  27,
+                  54
+                ],
+                [
+                  28,
+                  56
+                ],
+                [
+                  29,
+                  58
+                ],
+                [
+                  30,
+                  60
+                ],
+                [
+                  31,
+                  62
+                ],
+                [
+                  32,
+                  64
+                ],
+                [
+                  33,
+                  66
+                ],
+                [
+                  34,
+                  68
+                ],
+                [
+                  35,
+                  70
+                ]
+              ]
+            }
+          }
+        ],
+        "log": [
+          [
+            "superseded",
+            "donor",
+            "wkrepairon.rev"
+          ],
+          [
+            "relinked",
+            "upper",
+            [
+              "wkrepairon.rev"
+            ]
+          ],
+          [
+            "relinked",
+            "wkrepairon",
+            "wkrepairon.rev"
+          ]
+        ],
+        "count": {
+          "evidence_checks": 48
+        },
+        "check": {
+          "upper_errors": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "indirect_errors": [],
+          "present": [
+            "correct",
+            "upper",
+            "wkrepairon",
+            "wkrepairon.rev"
+          ]
+        }
+      },
+      "candidate": {
+        "rows": [
+          {
+            "id": "upper",
+            "spec": {
+              "form": "LC",
+              "t": "('lib:lib:wkrepairon.rev', ('sq', ('inc', 'x')))",
+              "size": 3,
+              "ops": {
+                "lib:lib:wkrepairon.rev": {
+                  "form": "L2",
+                  "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                  "size": 4
+                }
+              }
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  9,
+                  200
+                ],
+                [
+                  10,
+                  242
+                ],
+                [
+                  11,
+                  288
+                ],
+                [
+                  12,
+                  338
+                ],
+                [
+                  13,
+                  392
+                ],
+                [
+                  14,
+                  450
+                ],
+                [
+                  15,
+                  512
+                ],
+                [
+                  16,
+                  578
+                ],
+                [
+                  17,
+                  648
+                ],
+                [
+                  18,
+                  722
+                ],
+                [
+                  19,
+                  800
+                ],
+                [
+                  20,
+                  882
+                ],
+                [
+                  21,
+                  968
+                ],
+                [
+                  22,
+                  1058
+                ],
+                [
+                  23,
+                  1152
+                ],
+                [
+                  24,
+                  1250
+                ]
+              ]
+            }
+          },
+          {
+            "id": "correct",
+            "spec": {
+              "form": "L2",
+              "t": "('half', 'x')",
+              "size": 1
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ],
+                [
+                  6,
+                  3
+                ],
+                [
+                  7,
+                  3
+                ],
+                [
+                  8,
+                  4
+                ],
+                [
+                  9,
+                  4
+                ],
+                [
+                  10,
+                  5
+                ],
+                [
+                  11,
+                  5
+                ],
+                [
+                  12,
+                  6
+                ],
+                [
+                  13,
+                  6
+                ],
+                [
+                  14,
+                  7
+                ],
+                [
+                  15,
+                  7
+                ],
+                [
+                  16,
+                  8
+                ],
+                [
+                  17,
+                  8
+                ],
+                [
+                  18,
+                  9
+                ],
+                [
+                  19,
+                  9
+                ],
+                [
+                  20,
+                  10
+                ],
+                [
+                  21,
+                  10
+                ],
+                [
+                  22,
+                  11
+                ],
+                [
+                  23,
+                  11
+                ],
+                [
+                  24,
+                  12
+                ]
+              ]
+            }
+          },
+          {
+            "id": "wkrepairon",
+            "spec": {
+              "form": "C1",
+              "concept_family": "lib:wkrepairon.rev",
+              "concept": {
+                "form": "L2",
+                "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                "size": 4
+              },
+              "t": "('sub', ('sq', ('add', 'u', 'r')), 'u')",
+              "size": 3
+            },
+            "unit": {
+              "law": {
+                "form": "C1",
+                "concept_family": "rev:donor",
+                "concept": {
+                  "form": "L2",
+                  "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                  "size": 4
+                },
+                "t": "('sub', ('sq', ('add', 'u', 'r')), 'u')",
+                "size": 3
+              },
+              "derivation": {
+                "form": "C1",
+                "stage": "ar2"
+              },
+              "premise": [
+                {
+                  "concept": "rev:donor",
+                  "concept_certified_scope": null
+                }
+              ],
+              "defined_scope": {
+                "guarantee": "none"
+              },
+              "certified_scope": {
+                "checked_inputs": 32,
+                "observed_inputs": 32,
+                "critique_points": 0,
+                "max_scale_checked": 97527,
+                "claim": "correct on the checked inputs only; no claim beyond them"
+              },
+              "evidence": {
+                "pool": 8,
+                "cpu_exact": 0.094,
+                "cpu_search": 0.547,
+                "candidates": 1,
+                "families": [
+                  "C1"
+                ],
+                "evidence_dropped": 0,
+                "queries_verify": 4,
+                "scope_extension": 0,
+                "rediscover": 0,
+                "research": 0,
+                "probes": 4,
+                "chain_gated": 0,
+                "virtual_laws": 0,
+                "virtual_tested": 0,
+                "lc_classes": 0,
+                "lc_first": 0,
+                "vs_regrow": 0,
+                "classes_left": 1,
+                "exact_cut": false,
+                "search_cut": false,
+                "tested": true,
+                "non_evidence": 0,
+                "state": "VERIFIED(P)",
+                "equivalence": "OBS-EQ(P)"
+              },
+              "evidence_points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  7
+                ],
+                [
+                  3,
+                  13
+                ],
+                [
+                  4,
+                  60
+                ],
+                [
+                  5,
+                  76
+                ],
+                [
+                  6,
+                  219
+                ],
+                [
+                  7,
+                  249
+                ],
+                [
+                  8,
+                  568
+                ],
+                [
+                  10,
+                  890
+                ],
+                [
+                  13,
+                  1508
+                ],
+                [
+                  17,
+                  2584
+                ],
+                [
+                  21,
+                  3948
+                ],
+                [
+                  26,
+                  6058
+                ],
+                [
+                  31,
+                  8618
+                ],
+                [
+                  35,
+                  10990
+                ],
+                [
+                  12,
+                  1284
+                ],
+                [
+                  16,
+                  2288
+                ],
+                [
+                  18,
+                  2898
+                ],
+                [
+                  24,
+                  5160
+                ],
+                [
+                  28,
+                  7028
+                ],
+                [
+                  34,
+                  10370
+                ],
+                [
+                  9,
+                  616
+                ],
+                [
+                  11,
+                  1078
+                ],
+                [
+                  15,
+                  2010
+                ],
+                [
+                  20,
+                  3580
+                ],
+                [
+                  23,
+                  4738
+                ],
+                [
+                  30,
+                  8070
+                ],
+                [
+                  81944,
+                  60433290280
+                ],
+                [
+                  33781,
+                  10270369868
+                ],
+                [
+                  97527,
+                  85603544034
+                ],
+                [
+                  47293,
+                  20129603348
+                ]
+              ]
+            }
+          },
+          {
+            "id": "wkrepairon.rev",
+            "spec": {
+              "form": "L2",
+              "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+              "size": 4
+            },
+            "unit": {
+              "revises": "donor",
+              "revision_kind": "error",
+              "support": "wkrepairon",
+              "evidence_points": [
+                [
+                  16,
+                  32
+                ],
+                [
+                  17,
+                  34
+                ],
+                [
+                  18,
+                  36
+                ],
+                [
+                  19,
+                  38
+                ],
+                [
+                  20,
+                  40
+                ],
+                [
+                  21,
+                  42
+                ],
+                [
+                  22,
+                  44
+                ],
+                [
+                  23,
+                  46
+                ],
+                [
+                  24,
+                  48
+                ],
+                [
+                  25,
+                  50
+                ],
+                [
+                  26,
+                  52
+                ],
+                [
+                  27,
+                  54
+                ],
+                [
+                  28,
+                  56
+                ],
+                [
+                  29,
+                  58
+                ],
+                [
+                  30,
+                  60
+                ],
+                [
+                  31,
+                  62
+                ],
+                [
+                  32,
+                  64
+                ],
+                [
+                  33,
+                  66
+                ],
+                [
+                  34,
+                  68
+                ],
+                [
+                  35,
+                  70
+                ]
+              ]
+            }
+          }
+        ],
+        "log": [
+          [
+            "superseded",
+            "donor",
+            "wkrepairon.rev"
+          ],
+          [
+            "relinked",
+            "upper",
+            [
+              "wkrepairon.rev"
+            ]
+          ],
+          [
+            "relinked",
+            "wkrepairon",
+            [
+              "wkrepairon.rev"
+            ]
+          ]
+        ],
+        "count": {
+          "evidence_checks": 68,
+          "common_checks": 3,
+          "revalidated": 3,
+          "records": 5,
+          "edges": 2
+        },
+        "check": {
+          "upper_errors": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "indirect_errors": [],
+          "present": [
+            "correct",
+            "upper",
+            "wkrepairon",
+            "wkrepairon.rev"
+          ]
+        }
+      },
+      "standard": {
+        "rows": [
+          {
+            "id": "upper",
+            "spec": {
+              "form": "LC",
+              "t": "('lib:lib:wkrepairon.rev', ('sq', ('inc', 'x')))",
+              "size": 3,
+              "ops": {
+                "lib:lib:wkrepairon.rev": {
+                  "form": "L2",
+                  "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                  "size": 4
+                }
+              }
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  9,
+                  200
+                ],
+                [
+                  10,
+                  242
+                ],
+                [
+                  11,
+                  288
+                ],
+                [
+                  12,
+                  338
+                ],
+                [
+                  13,
+                  392
+                ],
+                [
+                  14,
+                  450
+                ],
+                [
+                  15,
+                  512
+                ],
+                [
+                  16,
+                  578
+                ],
+                [
+                  17,
+                  648
+                ],
+                [
+                  18,
+                  722
+                ],
+                [
+                  19,
+                  800
+                ],
+                [
+                  20,
+                  882
+                ],
+                [
+                  21,
+                  968
+                ],
+                [
+                  22,
+                  1058
+                ],
+                [
+                  23,
+                  1152
+                ],
+                [
+                  24,
+                  1250
+                ]
+              ]
+            }
+          },
+          {
+            "id": "correct",
+            "spec": {
+              "form": "L2",
+              "t": "('half', 'x')",
+              "size": 1
+            },
+            "unit": {
+              "evidence_points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  4,
+                  2
+                ],
+                [
+                  5,
+                  2
+                ],
+                [
+                  6,
+                  3
+                ],
+                [
+                  7,
+                  3
+                ],
+                [
+                  8,
+                  4
+                ],
+                [
+                  9,
+                  4
+                ],
+                [
+                  10,
+                  5
+                ],
+                [
+                  11,
+                  5
+                ],
+                [
+                  12,
+                  6
+                ],
+                [
+                  13,
+                  6
+                ],
+                [
+                  14,
+                  7
+                ],
+                [
+                  15,
+                  7
+                ],
+                [
+                  16,
+                  8
+                ],
+                [
+                  17,
+                  8
+                ],
+                [
+                  18,
+                  9
+                ],
+                [
+                  19,
+                  9
+                ],
+                [
+                  20,
+                  10
+                ],
+                [
+                  21,
+                  10
+                ],
+                [
+                  22,
+                  11
+                ],
+                [
+                  23,
+                  11
+                ],
+                [
+                  24,
+                  12
+                ]
+              ]
+            }
+          },
+          {
+            "id": "wkrepairon",
+            "spec": {
+              "form": "C1",
+              "concept_family": "lib:wkrepairon.rev",
+              "concept": {
+                "form": "L2",
+                "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                "size": 4
+              },
+              "t": "('sub', ('sq', ('add', 'u', 'r')), 'u')",
+              "size": 3
+            },
+            "unit": {
+              "law": {
+                "form": "C1",
+                "concept_family": "rev:donor",
+                "concept": {
+                  "form": "L2",
+                  "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                  "size": 4
+                },
+                "t": "('sub', ('sq', ('add', 'u', 'r')), 'u')",
+                "size": 3
+              },
+              "derivation": {
+                "form": "C1",
+                "stage": "ar2"
+              },
+              "premise": [
+                {
+                  "concept": "rev:donor",
+                  "concept_certified_scope": null
+                }
+              ],
+              "defined_scope": {
+                "guarantee": "none"
+              },
+              "certified_scope": {
+                "checked_inputs": 32,
+                "observed_inputs": 32,
+                "critique_points": 0,
+                "max_scale_checked": 97527,
+                "claim": "correct on the checked inputs only; no claim beyond them"
+              },
+              "evidence": {
+                "pool": 8,
+                "cpu_exact": 0.094,
+                "cpu_search": 0.547,
+                "candidates": 1,
+                "families": [
+                  "C1"
+                ],
+                "evidence_dropped": 0,
+                "queries_verify": 4,
+                "scope_extension": 0,
+                "rediscover": 0,
+                "research": 0,
+                "probes": 4,
+                "chain_gated": 0,
+                "virtual_laws": 0,
+                "virtual_tested": 0,
+                "lc_classes": 0,
+                "lc_first": 0,
+                "vs_regrow": 0,
+                "classes_left": 1,
+                "exact_cut": false,
+                "search_cut": false,
+                "tested": true,
+                "non_evidence": 0,
+                "state": "VERIFIED(P)",
+                "equivalence": "OBS-EQ(P)"
+              },
+              "evidence_points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  7
+                ],
+                [
+                  3,
+                  13
+                ],
+                [
+                  4,
+                  60
+                ],
+                [
+                  5,
+                  76
+                ],
+                [
+                  6,
+                  219
+                ],
+                [
+                  7,
+                  249
+                ],
+                [
+                  8,
+                  568
+                ],
+                [
+                  10,
+                  890
+                ],
+                [
+                  13,
+                  1508
+                ],
+                [
+                  17,
+                  2584
+                ],
+                [
+                  21,
+                  3948
+                ],
+                [
+                  26,
+                  6058
+                ],
+                [
+                  31,
+                  8618
+                ],
+                [
+                  35,
+                  10990
+                ],
+                [
+                  12,
+                  1284
+                ],
+                [
+                  16,
+                  2288
+                ],
+                [
+                  18,
+                  2898
+                ],
+                [
+                  24,
+                  5160
+                ],
+                [
+                  28,
+                  7028
+                ],
+                [
+                  34,
+                  10370
+                ],
+                [
+                  9,
+                  616
+                ],
+                [
+                  11,
+                  1078
+                ],
+                [
+                  15,
+                  2010
+                ],
+                [
+                  20,
+                  3580
+                ],
+                [
+                  23,
+                  4738
+                ],
+                [
+                  30,
+                  8070
+                ],
+                [
+                  81944,
+                  60433290280
+                ],
+                [
+                  33781,
+                  10270369868
+                ],
+                [
+                  97527,
+                  85603544034
+                ],
+                [
+                  47293,
+                  20129603348
+                ]
+              ]
+            }
+          },
+          {
+            "id": "wkrepairon.rev",
+            "spec": {
+              "form": "L2",
+              "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+              "size": 4
+            },
+            "unit": {
+              "revises": "donor",
+              "revision_kind": "error",
+              "support": "wkrepairon",
+              "evidence_points": [
+                [
+                  16,
+                  32
+                ],
+                [
+                  17,
+                  34
+                ],
+                [
+                  18,
+                  36
+                ],
+                [
+                  19,
+                  38
+                ],
+                [
+                  20,
+                  40
+                ],
+                [
+                  21,
+                  42
+                ],
+                [
+                  22,
+                  44
+                ],
+                [
+                  23,
+                  46
+                ],
+                [
+                  24,
+                  48
+                ],
+                [
+                  25,
+                  50
+                ],
+                [
+                  26,
+                  52
+                ],
+                [
+                  27,
+                  54
+                ],
+                [
+                  28,
+                  56
+                ],
+                [
+                  29,
+                  58
+                ],
+                [
+                  30,
+                  60
+                ],
+                [
+                  31,
+                  62
+                ],
+                [
+                  32,
+                  64
+                ],
+                [
+                  33,
+                  66
+                ],
+                [
+                  34,
+                  68
+                ],
+                [
+                  35,
+                  70
+                ]
+              ]
+            }
+          }
+        ],
+        "log": [
+          [
+            "superseded",
+            "donor",
+            "wkrepairon.rev"
+          ],
+          [
+            "relinked",
+            "upper",
+            [
+              "wkrepairon.rev"
+            ]
+          ],
+          [
+            "relinked",
+            "wkrepairon",
+            [
+              "wkrepairon.rev"
+            ]
+          ]
+        ],
+        "count": {
+          "evidence_checks": 68,
+          "common_checks": 0,
+          "revalidated": 3,
+          "records": 5,
+          "edges": 2
+        },
+        "check": {
+          "upper_errors": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "indirect_errors": [],
+          "present": [
+            "correct",
+            "upper",
+            "wkrepairon",
+            "wkrepairon.rev"
+          ]
+        }
+      }
+    }
+  },
+  "trials": [
+    {
+      "candidate": {
+        "cpu_s": 1.40625,
+        "updates": 768,
+        "retained": 2560
+      },
+      "standard": {
+        "cpu_s": 1.28125,
+        "updates": 768,
+        "retained": 2560
+      },
+      "frozen": {
+        "cpu_s": 0.15625,
+        "updates": 768,
+        "retained": 2816
+      }
+    },
+    {
+      "frozen": {
+        "cpu_s": 0.140625,
+        "updates": 768,
+        "retained": 2816
+      },
+      "standard": {
+        "cpu_s": 1.296875,
+        "updates": 768,
+        "retained": 2560
+      },
+      "candidate": {
+        "cpu_s": 1.34375,
+        "updates": 768,
+        "retained": 2560
+      }
+    },
+    {
+      "candidate": {
+        "cpu_s": 1.34375,
+        "updates": 768,
+        "retained": 2560
+      },
+      "standard": {
+        "cpu_s": 1.28125,
+        "updates": 768,
+        "retained": 2560
+      },
+      "frozen": {
+        "cpu_s": 0.140625,
+        "updates": 768,
+        "retained": 2816
+      }
+    },
+    {
+      "frozen": {
+        "cpu_s": 0.140625,
+        "updates": 768,
+        "retained": 2816
+      },
+      "standard": {
+        "cpu_s": 1.28125,
+        "updates": 768,
+        "retained": 2560
+      },
+      "candidate": {
+        "cpu_s": 1.34375,
+        "updates": 768,
+        "retained": 2560
+      }
+    },
+    {
+      "candidate": {
+        "cpu_s": 1.34375,
+        "updates": 768,
+        "retained": 2560
+      },
+      "standard": {
+        "cpu_s": 1.265625,
+        "updates": 768,
+        "retained": 2560
+      },
+      "frozen": {
+        "cpu_s": 0.140625,
+        "updates": 768,
+        "retained": 2816
+      }
+    }
+  ],
+  "replay": {
+    "continuation": {
+      "frozen": {
+        "report": {
+          "records": {
+            "wkcontinuation": {
+              "spec": {
+                "form": "LC",
+                "t": "('lib:lib:upper', ('lib:lib:wkrepairon.rev', ('inc', 'x')))",
+                "size": 3,
+                "ops": {
+                  "lib:lib:upper": {
+                    "form": "LC",
+                    "t": "('lib:lib:wkrepairon.rev', ('sq', ('inc', 'x')))",
+                    "size": 3,
+                    "ops": {
+                      "lib:lib:wkrepairon.rev": {
+                        "form": "L2",
+                        "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                        "size": 4
+                      }
+                    }
+                  },
+                  "lib:lib:wkrepairon.rev": {
+                    "form": "L2",
+                    "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                    "size": 4
+                  }
+                }
+              },
+              "L_T": null,
+              "status": null,
+              "families": [],
+              "cegis": {
+                "select_cpu": 0.0,
+                "classes": {
+                  "incompatible": 0,
+                  "duplicate": 0,
+                  "likely": 0,
+                  "uncertain": 4
+                },
+                "iters": 0,
+                "Q": 12
+              },
+              "queries": 4,
+              "cpu": 0.3,
+              "stage": "1",
+              "setup_cpu": 0.17,
+              "evidence": {
+                "pool": 8,
+                "cpu_exact": 0.109,
+                "cpu_search": 0.016,
+                "candidates": 1,
+                "families": [
+                  "LC"
+                ],
+                "evidence_dropped": 0,
+                "queries_verify": 4,
+                "scope_extension": 0,
+                "rediscover": 0,
+                "research": 0,
+                "probes": 4,
+                "chain_gated": 4,
+                "virtual_laws": 0,
+                "virtual_tested": 0,
+                "lc_classes": 1,
+                "lc_first": 0,
+                "vs_regrow": 0,
+                "classes_left": 1,
+                "exact_cut": false,
+                "search_cut": false,
+                "tested": true,
+                "non_evidence": 0,
+                "state": "VERIFIED(P)",
+                "equivalence": "OBS-EQ(P)"
+              },
+              "queries_by_phase": {
+                "verify": 4
+              },
+              "streams": {
+                "hit": 0,
+                "new": 11,
+                "n": 11,
+                "models": 0
+              },
+              "levels": {
+                "n": 7,
+                "cpu": 0.016,
+                "redundant_cpu": 0,
+                "skipped": 0,
+                "by_family": {
+                  "L3": [
+                    6,
+                    0.0,
+                    0.0,
+                    0
+                  ],
+                  "L4x": [
+                    1,
+                    0.016,
+                    0.0,
+                    0
+                  ]
+                }
+              },
+              "unit": {
+                "law": {
+                  "form": "LC",
+                  "t": "('lib:lib:upper', ('lib:lib:wkrepairon.rev', ('inc', 'x')))",
+                  "size": 3,
+                  "ops": {
+                    "lib:lib:upper": {
+                      "form": "LC",
+                      "t": "('lib:lib:wkrepairon.rev', ('sq', ('inc', 'x')))",
+                      "size": 3,
+                      "ops": {
+                        "lib:lib:wkrepairon.rev": {
+                          "form": "L2",
+                          "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                          "size": 4
+                        }
+                      }
+                    },
+                    "lib:lib:wkrepairon.rev": {
+                      "form": "L2",
+                      "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                      "size": 4
+                    }
+                  }
+                },
+                "derivation": {
+                  "form": "LC",
+                  "stage": "ar2"
+                },
+                "premise": [],
+                "defined_scope": {
+                  "guarantee": "none"
+                },
+                "certified_scope": {
+                  "checked_inputs": 20,
+                  "observed_inputs": 20,
+                  "critique_points": 0,
+                  "max_scale_checked": 97527,
+                  "claim": "correct on the checked inputs only; no claim beyond them"
+                },
+                "evidence": {
+                  "pool": 8,
+                  "cpu_exact": 0.109,
+                  "cpu_search": 0.016,
+                  "candidates": 1,
+                  "families": [
+                    "LC"
+                  ],
+                  "evidence_dropped": 0,
+                  "queries_verify": 4,
+                  "scope_extension": 0,
+                  "rediscover": 0,
+                  "research": 0,
+                  "probes": 4,
+                  "chain_gated": 4,
+                  "virtual_laws": 0,
+                  "virtual_tested": 0,
+                  "lc_classes": 1,
+                  "lc_first": 0,
+                  "vs_regrow": 0,
+                  "classes_left": 1,
+                  "exact_cut": false,
+                  "search_cut": false,
+                  "tested": true,
+                  "non_evidence": 0,
+                  "state": "VERIFIED(P)",
+                  "equivalence": "OBS-EQ(P)"
+                },
+                "evidence_points": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    50
+                  ],
+                  [
+                    4,
+                    50
+                  ],
+                  [
+                    5,
+                    200
+                  ],
+                  [
+                    6,
+                    200
+                  ],
+                  [
+                    7,
+                    578
+                  ],
+                  [
+                    8,
+                    578
+                  ],
+                  [
+                    10,
+                    1058
+                  ],
+                  [
+                    13,
+                    1682
+                  ],
+                  [
+                    17,
+                    2738
+                  ],
+                  [
+                    21,
+                    4050
+                  ],
+                  [
+                    26,
+                    6050
+                  ],
+                  [
+                    31,
+                    8450
+                  ],
+                  [
+                    35,
+                    10658
+                  ],
+                  [
+                    81944,
+                    53720519762
+                  ],
+                  [
+                    33781,
+                    9130058450
+                  ],
+                  [
+                    97527,
+                    76094466498
+                  ],
+                  [
+                    47293,
+                    17894157842
+                  ]
+                ]
+              },
+              "queries_denied_by_cap": 0
+            }
+          },
+          "library": [
+            {
+              "id": "wkcontinuation",
+              "spec": {
+                "form": "LC",
+                "t": "('lib:lib:upper', ('lib:lib:wkrepairon.rev', ('inc', 'x')))",
+                "size": 3,
+                "ops": {
+                  "lib:lib:upper": {
+                    "form": "LC",
+                    "t": "('lib:lib:wkrepairon.rev', ('sq', ('inc', 'x')))",
+                    "size": 3,
+                    "ops": {
+                      "lib:lib:wkrepairon.rev": {
+                        "form": "L2",
+                        "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                        "size": 4
+                      }
+                    }
+                  },
+                  "lib:lib:wkrepairon.rev": {
+                    "form": "L2",
+                    "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                    "size": 4
+                  }
+                }
+              },
+              "unit": {
+                "law": {
+                  "form": "LC",
+                  "t": "('lib:lib:upper', ('lib:lib:wkrepairon.rev', ('inc', 'x')))",
+                  "size": 3,
+                  "ops": {
+                    "lib:lib:upper": {
+                      "form": "LC",
+                      "t": "('lib:lib:wkrepairon.rev', ('sq', ('inc', 'x')))",
+                      "size": 3,
+                      "ops": {
+                        "lib:lib:wkrepairon.rev": {
+                          "form": "L2",
+                          "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                          "size": 4
+                        }
+                      }
+                    },
+                    "lib:lib:wkrepairon.rev": {
+                      "form": "L2",
+                      "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                      "size": 4
+                    }
+                  }
+                },
+                "derivation": {
+                  "form": "LC",
+                  "stage": "ar2"
+                },
+                "premise": [],
+                "defined_scope": {
+                  "guarantee": "none"
+                },
+                "certified_scope": {
+                  "checked_inputs": 20,
+                  "observed_inputs": 20,
+                  "critique_points": 0,
+                  "max_scale_checked": 97527,
+                  "claim": "correct on the checked inputs only; no claim beyond them"
+                },
+                "evidence": {
+                  "pool": 8,
+                  "cpu_exact": 0.109,
+                  "cpu_search": 0.016,
+                  "candidates": 1,
+                  "families": [
+                    "LC"
+                  ],
+                  "evidence_dropped": 0,
+                  "queries_verify": 4,
+                  "scope_extension": 0,
+                  "rediscover": 0,
+                  "research": 0,
+                  "probes": 4,
+                  "chain_gated": 4,
+                  "virtual_laws": 0,
+                  "virtual_tested": 0,
+                  "lc_classes": 1,
+                  "lc_first": 0,
+                  "vs_regrow": 0,
+                  "classes_left": 1,
+                  "exact_cut": false,
+                  "search_cut": false,
+                  "tested": true,
+                  "non_evidence": 0,
+                  "state": "VERIFIED(P)",
+                  "equivalence": "OBS-EQ(P)"
+                },
+                "evidence_points": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    50
+                  ],
+                  [
+                    4,
+                    50
+                  ],
+                  [
+                    5,
+                    200
+                  ],
+                  [
+                    6,
+                    200
+                  ],
+                  [
+                    7,
+                    578
+                  ],
+                  [
+                    8,
+                    578
+                  ],
+                  [
+                    10,
+                    1058
+                  ],
+                  [
+                    13,
+                    1682
+                  ],
+                  [
+                    17,
+                    2738
+                  ],
+                  [
+                    21,
+                    4050
+                  ],
+                  [
+                    26,
+                    6050
+                  ],
+                  [
+                    31,
+                    8450
+                  ],
+                  [
+                    35,
+                    10658
+                  ],
+                  [
+                    81944,
+                    53720519762
+                  ],
+                  [
+                    33781,
+                    9130058450
+                  ],
+                  [
+                    97527,
+                    76094466498
+                  ],
+                  [
+                    47293,
+                    17894157842
+                  ]
+                ]
+              }
+            }
+          ],
+          "invention": {
+            "calls": {
+              "rivals": 0,
+              "alternatives": 0,
+              "neighbours": 0
+            },
+            "ingest": [
+              [
+                "superseded",
+                "donor",
+                "wkrepairon.rev"
+              ],
+              [
+                "relinked",
+                "upper",
+                [
+                  "wkrepairon.rev"
+                ]
+              ],
+              [
+                "relinked",
+                "wkrepairon",
+                "wkrepairon.rev"
+              ]
+            ]
+          },
+          "denied_access": 0,
+          "strategy_delta": {
+            "LC": 1
+          },
+          "strategy_in": {},
+          "budget": {
+            "price": 0.0,
+            "hist": {},
+            "c_cost": [
+              0.0,
+              0.0,
+              0
+            ]
+          },
+          "cpu": 0.12,
+          "effective_identity": {
+            "mode": "LQYFU",
+            "options": {
+              "reuse": true,
+              "streams": true,
+              "reserve": 4,
+              "ss": true,
+              "pool": 8,
+              "lazy_k": true,
+              "ss_revise": true,
+              "goal": true,
+              "probe": 4,
+              "semantic": true,
+              "low_first": true,
+              "evidence_all": true,
+              "evidence_k": true,
+              "const_semantic": true,
+              "consts_snapshot": true,
+              "gate_all": true,
+              "chain_virtual": true,
+              "virtual_rank": true,
+              "guard_lazy": true,
+              "k_screen": true,
+              "lc": true
+            },
+            "query_cap": 16,
+            "task_cpu": 24,
+            "ripple": true,
+            "solve_called": true,
+            "effective_lc": true,
+            "effective_probes": 4
+          }
+        },
+        "trace": [
+          [
+            81944,
+            53720519762
+          ],
+          [
+            33781,
+            9130058450
+          ],
+          [
+            97527,
+            76094466498
+          ],
+          [
+            47293,
+            17894157842
+          ]
+        ],
+        "usage": {
+          "cpu": 0.328125,
+          "commit": 19017728,
+          "processes": 2,
+          "code": 0,
+          "stderr": "",
+          "host_cpu": 0.0,
+          "terminal": null,
+          "wire": [
+            [
+              "observe",
+              [
+                "wkcontinuation",
+                81944
+              ]
+            ],
+            [
+              "observe",
+              [
+                "wkcontinuation",
+                33781
+              ]
+            ],
+            [
+              "observe",
+              [
+                "wkcontinuation",
+                97527
+              ]
+            ],
+            [
+              "observe",
+              [
+                "wkcontinuation",
+                47293
+              ]
+            ]
+          ]
+        },
+        "score": {
+          "fit": {
+            "checked": 16,
+            "disagreements": []
+          },
+          "observed": {
+            "checked": 4,
+            "disagreements": []
+          },
+          "hidden": {
+            "checked": 128,
+            "disagreements": []
+          },
+          "verdict": "PASS"
+        },
+        "lifecycle_cpu_at_boundary": 0.328125
+      },
+      "candidate": {
+        "report": {
+          "records": {
+            "wkcontinuation": {
+              "spec": {
+                "form": "LC",
+                "t": "('lib:lib:upper', ('lib:lib:wkrepairon.rev', ('inc', 'x')))",
+                "size": 3,
+                "ops": {
+                  "lib:lib:upper": {
+                    "form": "LC",
+                    "t": "('lib:lib:wkrepairon.rev', ('sq', ('inc', 'x')))",
+                    "size": 3,
+                    "ops": {
+                      "lib:lib:wkrepairon.rev": {
+                        "form": "L2",
+                        "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                        "size": 4
+                      }
+                    }
+                  },
+                  "lib:lib:wkrepairon.rev": {
+                    "form": "L2",
+                    "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                    "size": 4
+                  }
+                }
+              },
+              "L_T": null,
+              "status": null,
+              "families": [],
+              "cegis": {
+                "select_cpu": 0.0,
+                "classes": {
+                  "incompatible": 0,
+                  "duplicate": 0,
+                  "likely": 0,
+                  "uncertain": 4
+                },
+                "iters": 0,
+                "Q": 12
+              },
+              "queries": 4,
+              "cpu": 0.31,
+              "stage": "1",
+              "setup_cpu": 0.19,
+              "evidence": {
+                "pool": 8,
+                "cpu_exact": 0.109,
+                "cpu_search": 0.0,
+                "candidates": 1,
+                "families": [
+                  "LC"
+                ],
+                "evidence_dropped": 0,
+                "queries_verify": 4,
+                "scope_extension": 0,
+                "rediscover": 0,
+                "research": 0,
+                "probes": 4,
+                "chain_gated": 4,
+                "virtual_laws": 0,
+                "virtual_tested": 0,
+                "lc_classes": 1,
+                "lc_first": 0,
+                "vs_regrow": 0,
+                "classes_left": 1,
+                "exact_cut": false,
+                "search_cut": false,
+                "tested": true,
+                "non_evidence": 0,
+                "state": "VERIFIED(P)",
+                "equivalence": "OBS-EQ(P)"
+              },
+              "queries_by_phase": {
+                "verify": 4
+              },
+              "streams": {
+                "hit": 0,
+                "new": 11,
+                "n": 11,
+                "models": 0
+              },
+              "levels": {
+                "n": 7,
+                "cpu": 0.0,
+                "redundant_cpu": 0,
+                "skipped": 0,
+                "by_family": {
+                  "L3": [
+                    6,
+                    0.0,
+                    0.0,
+                    0
+                  ],
+                  "L4x": [
+                    1,
+                    0.0,
+                    0.0,
+                    0
+                  ]
+                }
+              },
+              "unit": {
+                "law": {
+                  "form": "LC",
+                  "t": "('lib:lib:upper', ('lib:lib:wkrepairon.rev', ('inc', 'x')))",
+                  "size": 3,
+                  "ops": {
+                    "lib:lib:upper": {
+                      "form": "LC",
+                      "t": "('lib:lib:wkrepairon.rev', ('sq', ('inc', 'x')))",
+                      "size": 3,
+                      "ops": {
+                        "lib:lib:wkrepairon.rev": {
+                          "form": "L2",
+                          "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                          "size": 4
+                        }
+                      }
+                    },
+                    "lib:lib:wkrepairon.rev": {
+                      "form": "L2",
+                      "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                      "size": 4
+                    }
+                  }
+                },
+                "derivation": {
+                  "form": "LC",
+                  "stage": "ar2"
+                },
+                "premise": [],
+                "defined_scope": {
+                  "guarantee": "none"
+                },
+                "certified_scope": {
+                  "checked_inputs": 20,
+                  "observed_inputs": 20,
+                  "critique_points": 0,
+                  "max_scale_checked": 97527,
+                  "claim": "correct on the checked inputs only; no claim beyond them"
+                },
+                "evidence": {
+                  "pool": 8,
+                  "cpu_exact": 0.109,
+                  "cpu_search": 0.0,
+                  "candidates": 1,
+                  "families": [
+                    "LC"
+                  ],
+                  "evidence_dropped": 0,
+                  "queries_verify": 4,
+                  "scope_extension": 0,
+                  "rediscover": 0,
+                  "research": 0,
+                  "probes": 4,
+                  "chain_gated": 4,
+                  "virtual_laws": 0,
+                  "virtual_tested": 0,
+                  "lc_classes": 1,
+                  "lc_first": 0,
+                  "vs_regrow": 0,
+                  "classes_left": 1,
+                  "exact_cut": false,
+                  "search_cut": false,
+                  "tested": true,
+                  "non_evidence": 0,
+                  "state": "VERIFIED(P)",
+                  "equivalence": "OBS-EQ(P)"
+                },
+                "evidence_points": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    50
+                  ],
+                  [
+                    4,
+                    50
+                  ],
+                  [
+                    5,
+                    200
+                  ],
+                  [
+                    6,
+                    200
+                  ],
+                  [
+                    7,
+                    578
+                  ],
+                  [
+                    8,
+                    578
+                  ],
+                  [
+                    10,
+                    1058
+                  ],
+                  [
+                    13,
+                    1682
+                  ],
+                  [
+                    17,
+                    2738
+                  ],
+                  [
+                    21,
+                    4050
+                  ],
+                  [
+                    26,
+                    6050
+                  ],
+                  [
+                    31,
+                    8450
+                  ],
+                  [
+                    35,
+                    10658
+                  ],
+                  [
+                    81944,
+                    53720519762
+                  ],
+                  [
+                    33781,
+                    9130058450
+                  ],
+                  [
+                    97527,
+                    76094466498
+                  ],
+                  [
+                    47293,
+                    17894157842
+                  ]
+                ]
+              },
+              "queries_denied_by_cap": 0
+            }
+          },
+          "library": [
+            {
+              "id": "wkcontinuation",
+              "spec": {
+                "form": "LC",
+                "t": "('lib:lib:upper', ('lib:lib:wkrepairon.rev', ('inc', 'x')))",
+                "size": 3,
+                "ops": {
+                  "lib:lib:upper": {
+                    "form": "LC",
+                    "t": "('lib:lib:wkrepairon.rev', ('sq', ('inc', 'x')))",
+                    "size": 3,
+                    "ops": {
+                      "lib:lib:wkrepairon.rev": {
+                        "form": "L2",
+                        "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                        "size": 4
+                      }
+                    }
+                  },
+                  "lib:lib:wkrepairon.rev": {
+                    "form": "L2",
+                    "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                    "size": 4
+                  }
+                }
+              },
+              "unit": {
+                "law": {
+                  "form": "LC",
+                  "t": "('lib:lib:upper', ('lib:lib:wkrepairon.rev', ('inc', 'x')))",
+                  "size": 3,
+                  "ops": {
+                    "lib:lib:upper": {
+                      "form": "LC",
+                      "t": "('lib:lib:wkrepairon.rev', ('sq', ('inc', 'x')))",
+                      "size": 3,
+                      "ops": {
+                        "lib:lib:wkrepairon.rev": {
+                          "form": "L2",
+                          "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                          "size": 4
+                        }
+                      }
+                    },
+                    "lib:lib:wkrepairon.rev": {
+                      "form": "L2",
+                      "t": "('min', ('dbl', 'x'), ('sq', ('half', 'x')))",
+                      "size": 4
+                    }
+                  }
+                },
+                "derivation": {
+                  "form": "LC",
+                  "stage": "ar2"
+                },
+                "premise": [],
+                "defined_scope": {
+                  "guarantee": "none"
+                },
+                "certified_scope": {
+                  "checked_inputs": 20,
+                  "observed_inputs": 20,
+                  "critique_points": 0,
+                  "max_scale_checked": 97527,
+                  "claim": "correct on the checked inputs only; no claim beyond them"
+                },
+                "evidence": {
+                  "pool": 8,
+                  "cpu_exact": 0.109,
+                  "cpu_search": 0.0,
+                  "candidates": 1,
+                  "families": [
+                    "LC"
+                  ],
+                  "evidence_dropped": 0,
+                  "queries_verify": 4,
+                  "scope_extension": 0,
+                  "rediscover": 0,
+                  "research": 0,
+                  "probes": 4,
+                  "chain_gated": 4,
+                  "virtual_laws": 0,
+                  "virtual_tested": 0,
+                  "lc_classes": 1,
+                  "lc_first": 0,
+                  "vs_regrow": 0,
+                  "classes_left": 1,
+                  "exact_cut": false,
+                  "search_cut": false,
+                  "tested": true,
+                  "non_evidence": 0,
+                  "state": "VERIFIED(P)",
+                  "equivalence": "OBS-EQ(P)"
+                },
+                "evidence_points": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    50
+                  ],
+                  [
+                    4,
+                    50
+                  ],
+                  [
+                    5,
+                    200
+                  ],
+                  [
+                    6,
+                    200
+                  ],
+                  [
+                    7,
+                    578
+                  ],
+                  [
+                    8,
+                    578
+                  ],
+                  [
+                    10,
+                    1058
+                  ],
+                  [
+                    13,
+                    1682
+                  ],
+                  [
+                    17,
+                    2738
+                  ],
+                  [
+                    21,
+                    4050
+                  ],
+                  [
+                    26,
+                    6050
+                  ],
+                  [
+                    31,
+                    8450
+                  ],
+                  [
+                    35,
+                    10658
+                  ],
+                  [
+                    81944,
+                    53720519762
+                  ],
+                  [
+                    33781,
+                    9130058450
+                  ],
+                  [
+                    97527,
+                    76094466498
+                  ],
+                  [
+                    47293,
+                    17894157842
+                  ]
+                ]
+              }
+            }
+          ],
+          "invention": {
+            "calls": {
+              "rivals": 0,
+              "alternatives": 0,
+              "neighbours": 0
+            },
+            "ingest": [
+              [
+                "superseded",
+                "donor",
+                "wkrepairon.rev"
+              ],
+              [
+                "relinked",
+                "upper",
+                [
+                  "wkrepairon.rev"
+                ]
+              ],
+              [
+                "relinked",
+                "wkrepairon",
+                [
+                  "wkrepairon.rev"
+                ]
+              ]
+            ]
+          },
+          "denied_access": 0,
+          "strategy_delta": {
+            "LC": 1
+          },
+          "strategy_in": {},
+          "budget": {
+            "price": 0.0,
+            "hist": {},
+            "c_cost": [
+              0.0,
+              0.0,
+              0
+            ]
+          },
+          "cpu": 0.12,
+          "replacement_audit": {
+            "replacement_entries": 1,
+            "evidence_checks": 68,
+            "common_checks": 3,
+            "revalidated": 3,
+            "records": 5,
+            "edges": 2,
+            "old_ingest_entries": 0,
+            "parsed_options": {
+              "reuse": true,
+              "streams": true,
+              "reserve": 4,
+              "ss": true,
+              "pool": 8,
+              "lazy_k": true,
+              "ss_revise": true,
+              "goal": true,
+              "probe": 4,
+              "semantic": true,
+              "low_first": true,
+              "evidence_all": true,
+              "evidence_k": true,
+              "const_semantic": true,
+              "consts_snapshot": true,
+              "gate_all": true,
+              "chain_virtual": true,
+              "virtual_rank": true,
+              "guard_lazy": true,
+              "k_screen": true,
+              "lc": true
+            }
+          }
+        },
+        "trace": [
+          [
+            81944,
+            53720519762
+          ],
+          [
+            33781,
+            9130058450
+          ],
+          [
+            97527,
+            76094466498
+          ],
+          [
+            47293,
+            17894157842
+          ]
+        ],
+        "usage": {
+          "cpu": 0.328125,
+          "commit": 19394560,
+          "processes": 2,
+          "code": 0,
+          "stderr": "",
+          "host_cpu": 0.0,
+          "terminal": null,
+          "wire": [
+            [
+              "observe",
+              [
+                "wkcontinuation",
+                81944
+              ]
+            ],
+            [
+              "observe",
+              [
+                "wkcontinuation",
+                33781
+              ]
+            ],
+            [
+              "observe",
+              [
+                "wkcontinuation",
+                97527
+              ]
+            ],
+            [
+              "observe",
+              [
+                "wkcontinuation",
+                47293
+              ]
+            ]
+          ]
+        },
+        "score": {
+          "fit": {
+            "checked": 16,
+            "disagreements": []
+          },
+          "observed": {
+            "checked": 4,
+            "disagreements": []
+          },
+          "hidden": {
+            "checked": 128,
+            "disagreements": []
+          },
+          "verdict": "PASS"
+        },
+        "lifecycle_cpu_at_boundary": 0.34375
+      }
+    },
+    "common_historical_revision_cpu": 3.9375
+  }
+}
