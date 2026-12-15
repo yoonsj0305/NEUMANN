@@ -122,3 +122,11 @@ This assessment adds prospective four-generation evaluation, removal and supplie
 - [Comparators and prior work](reports/neumann_c10_independent/PRIOR_ART.md)
 - [Reproduction notes](reports/neumann_c10_independent/REPRODUCE.md)
 - [Reproduction bundle](bundles/NEUMANN_C10_INDEPENDENT.zip)
+
+## Independent AR14 transfer and C10 cost study · 2026-12-15
+
+88 studies and 84 reproduction bundles. This study includes matched ablations and negative transfer, three paired C10 runs under the same observations, and direct public compression-component executions.
+
+- [Independent report](reports/neumann_ar14_independent/REPORT.md)
+- [Computational novelty audit](reports/neumann_ar14_independent/NOVELTY.md)
+- [Reproduction bundle](bundles/NEUMANN_AR14_INDEPENDENT.zip)
