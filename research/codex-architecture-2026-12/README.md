@@ -173,3 +173,12 @@ Twelve sealed goals were certified while multiple structures remained possible. 
 - [Benchmark](reports/neumann_reconstruction_phase4/BENCHMARK.md)
 - [Audit](reports/neumann_reconstruction_phase4/AUDIT.md)
 - [Reproduction bundle](bundles/NEUMANN_RECONSTRUCTION_PHASE4.zip)
+
+## Selective Reconstruction Phase V · 2026-12-15
+
+Frozen C10 acquired executable structures on fourteen of eighteen new native-domain tasks. On the Phase IV panel, removing observation grounding made every goal unidentifiable under two compatible mappings. On new natural/list transfer targets, source code entered all retained solutions, while source removal preserved all eight solved goals. The archive also preserves the unsuccessful goal-observation reduction, matched controls, and a post-hoc balanced goal diagnostic.
+
+- [Report](reports/neumann_reconstruction_phase5/REPORT.md)
+- [Benchmark](reports/neumann_reconstruction_phase5/BENCHMARK.md)
+- [Audit](reports/neumann_reconstruction_phase5/AUDIT.md)
+- [Reproduction bundle](bundles/NEUMANN_RECONSTRUCTION_PHASE5.zip)
