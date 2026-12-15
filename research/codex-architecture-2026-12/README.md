@@ -155,3 +155,12 @@ An isolated worker replaced the C1/LC ingest update with standard topological tr
 - [Benchmark and negative results](reports/neumann_reconstruction_phase2/BENCHMARK.md)
 - [Audit](reports/neumann_reconstruction_phase2/AUDIT.md)
 - [Reproduction bundle](bundles/NEUMANN_RECONSTRUCTION_PHASE2.zip)
+
+## Selective Reconstruction Phase III · 2026-12-15
+
+New observations refuted thirteen hypotheses on the consumed natural-number cases. Feeding point counterexamples back into C10 preserved fourteen correct proposals and recovered two more at higher total CPU cost. Removing named faulty predecessors changed all six proposals but preserved all six wrong verdicts. Repeated topology-based replacement correctly propagated all sixteen finite-class revisions. The common inverse interpreter recovered part of the previous arithmetic overhead.
+
+- [Report](reports/neumann_reconstruction_phase3/REPORT.md)
+- [Benchmark](reports/neumann_reconstruction_phase3/BENCHMARK.md)
+- [Audit](reports/neumann_reconstruction_phase3/AUDIT.md)
+- [Reproduction bundle](bundles/NEUMANN_RECONSTRUCTION_PHASE3.zip)
