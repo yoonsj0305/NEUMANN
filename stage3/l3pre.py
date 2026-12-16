@@ -7,7 +7,8 @@ Tables are knowledge: keyed by (domain, operation, known argument, side), built 
 import time
 import loop2, loop3
 
-STATS = {"tables_built": 0, "table_cpu": 0.0, "table_reused": 0}
+STATS = {"tables_built": 0, "table_cpu": 0.0, "table_reused": 0, "evicted": 0}
+MAX_TABLES = 1500     # AR32 run 2: bounded store (run 1 exhausted memory); least recently used tables are dropped
 
 
 class PreKnowledge:
@@ -21,7 +22,10 @@ class PreKnowledge:
     def _table(self, key, f):
         if key in self.tab:
             STATS["table_reused"] += 1
-            return self.tab[key]
+            v = self.tab.pop(key); self.tab[key] = v       # most recently used last
+            return v
+        if len(self.tab) >= MAX_TABLES:
+            self.tab.pop(next(iter(self.tab))); STATS["evicted"] += 1
         t0 = time.process_time()
         pre = {}
         for v in self.U:

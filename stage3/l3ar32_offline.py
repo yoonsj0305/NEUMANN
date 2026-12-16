@@ -9,6 +9,7 @@ import json, time, collections, sys
 import loop3, loop2
 import l3s5_axiom as X, l3s6_axiom as Z, l3pre as P, l3ar25_domain as D
 
+OUT = sys.argv[1] if len(sys.argv) > 1 else "results/L3/ar32/offline.json"
 SETS = ["X21", "X22", "eval1", "probe", "attention", "memory", "E1", "E2", "R1", "R2", "TC", "S1", "S2", "S3"]
 
 
@@ -64,10 +65,10 @@ def main():
             agg[out] += 1
             agg["cpu_enum"] += te; agg["cpu_goal"] += ta + tt; agg["cpu_goal_tables"] += tb
             rows.append([s, t.name, t.generation, out, e_val, g_val, sorted(vals)[:8], len(vals), nconst, cmax, round(te, 3), round(ta, 3), round(tt, 3), round(tb, 3)])
-            print(rows[-1], flush=True)
+            print(json.dumps(rows[-1], default=str), flush=True)
     agg = {k: (round(v, 2) if isinstance(v, float) else v) for k, v in agg.items()}
     agg.update({"tables_built": P.STATS["tables_built"], "table_reused": P.STATS["table_reused"]})
-    json.dump({"summary": agg, "rows": rows}, open("results/L3/ar32/offline.json", "w"), indent=1, default=str)
+    json.dump({"summary": agg, "rows": rows}, open(OUT, "w"), indent=1, default=str)
     print(agg)
 
 
