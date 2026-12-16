@@ -192,10 +192,27 @@ _LBITS = {}             # AR8 D: description bits of a C2 axiom set (task indepe
 
 
 def fit_c2_goal(obs, stats):
+    m0 = X.MSTAT[0]
+    try:
+        return _fit_c2_goal(obs, stats)
+    finally:
+        X.MONO = None
+        if OPTS.get("c2_witness"):
+            stats["c2_skipped"] = stats.get("c2_skipped", 0) + X.MSTAT[0] - m0
+
+
+def _fit_c2_goal(obs, stats):
     """C2 on a small point set Q: start from the examples the target changes most (Codex order), grow Q by
     counterexamples (SR8). Same law language and caps as l3s5_axiom.invent_concepts / fit_concept."""
     rows = sorted(obs.fit, key=lambda r: -((r[0][1] ^ r[1][1]).bit_count() if r[0][0] == r[1][0] else 0))
-    Q = []
+    Q, P, W = [], None, None
+    if OPTS.get("c2_witness"):                       # AR15 P0-B: evidence (a monotonicity counterexample) seeds Q
+        t0w = time.process_time()
+        P = AR.acquire_props(loop2.DOM.get("name"), loop2.DOM.get("universe") or [])
+        W = AR.witness(obs.fit, P["leq"]) if P.get("leq") else None
+        stats.update(c2_witness=W is not None, c2_witness_cpu=round(time.process_time() - t0w, 4))
+        if W is not None:
+            Q = [W[0], W[1]]
     for x, _ in rows:
         if x not in Q:
             Q.append(x)
@@ -237,6 +254,9 @@ def fit_c2_goal(obs, stats):
                 continue
             seen.add(beh)
             leaves = [("u", tuple(Q)), ("r", beh)]
+            if W is not None:                          # r is monotone in x when every law operation is (least-model lemma)
+                lops = set().union(*[AR.term_ops(l) for l in laws])
+                X.MONO = {"leq": P["leq"], "ops": set(P["mono"]), "leaf": {"u": True, "r": lops <= set(P["mono"])}}
             hit, cap0 = False, X.CAP_HITS[0]
             for t, s, v in X.matches(leaves, lambda t, i: X.ev_xr(t, Q[i], beh[i]), room.get(laws, 3) if gate is not None else 3,
                                      ys, cap=60000):
@@ -299,6 +319,13 @@ def later_stages(dom, fams, solved, res, O, accept_fn, inv_log, seed):
 
 def session(dom, tasks, library, ask):
     """the body of l3s8_axiom.run for one (domain, seed) session, on public tasks"""
+    if OPTS.get("ripple_recursive") is not None or OPTS.get("domain_guard"):
+        AR.RIPPLE_RECURSIVE = bool(OPTS.get("ripple_recursive"))
+    if OPTS.get("domain_guard"):                       # AR15 fix: an unknown semantics ends as UNSUPPORTED, not KeyError
+        try:
+            loop3.set_dom(dom)
+        except KeyError:
+            return {t["id"]: dict(_unsup_rec(), status="UNSUPPORTED(domain)") for t in tasks}, [], {}
     loop3.set_dom(dom)
     unsup = {t["id"] for t in tasks if not t["fit"] or not all(supported(dom, dec(x)) and supported(dom, dec(y)) for x, y in t["fit"])}
     tasks = [t for t in tasks if t["id"] not in unsup]
@@ -821,11 +848,16 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 _strategy_add(H)
                 r.update(spec=H, stage="revision" if r.get("revision") else "1")
             units[tid] = r["unit"] = make_unit_ar2(dom, H, obs, units)
+            if OPTS.get("epistemic_labels"):          # AR15 fix: an unconfirmed law enters memory labelled as a hypothesis
+                r["unit"]["epistemic"] = "HYPOTHESIS" if st in ("unresolved", "hypothesis") else "VERIFIED"
+                r["unit"]["depends_on"] = sorted(AR.refs(H))
             if st in ("unresolved", "hypothesis"):
                 r["unit"]["unresolved_rivals"] = True
             r["unit"]["evidence"] = r.get("evidence")
     inv_log["calls"] = dict(AR.CALLS, neighbours=C14.NEIGHBOUR_CALLS[0])
     out_lib = [{"id": k, "spec": v, **({"unit": units[k]} if k in units else {})} for k, v in solved.items() if k not in lib_keys]
+    if OPTS.get("quarantine_hyp"):                    # AR15 fix variant: unconfirmed laws do not enter memory at all
+        out_lib = [e for e in out_lib if (e.get("unit") or {}).get("epistemic") != "HYPOTHESIS"]
     return res, out_lib + extra_out, inv_log
 
 
