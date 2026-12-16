@@ -412,6 +412,9 @@ def _lc_first():
 CONCEPT_FORMS = ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2", "LC")   # LC: AR10 (exists only with the lc option)
 
 
+EXEC_FORMS = ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2", "LC", "K2", "K4", "R", "FACT", "STRUCT")   # S7.predictor dispatch
+
+
 def _usable(v):
     """AR26: whether an adopted law is knowledge for later discovery. Before AR26 a whitelist of the search's own forms
     (CONCEPT_FORMS): laws adopted through construction (STRUCT, FACT) were never knowledge. knowledge_forms="construct"
@@ -422,6 +425,8 @@ def _usable(v):
         return True
     if kf == "construct":
         return f in ("FACT", "STRUCT")
+    if kf == "any_lazy":                       # AR27: executability from the predictor's dispatch table, nothing is built
+        return f in EXEC_FORMS
     if kf == "any":
         if f in ("STRUCTURE", "STANDARD"):
             return False
