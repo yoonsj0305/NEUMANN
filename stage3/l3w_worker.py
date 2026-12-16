@@ -7,7 +7,7 @@ The worker sees public observations only: reference functions and task generator
 object that raises, and an audit hook denies reads outside the standard library and the engine sources, all writes,
 sockets and subprocesses (Python-level boundary, not OS isolation).
 Usage: python3 -B l3w_worker.py MODE   (MODE = W: SR8 engine; WG: SR8 engine + goal-directed C2)"""
-import json, os, signal, sys, time
+import json, math, os, signal, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -683,6 +683,51 @@ def _fact(obs, dom, r):
     return LF.to_spec(F, info.get("status")) if F is not None else None
 
 
+EQUIV_FORMS = ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2", "LC", "FACT")   # equivariant by construction over equivariant parts
+EQUIV_CHECKED = {}
+
+
+def _equivariant_law(spec):
+    """AR28: True if the law is carrier-equivariant: by construction for EQUIV_FORMS whose concepts / operations are
+    themselves equivariant; otherwise (STRUCT, K, R, ...) by an exhaustive check on n <= 3 (cached by content)"""
+    import l3equiv as EQ
+    f = spec.get("form")
+    if f in EQUIV_FORMS:
+        subs = []
+        if isinstance(spec.get("concept"), dict):
+            subs.append(spec["concept"])
+        if isinstance(spec.get("ops"), dict):
+            subs += [v for v in spec["ops"].values() if isinstance(v, dict)]
+        return all(_equivariant_law(v) for v in subs)
+    key = json.dumps(spec, sort_keys=True, default=str)
+    if key not in EQUIV_CHECKED:
+        try:
+            EQUIV_CHECKED[key] = EQ.equivariant_exhaustive(S7.predictor(S7._norm(spec)))
+        except Exception:
+            EQUIV_CHECKED[key] = False
+    return EQUIV_CHECKED[key]
+
+
+def _inexpressible(obs, lib, r):
+    """AR28: a proof that no law of the search language (base operations, terms, fixpoints, concepts and operations over
+    the current knowledge) reproduces the observations: every part is equivariant and an observation is not. Returns the
+    witness or None. A proof is conditional on the language: new non-equivariant knowledge reopens the task."""
+    import l3equiv as EQ
+    t0 = time.process_time()
+    w = EQ.violation([(x, y) for x, y in obs.all if y is not None])
+    rec = {"witness": None, "language_equivariant": None}
+    if w is not None:
+        rec["witness"] = repr(w)[:240]
+        rec["language_equivariant"] = all(_equivariant_law(v) for _, v in lib)
+        n = w[1][0]
+        if n <= 4:
+            G = EQ.symmetry_group([(x, y) for x, y in obs.all if y is not None], n)
+            rec["observed_symmetry"] = {"n": n, "group_order": len(G), "full_order": math.factorial(n)}
+    rec["cpu"] = round(time.process_time() - t0, 4)
+    r["inexpressible"] = rec
+    return w if (w is not None and rec["language_equivariant"]) else None
+
+
 def _gate(H, st, obs, r):
     """AR25 B: one adoption criterion whatever path produced H (search, revision, l3struct, FACT): H must reproduce every
     observation any path collected in this task (fit, boundary, frontier, construction and search queries)"""
@@ -914,6 +959,14 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                         if Hs is not None:
                             r["search_skipped"] = True
                             return Hs, "verified"
+                if OPTS.get("inexpr") and dom == "rel":       # AR28: inexpressibility in the (equivariant) search language
+                    got_ = _inexpressible(obs, lib, r)
+                    if got_ is not None:
+                        Hs = _struct(obs, dom, r, want="partial")   # the budget goes to the one non-equivariant path
+                        if Hs is not None:
+                            return Hs, "verified"
+                        r["status"] = "UNSOLVED(inexpressible: equivariance)"
+                        return None, None
                 if OPTS.get("struct") == "unified" and dom in ("list", "nat", "rel"):   # AR24: C22 order; FACT covers rel
                     import l3struct as LS
                     S_ = LS.structure(dom, STRUCT_KNOWN.get(dom))

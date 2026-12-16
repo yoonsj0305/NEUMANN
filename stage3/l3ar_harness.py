@@ -83,10 +83,11 @@ AR3_OPTS.update({"C26L": dict(_C16, struct="unified25", unit_base=True, gate=Tru
                  "C26F0": dict(_C16, struct="unified", unit_base=True, gate=True),
                  "C26A": dict(_C16, struct="unified", unit_base=True, gate=True, knowledge_forms="any")})
 AR3_OPTS.update({"C27A": dict(_C16, struct="unified", unit_base=True, gate=True, knowledge_forms="any_lazy")})   # AR27
+AR3_OPTS.update({"C28": dict(_C16, struct="unified", unit_base=True, gate=True, knowledge_forms="any_lazy", inexpr=True)})  # AR28
 AR3_OPTS.update({"D25K": dict(_C16, struct="scoped", diag_fact="keep", unit_base=True),                 # AR25 A diagnostics
                  "D25H": dict(_C16, struct="scoped", diag_fact="hide", unit_base=True)})
 
-PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A"}     # AR22: structure knowledge acquired in a run is passed to every later session
+PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28"}     # AR22: structure knowledge acquired in a run is passed to every later session
 AR3_OPTS.update({"Z14": dict(_C10, trace=True), "A14": dict(_C10, trace=True, absence_cert=True)})   # AR14 A
 AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
@@ -389,7 +390,7 @@ def main(which, arm, outdir):
                    "cegis": rec.get("cegis"), "struct": rec.get("struct"),
                    "struct_calls": rec.get("struct_calls"), "search_skipped": rec.get("search_skipped", False),
                    "applicability": rec.get("applicability"), "fact": rec.get("fact"), "search_cpu": rec.get("search_cpu"),
-                   "common_check": rec.get("common_check"), "gate": rec.get("gate")}   # AR15 B: C2 stats; AR21: structural construction
+                   "common_check": rec.get("common_check"), "gate": rec.get("gate"), "inexpressible": rec.get("inexpressible")}   # AR15 B: C2 stats; AR21: structural construction
             rows.append(row)
             print(which, arm, t.name, verdict, rec.get("status"), (rec.get("spec") or {}).get("form"), len(trace), cpu,
                   (rec.get("revision") or ""), flush=True)
