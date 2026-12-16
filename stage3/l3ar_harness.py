@@ -87,11 +87,12 @@ AR3_OPTS.update({"C28": dict(_C16, struct="unified", unit_base=True, gate=True, 
 _C29 = dict(_C16, struct="unified", unit_base=True, gate=True, knowledge_forms="any_lazy", inexpr=True)          # AR29
 AR3_OPTS.update({"C29": dict(_C29, struct_registry=True, struct_feasibility=True, active_witness=True),
                  "C29R": dict(_C29, struct_registry=True)})
-PERSIST_DISK = {"C29", "C29R"}      # AR29: structure knowledge kept across runs, keyed by its definition
+AR3_OPTS.update({"C30": dict(_C29, struct_registry=True, fact_memo=True, consts_proof=True)})            # AR30
+PERSIST_DISK = {"C29", "C29R", "C30"}      # AR29: structure knowledge kept across runs, keyed by its definition
 AR3_OPTS.update({"D25K": dict(_C16, struct="scoped", diag_fact="keep", unit_base=True),                 # AR25 A diagnostics
                  "D25H": dict(_C16, struct="scoped", diag_fact="hide", unit_base=True)})
 
-PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R"}     # AR22: structure knowledge acquired in a run is passed to every later session
+PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R", "C30"}     # AR22: structure knowledge acquired in a run is passed to every later session
 AR3_OPTS.update({"Z14": dict(_C10, trace=True), "A14": dict(_C10, trace=True, absence_cert=True)})   # AR14 A
 AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
@@ -238,6 +239,7 @@ def std_pool(dom, fit):
 
 
 LAST_ERR = [""]
+LAST_BOOT = [None]
 LAST_RUSAGE = [{}]
 
 
@@ -297,6 +299,12 @@ def run_session(task, arm, library, cap, strategy=None):
                       "exit": os.WEXITSTATUS(wst) if os.WIFEXITED(wst) else None}
     if report is not None and "records" not in report:
         report = None
+    if report is not None and os.environ.get("AR30_PROF") and report.get("profile") is not None:
+        os.makedirs(os.environ["AR30_PROF"], exist_ok=True)
+        json.dump({"profile": report["profile"], "boot_cpu": report.get("boot_cpu"), "cpu": cpu},
+                  open(os.path.join(os.environ["AR30_PROF"], f"{tid}.json"), "w"))
+    if report is not None:
+        LAST_BOOT[0] = report.get("boot_cpu")
     if report is None:
         LAST_ERR[0] = err
     return fit, tid, report, trace, cpu

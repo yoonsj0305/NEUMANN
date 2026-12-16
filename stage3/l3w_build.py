@@ -74,6 +74,10 @@ def main():
     tree_hash = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
     json.dump({"files": files, "deployment_sha256": tree_hash, "name_or_path_hits": hits}, open(os.path.join(out, "DEPLOYMENT.json"), "w"), indent=1)
     print("files", len(files), "hits", hits, "sha256", tree_hash)
+    if os.environ.get("PYC"):                       # AR30: ship the compiled bytecode (sources and their hash unchanged)
+        import compileall
+        compileall.compile_dir(out, quiet=1)
+        print("bytecode compiled")
 
 
 if __name__ == "__main__":

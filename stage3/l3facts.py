@@ -115,9 +115,13 @@ def from_spec(spec):
 
 
 # ------------------------------------------------------------------ the construction
+MEMO = False   # AR30 (option fact_memo): per-law cache of atom images by (label, coordinates, size)
+
+
 class FactLaw:
     def __init__(self, dom, comb, templates):
         self.dom, self.comb, self.T = dom, comb, templates
+        self._memo = {}
         self.view = VIEWS[dom]
 
     def __call__(self, x):
@@ -131,14 +135,20 @@ class FactLaw:
             return _power(c, tpl[1], v["count"](x))
         n = v["context"](x)
         imgs = []
+        memo = getattr(self, "_memo", None) if MEMO else None
         if ("unit", ()) in self.T:                       # AR24b: the observed image of the empty value starts the fold
             # AR25 fix: the semantics come from the spec's data (a unit template present), not from a module flag
             imgs.append(instantiate(v, self.T[("unit", ())], "unit", (), n))
         for lab, co in v["facts"](x):
+            if memo is not None and (lab, co, n) in memo:      # AR30: an atom's image at size n is computed once per law
+                imgs.append(memo[(lab, co, n)]); continue
             tpl = self.T.get(fact_class(lab, co))
             if tpl is None:
                 return None
-            imgs.append(instantiate(v, tpl, lab, co, n))
+            im = instantiate(v, tpl, lab, co, n)
+            if memo is not None:
+                memo[(lab, co, n)] = im
+            imgs.append(im)
         if not imgs:
             return _unit(self.dom, x)
         acc = imgs[0]

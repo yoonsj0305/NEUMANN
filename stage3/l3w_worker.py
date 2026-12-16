@@ -342,6 +342,9 @@ def session(dom, tasks, library, ask):
     for e in library:
         if (e.get("spec") or {}).get("form") == "STRUCTURE":
             STRUCT_KNOWN[e["spec"]["dom"]] = e["spec"]
+    if OPTS.get("fact_memo"):                      # AR30
+        import l3facts as _LF
+        _LF.MEMO = True
     if OPTS.get("struct_registry"):                # AR29: every path (predictors, certification, construction) loads it
         import l3struct as _LS
         _LS.KNOWN = STRUCT_KNOWN
@@ -740,6 +743,33 @@ def _inexpressible(obs, lib, r):
     return w if (w is not None and rec["language_equivariant"]) else None
 
 
+SIZE_PRESERVING = {}
+
+
+def _no_constants(dom, P):
+    """AR30: a constant is a term of x with one value on every point of P. If every operation of the domain keeps the
+    size component of its arguments (checked once per process on samples of each size, kept as structure knowledge),
+    every term's value has the size of x; points of two sizes then have no common value, so no constant exists."""
+    if dom != "rel":
+        return False
+    if dom not in SIZE_PRESERVING:
+        import random as _r
+        rg = _r.Random("AR30-size"); ok = True
+        for n in (1, 2, 3, 4):
+            for _ in range(20):
+                a, b = (n, rg.getrandbits(n * n)), (n, rg.getrandbits(n * n))
+                ok &= all((f(a) or (None,))[0] == n for f in loop2.UNARY.values())
+                ok &= all((f(a, b) or (None,))[0] == n for f in loop2.BINARY.values())
+        SIZE_PRESERVING[dom] = ok
+    sizes = {x[0] for x in P if isinstance(x, tuple) and len(x) == 2}
+    proved = SIZE_PRESERVING[dom] and len(sizes) >= 2 and all(isinstance(x, tuple) and len(x) == 2 for x in P)
+    CONSTS_PROVED[0] += proved
+    return proved
+
+
+CONSTS_PROVED = [0]
+
+
 def _after_proof(obs, dom, r):
     """AR29: after an equivariance proof (search and FACT excluded), the only remaining path is l3struct's set
     representation; run it only if its observation lower bound fits the remaining budget"""
@@ -881,7 +911,10 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
     if OPTS.get("lazy_k"):                      # AR4: constants are invented only when the K family is needed
         if OPTS.get("consts_snapshot"):         # AR8 A: the lazy invention reads the session-start observations
             P0, nb0 = [x for x, _ in o0.all], len(o0.boundary)   # (= the eager invention); later labels do not change it
-            consts = SS.LazyConsts(lambda: Z.invent_constants(P0, nb0)[0])
+            if OPTS.get("consts_proof") and _no_constants(dom, P0):
+                consts = []                       # AR30: no term of x is constant on P (proof, no enumeration)
+            else:
+                consts = SS.LazyConsts(lambda: Z.invent_constants(P0, nb0)[0])
         else:
             consts = SS.LazyConsts(lambda: Z.invent_constants([x for x, _ in o0.all], len(o0.boundary))[0])
     else:
@@ -1308,6 +1341,9 @@ def criticised(dom, obs, r, search, units=None):
 LIB_UNITS = {}
 
 
+BOOT_CPU = time.process_time()     # AR30: interpreter start + imports, before any request
+
+
 def main():
     import resource
     resource.setrlimit(resource.RLIMIT_AS, (2 * 2 ** 30, 2 * 2 ** 30))      # same 2 GiB limit as SR8
@@ -1335,8 +1371,18 @@ def main():
             send(["observe", tid, enc(v)])
             return dec(json.loads(sys.stdin.readline()))
         LIB_UNITS.update({f"lib:{e['id']}": e["unit"] for e in pub.get("library", []) if e.get("unit")})
+        prof = None
+        if os.environ.get("AR30_PROF"):            # diagnosis only (AR30): where a session's CPU goes
+            import cProfile
+            prof = cProfile.Profile(); prof.enable()
         res, lib, inv = session(pub["domain"], pub["tasks"], pub.get("library", []), ask)
-        send(["result", {"records": res, "library": lib, "invention": inv, "denied_access": len(DENIED),
+        prof_out = None
+        if prof is not None:
+            import pstats
+            prof.disable(); st = pstats.Stats(prof).stats
+            prof_out = [[f"{os.path.basename(k[0])}:{k[2]}", v[1], round(v[2], 5), round(v[3], 5)] for k, v in st.items() if v[3] >= 0.002]
+        send(["result", {"records": res, "library": lib, "invention": inv, "denied_access": len(DENIED), "profile": prof_out,
+                         "boot_cpu": round(BOOT_CPU, 3),
                          "strategy_delta": dict(STRATEGY_DELTA), "strategy_in": pub.get("strategy") or {},
                          "budget": {"price": BUDGET.price, "hist": {f"{a}|{k}": v for (a, k), v in BUDGET.hist.items()},
                                     "c_cost": BUDGET.cost["c"]},

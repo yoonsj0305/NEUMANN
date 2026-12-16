@@ -51,8 +51,13 @@ class LazyConsts:
 
     def get(self):
         if self.v is None:
+            t = time.process_time()
             self.v = self.make()
+            CONSTS_CPU[0] += time.process_time() - t      # AR30 timing
         return self.v
+
+
+CONSTS_CPU = [0.0]
 
 
 def _consts(c):
@@ -327,7 +332,16 @@ def _best(specs, nl):
 
 
 # ---------------------------------------------------------------- the task
-def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None, evidence=False, ask_phase=None):
+def solve(*a, **k):
+    """AR30: timing wrapper (cpu_solve; parts cpu_exact, cpu_search, cpu_vals inside)"""
+    t = time.process_time()
+    H, st, rec = _solve(*a, **k)
+    rec["cpu_solve"] = round(time.process_time() - t, 4)
+    rec["cpu_consts_total"] = round(CONSTS_CPU[0], 4)
+    return H, st, rec
+
+
+def _solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None, evidence=False, ask_phase=None):
     """returns (spec or None, status-key, record)"""
     STATS.clear()
     K11.GATED[0] = 0
@@ -378,6 +392,7 @@ def solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None,
         if E8.first_fail(sp, obs) is None:
             p = S7.predictor(sp)
             C.append({"spec": sp, "vals": {u: _safe(p, u) for u in U if u not in obs.known}, "exact": False})
+    rec["cpu_vals"] = round(time.process_time() - t2, 4)
     ld = S7.LD(obs)
     for c in C:
         c["L"] = S7.LT(c["spec"], nl)
