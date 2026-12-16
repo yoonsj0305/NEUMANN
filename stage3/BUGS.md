@@ -1,0 +1,3 @@
+- 2026-12-16 AR23: C23 "none" applicability → search-first; on X21-0/X21-6/X22-0 (list) and X22-20 (nat) the search used the budget and the later construction never produced (VERIFIED under C22 → UNSOLVED). Evidence ordered computation but in effect excluded the method. Not fixed (P0-B answer stands as run).
+- 2026-12-16 AR23: l3facts rel task 8 (pattern (*,*) only) abstains with "size check refuted" although the target is in FACT's class. Abstention, not a wrong answer; not investigated.
+- 2026-12-16 AR23: l3ar23_facts.py SEARCH arm reads FACT's query count (queries column shows 0 because ask is bypassed). Does not change any verdict.
