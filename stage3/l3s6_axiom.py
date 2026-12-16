@@ -82,7 +82,7 @@ class ObsB(X.Obs):
 
 
 # ---------------------------------------------------------------- invariant concepts
-def invent_constants(P, n_boundary, nq=12):
+def invent_constants(P, n_boundary, nq=12, max_size=None):
     """P: points (observed first, the last n_boundary are boundary points). Returns (constants, conditional):
     constants = [(term, value, size)] total and single-valued on P (smallest term per value, size order);
     conditional = terms single-valued on the observed points but undefined / different at a boundary point.
@@ -92,7 +92,10 @@ def invent_constants(P, n_boundary, nq=12):
     Q = P[:nq] + P[nb:nb + nq]
     qb = min(nq, nb)
     consts, cond, seen_val = [], [], set()
-    for t, s, v in X.enum_terms([("x", tuple(Q))], lambda t, i: X.ev_x(t, Q[i]), K_SIZE, cap=K_CAP):
+    ks = K_SIZE if max_size is None else min(K_SIZE, max_size)
+    if ks < 0:
+        return [], []
+    for t, s, v in X.enum_terms([("x", tuple(Q))], lambda t, i: X.ev_x(t, Q[i]), ks, cap=K_CAP):
         if v[0] is None or any(a != v[0] for a in v[:qb]):
             continue
         full = [X.ev_x(t, p) for p in P]

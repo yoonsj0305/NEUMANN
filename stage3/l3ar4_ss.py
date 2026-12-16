@@ -46,15 +46,39 @@ TARGETED = False        # re-search only the families whose law was refuted (the
 
 
 class LazyConsts:
-    def __init__(self, make):
-        self.make, self.v = make, None
+    def __init__(self, make, sized=False):
+        self.make, self.v, self.sized, self.lim = make, None, sized, None
 
     def get(self):
+        if self.sized:                                  # AR31: invent only constants that can enter a law below the bound
+            lim = _const_limit()
+            if self.v is None or (self.lim is not None and (lim is None or lim > self.lim)):
+                t = time.process_time()
+                self.v = self.make(lim); self.lim = lim
+                CONSTS_CPU[0] += time.process_time() - t
+                CONSTS_LIM.append(lim)
+            return [c for c in self.v if lim is None or c[2] <= lim]
         if self.v is None:
             t = time.process_time()
             self.v = self.make()
             CONSTS_CPU[0] += time.process_time() - t      # AR30 timing
         return self.v
+
+
+CONSTS_LIM = []
+
+
+def _const_limit():
+    """AR31: a K law costs TAG + tbits(t) + tbits(c) with t at least one node and a constant term of enumeration size s
+    at least s + 1 nodes; only constants with (s + 2) * bits-per-node + TAG < K_BOUND can enter a law below the bound"""
+    bound = Z.K_BOUND if Z.K_BOUND is not None else CUR_LD[0]   # without an explanation in hand: the data's own length
+    if bound is None:                                              # (solve keeps only candidates with L < LD(obs))
+        return None
+    b = S7.tbits("x")
+    return int(math.floor((bound - S7.TAG) / b - 2 - 1e-9))
+
+
+CUR_LD = [None]
 
 
 CONSTS_CPU = [0.0]
@@ -338,6 +362,7 @@ def solve(*a, **k):
     H, st, rec = _solve(*a, **k)
     rec["cpu_solve"] = round(time.process_time() - t, 4)
     rec["cpu_consts_total"] = round(CONSTS_CPU[0], 4)
+    rec["consts_limits"] = list(CONSTS_LIM)
     return H, st, rec
 
 
@@ -345,6 +370,7 @@ def _solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None
     """returns (spec or None, status-key, record)"""
     STATS.clear()
     K11.GATED[0] = 0
+    CUR_LD[0] = S7.LD(obs)                         # AR31: the data length bounds every acceptable law
     if TRACE:
         tc = time.process_time()
         fx = [x for x, _ in obs.fit]; fy = [y for _, y in obs.fit]

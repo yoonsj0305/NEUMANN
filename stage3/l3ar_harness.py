@@ -88,11 +88,14 @@ _C29 = dict(_C16, struct="unified", unit_base=True, gate=True, knowledge_forms="
 AR3_OPTS.update({"C29": dict(_C29, struct_registry=True, struct_feasibility=True, active_witness=True),
                  "C29R": dict(_C29, struct_registry=True)})
 AR3_OPTS.update({"C30": dict(_C29, struct_registry=True, fact_memo=True, consts_proof=True)})            # AR30
-PERSIST_DISK = {"C29", "C29R", "C30"}      # AR29: structure knowledge kept across runs, keyed by its definition
+_C29R = AR3_OPTS["C29R"]                                                                                   # AR31
+AR3_OPTS.update({"C31": dict(_C29R, reassess=True, consts_bound=True), "C31E": dict(_C29R, reassess=True),
+                 "C31K": dict(_C29R, consts_bound=True)})
+PERSIST_DISK = {"C29", "C29R", "C30", "C31", "C31E", "C31K"}      # AR29: structure knowledge kept across runs, keyed by its definition
 AR3_OPTS.update({"D25K": dict(_C16, struct="scoped", diag_fact="keep", unit_base=True),                 # AR25 A diagnostics
                  "D25H": dict(_C16, struct="scoped", diag_fact="hide", unit_base=True)})
 
-PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R", "C30"}     # AR22: structure knowledge acquired in a run is passed to every later session
+PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R", "C30", "C31", "C31E", "C31K"}     # AR22: structure knowledge acquired in a run is passed to every later session
 AR3_OPTS.update({"Z14": dict(_C10, trace=True), "A14": dict(_C10, trace=True, absence_cert=True)})   # AR14 A
 AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
@@ -438,7 +441,8 @@ def main(which, arm, outdir):
                    "struct_calls": rec.get("struct_calls"), "search_skipped": rec.get("search_skipped", False),
                    "applicability": rec.get("applicability"), "fact": rec.get("fact"), "search_cpu": rec.get("search_cpu"),
                    "common_check": rec.get("common_check"), "gate": rec.get("gate"), "inexpressible": rec.get("inexpressible"), "struct_profile": rec.get("struct_profile"),
-                   "struct_feasibility": rec.get("struct_feasibility"), "active_witness": rec.get("active_witness")}   # AR15 B: C2 stats; AR21: structural construction
+                   "struct_feasibility": rec.get("struct_feasibility"), "active_witness": rec.get("active_witness"),
+                   "reassess": rec.get("reassess")}   # AR15 B: C2 stats; AR21: structural construction
             rows.append(row)
             print(which, arm, t.name, verdict, rec.get("status"), (rec.get("spec") or {}).get("form"), len(trace), cpu,
                   (rec.get("revision") or ""), flush=True)

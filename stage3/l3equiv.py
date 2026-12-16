@@ -70,3 +70,23 @@ def equivariant_exhaustive(f, n_max=3):
                 if (y is None) != (y2 is None) or (y is not None and y2 != perm(y, p)):
                     return False
     return True
+
+
+def violation_incremental(old, new, max_n=4):
+    """AR31: the witness search restricted to what new observations can add: stabiliser checks on the new ones and pair
+    checks between each new observation and every observation (old and new). old has been checked before (no witness)."""
+    ok = lambda xy: _isrel(xy[0]) and _isrel(xy[1]) and xy[0][0] == xy[1][0] and xy[0][0] <= max_n
+    old = [o for o in old if ok(o)]; new = [o for o in new if ok(o)]
+    for x, y in new:
+        for p in itertools.permutations(range(x[0])):
+            if perm(x, p) == x and perm(y, p) != y:
+                return ("stabiliser", x, y, p)
+    idx = {}
+    for x, y in old + new:
+        idx[x] = y
+    for x, y in new:
+        for p in itertools.permutations(range(x[0])):
+            x2 = perm(x, p)
+            if x2 in idx and idx[x2] != perm(y, p):
+                return ("pair", x, y, p, x2, idx[x2])
+    return None

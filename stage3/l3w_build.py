@@ -75,9 +75,17 @@ def main():
     json.dump({"files": files, "deployment_sha256": tree_hash, "name_or_path_hits": hits}, open(os.path.join(out, "DEPLOYMENT.json"), "w"), indent=1)
     print("files", len(files), "hits", hits, "sha256", tree_hash)
     if os.environ.get("PYC"):                       # AR30: ship the compiled bytecode (sources and their hash unchanged)
-        import compileall
+        import compileall, platform, time as _t
+        t0 = _t.process_time()
         compileall.compile_dir(out, quiet=1)
-        print("bytecode compiled")
+        cc = _t.process_time() - t0
+        pyc = {fn: hashlib.sha256(open(os.path.join(out, "__pycache__", fn), "rb").read()).hexdigest()
+               for fn in sorted(os.listdir(os.path.join(out, "__pycache__")))}
+        man = json.load(open(os.path.join(out, "DEPLOYMENT.json")))
+        man.update(bytecode={"python": platform.python_version(), "implementation": sys.implementation.cache_tag,
+                             "compile_cpu_s": round(cc, 3), "files": pyc})       # AR31: integrity + one-time compile cost
+        json.dump(man, open(os.path.join(out, "DEPLOYMENT.json"), "w"), indent=1)
+        print("bytecode compiled", round(cc, 3), "s", platform.python_version())
 
 
 if __name__ == "__main__":

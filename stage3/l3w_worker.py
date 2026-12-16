@@ -729,8 +729,9 @@ def _inexpressible(obs, lib, r):
     witness or None. A proof is conditional on the language: new non-equivariant knowledge reopens the task."""
     import l3equiv as EQ
     t0 = time.process_time()
-    w = EQ.violation([(x, y) for x, y in obs.all if y is not None])
-    rec = {"witness": None, "language_equivariant": None}
+    ev0 = [(x, y) for x, y in obs.all if y is not None]
+    w = EQ.violation(ev0)
+    rec = {"witness": None, "language_equivariant": None, "n_checked": len(ev0)}
     if w is not None:
         rec["witness"] = repr(w)[:240]
         rec["language_equivariant"] = all(_equivariant_law(v) for _, v in lib)
@@ -834,6 +835,34 @@ def _struct_feasible(obs, dom, r):
     return ok
 
 
+def _reassess(obs, lib, r):
+    """AR31: incremental re-evaluation of the inexpressibility proof on the common evidence after a path added
+    observations (no query). Only the observations not yet checked are tested against the rest; earlier results are
+    kept (the language condition is re-checked only if the knowledge changed, which it does not within a task)."""
+    import l3equiv as EQ
+    t0 = time.process_time()
+    st = r.setdefault("_eq_state", {"checked": 0})
+    ev = [(x, y) for x, y in obs.all if y is not None]
+    if st["checked"] == 0:                         # the session-start check (_inexpressible) covered the initial evidence
+        st["checked"] = (r.get("inexpressible") or {}).get("n_checked", 0)
+    old, new = ev[:st["checked"]], ev[st["checked"]:]
+    w = EQ.violation_incremental(old, new) if new else None
+    st["checked"] = len(ev)
+    rec = r.setdefault("reassess", {"calls": 0, "new_checked": 0, "cpu": 0.0, "witness": None})
+    rec["calls"] += 1; rec["new_checked"] += len(new)
+    proved = False
+    if w is not None:
+        rec["witness"] = repr(w)[:240]
+        leq = all(_equivariant_law(v) for _, v in lib)
+        rec["language_equivariant"] = leq
+        proved = leq
+        if proved:
+            ie = r.setdefault("inexpressible", {})
+            ie.update(witness=repr(w)[:240], language_equivariant=True, via="reassess")
+    rec["cpu"] = round(rec["cpu"] + time.process_time() - t0, 4)
+    return proved
+
+
 def _active_witness(obs, lib, r):
     """AR29: after FACT fails, one observation of a permuted fit input. A violation is an equivariance proof
     (with the language certified); agreement is recorded as 'no refutation', never as equivariance"""
@@ -913,6 +942,8 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
             P0, nb0 = [x for x, _ in o0.all], len(o0.boundary)   # (= the eager invention); later labels do not change it
             if OPTS.get("consts_proof") and _no_constants(dom, P0):
                 consts = []                       # AR30: no term of x is constant on P (proof, no enumeration)
+            elif OPTS.get("consts_bound"):          # AR31: the largest useful constant term follows from the bound
+                consts = SS.LazyConsts(lambda lim=None: Z.invent_constants(P0, nb0, max_size=lim)[0], sized=True)
             else:
                 consts = SS.LazyConsts(lambda: Z.invent_constants(P0, nb0)[0])
         else:
@@ -1116,6 +1147,9 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                         if Hf is not None:
                             r["search_skipped"] = True
                             return Hf, "verified"
+                        if OPTS.get("reassess") and OPTS.get("inexpr") and _reassess(obs, lib, r):   # AR31: common evidence
+                            Hs = _after_proof(obs, dom, r)
+                            return (Hs, "verified") if Hs is not None else (None, None)
                         if OPTS.get("active_witness") and OPTS.get("inexpr") and _active_witness(obs, lib, r):   # AR29
                             Hs = _after_proof(obs, dom, r)
                             return (Hs, "verified") if Hs is not None else (None, None)
