@@ -184,24 +184,6 @@ def _enum_goal(leaves, k, cap, ys, n):
     def fin1(a):
         return None if (a is EXC or a is None or big(a)) else a
 
-    # AR15 P0-B: candidates of the last level that are monotone by composition closure (a monotone operation over
-    # monotone children) cannot give ys when ys is not monotone on two labelled points (witness). Skipped without
-    # evaluation; they still count towards the cap, so the matches and the cap accounting are unchanged (exact).
-    M = MONO
-    skip = None
-    if M is not None and kind == "xr":
-        uv, leq = leaves[0][1], M["leq"]
-        wit = any(leq(uv[i], uv[j]) and not leq(ys[i], ys[j]) for i in range(n) for j in range(n) if i != j)
-        if wit:
-            ops, lf, memo = M["ops"], M["leaf"], {}
-
-            def mono(t):
-                if isinstance(t, str):
-                    return lf.get(t, False)
-                if t not in memo:
-                    memo[t] = t[0] in ops and all(mono(a) for a in t[1:])
-                return memo[t]
-            skip = lambda c: c[0] in ops and all(mono(ch[0]) for ch in c[1:])
     # rebuild the lower levels exactly as _enum_compose does (we need their raw vectors as children)
     by = {0: [(name, v, v) for name, v in leaves]}
     seen = {v for _, v in leaves}
@@ -220,9 +202,6 @@ def _enum_goal(leaves, k, cap, ys, n):
                 CAP_HITS[0] += 1
                 return
             if last:
-                if skip is not None and skip(c):
-                    MSTAT[0] += 1
-                    continue
                 ok = True
                 for i in range(n):
                     GSTAT[0] += 1
@@ -249,8 +228,6 @@ def _enum_goal(leaves, k, cap, ys, n):
 
 
 GSTAT = [0, 0]        # last-level point evaluations / lower-level point evaluations (diagnosis)
-MONO = None           # AR15 P0-B: {"leq": order, "ops": monotone operations (observed), "leaf": {leaf: monotone}} or None
-MSTAT = [0]           # last-level candidates skipped as monotone by closure
 
 
 def matches(leaves, ev, k, ys, cap=150000):

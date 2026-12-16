@@ -186,6 +186,9 @@ def refs(sp):
     elif sp.get("form") == "LC":
         for n, s2 in sp.get("ops", {}).items():
             ids.add(n.split(":")[-1]); ids |= refs(s2)
+    if isinstance(sp.get("deps"), dict):              # AR16: any knowledge entry with declared dependencies (rules, constructions)
+        for n, s2 in sp["deps"].items():
+            ids.add(n.split(":")[-1]); ids |= refs(s2)
     return ids
 
 
@@ -208,6 +211,15 @@ def rebuild(sp, M):
             else:
                 ops[n] = rebuild(s2, M)
         return dict(sp, t=t, ops=ops)
+    if isinstance(sp.get("deps"), dict):
+        deps = {}
+        for n, s2 in sp["deps"].items():
+            k = n.split(":")[-1]
+            if k in M:
+                deps["lib:lib:" + M[k][0]] = M[k][1]
+            else:
+                deps[n] = rebuild(s2, M)
+        return dict(sp, deps=deps)
     return sp
 
 
@@ -309,113 +321,3 @@ def ingest(library):
                 continue
         out.append(e)
     return out, log
-
-
-# ---------------------------------------------------------------- AR15 P0-B: structural properties from observation
-PROPS = {}
-
-
-def _ap(f, *a):
-    try:
-        return f(*a)
-    except Exception:
-        return None
-
-
-def acquire_order(dom, vals):
-    """the first binary operation observed idempotent, commutative and associative on samples (OBSERVED); its order
-    a <= b iff op(a, b) == b. None if no operation qualifies."""
-    r = random.Random("AR15-order/" + dom)
-    B = loop2.BINARY
-    for name in B:
-        f = B[name]
-        ok, n = True, 0
-        for _ in range(400):
-            a, b, c = r.choice(vals), r.choice(vals), r.choice(vals)
-            ab = _ap(f, a, b)
-            if ab is None:
-                continue
-            n += 1
-            if _ap(f, a, a) != a or _ap(f, b, a) != ab:
-                ok = False; break
-            bc = _ap(f, b, c)
-            l, rr = (_ap(f, ab, c), _ap(f, a, bc)) if bc is not None else (None, None)
-            if l is not None and rr is not None and l != rr:
-                ok = False; break
-        if ok and n >= 100:
-            return name
-    return None
-
-
-def acquire_props(dom, vals):
-    """per-operation monotonicity w.r.t. the observed order, checked on sampled comparable pairs (OBSERVED; REFUTED by one
-    counterexample). Returns {"order", "mono": [ops], "refuted": {op: counterexample}, "pairs", "cpu", "leq"}"""
-    if dom in PROPS:
-        return PROPS[dom]
-    t0 = time.process_time()
-    order = acquire_order(dom, vals)
-    out = {"order": order, "mono": [], "refuted": {}, "pairs": 0}
-    if order is None:
-        out["cpu"] = round(time.process_time() - t0, 4); PROPS[dom] = out; return out
-    f = loop2.BINARY[order]
-    leq = lambda a, b: a is not None and b is not None and _ap(f, a, b) == b
-    r = random.Random("AR15-mono/" + dom)
-    pairs = []
-    for _ in range(20000):
-        a, b = r.choice(vals), r.choice(vals)
-        j = _ap(f, a, b)
-        if j is not None and a != j:
-            pairs.append((a, j))                  # a <= join(a, b)
-        if len(pairs) >= 300:
-            break
-    out["pairs"] = len(pairs)
-    for name, g in loop2.UNARY.items():
-        cx = next(((a, b) for a, b in pairs if _ap(g, a) is not None and _ap(g, b) is not None and not leq(_ap(g, a), _ap(g, b))), None)
-        if cx:
-            out["refuted"][name] = repr(cx)
-        else:
-            out["mono"].append(name)
-    for name, g in loop2.BINARY.items():
-        cx = None
-        for (a, b), (c, d) in zip(pairs, pairs[1:] + pairs[:1]):
-            for p_, q_ in (((a, c), (b, c)), ((c, a), (c, b)), ((a, c), (b, d))):
-                x, y = _ap(g, *p_), _ap(g, *q_)
-                if x is not None and y is not None and not leq(x, y):
-                    cx = (p_, q_); break
-            if cx:
-                break
-        if cx:
-            out["refuted"][name] = repr(cx)
-        else:
-            out["mono"].append(name)
-    out["leq"] = leq
-    out["cpu"] = round(time.process_time() - t0, 4)
-    PROPS[dom] = out
-    return out
-
-
-def term_ops(t):
-    """operation names in a term (tuple or its repr)"""
-    import ast
-    if isinstance(t, str):
-        if t in ("x", "y", "u", "r"):
-            return set()
-        try:
-            t = ast.literal_eval(t)
-        except Exception:
-            return set()
-        if isinstance(t, str):
-            return set()
-    out = {t[0]}
-    for a in t[1:]:
-        out |= term_ops(a)
-    return out
-
-
-def witness(fit, leq):
-    """first fit pair (x <= x', y not <= y'): the target is not monotone (REFUTED, the pair is the certificate)"""
-    for i, (x, y) in enumerate(fit):
-        for j, (x2, y2) in enumerate(fit):
-            if i != j and leq(x, x2) and not leq(y, y2):
-                return x, x2
-    return None

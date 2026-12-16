@@ -192,27 +192,10 @@ _LBITS = {}             # AR8 D: description bits of a C2 axiom set (task indepe
 
 
 def fit_c2_goal(obs, stats):
-    m0 = X.MSTAT[0]
-    try:
-        return _fit_c2_goal(obs, stats)
-    finally:
-        X.MONO = None
-        if OPTS.get("c2_witness"):
-            stats["c2_skipped"] = stats.get("c2_skipped", 0) + X.MSTAT[0] - m0
-
-
-def _fit_c2_goal(obs, stats):
     """C2 on a small point set Q: start from the examples the target changes most (Codex order), grow Q by
     counterexamples (SR8). Same law language and caps as l3s5_axiom.invent_concepts / fit_concept."""
     rows = sorted(obs.fit, key=lambda r: -((r[0][1] ^ r[1][1]).bit_count() if r[0][0] == r[1][0] else 0))
-    Q, P, W = [], None, None
-    if OPTS.get("c2_witness"):                       # AR15 P0-B: evidence (a monotonicity counterexample) seeds Q
-        t0w = time.process_time()
-        P = AR.acquire_props(loop2.DOM.get("name"), loop2.DOM.get("universe") or [])
-        W = AR.witness(obs.fit, P["leq"]) if P.get("leq") else None
-        stats.update(c2_witness=W is not None, c2_witness_cpu=round(time.process_time() - t0w, 4))
-        if W is not None:
-            Q = [W[0], W[1]]
+    Q = []
     for x, _ in rows:
         if x not in Q:
             Q.append(x)
@@ -254,9 +237,6 @@ def _fit_c2_goal(obs, stats):
                 continue
             seen.add(beh)
             leaves = [("u", tuple(Q)), ("r", beh)]
-            if W is not None:                          # r is monotone in x when every law operation is (least-model lemma)
-                lops = set().union(*[AR.term_ops(l) for l in laws])
-                X.MONO = {"leq": P["leq"], "ops": set(P["mono"]), "leaf": {"u": True, "r": lops <= set(P["mono"])}}
             hit, cap0 = False, X.CAP_HITS[0]
             for t, s, v in X.matches(leaves, lambda t, i: X.ev_xr(t, Q[i], beh[i]), room.get(laws, 3) if gate is not None else 3,
                                      ys, cap=60000):

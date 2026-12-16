@@ -68,7 +68,9 @@ AR3_OPTS.update({"X12": dict(_C10, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])
 AR3_OPTS.update({"F15": dict(_C10, ripple_recursive=True, epistemic_labels=True, domain_guard=True),
                  "F15OFF": dict(_C10),                                    # AR15 fix candidate vs C10 options, same deployment
                  "Q15": dict(_C10, ripple_recursive=True, epistemic_labels=True, domain_guard=True, quarantine_hyp=True),
-                 "Z15": dict(_C10, trace=True), "W15": dict(_C10, trace=True, c2_witness=True)})   # AR15 P0-B pair
+                 "Z15": dict(_C10, trace=True)})          # AR15 P0-B pair; W15 (c2_witness) removed in AR16 (verdict 4)
+_C16 = dict(_C10, ripple_recursive=True, domain_guard=True, epistemic_labels=True)   # AR16 baseline (verdict 3)
+AR3_OPTS.update({"C16": dict(_C16)})
 AR3_OPTS.update({"Z14": dict(_C10, trace=True), "A14": dict(_C10, trace=True, absence_cert=True)})   # AR14 A
 AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
