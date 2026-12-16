@@ -91,6 +91,28 @@ def instantiate(view, tpl, lab, co, n):
     return view["build"](n, out)
 
 
+FIT_FALLBACK = False      # AR24 (contract L3_AR24): set by the engine
+
+
+# ------------------------------------------------------------------ pure-data spec (AR24)
+def to_spec(F, status=None):
+    def tl(t):
+        return ["const", list(t[1]) if isinstance(t[1], tuple) else t[1]] if t[0] == "const" else \
+            ["pattern", [[list(p) for p in a] for a in t[1]]]
+    return {"form": "FACT", "dom": F.dom, "comb": F.comb, "status": status,
+            "T": [[k[0], list(k[1]), tl(t)] for k, t in F.T.items()]}
+
+
+def from_spec(spec):
+    T = {}
+    for lab, pat, t in spec["T"]:
+        if t[0] == "const":
+            T[(lab, tuple(pat))] = ("const", tuple(t[1]) if isinstance(t[1], list) else t[1])
+        else:
+            T[(lab, tuple(pat))] = ("pattern", [tuple(tuple(p) for p in a) for a in t[1]])
+    return FactLaw(spec["dom"], spec["comb"], T)
+
+
 # ------------------------------------------------------------------ the construction
 class FactLaw:
     def __init__(self, dom, comb, templates):
@@ -187,9 +209,25 @@ def construct(dom, evidence, ask, seed="AR23"):
     if not alive:
         return None, dict(info, why="no consistent combiner")
     checks = v["check_inputs"](r)                         # size generalisation: predictions at larger sizes
-    for x in checks:
-        y = get(x)
-        alive = [F for F in alive if F(x) == y]
+    if FIT_FALLBACK:                                      # AR24: None (undefined) = outside the target's domain, not a
+        done = []                                         # refutation; replaced by a check at the fit sizes
+        for x in checks:
+            y = get(x)
+            if y is None and dom == "rel":
+                x = (r.choice((2, 3)), 0)
+                x = (x[0], r.getrandbits(x[0] * x[0]))
+                y = get(x)
+            if y is None:
+                continue
+            done.append(x)
+            alive = [F for F in alive if F(x) == y]
+        if not done:
+            return None, dict(info, why="no size check available")
+        checks = done
+    else:
+        for x in checks:
+            y = get(x)
+            alive = [F for F in alive if F(x) == y]
     if not alive:
         return None, dict(info, why="size check refuted")
     if len({F.comb for F in alive}) > 1 and len({tuple(F(x) for x in checks) for F in alive}) > 1:

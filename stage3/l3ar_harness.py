@@ -74,7 +74,8 @@ AR3_OPTS.update({"C16": dict(_C16)})
 AR3_OPTS.update({"C21FB": dict(_C16, struct="fallback"), "C21FIRST": dict(_C16, struct="first")})   # AR21 integration
 AR3_OPTS.update({"C21P": dict(_C16, struct="fallback"), "C22": dict(_C16, struct="scoped")})            # AR22
 AR3_OPTS.update({"C23": dict(_C16, struct="evidence")})                                                  # AR23
-PERSIST_STRUCT = {"C21P", "C22", "C23"}     # AR22: structure knowledge acquired in a run is passed to every later session
+AR3_OPTS.update({"C24": dict(_C16, struct="unified")})                                                   # AR24
+PERSIST_STRUCT = {"C21P", "C22", "C23", "C24"}     # AR22: structure knowledge acquired in a run is passed to every later session
 AR3_OPTS.update({"Z14": dict(_C10, trace=True), "A14": dict(_C10, trace=True, absence_cert=True)})   # AR14 A
 AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
@@ -329,6 +330,9 @@ def main(which, arm, outdir):
     if which in ("X21", "X22"):                      # AR21/AR22 independent sets (query cap 16 in every generation)
         import l3ar21_tasks
         tasks = l3ar21_tasks.tasks(T, seed="AR21-X" if which == "X21" else "AR22-X")
+    elif which == "R24":                             # AR24 independent rel set (types A/B/C), query cap 16
+        import l3ar24_tasks
+        tasks = l3ar24_tasks.tasks(T)
     else:
         tasks = family_tasks(which) if which in FAMS else public_tasks(which)
     bank, rows = {}, []
@@ -370,7 +374,8 @@ def main(which, arm, outdir):
                    "arm_opts": AR3_OPTS.get(arm), "levellog": rec.get("levellog"), "streams": rec.get("streams"),
                    "cegis": rec.get("cegis"), "struct": rec.get("struct"),
                    "struct_calls": rec.get("struct_calls"), "search_skipped": rec.get("search_skipped", False),
-                   "applicability": rec.get("applicability")}   # AR15 B: C2 stats; AR21: structural construction
+                   "applicability": rec.get("applicability"), "fact": rec.get("fact"), "search_cpu": rec.get("search_cpu"),
+                   "common_check": rec.get("common_check")}   # AR15 B: C2 stats; AR21: structural construction
             rows.append(row)
             print(which, arm, t.name, verdict, rec.get("status"), (rec.get("spec") or {}).get("form"), len(trace), cpu,
                   (rec.get("revision") or ""), flush=True)

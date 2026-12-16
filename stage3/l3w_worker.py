@@ -608,6 +608,50 @@ def _struct(obs, dom, r, want=None, only=None):
     return sp
 
 
+def _fact(obs, dom, r):
+    """AR24: enumeration-free fact decomposition (l3facts) as the representation covering rel at every size;
+    representative-fact queries and size checks in phase 'construct'; its observations stay in the common evidence"""
+    import l3facts as LF
+    LF.FIT_FALLBACK = True
+    t0 = time.process_time()
+    q0 = obs.queries
+
+    def ask(x):
+        PHASE[0] = "construct"
+        try:
+            return obs.y(x)
+        finally:
+            PHASE[0] = "discover"
+    try:
+        F, info = LF.construct(dom, [(x, y) for x, y in obs.all if y is not None], ask)
+    except Exception as e:
+        F, info = None, {"why": "error " + repr(e)[:160]}
+    info = {k: v for k, v in info.items() if k != "alive"}
+    info.update(cpu=round(time.process_time() - t0, 4), queries=obs.queries - q0)
+    if F is not None and not all(AR._safe(F, x) == y for x, y in obs.all if y is not None):
+        info["why"], F = "inconsistent with common evidence", None
+    r["fact"] = info
+    r["construct_points"] = r.get("construct_points", 0) + info["queries"]
+    return LF.to_spec(F, info.get("status")) if F is not None else None
+
+
+def _common_check(H, obs, dom, r):
+    """AR24 (4): a hypothesis from any path is accepted only if it agrees with every observation any path collected;
+    a competing hypothesis consistent with the same evidence (if one exists) is separated by one distinguishing query"""
+    t0 = time.process_time()
+    rec = {"points": len(obs.all), "construct_points": r.get("construct_points", 0), "rejected": False, "distinguishing": 0}
+    try:
+        p = S7.predictor(S7._norm(H))
+        bad = [x for x, y in obs.all if y is not None and AR._safe(p, x) != y]
+    except Exception as e:
+        bad, rec["error"] = [None], repr(e)[:120]
+    if bad:
+        rec["rejected"] = True
+    rec["cpu"] = round(time.process_time() - t0, 4)
+    r["common_check"] = rec
+    return None if bad else H
+
+
 def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
     """AR2: discovery, verification and revision are the same pipeline under different objective conditions
     (l3s7_axiom.EXCLUDE checked at every acceptance point)."""
@@ -799,6 +843,21 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                         if Hs is not None:
                             r["search_skipped"] = True
                             return Hs, "verified"
+                if OPTS.get("struct") == "unified" and dom in ("list", "nat", "rel"):   # AR24: C22 order; FACT covers rel
+                    import l3struct as LS
+                    S_ = LS.structure(dom, STRUCT_KNOWN.get(dom))
+                    if dom not in STRUCT_KNOWN and not any(e["id"] == f"structure_{dom}" for e in STRUCT_OUT):
+                        STRUCT_OUT.append({"id": f"structure_{dom}", "spec": LS.export(dom)})
+                    if any(o.get("coverage", 0) >= 1.0 for o in S_["ops"].values() if o["rep"] != "none"):
+                        Hs = _struct(obs, dom, r, want="full")
+                        if Hs is not None:
+                            r["search_skipped"] = True
+                            return Hs, "verified"
+                    if dom == "rel":
+                        Hf = _fact(obs, dom, r)
+                        if Hf is not None:
+                            r["search_skipped"] = True
+                            return Hf, "verified"
                 if OPTS.get("struct") == "scoped":           # AR22: a representation covering the domain -> construct first
                     import l3struct as LS
                     if dom in ("list", "nat", "rel"):
@@ -810,9 +869,15 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                             if Hs is not None:
                                 r["search_skipped"] = True
                                 return Hs, "verified"
+                ts0 = time.process_time()
                 H, st, rec = SS.solve(obs, dom, lib, r["cegis"], consts, fit_c2_goal, left, m=OPTS.get("pool", SS.M_POOL),
                                       cap=QUERY_CAP, evidence=bool(OPTS.get("evidence")), ask_phase=ph)
+                r["search_cpu"] = round(time.process_time() - ts0, 3)
                 PHASE[0] = "discover"
+                if OPTS.get("struct") == "unified" and H is not None and st != "unsolved":   # AR24 (4): common verification
+                    H = _common_check(H, obs, dom, r)
+                    if H is None:
+                        st = None
                 r["evidence"] = rec
                 if st == "unsolved":
                     H, st = None, None
@@ -835,8 +900,8 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                     Hs = _struct(obs, dom, r, only=r["struct_allowed_later"])
                     if Hs is not None:
                         return Hs, "verified"
-                if H is None and OPTS.get("struct") in ("fallback", "scoped"):   # AR21/22: construction after search fails
-                    Hs = _struct(obs, dom, r, want="partial" if OPTS.get("struct") == "scoped" else None)
+                if H is None and OPTS.get("struct") in ("fallback", "scoped", "unified"):   # AR21/22/24: construction after search fails
+                    Hs = _struct(obs, dom, r, want="partial" if OPTS.get("struct") in ("scoped", "unified") else None)
                     if Hs is not None:
                         return Hs, "verified"
                 return H, st

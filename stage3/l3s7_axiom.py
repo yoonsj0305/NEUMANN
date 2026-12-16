@@ -299,6 +299,9 @@ def lc_eval(t, x, fns):
 
 def predictor(spec):
     spec = _norm(spec)
+    if spec.get("form") == "FACT":                           # AR24: enumeration-free fact decomposition (l3facts)
+        import l3facts
+        return l3facts.from_spec(spec)
     if spec.get("form") in ("STRUCT", "STRUCTURE"):         # AR21: structural constructions (l3struct)
         import l3struct
         return l3struct.predictor(spec)
