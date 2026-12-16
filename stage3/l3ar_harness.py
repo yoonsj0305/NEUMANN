@@ -344,7 +344,8 @@ def main(which, arm, outdir):
                    "stderr_tail": LAST_ERR[0] if report is None else None,
                    "trace": [[enc(x), enc(y)] for x, y in trace], "rusage": dict(LAST_RUSAGE[0]),
                    "queries_by_phase": rec.get("queries_by_phase"), "levels": rec.get("levels"), "evidence": rec.get("evidence"),
-                   "arm_opts": AR3_OPTS.get(arm), "levellog": rec.get("levellog"), "streams": rec.get("streams")}
+                   "arm_opts": AR3_OPTS.get(arm), "levellog": rec.get("levellog"), "streams": rec.get("streams"),
+                   "cegis": rec.get("cegis")}                    # AR15 B: C2 stats (witness, skipped) are recorded
             rows.append(row)
             print(which, arm, t.name, verdict, rec.get("status"), (rec.get("spec") or {}).get("form"), len(trace), cpu,
                   (rec.get("revision") or ""), flush=True)
