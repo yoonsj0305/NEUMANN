@@ -412,6 +412,27 @@ def _lc_first():
 CONCEPT_FORMS = ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2", "LC")   # LC: AR10 (exists only with the lc option)
 
 
+def _usable(v):
+    """AR26: whether an adopted law is knowledge for later discovery. Before AR26 a whitelist of the search's own forms
+    (CONCEPT_FORMS): laws adopted through construction (STRUCT, FACT) were never knowledge. knowledge_forms="construct"
+    adds the construction forms; "any" = every executable law (a predictor exists), the producing path does not matter"""
+    f = v.get("form")
+    kf = OPTS.get("knowledge_forms")
+    if f in CONCEPT_FORMS:
+        return True
+    if kf == "construct":
+        return f in ("FACT", "STRUCT")
+    if kf == "any":
+        if f in ("STRUCTURE", "STANDARD"):
+            return False
+        try:
+            S7.predictor(v)
+            return True
+        except Exception:
+            return False
+    return False
+
+
 KNOWLEDGE = [lambda: []]        # AR1: the session's knowledge list, set by session_ucs (rival laws use it)
 
 
@@ -468,7 +489,7 @@ def session_ucs(dom, fams, solved, lib_keys, res, O, inv_log):
         return u
 
     def library():
-        return [(k, v) for k, v in solved.items() if v["form"] in CONCEPT_FORMS] if KNOW else []
+        return [(k, v) for k, v in solved.items() if _usable(v)] if KNOW else []
     KNOWLEDGE[0] = library
 
     def attempt(tid, stage, operators=True):
@@ -713,7 +734,7 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
         consts, _ = Z.invent_constants([x for x, _ in o0.all], len(o0.boundary))
 
     def knowledge():
-        return [(k, v) for k, v in solved.items() if k in lib_keys and v["form"] in CONCEPT_FORMS]
+        return [(k, v) for k, v in solved.items() if k in lib_keys and _usable(v)]
 
     def discover(obs, lib, r):
         spec, log, _ = K12.stage1(obs, dom, lib, r.setdefault("cegis", {}), "L")

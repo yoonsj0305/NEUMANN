@@ -78,10 +78,14 @@ AR3_OPTS.update({"C24": dict(_C16, struct="unified")})                          
 AR3_OPTS.update({"C24B": dict(_C16, struct="unified", unit_base=True)})                                  # AR24b fix
 AR3_OPTS.update({"C25": dict(_C16, struct="unified25", unit_base=True, gate=True),                    # AR25 A-D
                  "C25S": dict(_C16, struct="unified25", unit_base=True, gate=True, domain_strict=True)})
+AR3_OPTS.update({"C26L": dict(_C16, struct="unified25", unit_base=True, gate=True, knowledge_forms="construct"),   # AR26
+                 "C26F": dict(_C16, struct="unified", unit_base=True, gate=True, knowledge_forms="construct"),
+                 "C26F0": dict(_C16, struct="unified", unit_base=True, gate=True),
+                 "C26A": dict(_C16, struct="unified", unit_base=True, gate=True, knowledge_forms="any")})
 AR3_OPTS.update({"D25K": dict(_C16, struct="scoped", diag_fact="keep", unit_base=True),                 # AR25 A diagnostics
                  "D25H": dict(_C16, struct="scoped", diag_fact="hide", unit_base=True)})
 
-PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S"}     # AR22: structure knowledge acquired in a run is passed to every later session
+PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A"}     # AR22: structure knowledge acquired in a run is passed to every later session
 AR3_OPTS.update({"Z14": dict(_C10, trace=True), "A14": dict(_C10, trace=True, absence_cert=True)})   # AR14 A
 AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
@@ -336,6 +340,9 @@ def main(which, arm, outdir):
     if which in ("X21", "X22"):                      # AR21/AR22 independent sets (query cap 16 in every generation)
         import l3ar21_tasks
         tasks = l3ar21_tasks.tasks(T, seed="AR21-X" if which == "X21" else "AR22-X")
+    elif which == "L26":                             # AR26 independent rel lineages (generation 1 in FACT's class)
+        import l3ar26_tasks
+        tasks = l3ar26_tasks.tasks(T)
     elif which == "R24":                             # AR24 independent rel set (types A/B/C), query cap 16
         import l3ar24_tasks
         tasks = l3ar24_tasks.tasks(T)
