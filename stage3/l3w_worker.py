@@ -580,7 +580,7 @@ STRUCT_KNOWN = {}        # AR21: structure knowledge carried in the library (for
 STRUCT_OUT = []          # AR21: structure knowledge computed in this session (returned with the library)
 
 
-def _struct(obs, dom, r):
+def _struct(obs, dom, r, want=None):
     """AR21: structural construction (l3struct); base/distinguishing queries in phase 'construct', checks in 'verify'"""
     import l3struct as LS
     if dom not in ("list", "nat", "rel"):
@@ -596,11 +596,12 @@ def _struct(obs, dom, r):
             PHASE[0] = "discover"
     try:
         sp, info = LS.construct(dom, list(obs.all), lambda x: ask(x, "construct"), lambda x: ask(x, "verify"),
-                                known=STRUCT_KNOWN.get(dom))
+                                known=STRUCT_KNOWN.get(dom), want=want)
     except Exception as e:
         sp, info = None, {"error": repr(e)[:200]}
     info["cpu"] = round(time.process_time() - t0, 3)
     info["stats"] = dict(LS.STATS)
+    r.setdefault("struct_calls", []).append({k: info.get(k) for k in ("want", "accepted", "queries", "cpu", "tried", "coverage")})
     r["struct"] = info
     if not loaded and dom not in STRUCT_KNOWN and dom in LS.CACHE and not any(e["id"] == f"structure_{dom}" for e in STRUCT_OUT):
         STRUCT_OUT.append({"id": f"structure_{dom}", "spec": LS.export(dom)})
@@ -784,6 +785,17 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                     Hs = _struct(obs, dom, r)
                     if Hs is not None:
                         return Hs, "verified"
+                if OPTS.get("struct") == "scoped":           # AR22: a representation covering the domain -> construct first
+                    import l3struct as LS
+                    if dom in ("list", "nat", "rel"):
+                        S_ = LS.structure(dom, STRUCT_KNOWN.get(dom))
+                        if dom not in STRUCT_KNOWN and not any(e["id"] == f"structure_{dom}" for e in STRUCT_OUT):
+                            STRUCT_OUT.append({"id": f"structure_{dom}", "spec": LS.export(dom)})
+                        if any(o.get("coverage", 0) >= 1.0 for o in S_["ops"].values() if o["rep"] != "none"):
+                            Hs = _struct(obs, dom, r, want="full")
+                            if Hs is not None:
+                                r["search_skipped"] = True
+                                return Hs, "verified"
                 H, st, rec = SS.solve(obs, dom, lib, r["cegis"], consts, fit_c2_goal, left, m=OPTS.get("pool", SS.M_POOL),
                                       cap=QUERY_CAP, evidence=bool(OPTS.get("evidence")), ask_phase=ph)
                 PHASE[0] = "discover"
@@ -805,8 +817,8 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                                           "unit": {"revises": info["revises"], "revision_kind": info["kind"], "support": tid,
                                                    "evidence_points": [[x, y] for x, y in AR.evidence(units.get(info["key"]))]}})
                         return H2, "verified"
-                if H is None and OPTS.get("struct") == "fallback":   # AR21: structural construction after search fails
-                    Hs = _struct(obs, dom, r)
+                if H is None and OPTS.get("struct") in ("fallback", "scoped"):   # AR21/22: construction after search fails
+                    Hs = _struct(obs, dom, r, want="partial" if OPTS.get("struct") == "scoped" else None)
                     if Hs is not None:
                         return Hs, "verified"
                 return H, st

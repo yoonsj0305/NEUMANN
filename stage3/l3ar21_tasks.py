@@ -12,9 +12,9 @@ def _list_in(r, lo=1, hi=7):
     return tuple(r.choice(SYM) for _ in range(r.randrange(lo, hi + 1)))
 
 
-def tasks(T):
+def tasks(T, seed="AR21-X"):
     out = []
-    r = random.Random("AR21-X")
+    r = random.Random(seed)
     # list
     loop3.set_dom("list")
     specs = []
@@ -120,8 +120,8 @@ def tasks(T):
         elif not hom and nn < 4:
             specs.append(("rel", "rel-NON", f, repr(t))); nn += 1
     for i, (dom, kind, f, desc) in enumerate(specs):
-        rf = random.Random(f"AR21-X-fit/{i}")
-        rh = random.Random(f"AR21-X-hidden/{i}")
+        rf = random.Random(f"{seed}-fit/{i}")
+        rh = random.Random(f"{seed}-hidden/{i}")
         if dom == "list":
             fit_x = [_list_in(rf) for _ in range(8)]; hid = [_list_in(rh) for _ in range(60)]
         elif dom == "nat":
@@ -130,6 +130,6 @@ def tasks(T):
             fit_x = [rf.choice(by_n[rf.choice((2, 3))]) for _ in range(8)]; hid = [rh.choice(V) for _ in range(60)]
         loop3.set_dom(dom)
         fit = [(x, f(x)) for x in fit_x]
-        out.append(T(f"X21-{i}-{kind}", dom, 2 + (i % 2), f, fit=lambda fit=fit: fit,
+        out.append(T(f"{'X22' if seed == 'AR22-X' else 'X21'}-{i}-{kind}", dom, 2 + (i % 2), f, fit=lambda fit=fit: fit,
                      hidden=lambda ex, hid=hid: [x for x in hid if x not in ex], meta={"kind": kind, "desc": desc}))
     return out

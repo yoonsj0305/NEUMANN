@@ -239,6 +239,13 @@ def structure(dom, known=None):
                 ops[g] = {"rep": "set", "JI": JI, "mins": mins}
                 continue
         ops[g] = {"rep": "none"}
+    Vset = set(V or [])
+    for g, o in ops.items():                         # AR22: observed coverage of each representation's domain
+        if o["rep"] == "ordered":
+            memo = {}
+            o["coverage"] = round(sum(base_of(o["h"], o["t"], x, memo) is not None for x in xs) / max(1, len(xs)), 4)
+        elif o["rep"] == "set":
+            o["coverage"] = round(sum(x in Vset for x in xs) / max(1, len(xs)), 4)
     S = {"dom": dom, "ops": ops, "V": V, "aut": None}
     CACHE[dom] = S
     STATS["structure_cpu"] += time.process_time() - t0; STATS["structure_computed"] += 1
@@ -332,7 +339,16 @@ def _spec(dom, rep, g, comb, pi, A, o):
 
 
 # ------------------------------------------------------------------ construction
-def construct(dom, evidence, ask, check_ask, known=None, seed="AR21"):
+def in_scope(spec, x):
+    """AR22: the representation's executable domain (where the spec answers; elsewhere it abstains)"""
+    x = tup(x)
+    S = structure(spec["dom"])
+    if spec["rep"] == "ordered":
+        return base_of(tup(spec["h"]), tup(spec["t"]), x, {}) is not None
+    return x in set(S["V"] or [])
+
+
+def construct(dom, evidence, ask, check_ask, known=None, seed="AR21", want=None):
     """evidence: [(x, y)] observed so far; ask(x) -> value or None (denied / undefined) for base and distinguishing
     observations; check_ask for the acceptance checks. Returns (spec, info)."""
     S = structure(dom, known)
@@ -352,6 +368,12 @@ def construct(dom, evidence, ask, check_ask, known=None, seed="AR21"):
         obs[x] = tup(v)
         return obs[x]
     groups = [(g, o) for g, o in S["ops"].items() if o["rep"] == "ordered"] + [(g, o) for g, o in S["ops"].items() if o["rep"] == "set"]
+    if want == "full":                               # AR22: representations whose domain covers the domain's inputs
+        groups = [(g, o) for g, o in groups if o.get("coverage", 0) >= 1.0]
+    elif want == "partial":
+        groups = [(g, o) for g, o in groups if o.get("coverage", 0) < 1.0]
+    info["want"] = want
+    info["coverage"] = {g: o.get("coverage") for g, o in S["ops"].items() if o["rep"] != "none"}
     for g, o in groups:
         G = loop2.BINARY[g]
         if o["rep"] == "ordered":
@@ -468,6 +490,8 @@ def construct(dom, evidence, ask, check_ask, known=None, seed="AR21"):
                 ok = False; break
         if not ok:
             info["tried"].append([g, "prediction check failed"]); continue
+        sp["scope"] = {"kind": "terminating decomposition" if o["rep"] == "ordered" else "enumerable universe",
+                       "coverage": o.get("coverage")}
         info.update(accepted=[g, sp["comb"], sp["pi"], o["rep"]], status=f"OBSERVED(predictions {NCHECK})",
                     out_of_scope_evidence=sum(1 for x in obs if not scope(x)))
         return sp, info

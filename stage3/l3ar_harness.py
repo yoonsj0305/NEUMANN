@@ -72,6 +72,8 @@ AR3_OPTS.update({"F15": dict(_C10, ripple_recursive=True, epistemic_labels=True,
 _C16 = dict(_C10, ripple_recursive=True, domain_guard=True, epistemic_labels=True)   # AR16 baseline (verdict 3)
 AR3_OPTS.update({"C16": dict(_C16)})
 AR3_OPTS.update({"C21FB": dict(_C16, struct="fallback"), "C21FIRST": dict(_C16, struct="first")})   # AR21 integration
+AR3_OPTS.update({"C21P": dict(_C16, struct="fallback"), "C22": dict(_C16, struct="scoped")})            # AR22
+PERSIST_STRUCT = {"C21P", "C22"}     # AR22: structure knowledge acquired in a run is passed to every later session
 AR3_OPTS.update({"Z14": dict(_C10, trace=True), "A14": dict(_C10, trace=True, absence_cert=True)})   # AR14 A
 AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
@@ -297,7 +299,14 @@ def score(task, spec, status, fit, trace):
     pred = S7.predictor(S7._norm(spec))
     seen = {x for x, _ in fit} | {x for x, _ in trace}
     n = 0
+    scoped = spec.get("form") == "STRUCT" and spec.get("scope") is not None    # AR22: abstention outside the declared scope
+    if scoped:
+        import l3struct
+    abstained = 0
     for x in task._hidden(seen):
+        if scoped and not l3struct.in_scope(spec, x):
+            abstained += 1
+            continue
         try:
             y = task.function(x)
         except Exception:
@@ -308,7 +317,7 @@ def score(task, spec, status, fit, trace):
                 return "WRONG", n
         except Exception:
             return "WRONG", n
-    return "VERIFIED", n
+    return ("PARTIAL" if abstained else "VERIFIED"), n
 
 
 def main(which, arm, outdir):
@@ -316,18 +325,21 @@ def main(which, arm, outdir):
     FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3")
     CUMUL = which == "S3"                            # AR11 R: every earlier generation's laws are passed on
     strat = {}
-    if which == "X21":                               # AR21 independent set (query cap 16 in every generation)
+    if which in ("X21", "X22"):                      # AR21/AR22 independent sets (query cap 16 in every generation)
         import l3ar21_tasks
-        tasks = l3ar21_tasks.tasks(T)
+        tasks = l3ar21_tasks.tasks(T, seed="AR21-X" if which == "X21" else "AR22-X")
     else:
         tasks = family_tasks(which) if which in FAMS else public_tasks(which)
     bank, rows = {}, []
+    sstore = {}
     for g in sorted({t.generation for t in tasks}):
         nxt = {d: list(v) for d, v in bank.items()} if CUMUL else {}
         sdelta = {}
         for t in [t for t in tasks if t.generation == g]:
             cap = 0 if (which in FAMS and g == 1) else 16
             lib = bank.get(t.domain, []) if ARMS[arm][2] else []
+            if arm in PERSIST_STRUCT and t.domain in sstore:             # AR22: the run's structure knowledge store
+                lib = [e for e in lib if (e.get("spec") or {}).get("form") != "STRUCTURE"] + [sstore[t.domain]]
             if arm in MACRO:                              # AR10 macro control: the true laws given by a human
                 lib = list(t.meta.get("macro", []))
             fit, tid, report, trace, cpu = run_session(t, arm, lib, cap, strat.get(t.domain))
@@ -336,6 +348,9 @@ def main(which, arm, outdir):
             verdict, checked = ("DEFECT", 0) if report is None else score(t, rec.get("spec"), rec.get("status"), fit, trace)
             vcpu = round(time.process_time() - t0, 3)
             returned = (report or {}).get("library", []) if t.form == "regular" else []
+            for e in returned:
+                if (e.get("spec") or {}).get("form") == "STRUCTURE":
+                    sstore[(e["spec"] or {}).get("dom", t.domain)] = e
             nxt.setdefault(t.domain, []).extend(returned)
             for k, v in ((report or {}).get("strategy_delta") or {}).items():
                 sdelta.setdefault(t.domain, {})[k] = sdelta.setdefault(t.domain, {}).get(k, 0) + v
@@ -352,7 +367,8 @@ def main(which, arm, outdir):
                    "trace": [[enc(x), enc(y)] for x, y in trace], "rusage": dict(LAST_RUSAGE[0]),
                    "queries_by_phase": rec.get("queries_by_phase"), "levels": rec.get("levels"), "evidence": rec.get("evidence"),
                    "arm_opts": AR3_OPTS.get(arm), "levellog": rec.get("levellog"), "streams": rec.get("streams"),
-                   "cegis": rec.get("cegis"), "struct": rec.get("struct")}   # AR15 B: C2 stats; AR21: structural construction
+                   "cegis": rec.get("cegis"), "struct": rec.get("struct"),
+                   "struct_calls": rec.get("struct_calls"), "search_skipped": rec.get("search_skipped", False)}   # AR15 B: C2 stats; AR21: structural construction
             rows.append(row)
             print(which, arm, t.name, verdict, rec.get("status"), (rec.get("spec") or {}).get("form"), len(trace), cpu,
                   (rec.get("revision") or ""), flush=True)
