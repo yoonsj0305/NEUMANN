@@ -12,6 +12,7 @@ import l3_learn as L, l3s15_axiom as C15
 
 SHARE = True
 CACHE = {}
+KNOWN = {}      # AR29: structure knowledge registered for the session; every path that needs the structure loads it
 STATS = {"aut_computations": 0, "aut_cpu": 0.0, "structure_cpu": 0.0, "structure_computed": 0, "structure_loaded": 0}
 MAXBASE, MAXJI, NCHECK = 16, 64, 2
 
@@ -211,6 +212,8 @@ def structure(dom, known=None):
     """{"dom", "ops": {g: rep}, "V": universe or None}; from a library STRUCTURE entry when given"""
     if dom in CACHE:
         return CACHE[dom]
+    if known is None:
+        known = KNOWN.get(dom)
     if known is not None:
         S = {"dom": dom, "ops": known["ops"], "V": [tup(v) for v in known["V"]] if known.get("V") else None,
              "aut": known.get("aut")}

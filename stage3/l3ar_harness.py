@@ -84,10 +84,14 @@ AR3_OPTS.update({"C26L": dict(_C16, struct="unified25", unit_base=True, gate=Tru
                  "C26A": dict(_C16, struct="unified", unit_base=True, gate=True, knowledge_forms="any")})
 AR3_OPTS.update({"C27A": dict(_C16, struct="unified", unit_base=True, gate=True, knowledge_forms="any_lazy")})   # AR27
 AR3_OPTS.update({"C28": dict(_C16, struct="unified", unit_base=True, gate=True, knowledge_forms="any_lazy", inexpr=True)})  # AR28
+_C29 = dict(_C16, struct="unified", unit_base=True, gate=True, knowledge_forms="any_lazy", inexpr=True)          # AR29
+AR3_OPTS.update({"C29": dict(_C29, struct_registry=True, struct_feasibility=True, active_witness=True),
+                 "C29R": dict(_C29, struct_registry=True)})
+PERSIST_DISK = {"C29", "C29R"}      # AR29: structure knowledge kept across runs, keyed by its definition
 AR3_OPTS.update({"D25K": dict(_C16, struct="scoped", diag_fact="keep", unit_base=True),                 # AR25 A diagnostics
                  "D25H": dict(_C16, struct="scoped", diag_fact="hide", unit_base=True)})
 
-PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28"}     # AR22: structure knowledge acquired in a run is passed to every later session
+PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R"}     # AR22: structure knowledge acquired in a run is passed to every later session
 AR3_OPTS.update({"Z14": dict(_C10, trace=True), "A14": dict(_C10, trace=True, absence_cert=True)})   # AR14 A
 AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
@@ -298,6 +302,34 @@ def run_session(task, arm, library, cap, strategy=None):
     return fit, tid, report, trace, cpu
 
 
+def _sstore_key(dom):
+    """AR29: the structure's definition = the domain's universe and its operations' behaviour (tables on a fixed probe of
+    the universe; some operations are builtins without source)"""
+    import loop2, loop3
+    loop3.set_dom(dom)
+    U = list(loop2.DOM.get("universe") or [])
+    rng = random.Random("AR29-key"); P = rng.sample(U, min(60, len(U))) if U else []
+    tab = [(k, [repr(f(a)) for a in P]) for k, f in sorted(loop2.UNARY.items())]
+    tab += [(k, [repr(f(a, b)) for a in P[:20] for b in P[:20]]) for k, f in sorted(loop2.BINARY.items())]
+    return hashlib.sha256((dom + repr(U) + repr(tab)).encode()).hexdigest()[:16]
+
+
+STORE_DIR = os.environ.get("AR29_STORE", "results/L3/ar29/structure_store")
+
+
+def _sstore_load(dom, arm):
+    p = os.path.join(STORE_DIR, f"{arm}_{dom}_{_sstore_key(dom)}.json")
+    return json.load(open(p)) if os.path.exists(p) else None
+
+
+def _sstore_save(e, arm):
+    d = (e.get("spec") or {}).get("dom")
+    if d is None or (e["spec"].get("aut") is None and _sstore_load(d, arm) is not None):
+        return                                       # never replace a stored structure by one with less computed
+    os.makedirs(STORE_DIR, exist_ok=True)
+    json.dump(e, open(os.path.join(STORE_DIR, f"{arm}_{d}_{_sstore_key(d)}.json"), "w"))
+
+
 def score(task, spec, status, fit, trace):
     if status and status.startswith("UNSUPPORTED"):
         return "UNSUPPORTED", 0
@@ -352,6 +384,11 @@ def main(which, arm, outdir):
         tasks = family_tasks(which) if which in FAMS else public_tasks(which)
     bank, rows = {}, []
     sstore = {}
+    if arm in PERSIST_DISK:                         # AR29: load structure knowledge stored by earlier runs (same definition)
+        for d in ("rel", "list", "nat"):
+            e = _sstore_load(d, arm)
+            if e is not None:
+                sstore[d] = e
     for g in sorted({t.generation for t in tasks}):
         nxt = {d: list(v) for d, v in bank.items()} if CUMUL else {}
         sdelta = {}
@@ -371,6 +408,8 @@ def main(which, arm, outdir):
             for e in returned:
                 if (e.get("spec") or {}).get("form") == "STRUCTURE":
                     sstore[(e["spec"] or {}).get("dom", t.domain)] = e
+                    if arm in PERSIST_DISK:
+                        _sstore_save(e, arm)
             nxt.setdefault(t.domain, []).extend(returned)
             for k, v in ((report or {}).get("strategy_delta") or {}).items():
                 sdelta.setdefault(t.domain, {})[k] = sdelta.setdefault(t.domain, {}).get(k, 0) + v
@@ -390,7 +429,8 @@ def main(which, arm, outdir):
                    "cegis": rec.get("cegis"), "struct": rec.get("struct"),
                    "struct_calls": rec.get("struct_calls"), "search_skipped": rec.get("search_skipped", False),
                    "applicability": rec.get("applicability"), "fact": rec.get("fact"), "search_cpu": rec.get("search_cpu"),
-                   "common_check": rec.get("common_check"), "gate": rec.get("gate"), "inexpressible": rec.get("inexpressible")}   # AR15 B: C2 stats; AR21: structural construction
+                   "common_check": rec.get("common_check"), "gate": rec.get("gate"), "inexpressible": rec.get("inexpressible"), "struct_profile": rec.get("struct_profile"),
+                   "struct_feasibility": rec.get("struct_feasibility"), "active_witness": rec.get("active_witness")}   # AR15 B: C2 stats; AR21: structural construction
             rows.append(row)
             print(which, arm, t.name, verdict, rec.get("status"), (rec.get("spec") or {}).get("form"), len(trace), cpu,
                   (rec.get("revision") or ""), flush=True)
