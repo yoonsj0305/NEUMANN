@@ -267,7 +267,7 @@ def run_P0():
                             continue
                         sp = {"form": "RULE", "dom": "list", "g": sc[0], "op": sc[1], "pi": sc[2], "dec": [dec["h"], dec["t"]],
                               "base": [list(b) for b in dec["base"]]}
-                        rid = f"rule:{sc[0]}:{sc[1]}:{sc[2]}"
+                        rid = f"rule_{sc[0]}_{sc[1]}_{sc[2]}"   # ids carry no ":" (lib:lib:<id> convention)
                         lib.append({"id": rid, "spec": sp, "unit": {"status": "OBSERVED", "evidence_points": rule_evidence(sp, rid)}})
                     rules = [(e, e["spec"]) for e in lib if e["spec"].get("form") == "RULE"]
                     F, used, A = derive2(rules, fit, Tk["f"], probes, st)
@@ -313,14 +313,14 @@ def run_P0():
                                rule_depth=depth(sp))
                     if e is not None and e.get("unit") is not None:
                         e["unit"].setdefault("evidence_tasks", []).append(key)
-                        lib.append({"id": f"cons:{key}", "spec": {"form": "CONS", "deps": {"lib:lib:" + e["id"]: sp},
+                        lib.append({"id": f"cons_{key}", "spec": {"form": "CONS", "deps": {"lib:lib:" + e["id"]: sp},
                                                                   "A": [[repr(k), v] for k, v in A.items()]},
                                     "unit": {"evidence_points": [[x, y] for x, y in fit]}})
                 else:
                     tn = CPU(); n = A16.first_l2(st["obs"]); cpu += CPU() - tn
                     row.update(correct=good(A16.l2_fn(n)), answered=n is not None, constructed=False, how="L2")
                     if n is not None:                    # solved laws enter the library (C10 behaviour)
-                        lib.append({"id": f"law:{key}", "spec": {"form": "L2", "t": repr(n), "size": C.tsize(n)},
+                        lib.append({"id": f"law_{key}", "spec": {"form": "L2", "t": repr(n), "size": C.tsize(n)},
                                     "unit": {"evidence_points": [[x, y] for x, y in st["obs"]]}})
                 row.update(queries=st["queries"], cpu=round(cpu, 4), c_src=round(c_src, 3), n_derived_candidates=ncand_derived,
                            lib_rules=sum(1 for e in lib if e["spec"].get("form") == "RULE"),

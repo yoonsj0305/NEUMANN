@@ -36,3 +36,4 @@
 - 2026-12-14 · AR12 P0-B: l3ar12_roles.py 첫 실행의 항등원·흡수원 검사가 상수가 아닌 항을 허용했다(nat max의 "항등원" dec(x): max(x, x-1) = x). 성질표와 대응 점수가 무효가 되므로 상수(표본에서 값 하나)만 허용하게 고쳐 다시 돌렸다. 첫 결과는 roles_run1_identity_bug.json으로 보존.
 - (AR15, 2026-12-16, Codex AUDIT 7a8c0d3) 옵션 해시가 표현마다 다르다(정렬 JSON 6999ba7a, 압축 390b95e9, 원 바이트 816a113c). 판정에 영향 없음, 기록만.
 - (AR15, 2026-12-16) 결정적 C2 작업량(GSTAT 평가 수)이 하네스 기록에 없다. AR15 B는 건너뛴 후보 수와 CEGIS 반복만 비교했다.
+- (AR17, 2026-12-16) l3ar17 run1: library ids contained ':' so refs() (lib:lib:<id>, split on ':') never matched; integrity check vacuous (0 dependents). Fixed ids, P0 rerun as run2.
