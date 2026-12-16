@@ -891,6 +891,12 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
             r["unit"]["evidence"] = r.get("evidence")
     inv_log["calls"] = dict(AR.CALLS, neighbours=C14.NEIGHBOUR_CALLS[0])
     out_lib = [{"id": k, "spec": v, **({"unit": units[k]} if k in units else {})} for k, v in solved.items() if k not in lib_keys]
+    if STRUCT_OUT:                                  # AR22 fix: export the latest structure state (e.g. automorphisms computed later)
+        import l3struct as LS
+        for e in STRUCT_OUT:
+            d = e["spec"].get("dom")
+            if d in LS.CACHE:
+                e["spec"] = LS.export(d)
     out_lib += [e for e in STRUCT_OUT if e["id"] not in {x["id"] for x in out_lib}]   # AR21: structure knowledge
     if OPTS.get("quarantine_hyp"):                    # AR15 fix variant: unconfirmed laws do not enter memory at all
         out_lib = [e for e in out_lib if (e.get("unit") or {}).get("epistemic") != "HYPOTHESIS"]

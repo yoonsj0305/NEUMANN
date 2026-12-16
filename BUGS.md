@@ -37,3 +37,4 @@
 - (AR15, 2026-12-16, Codex AUDIT 7a8c0d3) 옵션 해시가 표현마다 다르다(정렬 JSON 6999ba7a, 압축 390b95e9, 원 바이트 816a113c). 판정에 영향 없음, 기록만.
 - (AR15, 2026-12-16) 결정적 C2 작업량(GSTAT 평가 수)이 하네스 기록에 없다. AR15 B는 건너뛴 후보 수와 CEGIS 반복만 비교했다.
 - (AR17, 2026-12-16) l3ar17 run1: library ids contained ':' so refs() (lib:lib:<id>, split on ':') never matched; integrity check vacuous (0 dependents). Fixed ids, P0 rerun as run2.
+- (AR22, 2026-12-16) C22 scoped 경로가 STRUCTURE를 자동동형 계산 전에 내보내 rel 구성마다 자동동형을 재계산(12회 대 1회). 세션 끝에 최신 상태로 내보내도록 수정, X21·X22를 runs_b로 재실행.
