@@ -131,7 +131,8 @@ class FactLaw:
             return _power(c, tpl[1], v["count"](x))
         n = v["context"](x)
         imgs = []
-        if UNIT_BASE and ("unit", ()) in self.T:         # AR24b: the observed image of the empty value starts the fold
+        if ("unit", ()) in self.T:                       # AR24b: the observed image of the empty value starts the fold
+            # AR25 fix: the semantics come from the spec's data (a unit template present), not from a module flag
             imgs.append(instantiate(v, self.T[("unit", ())], "unit", (), n))
         for lab, co in v["facts"](x):
             tpl = self.T.get(fact_class(lab, co))

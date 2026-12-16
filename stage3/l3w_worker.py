@@ -150,7 +150,25 @@ class ObsW:
             self.scope["frontier_points_used"] = used
         self._ready = True
 
+    def _justified(self, v):
+        """AR25 C (strict arm only): the justified domain = the sizes in the task's given fit"""
+        if not hasattr(self, "_J"):
+            xs = [x for x, _ in self.fit]
+            if xs and all(isinstance(x, tuple) and len(x) == 2 and isinstance(x[0], int) and isinstance(x[1], int) for x in xs):
+                ns = {x[0] for x in xs}; self._J = lambda x: isinstance(x, tuple) and len(x) == 2 and x[0] in ns
+            elif xs and all(isinstance(x, tuple) for x in xs):
+                m = max(len(x) for x in xs); self._J = lambda x: isinstance(x, tuple) and len(x) <= m
+            elif xs and all(isinstance(x, int) for x in xs):
+                m = max(xs); self._J = lambda x: isinstance(x, int) and x <= m
+            else:
+                self._J = lambda x: True
+        return self._J(v)
+
     def _get(self, v):
+        if v not in self.known and OPTS.get("domain_strict") and not self._justified(v):
+            self.denied += 1
+            DOMAIN_DENIED[0] += 1
+            return _DENIED                        # AR25 C strict: no evidence outside the justified domain
         if v not in self.known:
             if (QUERY_CAP is not None and self.queries >= QUERY_CAP) or _phase_denied():
                 self.denied += 1
@@ -166,6 +184,9 @@ class ObsW:
     def y(self, v):
         r = self._get(v)
         return None if r is _DENIED else r
+
+
+DOMAIN_DENIED = [0]
 
 
 def _phase_denied():
@@ -636,6 +657,29 @@ def _fact(obs, dom, r):
     return LF.to_spec(F, info.get("status")) if F is not None else None
 
 
+def _gate(H, st, obs, r):
+    """AR25 B: one adoption criterion whatever path produced H (search, revision, l3struct, FACT): H must reproduce every
+    observation any path collected in this task (fit, boundary, frontier, construction and search queries)"""
+    t0 = time.process_time()
+    rec = {"form": H.get("form"), "points": 0, "rejected": False}
+    try:
+        p = S7.predictor(S7._norm(H))
+        pts = [(x, y) for x, y in obs.all if y is not None]
+        pts += [(x, y) for x, y in obs.known.items() if y is not None and y is not _DENIED and (x, y) not in pts]
+        rec["points"] = len(pts)
+        bad = sum(1 for x, y in pts if AR._safe(p, x) != y)
+    except Exception as e:
+        bad, rec["error"] = 1, repr(e)[:120]
+    rec["inconsistent"] = bad
+    rec["cpu"] = round(time.process_time() - t0, 4)
+    r["gate"] = rec
+    if bad:
+        rec["rejected"] = True
+        r["status"] = "UNSOLVED(gate)"
+        return None, None
+    return H, st
+
+
 def _common_check(H, obs, dom, r):
     """AR24 (4): a hypothesis from any path is accepted only if it agrees with every observation any path collected;
     a competing hypothesis consistent with the same evidence (if one exists) is separated by one distinguishing query"""
@@ -859,7 +903,13 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                         if Hf is not None:
                             r["search_skipped"] = True
                             return Hf, "verified"
-                if OPTS.get("struct") == "scoped":           # AR22: a representation covering the domain -> construct first
+                if OPTS.get("diag_fact") and dom == "rel":   # AR25 A diagnostic: FACT's observations without FACT's answer
+                    n0 = len(obs.all)
+                    _fact(obs, dom, r)
+                    if OPTS["diag_fact"] == "hide":
+                        del obs.all[n0:]
+                    r["diag_fact_points"] = len(obs.all) - n0
+                if OPTS.get("struct") in ("scoped", "unified25"):   # AR22: a covering representation -> construct first
                     import l3struct as LS
                     if dom in ("list", "nat", "rel"):
                         S_ = LS.structure(dom, STRUCT_KNOWN.get(dom))
@@ -901,10 +951,14 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                     Hs = _struct(obs, dom, r, only=r["struct_allowed_later"])
                     if Hs is not None:
                         return Hs, "verified"
-                if H is None and OPTS.get("struct") in ("fallback", "scoped", "unified"):   # AR21/22/24: construction after search fails
-                    Hs = _struct(obs, dom, r, want="partial" if OPTS.get("struct") in ("scoped", "unified") else None)
+                if H is None and OPTS.get("struct") in ("fallback", "scoped", "unified", "unified25"):   # AR21/22/24/25
+                    Hs = _struct(obs, dom, r, want="partial" if OPTS.get("struct") in ("scoped", "unified", "unified25") else None)
                     if Hs is not None:
                         return Hs, "verified"
+                if H is None and OPTS.get("struct") == "unified25" and dom == "rel":   # AR25: FACT after the C22 order fails
+                    Hf = _fact(obs, dom, r)
+                    if Hf is not None:
+                        return Hf, "verified"
                 return H, st
             if OPTS.get("adaptive"):                       # AR3 d: fit-only discovery first; queries only if it finds nothing
                 PHASE[0] = "discover0"
@@ -959,6 +1013,8 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
         r["cpu"] = round(r["cpu"] + time.process_time() - t0, 2); r["queries"] += obs.queries - q0
         _task_end(r)
         H, st = got if got else (None, None)
+        if H is not None and OPTS.get("gate"):     # AR25 B: the single adoption point for every path
+            H, st = _gate(H, st, obs, r)
         if H is not None and st in ("unresolved", "hypothesis"):
             r["status"] = "UNKNOWN(unresolved rivals)" if st == "unresolved" else "UNKNOWN(hypothesis)"; r["hypothesis"] = H
         if H is not None:
