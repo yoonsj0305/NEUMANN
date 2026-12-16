@@ -182,3 +182,12 @@ Frozen C10 acquired executable structures on fourteen of eighteen new native-dom
 - [Benchmark](reports/neumann_reconstruction_phase5/BENCHMARK.md)
 - [Audit](reports/neumann_reconstruction_phase5/AUDIT.md)
 - [Reproduction bundle](bundles/NEUMANN_RECONSTRUCTION_PHASE5.zip)
+
+## AR26 independent validation · 2026-12-16
+
+The frozen C26F hash matched. Three public FACT-dependent solutions were reproduced and lost when the source and dependent records were removed. An equally supplied standard synthesizer solved the same three. New four-generation lineages did not show a retention advantage, and separate revision fixtures exposed an unchecked replacement root and pending dependency cycles.
+
+- [Report](reports/neumann_ar26_independent/REPORT.md)
+- [Benchmark](reports/neumann_ar26_independent/BENCHMARK.md)
+- [Audit](reports/neumann_ar26_independent/AUDIT.md)
+- [Reproduction bundle](bundles/NEUMANN_AR26_INDEPENDENT.zip)
