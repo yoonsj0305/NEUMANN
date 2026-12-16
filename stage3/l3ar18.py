@@ -18,6 +18,7 @@ SYM = C.SYM
 A17.rule_dec = lambda sp: {"h": A16._t(sp["dec"][0]), "t": A16._t(sp["dec"][1]),
                            "base": [tuple(b) if isinstance(b, list) else b for b in sp.get("base", [])]}
 FN_FORMS = ("L2", "CONS", "LC")
+SEEDP = "AR18"        # seed prefix of fit/hidden inputs (AR19 sets another for independent tasks)
 
 
 def sampler(dom, r):
@@ -157,12 +158,12 @@ def run_system(dom, gens, arm, mode, derive, ablate_g3, rows_path, put, base_rul
             lib = [e for e in lib if not (e["spec"].get("form") == "RULE" and uses_cons(e["spec"]))]
             rsigs = {rule_sig(dom, e["spec"]) for e in lib if e["spec"].get("form") == "RULE"}
             mmode = "L2ONLY"
-        hidden_r = random.Random(f"AR18-hidden/{dom}/{gen}")
+        hidden_r = random.Random(f"{SEEDP}-hidden/{dom}/{gen}")
         hidden = [sampler(dom, hidden_r)() for _ in range(40)] if dom != "nat" else [hidden_r.randrange(0, 301) for _ in range(40)]
         for i, Tk in enumerate(tasks):
             key = f"{dom}/{arm}/{gen}/{i}"
             loop3.set_dom(dom)
-            rr = random.Random(f"AR18-fit/{dom}/{gen}/{i}")
+            rr = random.Random(f"{SEEDP}-fit/{dom}/{gen}/{i}")
             fit = [(x, Tk["f"](x)) for x in C.inputs(dom, rr, Tk["nfit"])] if dom != "rel" else \
                   [(x, Tk["f"](x)) for x in (sampler(dom, rr)() for _ in range(Tk["nfit"]))]
             hy = [Tk["f"](x) for x in hidden]
