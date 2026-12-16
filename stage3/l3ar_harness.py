@@ -73,7 +73,8 @@ _C16 = dict(_C10, ripple_recursive=True, domain_guard=True, epistemic_labels=Tru
 AR3_OPTS.update({"C16": dict(_C16)})
 AR3_OPTS.update({"C21FB": dict(_C16, struct="fallback"), "C21FIRST": dict(_C16, struct="first")})   # AR21 integration
 AR3_OPTS.update({"C21P": dict(_C16, struct="fallback"), "C22": dict(_C16, struct="scoped")})            # AR22
-PERSIST_STRUCT = {"C21P", "C22"}     # AR22: structure knowledge acquired in a run is passed to every later session
+AR3_OPTS.update({"C23": dict(_C16, struct="evidence")})                                                  # AR23
+PERSIST_STRUCT = {"C21P", "C22", "C23"}     # AR22: structure knowledge acquired in a run is passed to every later session
 AR3_OPTS.update({"Z14": dict(_C10, trace=True), "A14": dict(_C10, trace=True, absence_cert=True)})   # AR14 A
 AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
@@ -368,7 +369,8 @@ def main(which, arm, outdir):
                    "queries_by_phase": rec.get("queries_by_phase"), "levels": rec.get("levels"), "evidence": rec.get("evidence"),
                    "arm_opts": AR3_OPTS.get(arm), "levellog": rec.get("levellog"), "streams": rec.get("streams"),
                    "cegis": rec.get("cegis"), "struct": rec.get("struct"),
-                   "struct_calls": rec.get("struct_calls"), "search_skipped": rec.get("search_skipped", False)}   # AR15 B: C2 stats; AR21: structural construction
+                   "struct_calls": rec.get("struct_calls"), "search_skipped": rec.get("search_skipped", False),
+                   "applicability": rec.get("applicability")}   # AR15 B: C2 stats; AR21: structural construction
             rows.append(row)
             print(which, arm, t.name, verdict, rec.get("status"), (rec.get("spec") or {}).get("form"), len(trace), cpu,
                   (rec.get("revision") or ""), flush=True)

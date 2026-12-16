@@ -348,7 +348,40 @@ def in_scope(spec, x):
     return x in set(S["V"] or [])
 
 
-def construct(dom, evidence, ask, check_ask, known=None, seed="AR21", want=None):
+def applicability(dom, evidence, known=None):
+    """AR23: zero-query evidence per representation from free premise instances (a, b, g(a,b)) already observed:
+    'refuted' (no combiner consistent: proof), 'supported' (some combiner consistent), 'none' (no instance)"""
+    S = structure(dom, known)
+    loop3.set_dom(dom)
+    obs = {}
+    for x, y in evidence:
+        obs[tup(x)] = tup(y)
+    keys = [k for k in obs if obs[k] is not None]
+    out = {}
+    for g, o in S["ops"].items():
+        if o["rep"] == "none":
+            continue
+        G = loop2.BINARY[g]
+        inst = []
+        for a in keys:
+            for b in keys:
+                z = ap(G, a, b)
+                if z is not None and z in obs and z != a and z != b and obs[z] is not None:
+                    inst.append((a, b, z))
+            if len(inst) > 400:
+                break
+        if not inst:
+            out[g] = {"status": "none", "instances": 0}; continue
+        ok = []
+        for c, f in loop2.BINARY.items():
+            for pi in (0, 1):
+                if all(ap(f, *((obs[a], obs[b]) if pi == 0 else (obs[b], obs[a]))) == obs[z] for a, b, z in inst):
+                    ok.append([c, pi])
+        out[g] = {"status": "supported" if ok else "refuted", "instances": len(inst), "consistent": ok[:4]}
+    return out
+
+
+def construct(dom, evidence, ask, check_ask, known=None, seed="AR21", want=None, only=None):
     """evidence: [(x, y)] observed so far; ask(x) -> value or None (denied / undefined) for base and distinguishing
     observations; check_ask for the acceptance checks. Returns (spec, info)."""
     S = structure(dom, known)
@@ -372,6 +405,8 @@ def construct(dom, evidence, ask, check_ask, known=None, seed="AR21", want=None)
         groups = [(g, o) for g, o in groups if o.get("coverage", 0) >= 1.0]
     elif want == "partial":
         groups = [(g, o) for g, o in groups if o.get("coverage", 0) < 1.0]
+    if only is not None:                             # AR23: representations allowed by the applicability evidence
+        groups = [(g, o) for g, o in groups if g in only]
     info["want"] = want
     info["coverage"] = {g: o.get("coverage") for g, o in S["ops"].items() if o["rep"] != "none"}
     for g, o in groups:
