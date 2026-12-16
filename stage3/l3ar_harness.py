@@ -75,7 +75,9 @@ AR3_OPTS.update({"C21FB": dict(_C16, struct="fallback"), "C21FIRST": dict(_C16, 
 AR3_OPTS.update({"C21P": dict(_C16, struct="fallback"), "C22": dict(_C16, struct="scoped")})            # AR22
 AR3_OPTS.update({"C23": dict(_C16, struct="evidence")})                                                  # AR23
 AR3_OPTS.update({"C24": dict(_C16, struct="unified")})                                                   # AR24
-PERSIST_STRUCT = {"C21P", "C22", "C23", "C24"}     # AR22: structure knowledge acquired in a run is passed to every later session
+AR3_OPTS.update({"C24B": dict(_C16, struct="unified", unit_base=True)})                                  # AR24b fix
+
+PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B"}     # AR22: structure knowledge acquired in a run is passed to every later session
 AR3_OPTS.update({"Z14": dict(_C10, trace=True), "A14": dict(_C10, trace=True, absence_cert=True)})   # AR14 A
 AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}

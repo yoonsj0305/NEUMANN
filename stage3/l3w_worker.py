@@ -613,6 +613,7 @@ def _fact(obs, dom, r):
     representative-fact queries and size checks in phase 'construct'; its observations stay in the common evidence"""
     import l3facts as LF
     LF.FIT_FALLBACK = True
+    LF.UNIT_BASE = bool(OPTS.get("unit_base"))
     t0 = time.process_time()
     q0 = obs.queries
 

@@ -92,6 +92,7 @@ def instantiate(view, tpl, lab, co, n):
 
 
 FIT_FALLBACK = False      # AR24 (contract L3_AR24): set by the engine
+UNIT_BASE = False         # AR24b: observe F(empty) as a base point instead of assuming the union identity
 
 
 # ------------------------------------------------------------------ pure-data spec (AR24)
@@ -130,6 +131,8 @@ class FactLaw:
             return _power(c, tpl[1], v["count"](x))
         n = v["context"](x)
         imgs = []
+        if UNIT_BASE and ("unit", ()) in self.T:         # AR24b: the observed image of the empty value starts the fold
+            imgs.append(instantiate(v, self.T[("unit", ())], "unit", (), n))
         for lab, co in v["facts"](x):
             tpl = self.T.get(fact_class(lab, co))
             if tpl is None:
@@ -201,6 +204,15 @@ def construct(dom, evidence, ask, seed="AR23"):
         if tpl is None:
             return None, dict(info, why="image not size-independent")
         T[key] = tpl
+    if UNIT_BASE:                                         # AR24b: the empty value is a base point (not assumed)
+        e = {"rel": (n0, 0), "list": (), "nat": 0}[dom]
+        y0 = get(e)
+        if y0 is None:
+            return None, dict(info, why="unit image unavailable")
+        tpl = abstract(v, "unit", (), n0, y0)
+        if tpl is None:
+            return None, dict(info, why="unit image not size-independent")
+        T[("unit", ())] = tpl
     alive = []
     for c in loop2.BINARY:
         F = FactLaw(dom, c, T)
