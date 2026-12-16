@@ -33,6 +33,9 @@ def tasks_of(which):
     if which == "R24":
         import l3ar24_tasks
         return l3ar24_tasks.tasks(H.T)
+    if which == "L26":
+        import l3ar26_tasks
+        return l3ar26_tasks.tasks(H.T)
     return H.family_tasks(which) if which in FAMS else H.public_tasks(which)
 
 
