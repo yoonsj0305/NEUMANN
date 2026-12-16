@@ -317,6 +317,10 @@ def session(dom, tasks, library, ask):
         return {tid: _unsup_rec() for tid in unsup}, [], {}
     fams = [t["id"] for t in tasks]
     fit = {t["id"]: t["fit"] for t in tasks}
+    STRUCT_KNOWN.clear(); STRUCT_OUT.clear()       # AR21: structure knowledge from the library (no recomputation)
+    for e in library:
+        if (e.get("spec") or {}).get("form") == "STRUCTURE":
+            STRUCT_KNOWN[e["spec"]["dom"]] = e["spec"]
     solved = {f"lib:{e['id']}": S7._norm(e["spec"]) for e in library}     # SR15 fix: JSON lists -> tuple base values
     lib_keys = set(solved)
     res, cache, inv_log = {}, {}, {}
@@ -572,6 +576,37 @@ def _vals(spec, pts):
     return [AR._safe(p, x) for x in pts]
 
 
+STRUCT_KNOWN = {}        # AR21: structure knowledge carried in the library (form STRUCTURE), per domain
+STRUCT_OUT = []          # AR21: structure knowledge computed in this session (returned with the library)
+
+
+def _struct(obs, dom, r):
+    """AR21: structural construction (l3struct); base/distinguishing queries in phase 'construct', checks in 'verify'"""
+    import l3struct as LS
+    if dom not in ("list", "nat", "rel"):
+        return None
+    t0 = time.process_time()
+    loaded = dom in LS.CACHE
+
+    def ask(x, phase):
+        PHASE[0] = phase
+        try:
+            return obs.y(x)
+        finally:
+            PHASE[0] = "discover"
+    try:
+        sp, info = LS.construct(dom, list(obs.all), lambda x: ask(x, "construct"), lambda x: ask(x, "verify"),
+                                known=STRUCT_KNOWN.get(dom))
+    except Exception as e:
+        sp, info = None, {"error": repr(e)[:200]}
+    info["cpu"] = round(time.process_time() - t0, 3)
+    info["stats"] = dict(LS.STATS)
+    r["struct"] = info
+    if not loaded and dom not in STRUCT_KNOWN and dom in LS.CACHE and not any(e["id"] == f"structure_{dom}" for e in STRUCT_OUT):
+        STRUCT_OUT.append({"id": f"structure_{dom}", "spec": LS.export(dom)})
+    return sp
+
+
 def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
     """AR2: discovery, verification and revision are the same pipeline under different objective conditions
     (l3s7_axiom.EXCLUDE checked at every acceptance point)."""
@@ -745,6 +780,10 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 SS.CHAIN_VIRTUAL = bool(OPTS.get("chain_virtual"))
                 SS.VIRTUAL_RANK = bool(OPTS.get("virtual_rank"))
                 SS.NO_RESEARCH = bool(OPTS.get("no_research"))
+                if OPTS.get("struct") == "first":            # AR21: structural construction before the search
+                    Hs = _struct(obs, dom, r)
+                    if Hs is not None:
+                        return Hs, "verified"
                 H, st, rec = SS.solve(obs, dom, lib, r["cegis"], consts, fit_c2_goal, left, m=OPTS.get("pool", SS.M_POOL),
                                       cap=QUERY_CAP, evidence=bool(OPTS.get("evidence")), ask_phase=ph)
                 PHASE[0] = "discover"
@@ -766,6 +805,10 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                                           "unit": {"revises": info["revises"], "revision_kind": info["kind"], "support": tid,
                                                    "evidence_points": [[x, y] for x, y in AR.evidence(units.get(info["key"]))]}})
                         return H2, "verified"
+                if H is None and OPTS.get("struct") == "fallback":   # AR21: structural construction after search fails
+                    Hs = _struct(obs, dom, r)
+                    if Hs is not None:
+                        return Hs, "verified"
                 return H, st
             if OPTS.get("adaptive"):                       # AR3 d: fit-only discovery first; queries only if it finds nothing
                 PHASE[0] = "discover0"
@@ -836,6 +879,7 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
             r["unit"]["evidence"] = r.get("evidence")
     inv_log["calls"] = dict(AR.CALLS, neighbours=C14.NEIGHBOUR_CALLS[0])
     out_lib = [{"id": k, "spec": v, **({"unit": units[k]} if k in units else {})} for k, v in solved.items() if k not in lib_keys]
+    out_lib += [e for e in STRUCT_OUT if e["id"] not in {x["id"] for x in out_lib}]   # AR21: structure knowledge
     if OPTS.get("quarantine_hyp"):                    # AR15 fix variant: unconfirmed laws do not enter memory at all
         out_lib = [e for e in out_lib if (e.get("unit") or {}).get("epistemic") != "HYPOTHESIS"]
     return res, out_lib + extra_out, inv_log

@@ -71,6 +71,7 @@ AR3_OPTS.update({"F15": dict(_C10, ripple_recursive=True, epistemic_labels=True,
                  "Z15": dict(_C10, trace=True)})          # AR15 P0-B pair; W15 (c2_witness) removed in AR16 (verdict 4)
 _C16 = dict(_C10, ripple_recursive=True, domain_guard=True, epistemic_labels=True)   # AR16 baseline (verdict 3)
 AR3_OPTS.update({"C16": dict(_C16)})
+AR3_OPTS.update({"C21FB": dict(_C16, struct="fallback"), "C21FIRST": dict(_C16, struct="first")})   # AR21 integration
 AR3_OPTS.update({"Z14": dict(_C10, trace=True), "A14": dict(_C10, trace=True, absence_cert=True)})   # AR14 A
 AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
@@ -315,7 +316,11 @@ def main(which, arm, outdir):
     FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3")
     CUMUL = which == "S3"                            # AR11 R: every earlier generation's laws are passed on
     strat = {}
-    tasks = family_tasks(which) if which in FAMS else public_tasks(which)
+    if which == "X21":                               # AR21 independent set (query cap 16 in every generation)
+        import l3ar21_tasks
+        tasks = l3ar21_tasks.tasks(T)
+    else:
+        tasks = family_tasks(which) if which in FAMS else public_tasks(which)
     bank, rows = {}, []
     for g in sorted({t.generation for t in tasks}):
         nxt = {d: list(v) for d, v in bank.items()} if CUMUL else {}
@@ -347,7 +352,7 @@ def main(which, arm, outdir):
                    "trace": [[enc(x), enc(y)] for x, y in trace], "rusage": dict(LAST_RUSAGE[0]),
                    "queries_by_phase": rec.get("queries_by_phase"), "levels": rec.get("levels"), "evidence": rec.get("evidence"),
                    "arm_opts": AR3_OPTS.get(arm), "levellog": rec.get("levellog"), "streams": rec.get("streams"),
-                   "cegis": rec.get("cegis")}                    # AR15 B: C2 stats (witness, skipped) are recorded
+                   "cegis": rec.get("cegis"), "struct": rec.get("struct")}   # AR15 B: C2 stats; AR21: structural construction
             rows.append(row)
             print(which, arm, t.name, verdict, rec.get("status"), (rec.get("spec") or {}).get("form"), len(trace), cpu,
                   (rec.get("revision") or ""), flush=True)

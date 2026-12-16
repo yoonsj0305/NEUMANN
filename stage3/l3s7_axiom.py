@@ -299,6 +299,9 @@ def lc_eval(t, x, fns):
 
 def predictor(spec):
     spec = _norm(spec)
+    if spec.get("form") in ("STRUCT", "STRUCTURE"):         # AR21: structural constructions (l3struct)
+        import l3struct
+        return l3struct.predictor(spec)
     if spec["form"] == "LC":
         fns = {k: lc_op(predictor(v)) for k, v in spec["ops"].items()}
         t = X._lit(spec["t"])
