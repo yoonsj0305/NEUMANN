@@ -17,6 +17,8 @@ sys.setrecursionlimit(20000)
 SYM = (0, 1, 2, 3)
 OUT = "results/L3/ar15/A"
 TASK_CPU = 20.0
+PFX = "AR15-A"        # task / fit / hidden / probe seed prefix ("AR15-A2" = fresh tasks for the r2 check)
+R2 = False            # AR15 A r2 (design change 1): unreached unknowns are never fixed by a length-0 choice
 
 
 def safe(t, x):
@@ -286,6 +288,11 @@ def solve_placeholders(C, fit, base, maxlen=4, limit=3):
     G2 = loop2.BINARY[C.g2]
     cons = closure_constraints(C, base)
     sols = []
+    if R2:                                             # r2 fix: an unknown no fit input reaches is open (any length)
+        reached = set()
+        for x, _ in fit:
+            reached |= C.base_of(x) or set()
+        base = [b for b in base if b in reached]
     if len(base) > 6:
         return sols
     for L in itertools.product(range(maxlen + 1), repeat=len(base)):
@@ -506,7 +513,7 @@ def main(quick=False, doms=("nat", "list"), summary_only=False):
     rM = random.Random("AR15-A-rand")
     os.makedirs(OUT, exist_ok=True)
     for dom in ("nat", "list"):
-        ck = os.path.join(OUT, f"rows_{dom}{'_quick' if quick else ''}.jsonl")   # restart support: one row per line
+        ck = os.path.join(OUT, f"rows_{dom}{'_quick' if quick else ''}{'_r2' if R2 else ''}{'_fresh' if PFX != 'AR15-A' else ''}.jsonl")   # restart support
         done = {}
         if os.path.exists(ck):
             for line in open(ck):
@@ -528,20 +535,20 @@ def main(quick=False, doms=("nat", "list"), summary_only=False):
             rows += sorted(done.values(), key=lambda x: (x["amb"] != "low", x["i"]))
             continue
         deccache, paramcache = {}, {}
-        rp = random.Random("AR15-A-probe/" + dom)
+        rp = random.Random(PFX + "-probe/" + dom)
         probes = inputs(dom, rp, 200)
-        r = random.Random("AR15-A/" + dom)
+        r = random.Random(PFX + "/" + dom)
         T = tasks_for(dom, r)
         if quick:
             T = [t for k in ("NAT-HOM", "NAT-NON", "LIST-HOM", "LIST-ANTI", "LIST-NON") for t in T if t["kind"] == k][:0] or \
                 [t for t in T][:: 8]
-        hidden = inputs(dom, random.Random("AR15-A-hidden/" + dom), 40)
+        hidden = inputs(dom, random.Random(PFX + "-hidden/" + dom), 40)
         loop3.set_dom(dom)
         for amb, nfit in (("low", 16), ("high", 3)):
             for i, Tk in enumerate(T):
                 if (amb, i) in done:
                     rows.append(done[(amb, i)]); continue
-                rr = random.Random(f"AR15-A-fit/{dom}/{amb}/{i}")
+                rr = random.Random(f"{PFX}-fit/{dom}/{amb}/{i}")
                 fit = [(x, Tk["f"](x)) for x in inputs(dom, rr, nfit)]
                 if any(y is None for _, y in fit):
                     continue
@@ -609,7 +616,7 @@ def main(quick=False, doms=("nat", "list"), summary_only=False):
             summ[f"{kind}/{amb}"] = d
     out["rows"] = rows; out["summary"] = summ; out["cpu"] = round(time.process_time() - t00, 1)
     os.makedirs(OUT, exist_ok=True)
-    name = "construct_quick.json" if quick else "construct.json"
+    name = ("construct_quick" if quick else "construct") + ("_r2" if R2 else "") + ("_fresh" if PFX != "AR15-A" else "") + ".json"
     json.dump(out, open(os.path.join(OUT, name), "w"), indent=1, default=str)
     print(json.dumps(summ, indent=1, default=str))
 
@@ -617,4 +624,6 @@ def main(quick=False, doms=("nat", "list"), summary_only=False):
 if __name__ == "__main__":
     a = sys.argv[1:]
     doms = tuple(d for d in ("nat", "list") if d in a) or ("nat", "list")
+    R2 = "--r2" in a
+    PFX = "AR15-A2" if "--fresh" in a else "AR15-A"
     main(quick="--quick" in a, doms=doms, summary_only="--summary" in a)
