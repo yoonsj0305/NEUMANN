@@ -173,6 +173,7 @@ def revision_kind(G, Gp, EG, dom):
 
 
 LC_RIPPLE = True   # AR11 R: False = the RIP0 control (LC dependents keep the superseded operation)
+RIPPLE_KEEP_SUPPORTED = False   # AR40c: keep a dependent whose own evidence refutes the revision but supports the original
 RIPPLE_KEEP_UNDETERMINED = False   # AR40b: keep the original dependent when its evidence fits both versions
 RIPPLE_RECURSIVE = False   # AR15 fix: the dependency closure is followed to any depth (Codex AUDIT: nested dependents)
 
@@ -267,6 +268,11 @@ def ingest_recursive(library):
             elif EG and all(_safe(p, x) == y for x, y in EG):
                 M[e["id"]] = (e["id"], new); done[e["id"]] = dict(e, spec=new)
                 log.append(["relinked", e["id"], sorted(refs(e["spec"]) & set(M))])
+            elif EG and RIPPLE_KEEP_SUPPORTED and not (R & invalid) and all(_safe(S7.predictor(e["spec"]), x) == y for x, y in EG):
+                # AR40c: the dependent's own evidence refutes the revised dependency and still supports the old one:
+                # the revision (made on another task's evidence) is no ground to drop it, so it stays as it was.
+                done[e["id"]] = e
+                log.append(["kept-supported", e["id"], sorted(refs(e["spec"]) & set(M))])
             else:
                 invalid.add(e["id"]); done[e["id"]] = None; log.append(["invalidated", e["id"], sorted(refs(e["spec"]) & set(M))])
         if not progress:

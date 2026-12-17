@@ -323,6 +323,7 @@ def session(dom, tasks, library, ask):
     if OPTS.get("ripple_recursive") is not None or OPTS.get("domain_guard"):
         AR.RIPPLE_RECURSIVE = bool(OPTS.get("ripple_recursive"))
     AR.RIPPLE_KEEP_UNDETERMINED = bool(OPTS.get("ripple_keep_undetermined"))   # AR40b
+    AR.RIPPLE_KEEP_SUPPORTED = bool(OPTS.get("ripple_keep_supported"))         # AR40c
     if OPTS.get("domain_guard"):                       # AR15 fix: an unknown semantics ends as UNSUPPORTED, not KeyError
         try:
             loop3.set_dom(dom)
