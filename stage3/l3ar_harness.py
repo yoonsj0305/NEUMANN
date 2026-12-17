@@ -92,11 +92,13 @@ _C29R = AR3_OPTS["C29R"]                                                        
 AR3_OPTS.update({"C31": dict(_C29R, reassess=True, consts_bound=True), "C31E": dict(_C29R, reassess=True),
                  "C31K": dict(_C29R, consts_bound=True)})
 AR3_OPTS.update({"C38": dict(_C29R, bidir=True, bidir_down=3)})                                        # AR38
-PERSIST_DISK = {"C29", "C29R", "C30", "C31", "C31E", "C31K", "C38"}      # AR29: structure knowledge kept across runs, keyed by its definition
+AR3_OPTS.update({"C39": dict(_C29R, bidir=True, bidir_down=3, bidir_gate_fix=True),                      # AR39 P0
+                 "C39F": dict(_C29R, bidir=True, bidir_down=3, bidir_gate_fix=True, bidir_only_if_empty=True)})   # P1
+PERSIST_DISK = {"C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F"}      # AR29: structure knowledge kept across runs, keyed by its definition
 AR3_OPTS.update({"D25K": dict(_C16, struct="scoped", diag_fact="keep", unit_base=True),                 # AR25 A diagnostics
                  "D25H": dict(_C16, struct="scoped", diag_fact="hide", unit_base=True)})
 
-PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R", "C30", "C31", "C31E", "C31K", "C38"}     # AR22: structure knowledge acquired in a run is passed to every later session
+PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F"}     # AR22: structure knowledge acquired in a run is passed to every later session
 AR3_OPTS.update({"Z14": dict(_C10, trace=True), "A14": dict(_C10, trace=True, absence_cert=True)})   # AR14 A
 AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}

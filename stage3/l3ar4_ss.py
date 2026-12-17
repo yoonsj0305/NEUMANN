@@ -237,10 +237,7 @@ def exact_candidates(obs, lib, U, bound=None):
     cls, c = ([], False) if k2 < 0 else vs_fragment(obs, lambda P, n: [("x", tuple(P))], k2, 150000,
                          lambda t, s: {"form": "L2", "t": X._r(t), "size": s}, U, lambda t: True)
     out += cls; cut |= c
-    if BIDIR["on"]:                                # AR38: added only if no exact-fragment class predicts the same on U
-        for sp, vals in bidir_candidates(obs, U):
-            if not any(sp["t"] == s2["t"] or v2 == vals for s2, v2 in cls):
-                out.append((sp, vals)); STATS["bidir_added"] = STATS.get("bidir_added", 0) + 1
+    l2cls = cls
     kc = _k_below(bound, math.log2(max(2, len(lib))), 3)
     for key, cs in ([] if ("C1" in ABLATE or kc < 0) else lib):
         z = S7.predictor(cs)
@@ -254,6 +251,10 @@ def exact_candidates(obs, lib, U, bound=None):
                              lambda t, s, key=key, cs=cs: {"form": "C1", "concept_family": key, "concept": cs, "t": X._r(t), "size": s},
                              U, lambda t: t not in ("u", "x"))
         out += cls; cut |= c
+    if BIDIR["on"] and not (BIDIR.get("only_if_empty") and out):    # AR38 / AR39 P1 (only when the base fragment is empty)
+        for sp, vals in bidir_candidates(obs, U):   # added only if no L2 class predicts the same on U
+            if not any(sp["t"] == s2["t"] or v2 == vals for s2, v2 in l2cls):
+                out.append((sp, vals)); STATS["bidir_added"] = STATS.get("bidir_added", 0) + 1
     return out, cut
 
 
@@ -433,10 +434,11 @@ def _solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None
             ex_cut |= lc_cut
     else:
         ex, ex_cut = exact_candidates(obs, lib, U)
-        if LC and not ex:                          # nothing in the current representation explains: extend it
-            lc, lc_cut = lc_candidates(obs, lib, U)
+        base = [c for c in ex if c[0].get("src") != "bidir"] if BIDIR.get("gate_fix") else ex
+        if LC and not base:                        # nothing in the current representation explains: extend it
+            lc, lc_cut = lc_candidates(obs, lib, U)    # AR39: decided on the base fragment, before bidirectional candidates
             ex += lc; ex_cut |= lc_cut
-    STATS["exact_found"] = bool(ex)
+    STATS["exact_found"] = bool([c for c in ex if c[0].get("src") != "bidir"] if BIDIR.get("gate_fix") else ex)
     t1 = time.process_time()
     if LAZY_CHAIN and ask_phase:
         ask_phase("discover0")                      # search-evaluation queries denied (worker _phase_denied)
