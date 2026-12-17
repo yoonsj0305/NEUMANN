@@ -322,6 +322,7 @@ def session(dom, tasks, library, ask):
     """the body of l3s8_axiom.run for one (domain, seed) session, on public tasks"""
     if OPTS.get("ripple_recursive") is not None or OPTS.get("domain_guard"):
         AR.RIPPLE_RECURSIVE = bool(OPTS.get("ripple_recursive"))
+    AR.RIPPLE_KEEP_UNDETERMINED = bool(OPTS.get("ripple_keep_undetermined"))   # AR40b
     if OPTS.get("domain_guard"):                       # AR15 fix: an unknown semantics ends as UNSUPPORTED, not KeyError
         try:
             loop3.set_dom(dom)

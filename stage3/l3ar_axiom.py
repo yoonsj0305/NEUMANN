@@ -173,6 +173,7 @@ def revision_kind(G, Gp, EG, dom):
 
 
 LC_RIPPLE = True   # AR11 R: False = the RIP0 control (LC dependents keep the superseded operation)
+RIPPLE_KEEP_UNDETERMINED = False   # AR40b: keep the original dependent when its evidence fits both versions
 RIPPLE_RECURSIVE = False   # AR15 fix: the dependency closure is followed to any depth (Codex AUDIT: nested dependents)
 
 
@@ -238,7 +239,7 @@ def ingest_recursive(library):
                 drop.add(orig)
             log.append(["superseded", orig, r["id"]])
     pending = [e for e in library if e["id"] not in drop]
-    done, out = {}, []
+    done, out, extra = {}, [], []
     for _ in range(len(pending) + 1):
         progress = False
         for e in pending:
@@ -255,7 +256,15 @@ def ingest_recursive(library):
             new = rebuild(e["spec"], M)
             EG = evidence(e.get("unit"))
             p = S7.predictor(new)
-            if EG and all(_safe(p, x) == y for x, y in EG):
+            if EG and all(_safe(p, x) == y for x, y in EG) and RIPPLE_KEEP_UNDETERMINED and \
+                    all(_safe(S7.predictor(e["spec"]), x) == y for x, y in EG):
+                # AR40b: the dependent's own evidence does not decide between the old and the revised dependency, so
+                # neither is dropped on its account: the original stays and the relinked law is added beside it.
+                nid = e["id"] + ".relink"
+                M[e["id"]] = (nid, new); done[e["id"]] = e
+                extra.append(dict(e, id=nid, spec=new, unit=dict(e.get("unit") or {}, relinked_from=e["id"])))
+                log.append(["kept+relinked", e["id"], nid, sorted(refs(e["spec"]) & set(M))])
+            elif EG and all(_safe(p, x) == y for x, y in EG):
                 M[e["id"]] = (e["id"], new); done[e["id"]] = dict(e, spec=new)
                 log.append(["relinked", e["id"], sorted(refs(e["spec"]) & set(M))])
             else:
@@ -271,7 +280,7 @@ def ingest_recursive(library):
         if hd:
             d = dict(d, unit=dict(d.get("unit") or {}, hypothesis_dependent=hd)); log.append(["hypothesis-dependent", e["id"], hd])
         out.append(d)
-    return out, log
+    return out + extra, log
 
 
 def ingest(library):
