@@ -19,19 +19,35 @@ def orders(dom, seed="AR37", n=60):
     loop3.set_dom(dom)
     U = list(loop2.DOM["universe"]); r = random.Random(f"{seed}/orders/{dom}")
     S = r.sample(U, min(n, len(U))); out = []
-    for g, f in loop2.BINARY.items():
+
+    def F(f, a, b):
         try:
-            if all(f(a, a) == a for a in S) and all(f(a, b) == f(b, a) for a in S for b in S[:20]) and \
-               all(f(f(a, b), c) == f(a, f(b, c)) for a in S[:12] for b in S[:12] for c in S[:12]):
-                out.append(g)
+            return f(a, b)
         except Exception:
-            pass
+            return None
+    for g, f in loop2.BINARY.items():
+        # AR38 fix: a partial operation is judged on its domain of definition (pairs where it is defined);
+        # AR37 required definedness everywhere, so a sample mixing sizes hid the rel orders (seed-dependent)
+        idem = [F(f, a, a) == a for a in S if F(f, a, a) is not None]
+        comm = [F(f, a, b) == F(f, b, a) for a in S for b in S[:20] if F(f, a, b) is not None]
+        assoc = []
+        for a in S[:12]:
+            for b in S[:12]:
+                for c in S[:12]:
+                    ab, bc = F(f, a, b), F(f, b, c)
+                    if ab is not None and bc is not None:
+                        x1, x2 = F(f, ab, c), F(f, a, bc)
+                        if x1 is not None and x2 is not None:
+                            assoc.append(x1 == x2)
+        if len(idem) >= 10 and len(comm) >= 10 and len(assoc) >= 10 and all(idem) and all(comm) and all(assoc):
+            out.append(g)
     return out
 
 
 def leq(join, x, z):
     try:
-        return loop2.BINARY[join](x, z) == z
+        w = loop2.BINARY[join](x, z)
+        return w is not None and w == z
     except Exception:
         return False
 
@@ -50,11 +66,17 @@ def as_interval(join, P, U):
     return lo, hi
 
 
+BUDGET_HITS = [0]   # AR38: synthesis stopped by its budget -> UNKNOWN (never "not representable")
+
+
 def _synth(A, Y, target):
     target = tuple(target)
+    c0 = X.CAP_HITS[0]
     for t, s, vec in X.enum_terms([("u", tuple(A)), ("r", tuple(Y))], lambda t, i: X.ev_xr(t, A[i], Y[i]), K_TERM, cap=CAP_SYN):
         if vec == target:
             return t
+    if X.CAP_HITS[0] != c0:
+        BUDGET_HITS[0] += 1
     return None
 
 
@@ -120,6 +142,7 @@ def acquire(dom, seed="AR37", sample_a=24, sample_y=60, max_check=40):
                 break
             if not done:
                 rec["form"] = "not representable (no synthesis)"
+        rec["budget_hits_cum"] = BUDGET_HITS[0]
         rec["cpu_cum"] = round(time.process_time() - t0, 3)
         log[f"{op}/{side}"] = rec
     return laws, log, round(time.process_time() - t0, 3), ords

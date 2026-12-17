@@ -199,12 +199,48 @@ def _k_below(bound, extra, kmax):
     return min(kmax, int((bound - S7.TAG - extra) / nb - 1e-9) - 1)
 
 
+BIDIR = {"on": False, "k_up": 2, "d_down": 3, "dom": None}   # AR38 (engine option bidir): candidate generator only
+
+
+def bidir_candidates(obs, U):
+    """AR38: one more L2 candidate reaching past the exact fragment's size bound (upward <= k_up, downward <= d_down
+    through acquired preimage laws, values and intervals); verified like every other candidate"""
+    import l3bidir2, l3laws_data
+    laws = {tuple(k.split("/")): v for k, v in l3laws_data.LAWS.get(BIDIR["dom"], {}).items()}
+    if not laws:
+        return []
+    fit = [(x, y) for x, y in obs.fit if y is not None]
+    if len(fit) < 2:
+        return []
+    t0 = time.process_time()
+    try:
+        t = l3bidir2.bidir2([x for x, _ in fit], [y for _, y in fit], laws, True, BIDIR["k_up"], BIDIR["d_down"])
+    except Exception:
+        t = None
+    STATS["bidir_cpu"] = STATS.get("bidir_cpu", 0) + time.process_time() - t0
+    if t is None:
+        return []
+    sp = {"form": "L2", "t": X._r(t), "size": S7.nodes(t) - 1, "src": "bidir"}
+    try:
+        vals = {u: X.ev_x(t, u) for u in U if u not in obs.known}
+        if any(X.ev_x(t, x) != y for x, y in obs.all if y is not None):
+            return []                                   # must agree with every observation, like the exact fragment
+    except Exception:
+        return []
+    STATS["bidir_found"] = STATS.get("bidir_found", 0) + 1
+    return [(sp, vals)]
+
+
 def exact_candidates(obs, lib, U, bound=None):
     out, cut = [], False
     k2 = _k_below(bound, 0.0, 4)
     cls, c = ([], False) if k2 < 0 else vs_fragment(obs, lambda P, n: [("x", tuple(P))], k2, 150000,
                          lambda t, s: {"form": "L2", "t": X._r(t), "size": s}, U, lambda t: True)
     out += cls; cut |= c
+    if BIDIR["on"]:                                # AR38: added only if no exact-fragment class predicts the same on U
+        for sp, vals in bidir_candidates(obs, U):
+            if not any(sp["t"] == s2["t"] or v2 == vals for s2, v2 in cls):
+                out.append((sp, vals)); STATS["bidir_added"] = STATS.get("bidir_added", 0) + 1
     kc = _k_below(bound, math.log2(max(2, len(lib))), 3)
     for key, cs in ([] if ("C1" in ABLATE or kc < 0) else lib):
         z = S7.predictor(cs)
@@ -361,6 +397,7 @@ def solve(*a, **k):
     t = time.process_time()
     H, st, rec = _solve(*a, **k)
     rec["cpu_solve"] = round(time.process_time() - t, 4)
+    rec["bidir"] = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in STATS.items() if k.startswith("bidir")}   # AR38
     rec["cpu_consts_total"] = round(CONSTS_CPU[0], 4)
     rec["consts_limits"] = list(CONSTS_LIM)
     return H, st, rec

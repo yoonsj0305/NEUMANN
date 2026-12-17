@@ -342,6 +342,8 @@ def session(dom, tasks, library, ask):
     for e in library:
         if (e.get("spec") or {}).get("form") == "STRUCTURE":
             STRUCT_KNOWN[e["spec"]["dom"]] = e["spec"]
+    if OPTS.get("bidir"):                          # AR38: acquired preimage laws as an L2 candidate generator
+        SS.BIDIR.update(on=True, dom=dom, d_down=OPTS.get("bidir_down", 3))
     if OPTS.get("fact_memo"):                      # AR30
         import l3facts as _LF
         _LF.MEMO = True
