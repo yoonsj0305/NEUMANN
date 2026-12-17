@@ -15,8 +15,9 @@ class PreKnowledge:
     def __init__(self, dom, universe=None):
         self.dom = dom
         loop3.set_dom(dom)
-        self.U = list(universe if universe is not None else (loop2.DOM.get("universe") or []))
-        self.Uset = set(self.U)
+        u = universe if universe is not None else (loop2.DOM.get("universe") or [])
+        self.U = u if isinstance(u, range) else list(u)     # AR36: a range stays two numbers (AR34 memory defect)
+        self.Uset = u if isinstance(u, range) else set(self.U)
         self.tab = {}
 
     def extend(self, universe):
