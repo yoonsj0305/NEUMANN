@@ -324,6 +324,7 @@ def session(dom, tasks, library, ask):
         AR.RIPPLE_RECURSIVE = bool(OPTS.get("ripple_recursive"))
     AR.RIPPLE_KEEP_UNDETERMINED = bool(OPTS.get("ripple_keep_undetermined"))   # AR40b
     AR.RIPPLE_KEEP_SUPPORTED = bool(OPTS.get("ripple_keep_supported"))         # AR40c
+    AR.COUNT_CYCLES = bool(OPTS.get("know42"))                                  # AR42
     if OPTS.get("domain_guard"):                       # AR15 fix: an unknown semantics ends as UNSUPPORTED, not KeyError
         try:
             loop3.set_dom(dom)
@@ -368,6 +369,8 @@ def session(dom, tasks, library, ask):
 
     if UNIFIED:
         res, out_lib, inv_log = session_ar2(dom, fams, solved, lib_keys, res, O, inv_log)
+        if OPTS.get("know42"):
+            out_lib = _know42(out_lib, res, O, fit, library)
         inv_log["ingest"] = ingest_log
         res.update({tid: _unsup_rec() for tid in unsup})
         for tid, r in res.items():
@@ -376,6 +379,8 @@ def session(dom, tasks, library, ask):
         return res, out_lib, inv_log
     if MODE in ("U0", "U1", "C", "D", "L"):
         res, out_lib, inv_log = session_ucs(dom, fams, solved, lib_keys, res, O, inv_log)
+        if OPTS.get("know42"):
+            out_lib = _know42(out_lib, res, O, fit, library)
         inv_log["ingest"] = ingest_log
         res.update({tid: _unsup_rec() for tid in unsup})
         for tid, r in res.items():
@@ -399,6 +404,39 @@ def session(dom, tasks, library, ask):
 STRATEGY = {}           # AR11 B: experience of the answers' representations {"L2"|"C1"|"LC"|"search": count} (domain)
 STRATEGY_DELTA = {}
 
+
+
+def _know42(out_lib, res, O, fit, library):
+    """AR42 (l3know): a claim revision is kept only when the supporting task's observations ground it; every output entry
+    carries its structure id and its claim (target, version). Path-independent: applied to whatever produced the entry."""
+    import l3know as KN
+    vers = {e["id"]: ((e.get("unit") or {}).get("claim") or {}).get("version", 1) for e in library}
+    laws = {e["id"]: e["spec"] for e in out_lib}
+    claims = [(e["id"], S7._norm(e["spec"]), [(dec(x) if isinstance(x, list) else x, dec(y) if isinstance(y, list) else y)
+                                              for x, y in AR.evidence(e.get("unit"))])
+              for e in library if isinstance(e.get("unit"), dict)]
+    out = []
+    for e in out_lib:
+        u = dict(e["unit"]) if isinstance(e.get("unit"), dict) else {}
+        if u.get("revises"):
+            sup = u.get("support")
+            ok, gi = KN.grounded(S7._norm(laws[sup]) if sup in laws else None, S7._norm(e["spec"]), O(sup).all if sup in fit else [],
+                                 claims=[c for c in claims if c[0] != sup])
+            if sup in res:
+                res[sup]["claim_gate"] = dict(gi, grounded=ok, revises=u["revises"])
+                if not ok and res[sup].get("revision"):
+                    res[sup]["revision"] = dict(res[sup]["revision"], held="ungrounded")
+            if not ok:                                   # the structure stays as this task's knowledge; the claim stays
+                u = {k: v for k, v in u.items() if k not in ("revises", "revision_kind")}
+                u["held_revision_of"] = e["unit"]["revises"]
+            else:
+                tgt = u["revises"].split(":")[-1]
+                u["claim"] = {"target": tgt, "version": vers.get(tgt, 1) + 1}
+        else:
+            u.setdefault("claim", {"target": e["id"], "version": 1})
+        u["structure_id"] = KN.structure_id(e["spec"])
+        out.append(dict(e, unit=u))
+    return out
 
 def _rep_of(spec):
     f = spec.get("form")
