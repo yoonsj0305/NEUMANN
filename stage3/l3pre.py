@@ -12,12 +12,17 @@ MAX_TABLES = 1500     # AR32 run 2: bounded store (run 1 exhausted memory); leas
 
 
 class PreKnowledge:
-    def __init__(self, dom):
+    def __init__(self, dom, universe=None):
         self.dom = dom
         loop3.set_dom(dom)
-        self.U = list(loop2.DOM.get("universe") or [])
+        self.U = list(universe if universe is not None else (loop2.DOM.get("universe") or []))
         self.Uset = set(self.U)
         self.tab = {}
+
+    def extend(self, universe):
+        """AR33: a larger verified range (tables rebuilt lazily; old tables dropped since their range is smaller)"""
+        if len(universe) > len(self.U):
+            self.U = list(universe); self.Uset = set(self.U); self.tab = {}
 
     def _table(self, key, f):
         if key in self.tab:
