@@ -425,6 +425,7 @@ STRATEGY_DELTA = {}
 
 
 RESOLVED_OUT = []
+TARGET_OBS = []     # AR44: [target tid, x, y] observations this run already made (relayed by the harness)
 
 
 def _resolve_contests(dom, library, ask, tasks):
@@ -447,23 +448,32 @@ def _resolve_contests(dom, library, ask, tasks):
         return sum(len({repr(KN._safe(p, x)) for p in ps}) > 1 for x in xs_task)
     order = sorted((o for o in C if relevance(o) > 0), key=lambda o: (-relevance(o), o))
     for o in order:
-        if len(added) >= budget:
+        if len([e for e in added if not e["unit"].get("reused")]) >= budget and not OPTS.get("share_obs"):
             break
         hyps = [by[o]] + C[o][:KN.HYP_MAX - 1]
         ev = AR.evidence(by[o].get("unit"))
         cand = sorted(set(C15.low(dom)) | set(K13.candidates(dom, [x for x, _ in ev])), key=lambda x: (K13.scale(x), repr(x)))
         cand = [c for c in cand if c not in {x for x, _ in ev}]
-        x, vals = KN.distinguishing_point([S7._norm(h["spec"]) for h in hyps], cand)
-        if x is None:
-            continue
-        y = ask(KN.base_target(o), x)
+        specs = [S7._norm(h["spec"]) for h in hyps]
+        tgt = KN.base_target(o)
+        seen = [(dec(a), dec(b)) for t_, a, b in (TARGET_OBS if OPTS.get("share_obs") else []) if t_ == tgt]
+        x, vals = KN.distinguishing_point(specs, [a for a, _ in seen])   # AR44: an observation the system already has
+        if x is not None:
+            y = dict(seen)[x]; reused = True
+        else:
+            x, vals = KN.distinguishing_point(specs, cand)
+            if x is None:
+                continue
+            if len([e for e in added if not e["unit"].get("reused")]) >= budget:
+                continue
+            y = ask(tgt, x); reused = False
         win = [h["id"] for h, v in zip(hyps, vals) if v == y]
         ent = {"id": f"{o}.res", "spec": S7._norm(by[o]["spec"]),
-               "unit": {"resolves": o, "winners": win, "query": [enc(x), enc(y)], "hypotheses": [h["id"] for h in hyps],
+               "unit": {"resolves": o, "winners": win, "query": [enc(x), enc(y)], "hypotheses": [h["id"] for h in hyps], "reused": reused,
                         "hypothesis_specs": [S7._norm(h["spec"]) for h in hyps]}}
         added.append(ent)
     if added:
-        QUERY_CAP = max(0, (QUERY_CAP or 0) - len(added))
+        QUERY_CAP = max(0, (QUERY_CAP or 0) - len([e for e in added if not e["unit"].get("reused")]))
         RESOLVED_OUT.extend(added)
     return library + added
 
@@ -1513,6 +1523,7 @@ def main():
         BUDGET = C17.Budget(pub.get("price", 0.0))
         QUERY_CAP, TASK_CPU = pub.get("query_cap"), pub.get("task_cpu")
         OPTS.update(pub.get("ar3") or {})
+        TARGET_OBS[:] = pub.get("target_obs") or []
         STRATEGY.clear(); STRATEGY.update(pub.get("strategy") or {}); STRATEGY_DELTA.clear()
         AR.LC_RIPPLE = OPTS.get("lc_ripple", True)
 
