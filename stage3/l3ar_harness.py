@@ -97,11 +97,12 @@ AR3_OPTS.update({"C39": dict(_C29R, bidir=True, bidir_down=3, bidir_gate_fix=Tru
 AR3_OPTS.update({"C40": dict(_C29R, bidir=True, bidir_down=3, bidir_gate_fix=True, maintain=True)})        # AR40
 AR3_OPTS["C40b"] = dict(AR3_OPTS["C40"], ripple_keep_undetermined=True)                                        # AR40b
 AR3_OPTS["C40c"] = dict(AR3_OPTS["C40b"], ripple_keep_supported=True)                                          # AR40c
-PERSIST_DISK = {"C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c"}      # AR29: structure knowledge kept across runs, keyed by its definition
+AR3_OPTS["C40cM0"] = dict(AR3_OPTS["C40c"], maintain=False)                                                    # AR41 control: no maintenance
+PERSIST_DISK = {"C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c", "C40cM0"}      # AR29: structure knowledge kept across runs, keyed by its definition
 AR3_OPTS.update({"D25K": dict(_C16, struct="scoped", diag_fact="keep", unit_base=True),                 # AR25 A diagnostics
                  "D25H": dict(_C16, struct="scoped", diag_fact="hide", unit_base=True)})
 
-PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c"}     # AR22: structure knowledge acquired in a run is passed to every later session
+PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c", "C40cM0"}     # AR22: structure knowledge acquired in a run is passed to every later session
 AR3_OPTS.update({"Z14": dict(_C10, trace=True), "A14": dict(_C10, trace=True, absence_cert=True)})   # AR14 A
 AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
@@ -154,6 +155,9 @@ def family_tasks(fam):
     if fam in ("S1", "TC"):                          # AR10 C (l3ar10_lineages.py)
         import l3ar10_lineages as L10
         return L10.tasks_S1(T) if fam == "S1" else L10.tasks_TC(T)
+    if fam == "S4":                                  # AR41 independent maintenance lineages (l3ar41_lineages.py)
+        import l3ar41_lineages as L41
+        return L41.tasks_S4(T)
     if fam == "S3N":                                 # AR40 new revision lineages (l3ar40_lineages.py)
         import l3ar40_lineages as L40
         return L40.tasks_S3N(T)
@@ -388,8 +392,8 @@ def score(task, spec, status, fit, trace):
 
 def main(which, arm, outdir):
     os.makedirs(outdir, exist_ok=True)
-    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3", "S3N")
-    CUMUL = which in ("S3", "S3N")                           # AR11 R: every earlier generation's laws are passed on
+    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3", "S3N", "S4")
+    CUMUL = which in ("S3", "S3N", "S4")                           # AR11 R: every earlier generation's laws are passed on
     strat = {}
     if which in ("X21", "X22"):                      # AR21/AR22 independent sets (query cap 16 in every generation)
         import l3ar21_tasks
