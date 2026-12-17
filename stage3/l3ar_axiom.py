@@ -174,6 +174,7 @@ def revision_kind(G, Gp, EG, dom):
 
 LC_RIPPLE = True   # AR11 R: False = the RIP0 control (LC dependents keep the superseded operation)
 COUNT_CYCLES = False   # AR42
+KEEP_STRUCTURES = False   # AR42b
 RIPPLE_KEEP_SUPPORTED = False   # AR40c: keep a dependent whose own evidence refutes the revision but supports the original
 RIPPLE_KEEP_UNDETERMINED = False   # AR40b: keep the original dependent when its evidence fits both versions
 RIPPLE_RECURSIVE = False   # AR15 fix: the dependency closure is followed to any depth (Codex AUDIT: nested dependents)
@@ -289,6 +290,13 @@ def ingest_recursive(library):
         if hd:
             d = dict(d, unit=dict(d.get("unit") or {}, hypothesis_dependent=hd)); log.append(["hypothesis-dependent", e["id"], hd])
         out.append(d)
+    if KEEP_STRUCTURES:                                    # AR42b: a superseded claim leaves its structure in the library
+        have = {e["id"] for e in out + extra}
+        for orig in sorted(drop):
+            sid = orig + ".struct"
+            if orig in by_id and sid not in have:
+                extra.append({"id": sid, "spec": by_id[orig]["spec"], "unit": {"structure_only": True, "structure_of": orig}})
+                log.append(["structure-kept", orig, sid])
     if COUNT_CYCLES:                                       # AR42: measured dependency cycles after the ingest
         import l3know as KN
         log.append(["cycles", KN.cycles(out + extra, refs)])
