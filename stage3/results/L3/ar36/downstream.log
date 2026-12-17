@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "/home/claude/neumann/stage3/l3ar36_downstream.py", line 138, in <module>
+    main(sys.argv[1], sys.argv[2])
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/neumann/stage3/l3ar36_downstream.py", line 128, in main
+    t0 = time.process_time(); law = fn(); c = time.process_time() - t0
+                                    ~~^^
+  File "/home/claude/neumann/stage3/l3ar36_downstream.py", line 126, in <lambda>
+    for arm, fn in (("ENUM", lambda: enum_forward(xs, ys, K_ENUM)), ("B0", lambda: enum_forward(xs, ys, K_UP)),
+                                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/claude/neumann/stage3/l3ar36_downstream.py", line 20, in enum_forward
+    for t, s, v in X.enum_terms([("x", tuple(xs))], lambda t, i: X.ev_x(t, xs[i]), k, cap=cap):
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/neumann/stage3/l3s5_axiom.py", line 98, in enum_terms
+    yield from _enum_compose(leaves, ev, k, cap)
+  File "/home/claude/neumann/stage3/l3s5_axiom.py", line 77, in _enum_compose
+    v = fin(raw) if kind == "x" else tuple(raw)
+        ~~~^^^^^
+  File "/home/claude/neumann/stage3/l3s5_axiom.py", line 35, in fin
+    return tuple(None if (a is EXC or a is None or big(a)) else a for a in raw)
+  File "/home/claude/neumann/stage3/l3s5_axiom.py", line 35, in <genexpr>
+    return tuple(None if (a is EXC or a is None or big(a)) else a for a in raw)
+                                                   ~~~^^^
+  File "/home/claude/neumann/stage3/loop3_suite.py", line 117, in <lambda>
+    "big": lambda v: v[0] > 40,
+                     ^^^^^^^^^
+TypeError: '>' not supported between instances of 'tuple' and 'int'

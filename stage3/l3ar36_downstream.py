@@ -130,6 +130,8 @@ def main(lawp, outp):
                                 "cpu": round(c, 4), "law": repr(law)[:120]}
             except MemoryError:
                 row["MEMORY"] = True
+            except Exception as e:                       # run 2: record evaluation errors per task (run 1 stopped)
+                row["ERROR"] = repr(e)[:200]
             fo.write(json.dumps(row) + "\n"); fo.flush()
     fo.close()
 
