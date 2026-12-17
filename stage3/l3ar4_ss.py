@@ -231,8 +231,45 @@ def bidir_candidates(obs, U):
     return [(sp, vals)]
 
 
+
+def _probe(obs, U, lib):
+    """the points on which two library functions are compared: the task's points, the pool, the domain's low inputs,
+    and every library function's value on those (one composition level, what LC terms of size <= 3 feed them)"""
+    base = list(dict.fromkeys([x for x, _ in obs.all] + list(U) + (list(C15.low(CUR_DOM)) if CUR_DOM else [])))
+    pts = list(base)
+    seen = set(map(repr, pts))
+    for _, sp in lib:
+        p = S7.predictor(sp)
+        for x in base:
+            v = _safe(p, x)
+            if v is not None and repr(v) not in seen and K13.scale(v) <= 64:
+                seen.add(repr(v)); pts.append(v)
+    return pts
+
+
+def lib_view(obs, U, lib):
+    """AR45: the search view of the library. Entries that compute the same values on the probe set are one structure
+    for the search (the first of them, claims before relinked versions before archived structures); every entry stays
+    in the library (claims, evidence and versions are untouched)."""
+    if not LIB_DEDUP or not lib:
+        return lib
+    rank = lambda k: (2 if k in ARCHIVE_KEYS else 1 if k.endswith(".relink") else 0)
+    order = sorted(range(len(lib)), key=lambda i: (rank("lib:" + lib[i][0] if not lib[i][0].startswith("lib:") else lib[i][0]), i))
+    P = _probe(obs, U, lib)
+    keep, seen = set(), set()
+    for i in order:
+        k, sp = lib[i]
+        fp = tuple(repr(_safe(S7.predictor(sp), x)) for x in P)
+        if fp in seen:
+            continue
+        seen.add(fp); keep.add(i)
+    out = [lib[i] for i in range(len(lib)) if i in keep]   # original order for the search
+    VIEW_STATS["lib_in"] = VIEW_STATS.get("lib_in", 0) + len(lib); VIEW_STATS["lib_view"] = VIEW_STATS.get("lib_view", 0) + len(out)
+    return out
+
 def exact_candidates(obs, lib, U, bound=None):
     out, cut = [], False
+    lib = lib_view(obs, U, lib)
     k2 = _k_below(bound, 0.0, 4)
     cls, c = ([], False) if k2 < 0 else vs_fragment(obs, lambda P, n: [("x", tuple(P))], k2, 150000,
                          lambda t, s: {"form": "L2", "t": X._r(t), "size": s}, U, lambda t: True)
@@ -272,6 +309,19 @@ def lc_candidates(obs, lib, U):
     only terms that use an acquired operation (the others are the L2 fragment's)."""
     if not lib:
         return [], False
+    lib = lib_view(obs, U, lib)
+    if LIB_STAGE and ARCHIVE_KEYS:                    # AR45: active structures first; the archive only if they find nothing
+        act = [(k, cs) for k, cs in lib if ("lib:" + k if not k.startswith("lib:") else k) not in ARCHIVE_KEYS]
+        if len(act) < len(lib):
+            cls, cut = _lc(obs, act, U)
+            VIEW_STATS["lc_stage1"] = VIEW_STATS.get("lc_stage1", 0) + 1
+            if cls:
+                return cls, cut
+            VIEW_STATS["lc_stage2"] = VIEW_STATS.get("lc_stage2", 0) + 1
+    return _lc(obs, lib, U)
+
+
+def _lc(obs, lib, U):
     specs = {"lib:" + k: cs for k, cs in lib}
     U0, st, ls = loop2.UNARY, X.STREAMS, X.LISTS
     loop2.UNARY = dict(U0)
@@ -627,6 +677,11 @@ def _solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None
 # ---------------------------------------------------------------- revision in the same space (step C)
 NALT = 64
 LC_FAIR = False      # AR43 P1
+LIB_DEDUP = False    # AR45: one representative per observationally equal function (on the probe set) in the search view
+LIB_STAGE = False    # AR45: LC over the active view first; archived structures join only if that finds nothing
+ARCHIVE_KEYS = set() # AR45: library keys of structure-only (archived) entries (set by the worker)
+VIEW_STATS = {}
+CUR_DOM = None
 NEW_KEYS = set()     # library keys of knowledge produced by revision (set by the worker)
 
 

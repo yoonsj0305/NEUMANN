@@ -108,11 +108,16 @@ AR3_OPTS["C43L"] = dict(AR3_OPTS["C42b"], lc_fair=True)                         
 AR3_OPTS["C43QL"] = dict(AR3_OPTS["C43Q"], lc_fair=True)                                                       # AR43 P0+P1
 AR3_OPTS["C43NL"] = dict(AR3_OPTS["C43"], lc_fair=True)                                                        # AR44: no re-query access
 AR3_OPTS["C44S"] = dict(AR3_OPTS["C43QL"], share_obs=True)                                                     # AR44: shared evidence
-PERSIST_DISK = {"C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c", "C40cM0", "C42", "C42M0", "C42b", "C42bM0", "C43", "C43Q", "C43L", "C43QL", "C43NL", "C44S"}      # AR29: structure knowledge kept across runs, keyed by its definition
+_V = dict(lib_dedup=True, lib_stage=True)                                                                      # AR45 search view
+AR3_OPTS["N45"] = dict(AR3_OPTS["C43NL"], **_V)                                     # no discrimination
+AR3_OPTS["D45"] = dict(AR3_OPTS["C43QL"], **_V)                                     # discrimination during the solve
+AR3_OPTS["DS45"] = dict(AR3_OPTS["C44S"], **_V)                                     # during + shared evidence
+AR3_OPTS["AS45"] = dict(AR3_OPTS["C44S"], target_mode="after", **_V)                # after the solve, leftover queries + shared
+PERSIST_DISK = {"C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c", "C40cM0", "C42", "C42M0", "C42b", "C42bM0", "C43", "C43Q", "C43L", "C43QL", "C43NL", "C44S", "N45", "D45", "DS45", "AS45"}      # AR29: structure knowledge kept across runs, keyed by its definition
 AR3_OPTS.update({"D25K": dict(_C16, struct="scoped", diag_fact="keep", unit_base=True),                 # AR25 A diagnostics
                  "D25H": dict(_C16, struct="scoped", diag_fact="hide", unit_base=True)})
 
-PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c", "C40cM0", "C42", "C42M0", "C42b", "C42bM0", "C43", "C43Q", "C43L", "C43QL", "C43NL", "C44S"}     # AR22: structure knowledge acquired in a run is passed to every later session
+PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c", "C40cM0", "C42", "C42M0", "C42b", "C42bM0", "C43", "C43Q", "C43L", "C43QL", "C43NL", "C44S", "N45", "D45", "DS45", "AS45"}     # AR22: structure knowledge acquired in a run is passed to every later session
 AR3_OPTS.update({"Z14": dict(_C10, trace=True), "A14": dict(_C10, trace=True, absence_cert=True)})   # AR14 A
 AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
@@ -165,6 +170,9 @@ def family_tasks(fam):
     if fam in ("S1", "TC"):                          # AR10 C (l3ar10_lineages.py)
         import l3ar10_lineages as L10
         return L10.tasks_S1(T) if fam == "S1" else L10.tasks_TC(T)
+    if fam in ("S9", "S10", "S10B"):                 # AR45 (l3ar45_lineages.py)
+        import l3ar45_lineages as L45
+        return L45.tasks(T, fam)
     if fam in ("S7", "S8", "S8B"):                   # AR44 (l3ar44_lineages.py)
         import l3ar44_lineages as L44
         return L44.tasks(T, fam)
@@ -425,8 +433,8 @@ def score(task, spec, status, fit, trace):
 
 def main(which, arm, outdir):
     os.makedirs(outdir, exist_ok=True)
-    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B")
-    CUMUL = which in ("S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B")                           # AR11 R: every earlier generation's laws are passed on
+    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B")
+    CUMUL = which in ("S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B")                           # AR11 R: every earlier generation's laws are passed on
     strat = {}
     if which in ("X21", "X22"):                      # AR21/AR22 independent sets (query cap 16 in every generation)
         import l3ar21_tasks
@@ -451,11 +459,14 @@ def main(which, arm, outdir):
         sdelta = {}
         for t in [t for t in tasks if t.generation == g]:
             cap = 0 if (which in FAMS and g == 1) else 16
+            cap = t.meta.get("cap", cap) if isinstance(t.meta, dict) else cap      # AR45: a situation's own query cap
             lib = bank.get(t.domain, []) if ARMS[arm][2] else []
             if arm in PERSIST_STRUCT and t.domain in sstore:             # AR22: the run's structure knowledge store
                 lib = [e for e in lib if (e.get("spec") or {}).get("form") != "STRUCTURE"] + [sstore[t.domain]]
             if arm in MACRO:                              # AR10 macro control: the true laws given by a human
                 lib = list(t.meta.get("macro", []))
+            if os.environ.get("AR45_DUMP") and t.name in os.environ["AR45_DUMP"].split(","):   # diagnosis only
+                json.dump(lib, open(os.path.join(outdir, f"libdump_{t.name}.json"), "w"), default=str)
             fit, tid, report, trace, cpu = run_session(t, arm, lib, cap, strat.get(t.domain))
             rec = (report or {}).get("records", {}).get(tid, {})
             t0 = time.process_time()
@@ -489,7 +500,8 @@ def main(which, arm, outdir):
                    "common_check": rec.get("common_check"), "gate": rec.get("gate"), "inexpressible": rec.get("inexpressible"), "struct_profile": rec.get("struct_profile"),
                    "struct_feasibility": rec.get("struct_feasibility"), "active_witness": rec.get("active_witness"),
                    "reassess": rec.get("reassess"), "maintenance": rec.get("maintenance"), "claim_gate": rec.get("claim_gate"),
-                   "target_queries": rec.get("target_queries"), "target_resolutions": rec.get("target_resolutions")}   # AR15 B: C2 stats; AR21: structural construction
+                   "target_queries": rec.get("target_queries"), "target_resolutions": rec.get("target_resolutions"),
+                   "lib_view": rec.get("lib_view")}   # AR15 B: C2 stats; AR21: structural construction
             rows.append(row)
             print(which, arm, t.name, verdict, rec.get("status"), (rec.get("spec") or {}).get("form"), len(trace), cpu,
                   (rec.get("revision") or ""), flush=True)

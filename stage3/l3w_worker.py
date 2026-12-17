@@ -338,11 +338,20 @@ def session(dom, tasks, library, ask):
     tasks = [t for t in tasks if t["id"] not in unsup]
     ingest_log = []
     RESOLVED_OUT.clear()
-    if OPTS.get("target_query") and library:          # AR43 P0: tell competing hypotheses apart on their own target
+    if OPTS.get("target_query") and OPTS.get("target_mode", "during") == "during" and library:   # AR43 P0
         library = _resolve_contests(dom, library, ask, tasks)
     if REVISE and library:
         library, ingest_log = AR.ingest(library)
         LIB_UNITS.clear(); LIB_UNITS.update({f"lib:{e['id']}": e["unit"] for e in library if e.get("unit")})
+    SS.CUR_DOM = dom                                   # AR45: library search view
+    SS.LIB_DEDUP, SS.LIB_STAGE = bool(OPTS.get("lib_dedup")), bool(OPTS.get("lib_stage"))
+    SS.ARCHIVE_KEYS.clear(); SS.VIEW_STATS.clear()
+    if SS.LIB_STAGE:                                   # archived structures, and (AR45) unresolved competitors with the
+        rev_ids = {e["id"] for e in library if (e.get("unit") or {}).get("claim_status") == "contested"
+                   and (e.get("unit") or {}).get("revises")}             # laws relinked onto them: the second stage
+        SS.ARCHIVE_KEYS.update(f"lib:{e['id']}" for e in library if (e.get("unit") or {}).get("structure_only")
+                               or e["id"] in rev_ids
+                               or (e["id"].endswith(".relink") and any(r in json.dumps(e.get("spec"), default=str) for r in rev_ids)))
     if OPTS.get("lc_fair"):                            # AR43 P1: which library keys are revision-derived knowledge
         SS.NEW_KEYS.clear()
         for e in library:
@@ -382,7 +391,11 @@ def session(dom, tasks, library, ask):
         res, out_lib, inv_log = session_ar2(dom, fams, solved, lib_keys, res, O, inv_log)
         if OPTS.get("know42"):
             out_lib = _know42(out_lib, res, O, fit, library)
+        if OPTS.get("target_query") and OPTS.get("target_mode") == "after":
+            _resolve_after(dom, library, out_lib, res, ask, tasks, CAP0[0])
         out_lib = out_lib + list(RESOLVED_OUT)
+        for r_ in res.values():
+            r_["lib_view"] = dict(SS.VIEW_STATS) or None
         for r_ in res.values():
             r_["target_resolutions"] = [e["unit"] for e in RESOLVED_OUT] or None
         inv_log["ingest"] = ingest_log
@@ -395,7 +408,11 @@ def session(dom, tasks, library, ask):
         res, out_lib, inv_log = session_ucs(dom, fams, solved, lib_keys, res, O, inv_log)
         if OPTS.get("know42"):
             out_lib = _know42(out_lib, res, O, fit, library)
+        if OPTS.get("target_query") and OPTS.get("target_mode") == "after":
+            _resolve_after(dom, library, out_lib, res, ask, tasks, CAP0[0])
         out_lib = out_lib + list(RESOLVED_OUT)
+        for r_ in res.values():
+            r_["lib_view"] = dict(SS.VIEW_STATS) or None
         for r_ in res.values():
             r_["target_resolutions"] = [e["unit"] for e in RESOLVED_OUT] or None
         inv_log["ingest"] = ingest_log
@@ -425,10 +442,11 @@ STRATEGY_DELTA = {}
 
 
 RESOLVED_OUT = []
+CAP0 = [None]       # AR45: the task's query cap as given
 TARGET_OBS = []     # AR44: [target tid, x, y] observations this run already made (relayed by the harness)
 
 
-def _resolve_contests(dom, library, ask, tasks):
+def _resolve_contests(dom, library, ask, tasks, budget=None, prefer=(), any_relevance=False):
     """AR43 P0 (option target_query): for each unresolved contest (an original claim and its error-revision competitors,
     l3know.contests), ask the TARGET task once at the first point where the hypotheses disagree (low inputs of the
     domain, then the candidates near the target's evidence). The hypotheses that give the observed label win; the others
@@ -439,14 +457,16 @@ def _resolve_contests(dom, library, ask, tasks):
     loop3.set_dom(dom)
     C = KN.contests(library)
     by = {e["id"]: e for e in library}
-    budget = min(OPTS.get("target_query_max", 2), QUERY_CAP or 0)
+    after = budget is not None
+    budget = min(OPTS.get("target_query_max", 2), QUERY_CAP or 0) if budget is None else budget
     added = []
     xs_task = [dec(x) for t in tasks for x, _ in t["fit"]]
 
     def relevance(o):                                  # expected information for THIS task: on how many of its inputs
         ps = [S7.predictor(S7._norm(h["spec"])) for h in [by[o]] + C[o][:KN.HYP_MAX - 1]]   # the hypotheses disagree
         return sum(len({repr(KN._safe(p, x)) for p in ps}) > 1 for x in xs_task)
-    order = sorted((o for o in C if relevance(o) > 0), key=lambda o: (-relevance(o), o))
+    order = sorted((o for o in C if any_relevance or relevance(o) > 0),
+                   key=lambda o: (o not in prefer, -relevance(o), o))           # AR45 after-mode: own revisions first
     for o in order:
         if len([e for e in added if not e["unit"].get("reused")]) >= budget and not OPTS.get("share_obs"):
             break
@@ -473,9 +493,25 @@ def _resolve_contests(dom, library, ask, tasks):
                         "hypothesis_specs": [S7._norm(h["spec"]) for h in hyps]}}
         added.append(ent)
     if added:
-        QUERY_CAP = max(0, (QUERY_CAP or 0) - len([e for e in added if not e["unit"].get("reused")]))
+        if not after:
+            QUERY_CAP = max(0, (QUERY_CAP or 0) - len([e for e in added if not e["unit"].get("reused")]))
         RESOLVED_OUT.extend(added)
     return library + added
+
+
+def _resolve_after(dom, library, out_lib, res, ask, tasks, cap0):
+    """AR45 (target_mode "after"): the task is solved first; the queries it left unused (same per-task cap) go to
+    telling competing hypotheses apart - its own new error revisions first, then the library's contests."""
+    used = max([r.get("queries", 0) for r in res.values()] or [0])
+    left = max(0, (cap0 or 0) - used)
+    budget = min(OPTS.get("target_query_max", 2), left)
+    own = [(e.get("unit") or {}).get("revises", "").split(":")[-1] for e in out_lib
+           if (e.get("unit") or {}).get("revises") and (e.get("unit") or {}).get("revision_kind") == "error"]
+    if budget <= 0 and not OPTS.get("share_obs"):
+        return []
+    n0 = len(RESOLVED_OUT)
+    _resolve_contests(dom, library + out_lib, ask, tasks, budget=budget, prefer=set(own), any_relevance=True)
+    return RESOLVED_OUT[n0:]
 
 def _know42(out_lib, res, O, fit, library):
     """AR42 (l3know): a claim revision is kept only when the supporting task's observations ground it; every output entry
@@ -1522,6 +1558,7 @@ def main():
         global BUDGET, QUERY_CAP, TASK_CPU
         BUDGET = C17.Budget(pub.get("price", 0.0))
         QUERY_CAP, TASK_CPU = pub.get("query_cap"), pub.get("task_cpu")
+        CAP0[0] = QUERY_CAP
         OPTS.update(pub.get("ar3") or {})
         TARGET_OBS[:] = pub.get("target_obs") or []
         STRATEGY.clear(); STRATEGY.update(pub.get("strategy") or {}); STRATEGY_DELTA.clear()
