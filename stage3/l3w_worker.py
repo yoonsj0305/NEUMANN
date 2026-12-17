@@ -347,6 +347,9 @@ def session(dom, tasks, library, ask):
         LIB_UNITS.clear(); LIB_UNITS.update({f"lib:{e['id']}": e["unit"] for e in library if e.get("unit")})
     SS.CUR_DOM = dom                                   # AR45: library search view
     SS.LIB_DEDUP, SS.LIB_STAGE = bool(OPTS.get("lib_dedup")), bool(OPTS.get("lib_stage"))
+    SS.C1_STAGE = bool(OPTS.get("c1_stage"))                                     # AR45c
+    SS.STRUCT_KEYS.clear()
+    SS.STRUCT_KEYS.update(f"lib:{e['id']}" for e in library if (e.get("unit") or {}).get("structure_only"))
     SS.ARCHIVE_KEYS.clear(); SS.VIEW_STATS.clear()
     if SS.LIB_STAGE:                                   # archived structures, and (AR45) unresolved competitors with the
         rev_ids = {e["id"] for e in library if (e.get("unit") or {}).get("claim_status") == "contested"

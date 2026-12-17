@@ -276,7 +276,13 @@ def exact_candidates(obs, lib, U, bound=None):
     out += cls; cut |= c
     l2cls = cls
     kc = _k_below(bound, math.log2(max(2, len(lib))), 3)
-    for key, cs in ([] if ("C1" in ABLATE or kc < 0) else lib):
+    c1lib = lib
+    if LIB_STAGE and C1_STAGE and STRUCT_KEYS:         # AR45c: relations over structure-only entries (the structures of
+        act = [(k, cs) for k, cs in lib if k not in STRUCT_KEYS]    # refuted / superseded claims) only when the rest
+        if len(act) < len(lib):                        # gives no relation at all; live competitors stay in stage 1
+            c1lib = act
+    n_c1 = 0
+    for key, cs in ([] if ("C1" in ABLATE or kc < 0) else c1lib):
         z = S7.predictor(cs)
 
         def leaves_of(P, n, z=z):
@@ -287,7 +293,21 @@ def exact_candidates(obs, lib, U, bound=None):
         cls, c = vs_fragment(obs, leaves_of, kc, 150000,
                              lambda t, s, key=key, cs=cs: {"form": "C1", "concept_family": key, "concept": cs, "t": X._r(t), "size": s},
                              U, lambda t: t not in ("u", "x"))
-        out += cls; cut |= c
+        out += cls; cut |= c; n_c1 += len(cls)
+    if c1lib is not lib and n_c1 == 0 and not ("C1" in ABLATE or kc < 0):
+        VIEW_STATS["c1_stage2"] = VIEW_STATS.get("c1_stage2", 0) + 1
+        for key, cs in [(k, cs) for k, cs in lib if k in STRUCT_KEYS]:
+            z = S7.predictor(cs)
+
+            def leaves_of(P, n, z=z):
+                zs = [_safe(z, p) for p in P]
+                if any(v is None for v in zs[:n]):
+                    return None
+                return [("u", tuple(P)), ("r", tuple(zs))]
+            cls, c = vs_fragment(obs, leaves_of, kc, 150000,
+                                 lambda t, s, key=key, cs=cs: {"form": "C1", "concept_family": key, "concept": cs, "t": X._r(t), "size": s},
+                                 U, lambda t: t not in ("u", "x"))
+            out += cls; cut |= c
     if BIDIR["on"] and not (BIDIR.get("only_if_empty") and out):    # AR38 / AR39 P1 (only when the base fragment is empty)
         for sp, vals in bidir_candidates(obs, U):   # added only if no L2 class predicts the same on U
             if not any(sp["t"] == s2["t"] or v2 == vals for s2, v2 in l2cls):
@@ -678,6 +698,8 @@ def _solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None
 NALT = 64
 LC_FAIR = False      # AR43 P1
 LIB_DEDUP = False    # AR45: one representative per observationally equal function (on the probe set) in the search view
+C1_STAGE = False     # AR45c: two stages for the C1 fragment (structure-only entries second)
+STRUCT_KEYS = set()
 LIB_STAGE = False    # AR45: LC over the active view first; archived structures join only if that finds nothing
 ARCHIVE_KEYS = set() # AR45: library keys of structure-only (archived) entries (set by the worker)
 VIEW_STATS = {}
