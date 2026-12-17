@@ -94,11 +94,12 @@ AR3_OPTS.update({"C31": dict(_C29R, reassess=True, consts_bound=True), "C31E": d
 AR3_OPTS.update({"C38": dict(_C29R, bidir=True, bidir_down=3)})                                        # AR38
 AR3_OPTS.update({"C39": dict(_C29R, bidir=True, bidir_down=3, bidir_gate_fix=True),                      # AR39 P0
                  "C39F": dict(_C29R, bidir=True, bidir_down=3, bidir_gate_fix=True, bidir_only_if_empty=True)})   # P1
-PERSIST_DISK = {"C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F"}      # AR29: structure knowledge kept across runs, keyed by its definition
+AR3_OPTS.update({"C40": dict(_C29R, bidir=True, bidir_down=3, bidir_gate_fix=True, maintain=True)})        # AR40
+PERSIST_DISK = {"C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40"}      # AR29: structure knowledge kept across runs, keyed by its definition
 AR3_OPTS.update({"D25K": dict(_C16, struct="scoped", diag_fact="keep", unit_base=True),                 # AR25 A diagnostics
                  "D25H": dict(_C16, struct="scoped", diag_fact="hide", unit_base=True)})
 
-PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F"}     # AR22: structure knowledge acquired in a run is passed to every later session
+PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40"}     # AR22: structure knowledge acquired in a run is passed to every later session
 AR3_OPTS.update({"Z14": dict(_C10, trace=True), "A14": dict(_C10, trace=True, absence_cert=True)})   # AR14 A
 AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
@@ -151,6 +152,9 @@ def family_tasks(fam):
     if fam in ("S1", "TC"):                          # AR10 C (l3ar10_lineages.py)
         import l3ar10_lineages as L10
         return L10.tasks_S1(T) if fam == "S1" else L10.tasks_TC(T)
+    if fam == "S3N":                                 # AR40 new revision lineages (l3ar40_lineages.py)
+        import l3ar40_lineages as L40
+        return L40.tasks_S3N(T)
     if fam in ("S2", "S3"):                          # AR11 (l3ar11_lineages.py)
         import l3ar11_lineages as L11
         return L11.tasks_S2(T) if fam == "S2" else L11.tasks_S3(T)
@@ -382,8 +386,8 @@ def score(task, spec, status, fit, trace):
 
 def main(which, arm, outdir):
     os.makedirs(outdir, exist_ok=True)
-    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3")
-    CUMUL = which == "S3"                            # AR11 R: every earlier generation's laws are passed on
+    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3", "S3N")
+    CUMUL = which in ("S3", "S3N")                           # AR11 R: every earlier generation's laws are passed on
     strat = {}
     if which in ("X21", "X22"):                      # AR21/AR22 independent sets (query cap 16 in every generation)
         import l3ar21_tasks
@@ -445,7 +449,7 @@ def main(which, arm, outdir):
                    "applicability": rec.get("applicability"), "fact": rec.get("fact"), "search_cpu": rec.get("search_cpu"),
                    "common_check": rec.get("common_check"), "gate": rec.get("gate"), "inexpressible": rec.get("inexpressible"), "struct_profile": rec.get("struct_profile"),
                    "struct_feasibility": rec.get("struct_feasibility"), "active_witness": rec.get("active_witness"),
-                   "reassess": rec.get("reassess")}   # AR15 B: C2 stats; AR21: structural construction
+                   "reassess": rec.get("reassess"), "maintenance": rec.get("maintenance")}   # AR15 B: C2 stats; AR21: structural construction
             rows.append(row)
             print(which, arm, t.name, verdict, rec.get("status"), (rec.get("spec") or {}).get("form"), len(trace), cpu,
                   (rec.get("revision") or ""), flush=True)

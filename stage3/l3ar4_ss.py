@@ -626,6 +626,71 @@ def _solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None
 NALT = 64
 
 
+def maintain(obs, dom, lib, evidence_of, H, budget_left, m=M_POOL):
+    """AR40: knowledge maintenance separated from the path that solved the task. The task already has a verified law H
+    (here: one that uses no memory). The evidence about memory is the same as in revise - the task's observed labels,
+    read through a short relation C1(u, r = memory(x)); no query is spent and predictions are not used as labels. A memory G is revised only if (1) no relation over G itself reproduces the labels and
+    (2) an alternative G2, consistent with G's own evidence, does. The task's law is then re-expressed as C1 over G2,
+    equal to H on every observed point and on the pool. Otherwise nothing changes (insufficient ground = no revision)."""
+    t0 = time.process_time()
+    hp = S7.predictor(H)
+    Uq = pool(dom, [x for x, _ in obs.fit], m)
+    known = {}
+    for x, y in obs.all:
+        if y is not None:
+            known.setdefault(x, y)
+    Q = list(known)                                     # observed labels only: the verified law's predictions are not evidence
+    ys = tuple(known[q] for q in Q)
+    cur = list(dict.fromkeys(Q + Uq))
+    info = {"memories_checked": 0, "consistent": 0, "alternatives_screened": 0, "observed_points": len(Q)}
+    for key, G in lib:
+        if time.process_time() - t0 > 0.5 * budget_left:
+            info["budget_stop"] = True
+            break
+        EG = evidence_of(key)
+        if not EG:
+            continue
+        info["memories_checked"] += 1
+        gp = S7.predictor(G)
+        zg = tuple(_safe(gp, q) for q in Q)
+        if any(z is None for z in zg):
+            continue
+        if any(t not in ("u", "x") for t, s, v in
+               X.matches([("u", tuple(Q)), ("r", zg)], lambda t, i: X.ev_xr(t, Q[i], zg[i]), 3, ys)):
+            info["consistent"] += 1
+            continue                                    # the memory relates to the task as it is: nothing to revise
+        ex = list(dict.fromkeys(x for x, _ in EG)); lab = dict(EG); ey = tuple(lab[x] for x in ex)
+        P = ex + [c for c in cur if c not in set(ex)]; n = len(ex)
+        gv = [_safe(gp, c) for c in P[n:]]
+        alts = [{"form": "L2", "t": X._r(t), "size": s}
+                for t, s, v in X.matches([("x", tuple(P))], lambda t, i: X.ev_x(t, P[i]), 4, ey) if list(v[n:]) != gv]
+        alts = sorted(alts, key=lambda a: S7.LT(a, 2))[:NALT]
+        info["alternatives_screened"] += len(alts)
+        for G2 in alts:
+            p2 = S7.predictor(G2)
+            zs = tuple(_safe(p2, q) for q in Q)
+            if any(z is None for z in zs):
+                continue
+            for t, s, v in X.matches([("u", tuple(Q)), ("r", zs)], lambda t, i: X.ev_xr(t, Q[i], zs[i]), 3, ys):
+                if t in ("u", "x") or "'r'" not in repr(X._r(t)):
+                    continue
+                rk = "rev:" + key.split(":", 1)[-1]
+                law = {"form": "C1", "concept_family": rk, "concept": G2, "t": X._r(t), "size": s}
+                lp = S7.predictor(law)
+                if any(_safe(lp, u) != _safe(hp, u) for u in Uq):
+                    info["rejected_disagrees_with_solution"] = info.get("rejected_disagrees_with_solution", 0) + 1
+                    continue                            # the revision would change the verified answer: no ground, no revision
+                mG = max(K13.scale(x) for x in ex)
+                D = [c for c in cur if _safe(gp, c) != _safe(p2, c)]
+                kind = "error" if any(K13.scale(c) <= mG for c in D) else "scope"
+                info.update(key=key, revises=key.split(":", 1)[-1], kind=kind, alternative=G2, disagreement_points=len(D),
+                            evidence_scale=mG, inferred_from="observed task labels where the memory and the alternative differ",
+                            cpu=round(time.process_time() - t0, 4))
+                return law, info
+    info["cpu"] = round(time.process_time() - t0, 4)
+    return None, info
+
+
 def revise(obs, dom, lib, evidence_of, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None, evidence=False, ask_phase=None):
     """The task has no explanation. For each memory G with stored evidence: its alternatives are the classes of the same
     exact space consistent with G's own evidence, kept apart on the current task's points (P = G's evidence + task points

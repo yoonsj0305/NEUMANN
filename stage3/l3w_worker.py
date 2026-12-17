@@ -1185,6 +1185,16 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                 r["evidence"] = rec
                 if st == "unsolved":
                     H, st = None, None
+                if H is not None and OPTS.get("maintain") and lib and not AR.refs(H):   # AR40: maintenance apart from the path
+                    left = (TASK_CPU or 24) - r["cpu"] - (time.process_time() - t0)
+                    Hm, minfo = SS.maintain(obs, dom, lib, lambda k: AR.evidence(units.get(k)), H, left, m=OPTS.get("pool", SS.M_POOL))
+                    r["maintenance"] = {k: v for k, v in minfo.items() if k != "alternative"}
+                    if Hm is not None:
+                        r["revision"] = dict(r["maintenance"], via="maintenance")
+                        extra_out.append({"id": f"{tid}.rev", "spec": minfo["alternative"],
+                                          "unit": {"revises": minfo["revises"], "revision_kind": minfo["kind"], "support": tid,
+                                                   "evidence_points": [[x, y] for x, y in AR.evidence(units.get(minfo["key"]))]}})
+                        return Hm, "verified"
                 if H is None and REVISE and OPTS.get("ss_revise"):     # AR4 C: revision in the same semantic space
                     PHASE[0] = "revise"
                     left = (TASK_CPU or 24) - r["cpu"] - (time.process_time() - t0)
