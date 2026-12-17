@@ -105,11 +105,12 @@ AR3_OPTS["C42bM0"] = dict(AR3_OPTS["C42b"], maintain=False)                     
 AR3_OPTS["C43"] = dict(AR3_OPTS["C42b"], coexist=True)                                                         # AR43 P0
 AR3_OPTS["C43Q"] = dict(AR3_OPTS["C43"], target_query=True, target_query_max=2)                                # AR43 P0
 AR3_OPTS["C43L"] = dict(AR3_OPTS["C42b"], lc_fair=True)                                                        # AR43 P1
-PERSIST_DISK = {"C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c", "C40cM0", "C42", "C42M0", "C42b", "C42bM0", "C43", "C43Q", "C43L"}      # AR29: structure knowledge kept across runs, keyed by its definition
+AR3_OPTS["C43QL"] = dict(AR3_OPTS["C43Q"], lc_fair=True)                                                       # AR43 P0+P1
+PERSIST_DISK = {"C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c", "C40cM0", "C42", "C42M0", "C42b", "C42bM0", "C43", "C43Q", "C43L", "C43QL"}      # AR29: structure knowledge kept across runs, keyed by its definition
 AR3_OPTS.update({"D25K": dict(_C16, struct="scoped", diag_fact="keep", unit_base=True),                 # AR25 A diagnostics
                  "D25H": dict(_C16, struct="scoped", diag_fact="hide", unit_base=True)})
 
-PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c", "C40cM0", "C42", "C42M0", "C42b", "C42bM0", "C43", "C43Q", "C43L"}     # AR22: structure knowledge acquired in a run is passed to every later session
+PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c", "C40cM0", "C42", "C42M0", "C42b", "C42bM0", "C43", "C43Q", "C43L", "C43QL"}     # AR22: structure knowledge acquired in a run is passed to every later session
 AR3_OPTS.update({"Z14": dict(_C10, trace=True), "A14": dict(_C10, trace=True, absence_cert=True)})   # AR14 A
 AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
