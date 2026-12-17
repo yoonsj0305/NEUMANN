@@ -326,6 +326,8 @@ def session(dom, tasks, library, ask):
     AR.RIPPLE_KEEP_SUPPORTED = bool(OPTS.get("ripple_keep_supported"))         # AR40c
     AR.COUNT_CYCLES = bool(OPTS.get("know42"))                                  # AR42
     AR.KEEP_STRUCTURES = bool(OPTS.get("keep_structures"))                      # AR42b
+    AR.COEXIST = bool(OPTS.get("coexist"))                                       # AR43 P0
+    SS.LC_FAIR = bool(OPTS.get("lc_fair"))                                       # AR43 P1
     if OPTS.get("domain_guard"):                       # AR15 fix: an unknown semantics ends as UNSUPPORTED, not KeyError
         try:
             loop3.set_dom(dom)
@@ -335,9 +337,17 @@ def session(dom, tasks, library, ask):
     unsup = {t["id"] for t in tasks if not t["fit"] or not all(supported(dom, dec(x)) and supported(dom, dec(y)) for x, y in t["fit"])}
     tasks = [t for t in tasks if t["id"] not in unsup]
     ingest_log = []
+    RESOLVED_OUT.clear()
+    if OPTS.get("target_query") and library:          # AR43 P0: tell competing hypotheses apart on their own target
+        library = _resolve_contests(dom, library, ask, tasks)
     if REVISE and library:
         library, ingest_log = AR.ingest(library)
         LIB_UNITS.clear(); LIB_UNITS.update({f"lib:{e['id']}": e["unit"] for e in library if e.get("unit")})
+    if OPTS.get("lc_fair"):                            # AR43 P1: which library keys are revision-derived knowledge
+        SS.NEW_KEYS.clear()
+        for e in library:
+            if (e.get("unit") or {}).get("revises") or e["id"].endswith(".relink"):
+                SS.NEW_KEYS.update({f"lib:{e['id']}", f"lib:lib:{e['id']}"})
     if not tasks:
         return {tid: _unsup_rec() for tid in unsup}, [], {}
     fams = [t["id"] for t in tasks]
@@ -372,6 +382,9 @@ def session(dom, tasks, library, ask):
         res, out_lib, inv_log = session_ar2(dom, fams, solved, lib_keys, res, O, inv_log)
         if OPTS.get("know42"):
             out_lib = _know42(out_lib, res, O, fit, library)
+        out_lib = out_lib + list(RESOLVED_OUT)
+        for r_ in res.values():
+            r_["target_resolutions"] = [e["unit"] for e in RESOLVED_OUT] or None
         inv_log["ingest"] = ingest_log
         res.update({tid: _unsup_rec() for tid in unsup})
         for tid, r in res.items():
@@ -382,6 +395,9 @@ def session(dom, tasks, library, ask):
         res, out_lib, inv_log = session_ucs(dom, fams, solved, lib_keys, res, O, inv_log)
         if OPTS.get("know42"):
             out_lib = _know42(out_lib, res, O, fit, library)
+        out_lib = out_lib + list(RESOLVED_OUT)
+        for r_ in res.values():
+            r_["target_resolutions"] = [e["unit"] for e in RESOLVED_OUT] or None
         inv_log["ingest"] = ingest_log
         res.update({tid: _unsup_rec() for tid in unsup})
         for tid, r in res.items():
@@ -407,14 +423,59 @@ STRATEGY_DELTA = {}
 
 
 
+
+RESOLVED_OUT = []
+
+
+def _resolve_contests(dom, library, ask, tasks):
+    """AR43 P0 (option target_query): for each unresolved contest (an original claim and its error-revision competitors,
+    l3know.contests), ask the TARGET task once at the first point where the hypotheses disagree (low inputs of the
+    domain, then the candidates near the target's evidence). The hypotheses that give the observed label win; the others
+    are refuted on their own target. Only contests whose hypotheses disagree on this task's own inputs are asked about
+    (most such inputs first); at most OPTS target_query_max queries per session, taken from the query cap."""
+    global QUERY_CAP
+    import l3know as KN
+    loop3.set_dom(dom)
+    C = KN.contests(library)
+    by = {e["id"]: e for e in library}
+    budget = min(OPTS.get("target_query_max", 2), QUERY_CAP or 0)
+    added = []
+    xs_task = [dec(x) for t in tasks for x, _ in t["fit"]]
+
+    def relevance(o):                                  # expected information for THIS task: on how many of its inputs
+        ps = [S7.predictor(S7._norm(h["spec"])) for h in [by[o]] + C[o][:KN.HYP_MAX - 1]]   # the hypotheses disagree
+        return sum(len({repr(KN._safe(p, x)) for p in ps}) > 1 for x in xs_task)
+    order = sorted((o for o in C if relevance(o) > 0), key=lambda o: (-relevance(o), o))
+    for o in order:
+        if len(added) >= budget:
+            break
+        hyps = [by[o]] + C[o][:KN.HYP_MAX - 1]
+        ev = AR.evidence(by[o].get("unit"))
+        cand = sorted(set(C15.low(dom)) | set(K13.candidates(dom, [x for x, _ in ev])), key=lambda x: (K13.scale(x), repr(x)))
+        cand = [c for c in cand if c not in {x for x, _ in ev}]
+        x, vals = KN.distinguishing_point([S7._norm(h["spec"]) for h in hyps], cand)
+        if x is None:
+            continue
+        y = ask(KN.base_target(o), x)
+        win = [h["id"] for h, v in zip(hyps, vals) if v == y]
+        ent = {"id": f"{o}.res", "spec": S7._norm(by[o]["spec"]),
+               "unit": {"resolves": o, "winners": win, "query": [enc(x), enc(y)], "hypotheses": [h["id"] for h in hyps],
+                        "hypothesis_specs": [S7._norm(h["spec"]) for h in hyps]}}
+        added.append(ent)
+    if added:
+        QUERY_CAP = max(0, (QUERY_CAP or 0) - len(added))
+        RESOLVED_OUT.extend(added)
+    return library + added
+
 def _know42(out_lib, res, O, fit, library):
     """AR42 (l3know): a claim revision is kept only when the supporting task's observations ground it; every output entry
     carries its structure id and its claim (target, version). Path-independent: applied to whatever produced the entry."""
     import l3know as KN
     vers = {e["id"]: ((e.get("unit") or {}).get("claim") or {}).get("version", 1) for e in library}
     laws = {e["id"]: e["spec"] for e in out_lib}
-    claims = [(e["id"], S7._norm(e["spec"]), [(dec(x) if isinstance(x, list) else x, dec(y) if isinstance(y, list) else y)
-                                              for x, y in AR.evidence(e.get("unit"))])
+    claims = [(KN.base_target(((e.get("unit") or {}).get("claim") or {}).get("target") or e["id"]) if OPTS.get("coexist") else e["id"],
+               S7._norm(e["spec"]), [(dec(x) if isinstance(x, list) else x, dec(y) if isinstance(y, list) else y)
+                                     for x, y in AR.evidence(e.get("unit"))])
               for e in library if isinstance(e.get("unit"), dict)]
     out = []
     for e in out_lib:

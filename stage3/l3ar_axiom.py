@@ -175,6 +175,7 @@ def revision_kind(G, Gp, EG, dom):
 LC_RIPPLE = True   # AR11 R: False = the RIP0 control (LC dependents keep the superseded operation)
 COUNT_CYCLES = False   # AR42
 KEEP_STRUCTURES = False   # AR42b
+COEXIST = False   # AR43 P0
 RIPPLE_KEEP_SUPPORTED = False   # AR40c: keep a dependent whose own evidence refutes the revision but supports the original
 RIPPLE_KEEP_UNDETERMINED = False   # AR40b: keep the original dependent when its evidence fits both versions
 RIPPLE_RECURSIVE = False   # AR15 fix: the dependency closure is followed to any depth (Codex AUDIT: nested dependents)
@@ -231,11 +232,13 @@ def ingest_recursive(library):
     """AR15: error revisions supersede originals; every law whose dependency closure reaches a superseded or rebuilt law
     is rebuilt (any depth, in dependency order) and kept only if it reproduces its own evidence; a law depending on an
     invalidated law is invalidated. Also labels laws depending on a HYPOTHESIS (unconfirmed) memory."""
-    by_id = {e["id"]: e for e in library}
     log, M, invalid, drop = [], {}, set(), set()
+    if COEXIST:                                            # AR43 P0: resolutions first, then contests (no promotion)
+        library, M, drop = _coexist(library, log)
+    by_id = {e["id"]: e for e in library}
     for r in library:
         u = r.get("unit") or {}
-        if u.get("revises") and u.get("revision_kind") == "error":
+        if u.get("revises") and u.get("revision_kind") == "error" and not COEXIST:
             orig = u["revises"].split(":", 1)[-1]
             M[orig] = (r["id"], r["spec"])
             if orig in by_id:
@@ -302,6 +305,72 @@ def ingest_recursive(library):
         log.append(["cycles", KN.cycles(out + extra, refs)])
     return out + extra, log
 
+
+
+def _coexist(library, log):
+    """AR43 P0. An error revision made from another task's evidence does not replace the claim it revises: the original
+    and the competitor coexist as hypotheses on the same target (identical competitors merged; at most HYP_MAX per target).
+    Only a resolution entry (an observation on the target that tells them apart) changes which hypotheses stay claims:
+    the losers keep their structures (structure-only entries). Dependents are rebuilt over every competitor with the
+    C40c keep rules (M maps the original to the competitor), so nothing that used the original loses it."""
+    import json as _j
+    import l3know as KN
+    res = {}
+    for e in library:
+        u = e.get("unit") or {}
+        if u.get("resolves"):
+            res[u["resolves"]] = u
+    ids = {e["id"] for e in library}
+    keep, M, drop, seen, n_by = [], {}, set(), {}, {}
+    rev_of = {}
+    for e in library:
+        u = e.get("unit") or {}
+        if u.get("revises") and u.get("revision_kind") == "error":
+            rev_of.setdefault(u["revises"].split(":")[-1], []).append(e)
+    for e in library:
+        u = e.get("unit") or {}
+        if u.get("resolves"):
+            continue
+        if u.get("revises") and u.get("revision_kind") == "error":
+            o = u["revises"].split(":")[-1]
+            k = (o, _j.dumps(e["spec"], sort_keys=True, default=repr))
+            if k in seen:
+                log.append(["merged", o, e["id"], seen[k]]); continue
+            if o in res:
+                if e["id"] in res[o].get("winners", []):
+                    M[o] = (e["id"], e["spec"]); drop.add(o); seen[k] = e["id"]
+                    ev = list(u.get("evidence_points") or []) + [res[o]["query"]]
+                    keep.append(dict(e, unit=dict(u, claim_status="confirmed", evidence_points=ev)))
+                    log.append(["superseded", o, e["id"], "resolved"])
+                else:
+                    keep.append({"id": e["id"] + ".struct", "spec": e["spec"], "unit": {"structure_only": True, "structure_of": e["id"]}})
+                    log.append(["refuted", o, e["id"]])
+                continue
+            n_by[o] = n_by.get(o, 1) + 1
+            if n_by[o] > KN.HYP_MAX:
+                log.append(["hypothesis-budget", o, e["id"]]); continue
+            seen[k] = e["id"]
+            if o in ids:
+                M.setdefault(o, (e["id"], e["spec"]))
+            keep.append(dict(e, unit=dict(u, claim_status="contested")))
+            log.append(["contested", o, e["id"]])
+            continue
+        if e["id"] in res and e["id"] not in res[e["id"]].get("winners", []):
+            if any(x["id"] in res[e["id"]].get("winners", []) for x in rev_of.get(e["id"], [])):
+                pass                                       # the competitor won: superseded above (drop + structure kept)
+            else:
+                log.append(["refuted", e["id"], e["id"]])
+            drop.add(e["id"])
+            keep.append({"id": e["id"] + ".struct", "spec": e["spec"], "unit": {"structure_only": True, "structure_of": e["id"]}})
+            continue
+        if e["id"] in rev_of and e["id"] not in res:
+            e = dict(e, unit=dict(u, claim_status="contested"))
+        elif e["id"] in res:                               # the original won: the observation joins its evidence
+            e = dict(e, unit=dict(u, claim_status="confirmed",
+                                  evidence_points=list(u.get("evidence_points") or []) + [res[e["id"]]["query"]]))
+            log.append(["confirmed", e["id"]])
+        keep.append(e)
+    return keep, M, drop
 
 def ingest(library):
     if RIPPLE_RECURSIVE:

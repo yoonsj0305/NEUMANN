@@ -102,11 +102,14 @@ AR3_OPTS["C42"] = dict(AR3_OPTS["C40c"], know42=True)                           
 AR3_OPTS["C42M0"] = dict(AR3_OPTS["C42"], maintain=False)                                                      # AR42 control
 AR3_OPTS["C42b"] = dict(AR3_OPTS["C42"], keep_structures=True)                                                 # AR42b
 AR3_OPTS["C42bM0"] = dict(AR3_OPTS["C42b"], maintain=False)                                                    # AR42b control
-PERSIST_DISK = {"C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c", "C40cM0", "C42", "C42M0", "C42b", "C42bM0"}      # AR29: structure knowledge kept across runs, keyed by its definition
+AR3_OPTS["C43"] = dict(AR3_OPTS["C42b"], coexist=True)                                                         # AR43 P0
+AR3_OPTS["C43Q"] = dict(AR3_OPTS["C43"], target_query=True, target_query_max=2)                                # AR43 P0
+AR3_OPTS["C43L"] = dict(AR3_OPTS["C42b"], lc_fair=True)                                                        # AR43 P1
+PERSIST_DISK = {"C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c", "C40cM0", "C42", "C42M0", "C42b", "C42bM0", "C43", "C43Q", "C43L"}      # AR29: structure knowledge kept across runs, keyed by its definition
 AR3_OPTS.update({"D25K": dict(_C16, struct="scoped", diag_fact="keep", unit_base=True),                 # AR25 A diagnostics
                  "D25H": dict(_C16, struct="scoped", diag_fact="hide", unit_base=True)})
 
-PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c", "C40cM0", "C42", "C42M0", "C42b", "C42bM0"}     # AR22: structure knowledge acquired in a run is passed to every later session
+PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c", "C40cM0", "C42", "C42M0", "C42b", "C42bM0", "C43", "C43Q", "C43L"}     # AR22: structure knowledge acquired in a run is passed to every later session
 AR3_OPTS.update({"Z14": dict(_C10, trace=True), "A14": dict(_C10, trace=True, absence_cert=True)})   # AR14 A
 AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
@@ -262,6 +265,7 @@ def std_pool(dom, fit):
 
 
 LAST_ERR = [""]
+DONE_TIDS = {}                                       # AR43: tasks already run in this harness process (tid -> task)
 LAST_BOOT = [None]
 LAST_RUSAGE = [{}]
 
@@ -296,7 +300,7 @@ def run_session(task, arm, library, cap, strategy=None):
     child = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                              env=dict(os.environ, AR1_DEPLOY=ISS_DEPLOY if arm in ISS_OPTS else EVAL1), preexec_fn=limits)
     child.stdin.write(json.dumps({"kind": "law-session", "public": pub}) + "\n"); child.stdin.flush()
-    trace, report = [], None
+    trace, report, tq = [], None, []
     for line in child.stdout:
         if not line.startswith("["):                # py-spy's own messages when profiling (diagnosis only)
             continue
@@ -305,7 +309,15 @@ def run_session(task, arm, library, cap, strategy=None):
             report = msg[1]; break
         _, qid, raw = msg
         x = tup(raw)
-        if qid != tid or len(trace) >= cap or task.form != "regular":
+        if qid != tid and (AR3_OPTS.get(arm) or {}).get("target_query") and qid in DONE_TIDS and len(trace) + len(tq) < cap:
+            try:                                     # AR43 P0: one observation on an earlier task (the target of a claim)
+                y = DONE_TIDS[qid].function(x)
+            except Exception:
+                y = None
+            tq.append([qid, raw, enc(y)])
+            child.stdin.write(json.dumps(enc(y)) + "\n"); child.stdin.flush()
+            continue
+        if qid != tid or len(trace) + len(tq) >= cap or task.form != "regular":
             report = {"defect": "query_protocol_violation"}; child.kill(); break
         try:
             y = task.function(x)
@@ -322,6 +334,9 @@ def run_session(task, arm, library, cap, strategy=None):
                       "exit": os.WEXITSTATUS(wst) if os.WIFEXITED(wst) else None}
     if report is not None and "records" not in report:
         report = None
+    if report is not None and tq and tid in report.get("records", {}):
+        report["records"][tid]["target_queries"] = tq
+    DONE_TIDS[tid] = task
     if report is not None and os.environ.get("AR30_PROF") and report.get("profile") is not None:
         os.makedirs(os.environ["AR30_PROF"], exist_ok=True)
         json.dump({"profile": report["profile"], "boot_cpu": report.get("boot_cpu"), "cpu": cpu},
@@ -462,7 +477,8 @@ def main(which, arm, outdir):
                    "applicability": rec.get("applicability"), "fact": rec.get("fact"), "search_cpu": rec.get("search_cpu"),
                    "common_check": rec.get("common_check"), "gate": rec.get("gate"), "inexpressible": rec.get("inexpressible"), "struct_profile": rec.get("struct_profile"),
                    "struct_feasibility": rec.get("struct_feasibility"), "active_witness": rec.get("active_witness"),
-                   "reassess": rec.get("reassess"), "maintenance": rec.get("maintenance"), "claim_gate": rec.get("claim_gate")}   # AR15 B: C2 stats; AR21: structural construction
+                   "reassess": rec.get("reassess"), "maintenance": rec.get("maintenance"), "claim_gate": rec.get("claim_gate"),
+                   "target_queries": rec.get("target_queries"), "target_resolutions": rec.get("target_resolutions")}   # AR15 B: C2 stats; AR21: structural construction
             rows.append(row)
             print(which, arm, t.name, verdict, rec.get("status"), (rec.get("spec") or {}).get("form"), len(trace), cpu,
                   (rec.get("revision") or ""), flush=True)

@@ -108,3 +108,39 @@ def cycles(library, refs):
         if not color.get(u):
             dfs(u)
     return len(on) + self_loops
+
+
+# ---------- AR43 P0: competing hypotheses on one target ----------
+HYP_MAX = 3        # hypotheses kept per target (the original + 2 competitors); more are dropped (resource budget)
+
+
+def base_target(i):
+    for suf in (".rev", ".relink", ".struct"):
+        while i.endswith(suf):
+            i = i[: -len(suf)]
+    return i
+
+
+def contests(library):
+    """{orig id: [competitor entries]} for error revisions not yet resolved (pure data scan)"""
+    resolved = {(e.get("unit") or {}).get("resolves") for e in library if (e.get("unit") or {}).get("resolves")}
+    ids = {e["id"] for e in library}
+    out = {}
+    for e in library:
+        u = e.get("unit") or {}
+        if u.get("revises") and u.get("revision_kind") == "error":
+            o = u["revises"].split(":")[-1]
+            if o in ids and o not in resolved:
+                out.setdefault(o, []).append(e)
+    return out
+
+
+def distinguishing_point(specs, candidates):
+    """the first candidate input where the hypotheses do not all agree (all defined there)"""
+    import l3s7_axiom as S7
+    ps = [S7.predictor(sp) for sp in specs]
+    for x in candidates:
+        v = [_safe(p, x) for p in ps]
+        if all(z is not None for z in v) and len(set(map(repr, v))) > 1:
+            return x, v
+    return None, None

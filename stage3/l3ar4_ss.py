@@ -435,6 +435,8 @@ def _solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None
     else:
         ex, ex_cut = exact_candidates(obs, lib, U)
         base = [c for c in ex if c[0].get("src") != "bidir"] if BIDIR.get("gate_fix") else ex
+        if LC_FAIR and NEW_KEYS:                   # AR43 P1: candidates from revised / competing knowledge do not
+            base = [c for c in base if not _uses_new(c[0])]   # take away the older composition path's turn
         if LC and not base:                        # nothing in the current representation explains: extend it
             lc, lc_cut = lc_candidates(obs, lib, U)    # AR39: decided on the base fragment, before bidirectional candidates
             ex += lc; ex_cut |= lc_cut
@@ -624,6 +626,13 @@ def _solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None
 
 # ---------------------------------------------------------------- revision in the same space (step C)
 NALT = 64
+LC_FAIR = False      # AR43 P1
+NEW_KEYS = set()     # library keys of knowledge produced by revision (set by the worker)
+
+
+def _uses_new(sp):
+    t = json.dumps(sp, default=str)
+    return any(f'"{k}"' in t for k in NEW_KEYS)
 
 
 def maintain(obs, dom, lib, evidence_of, H, budget_left, m=M_POOL):
