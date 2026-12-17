@@ -141,3 +141,64 @@ def admissible(K, xs, ys, kmax=3):
             if C:
                 res[t] = frozenset(C)
     return res, n
+
+
+class LawPreKnowledge(PreKnowledge):
+    """AR34: preimages from acquired preimage laws (l3invlaw), each candidate filtered by executing the operation
+    forward; where no law exists, or the law says unbounded / wider than W, the tabulated computation is used."""
+    def __init__(self, dom, universe, laws, W=64, memo_cap=200000, table_max=20000):
+        super().__init__(dom, universe)
+        self.laws, self.W, self.memo, self.memo_cap = laws, W, {}, memo_cap
+        self.table_max = table_max          # AR34: a tabulated fallback is built only on a range up to this size
+        self.used = {"law": 0, "fallback_nolaw": 0, "fallback_unbounded": 0, "fallback_wide": 0, "undecided_range": 0}
+
+    def _fallback_ok(self):
+        if len(self.U) <= self.table_max:
+            return True
+        self.used["undecided_range"] += 1
+        return False
+
+    def _law(self, key, a, y, f):
+        import l3invlaw as IL
+        m = (key, a, y)
+        if m in self.memo:
+            return self.memo[m]
+        law = self.laws.get(key)
+        out = None
+        if law is None:
+            self.used["fallback_nolaw"] += 1
+        else:
+            iv = IL.preimage_interval(law, a, y)
+            if iv is None:
+                out = []
+                self.used["law"] += 1
+            elif iv[1] is None:
+                self.used["fallback_unbounded"] += 1
+            elif iv[1] - iv[0] > self.W:
+                self.used["fallback_wide"] += 1
+            else:
+                self.used["law"] += 1
+                out = []
+                for v in range(max(0, iv[0]), iv[1] + 1):
+                    try:
+                        if f(v) == y:
+                            out.append(v)
+                    except Exception:
+                        pass
+        if len(self.memo) < self.memo_cap:
+            self.memo[m] = out
+        return out
+
+    def pre_unary(self, op, y):
+        r = self._law((op, "u"), 0, y, loop2.UNARY[op])
+        if r is not None:
+            return r
+        return super().pre_unary(op, y) if self._fallback_ok() else []
+
+    def pre_binary(self, op, a, right, y):
+        g = loop2.BINARY[op]
+        f = (lambda v: g(a, v)) if right else (lambda v: g(v, a))
+        r = self._law((op, "right" if right else "left"), a, y, f)
+        if r is not None:
+            return r
+        return super().pre_binary(op, a, right, y) if self._fallback_ok() else []
