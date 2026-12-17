@@ -1,0 +1,339 @@
+{
+ "laws": {
+  "inc/u": {
+   "lo": "('dec', 'r')",
+   "hi": "('dec', 'r')",
+   "unb": "'zero'"
+  },
+  "dec/u": {
+   "lo": "('add', 'r', ('sub', 'r', ('dec', 'r')))",
+   "hi": "('inc', 'r')",
+   "unb": "'zero'"
+  },
+  "dbl/u": {
+   "lo": "('half', 'r')",
+   "hi": "('half', 'r')",
+   "unb": "'zero'"
+  },
+  "half/u": {
+   "lo": "('dbl', 'r')",
+   "hi": "('inc', ('dbl', 'r'))",
+   "unb": "'zero'"
+  },
+  "add/right": {
+   "lo": "('sub', 'r', 'u')",
+   "hi": "('sub', 'r', 'u')",
+   "unb": "'zero'"
+  },
+  "add/left": {
+   "lo": "('sub', 'r', 'u')",
+   "hi": "('sub', 'r', 'u')",
+   "unb": "'zero'"
+  },
+  "sub/right": {
+   "lo": "('sub', 'u', 'r')",
+   "hi": "('sub', 'u', 'r')",
+   "unb": "('sub', ('inc', 'u'), ('add', 'u', 'r'))"
+  },
+  "sub/left": {
+   "lo": "('add', 'r', ('min', 'u', ('mul', 'u', 'r')))",
+   "hi": "('add', 'u', 'r')",
+   "unb": "'zero'"
+  },
+  "mul/right": {
+   "lo": "('div', 'r', ('inc', ('dec', 'u')))",
+   "hi": "('div', 'r', 'u')",
+   "unb": "('sub', ('inc', 'u'), ('dbl', 'u'))"
+  },
+  "mul/left": {
+   "lo": "('div', 'r', ('inc', ('dec', 'u')))",
+   "hi": "('div', 'r', 'u')",
+   "unb": "('sub', ('inc', 'u'), ('dbl', 'u'))"
+  },
+  "div/right": {
+   "lo": "('inc', ('div', 'u', ('inc', 'r')))",
+   "hi": "('div', 'u', 'r')",
+   "unb": "('sub', ('inc', 'u'), ('add', 'u', 'r'))"
+  },
+  "max/right": {
+   "lo": "('min', 'r', ('mul', 'r', ('sub', 'r', 'u')))",
+   "hi": "'r'",
+   "unb": "'zero'"
+  },
+  "max/left": {
+   "lo": "('min', 'r', ('mul', 'r', ('sub', 'r', 'u')))",
+   "hi": "'r'",
+   "unb": "'zero'"
+  },
+  "min/right": {
+   "lo": "'r'",
+   "hi": "'r'",
+   "unb": "('sub', ('inc', 'r'), 'u')"
+  },
+  "min/left": {
+   "lo": "'r'",
+   "hi": "'r'",
+   "unb": "('sub', ('inc', 'r'), 'u')"
+  }
+ },
+ "log": {
+  "inc/u": {
+   "points": 31,
+   "bounded": 31,
+   "lo": "('dec', 'r')",
+   "hi": "('dec', 'r')",
+   "unb": "'zero'",
+   "verified": {
+    "samples": 400,
+    "range": 100000,
+    "miss": 0,
+    "wide": 0,
+    "ok": true
+   },
+   "cpu_cum": 0.001
+  },
+  "dec/u": {
+   "points": 32,
+   "bounded": 32,
+   "lo": "('add', 'r', ('sub', 'r', ('dec', 'r')))",
+   "hi": "('inc', 'r')",
+   "unb": "'zero'",
+   "verified": {
+    "samples": 400,
+    "range": 100000,
+    "miss": 0,
+    "wide": 0,
+    "ok": true
+   },
+   "cpu_cum": 0.005
+  },
+  "dbl/u": {
+   "points": 16,
+   "bounded": 16,
+   "lo": "('half', 'r')",
+   "hi": "('half', 'r')",
+   "unb": "'zero'",
+   "verified": {
+    "samples": 400,
+    "range": 100000,
+    "miss": 0,
+    "wide": 0,
+    "ok": true
+   },
+   "cpu_cum": 0.005
+  },
+  "half/u": {
+   "points": 32,
+   "bounded": 32,
+   "lo": "('dbl', 'r')",
+   "hi": "('inc', ('dbl', 'r'))",
+   "unb": "'zero'",
+   "verified": {
+    "samples": 400,
+    "range": 100000,
+    "miss": 0,
+    "wide": 0,
+    "ok": true
+   },
+   "cpu_cum": 0.006
+  },
+  "sq/u": {
+   "points": 6,
+   "bounded": 6,
+   "lo": "None",
+   "hi": "None",
+   "unb": "'zero'",
+   "cpu_cum": 0.012
+  },
+  "add/right": {
+   "points": 528,
+   "bounded": 528,
+   "lo": "('sub', 'r', 'u')",
+   "hi": "('sub', 'r', 'u')",
+   "unb": "'zero'",
+   "verified": {
+    "samples": 400,
+    "range": 100000,
+    "miss": 0,
+    "wide": 0,
+    "ok": true
+   },
+   "cpu_cum": 0.015
+  },
+  "add/left": {
+   "points": 528,
+   "bounded": 528,
+   "lo": "('sub', 'r', 'u')",
+   "hi": "('sub', 'r', 'u')",
+   "unb": "'zero'",
+   "verified": {
+    "samples": 400,
+    "range": 100000,
+    "miss": 0,
+    "wide": 0,
+    "ok": true
+   },
+   "cpu_cum": 0.018
+  },
+  "sub/right": {
+   "points": 528,
+   "bounded": 496,
+   "lo": "('sub', 'u', 'r')",
+   "hi": "('sub', 'u', 'r')",
+   "unb": "('sub', ('inc', 'u'), ('add', 'u', 'r'))",
+   "verified": {
+    "samples": 400,
+    "range": 100000,
+    "miss": 0,
+    "wide": 0,
+    "ok": true
+   },
+   "cpu_cum": 0.29
+  },
+  "sub/left": {
+   "points": 1024,
+   "bounded": 1024,
+   "lo": "('add', 'r', ('min', 'u', ('mul', 'u', 'r')))",
+   "hi": "('add', 'u', 'r')",
+   "unb": "'zero'",
+   "verified": {
+    "samples": 400,
+    "range": 100000,
+    "miss": 0,
+    "wide": 201,
+    "ok": false
+   },
+   "cpu_cum": 0.69
+  },
+  "mul/right": {
+   "points": 145,
+   "bounded": 144,
+   "lo": "('div', 'r', ('inc', ('dec', 'u')))",
+   "hi": "('div', 'r', 'u')",
+   "unb": "('sub', ('inc', 'u'), ('dbl', 'u'))",
+   "verified": {
+    "samples": 400,
+    "range": 100000,
+    "miss": 0,
+    "wide": 0,
+    "ok": true
+   },
+   "cpu_cum": 0.899
+  },
+  "mul/left": {
+   "points": 145,
+   "bounded": 144,
+   "lo": "('div', 'r', ('inc', ('dec', 'u')))",
+   "hi": "('div', 'r', 'u')",
+   "unb": "('sub', ('inc', 'u'), ('dbl', 'u'))",
+   "verified": {
+    "samples": 400,
+    "range": 100000,
+    "miss": 0,
+    "wide": 0,
+    "ok": true
+   },
+   "cpu_cum": 1.108
+  },
+  "div/right": {
+   "points": 227,
+   "bounded": 195,
+   "lo": "('inc', ('div', 'u', ('inc', 'r')))",
+   "hi": "('div', 'u', 'r')",
+   "unb": "('sub', ('inc', 'u'), ('add', 'u', 'r'))",
+   "verified": {
+    "samples": 400,
+    "range": 100000,
+    "miss": 0,
+    "wide": 207,
+    "ok": false
+   },
+   "cpu_cum": 1.247
+  },
+  "div/left": {
+   "points": 656,
+   "bounded": 634,
+   "lo": "('mul', 'u', 'r')",
+   "hi": "('dec', ('add', 'u', ('mul', 'u', 'r')))",
+   "unb": "None",
+   "cpu_cum": 2.575
+  },
+  "mod/right": {
+   "points": 288,
+   "bounded": 256,
+   "lo": "None",
+   "hi": "('sub', 'u', 'r')",
+   "unb": "('sub', ('inc', 'r'), 'u')",
+   "cpu_cum": 3.032
+  },
+  "mod/left": {
+   "points": 496,
+   "bounded": 465,
+   "lo": "'r'",
+   "hi": "None",
+   "unb": "None",
+   "cpu_cum": 4.202
+  },
+  "max/right": {
+   "points": 528,
+   "bounded": 528,
+   "lo": "('min', 'r', ('mul', 'r', ('sub', 'r', 'u')))",
+   "hi": "'r'",
+   "unb": "'zero'",
+   "verified": {
+    "samples": 400,
+    "range": 100000,
+    "miss": 0,
+    "wide": 182,
+    "ok": false
+   },
+   "cpu_cum": 4.944
+  },
+  "max/left": {
+   "points": 528,
+   "bounded": 528,
+   "lo": "('min', 'r', ('mul', 'r', ('sub', 'r', 'u')))",
+   "hi": "'r'",
+   "unb": "'zero'",
+   "verified": {
+    "samples": 400,
+    "range": 100000,
+    "miss": 0,
+    "wide": 229,
+    "ok": false
+   },
+   "cpu_cum": 5.689
+  },
+  "min/right": {
+   "points": 528,
+   "bounded": 496,
+   "lo": "'r'",
+   "hi": "'r'",
+   "unb": "('sub', ('inc', 'r'), 'u')",
+   "verified": {
+    "samples": 400,
+    "range": 100000,
+    "miss": 0,
+    "wide": 0,
+    "ok": true
+   },
+   "cpu_cum": 5.708
+  },
+  "min/left": {
+   "points": 528,
+   "bounded": 496,
+   "lo": "'r'",
+   "hi": "'r'",
+   "unb": "('sub', ('inc', 'r'), 'u')",
+   "verified": {
+    "samples": 400,
+    "range": 100000,
+    "miss": 0,
+    "wide": 0,
+    "ok": true
+   },
+   "cpu_cum": 5.727
+  }
+ },
+ "cpu": 5.727
+}

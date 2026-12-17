@@ -72,7 +72,11 @@ def main(lawp, out, which):
             K = P.LawPreKnowledge("nat", range(0, R), laws)
             t0 = time.process_time(); res, st = B.constants_for(K, list(xs), list(ys), 3); tb = time.process_time() - t0
             t0 = time.process_time(); tg = invent_targeted(list(xs), set(res)) if res else None; tt = time.process_time() - t0
-            e_ok = hidden_ok(t, law_fn(eval(spec["t"]) if isinstance(spec["t"], str) else spec["t"], spec["c_value"]), seen) if spec else None
+            et = spec["t"] if spec else None
+            if isinstance(et, str) and et not in ("u", "r"):
+                import ast
+                et = ast.literal_eval(et)          # run 2: a bare leaf ('u' / 'r') is not a literal (run 1 stopped here)
+            e_ok = hidden_ok(t, law_fn(et, spec["c_value"]), seen) if spec else None
             g_ok = hidden_ok(t, law_fn(res[tg[1]], tg[1]), seen) if tg else None
             if spec and not tg:
                 o = "ENUM only"
