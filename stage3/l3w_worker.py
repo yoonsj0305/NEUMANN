@@ -338,6 +338,8 @@ def session(dom, tasks, library, ask):
     tasks = [t for t in tasks if t["id"] not in unsup]
     ingest_log = []
     RESOLVED_OUT.clear()
+    if OPTS.get("reuse_presolve") and OPTS.get("share_obs") and library:   # AR45b: an observation the system already
+        library = _resolve_contests(dom, library, ask, tasks, budget=0, any_relevance=True)   # has decides any contest first
     if OPTS.get("target_query") and OPTS.get("target_mode", "during") == "during" and library:   # AR43 P0
         library = _resolve_contests(dom, library, ask, tasks)
     if REVISE and library:
