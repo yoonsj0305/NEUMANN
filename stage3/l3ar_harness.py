@@ -183,6 +183,9 @@ def family_tasks(fam):
     if fam in ("S1", "TC"):                          # AR10 C (l3ar10_lineages.py)
         import l3ar10_lineages as L10
         return L10.tasks_S1(T) if fam == "S1" else L10.tasks_TC(T)
+    if fam in ("S15", "S15D"):                       # AR49 (l3ar49_lineages.py)
+        import l3ar49_lineages as L49
+        return L49.tasks(T, fam)
     if fam in ("S14", "S14D", "S14N"):               # AR48 (l3ar48_lineages.py)
         import l3ar48_lineages as L48
         return L48.tasks(T, fam)
@@ -457,7 +460,7 @@ def score(task, spec, status, fit, trace):
 
 def main(which, arm, outdir):
     os.makedirs(outdir, exist_ok=True)
-    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B", "S13", "S13D", "S14", "S14D", "S14N")
+    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B", "S13", "S13D", "S14", "S14D", "S14N", "S15", "S15D")
     CUMUL = which in ("S13", "S13D", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B")                           # AR11 R: every earlier generation's laws are passed on
     strat = {}
     if which in ("X21", "X22"):                      # AR21/AR22 independent sets (query cap 16 in every generation)
@@ -560,6 +563,8 @@ AR3_OPTS["NOSRC48"] = dict(AR3_OPTS["I47b"], invent_list="transfer")  # no sourc
 AR3_OPTS["GEN48"] = dict(AR3_OPTS["I47b"], invent_list="generic")     # the form declared for every domain, no source
 for _a in ("T48", "X48", "NOSRC48", "GEN48"):
     ARMS[_a] = ARMS["C29R"]; PERSIST_DISK.add(_a); PERSIST_STRUCT.add(_a)
+AR3_OPTS["Q49"] = dict(AR3_OPTS["C29R"], substrate=True)            # AR49: general substrate, no solution form
+ARMS["Q49"] = ARMS["C29R"]; PERSIST_DISK.add("Q49"); PERSIST_STRUCT.add("Q49")
 FOREIGN_SRC = {"T48": "results/L3/ar47/runs_b/S13_I47b.json", "X48": "results/L3/ar47/runs_b/S13_I47b.json"}
 
 

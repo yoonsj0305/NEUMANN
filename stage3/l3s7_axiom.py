@@ -81,6 +81,8 @@ def LT(spec, n_solved=1):
         return TAG + sum(tbits(spec[k]) for k in "abpq") + (tbits(spec["c"]) if spec.get("c") else vbits(spec["c_value"]))
     if f == "R":
         return TAG + hb + tbits(spec["beta"]) + tbits(spec["sigma"]) + tbits(spec["t"])
+    if f == "SELF":                      # AR49: transforms + relation + base table
+        return TAG + sum(tbits(t) for t in spec["s"]) + tbits(spec["h"]) + sum(vbits(_tup(k)) + vbits(_tup(v)) for k, v in spec["base"])
     if f == "REC":                       # AR47: measure + relation + base value
         return TAG + tbits(spec["g"]) + tbits(spec["h"]) + vbits(spec["c"])
     raise ValueError(f)
@@ -304,6 +306,9 @@ def predictor(spec):
     if spec.get("form") == "FACT":                           # AR24: enumeration-free fact decomposition (l3facts)
         import l3facts
         return l3facts.from_spec(spec)
+    if spec.get("form") == "SELF":                           # AR49: a self-reference acquired by the substrate
+        import l3substrate
+        return l3substrate.predictor(spec)
     if spec.get("form") == "REC":                            # AR47: an invented self-relation (l3invent)
         if spec.get("dom") == "list":                        # AR48: the same form in the list domain (l3transfer)
             import l3transfer

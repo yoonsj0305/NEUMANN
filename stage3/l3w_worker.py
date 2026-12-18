@@ -582,7 +582,7 @@ def _lc_first():
 CONCEPT_FORMS = ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2", "LC")   # LC: AR10 (exists only with the lc option)
 
 
-EXEC_FORMS = ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2", "LC", "K2", "K4", "R", "FACT", "STRUCT", "REC")   # S7.predictor dispatch
+EXEC_FORMS = ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2", "LC", "K2", "K4", "R", "FACT", "STRUCT", "REC", "SELF")   # S7.predictor dispatch
 
 
 def _usable(v):
@@ -1420,6 +1420,16 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                     r["invention"] = tr
                     if gate and Hi is not None:
                         return Hi, "verified"
+                if H is None and OPTS.get("substrate") and dom in ("nat", "list"):   # AR49: no solution form given
+                    import l3substrate as QS
+                    PHASE[0] = "invent"
+                    left = max(0.5, (TASK_CPU or 24) - r["cpu"] - (time.process_time() - t0) - 1.0)
+                    q_in = obs.queries
+                    Hq, qinfo = QS.discover(obs, left, dom, SS.larger)
+                    PHASE[0] = "discover"
+                    r["invention"] = dict(qinfo, mode="substrate", found=Hq is not None, q_in=q_in, q_out=obs.queries)
+                    if Hq is not None:
+                        return Hq, "verified"
                 return H, st
             if OPTS.get("adaptive"):                       # AR3 d: fit-only discovery first; queries only if it finds nothing
                 PHASE[0] = "discover0"
