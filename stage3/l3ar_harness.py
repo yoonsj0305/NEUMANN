@@ -183,6 +183,9 @@ def family_tasks(fam):
     if fam in ("S1", "TC"):                          # AR10 C (l3ar10_lineages.py)
         import l3ar10_lineages as L10
         return L10.tasks_S1(T) if fam == "S1" else L10.tasks_TC(T)
+    if fam in ("S18", "S18D"):                       # AR52 (l3ar50_lineages.py generator, 6 generations)
+        import l3ar50_lineages as L50
+        return L50.tasks(T, fam)
     if fam in ("S17", "S17D"):                       # AR51 (l3ar50_lineages.py generator, new seeds)
         import l3ar50_lineages as L50
         return L50.tasks(T, fam)
@@ -466,8 +469,8 @@ def score(task, spec, status, fit, trace):
 
 def main(which, arm, outdir):
     os.makedirs(outdir, exist_ok=True)
-    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B", "S13", "S13D", "S14", "S14D", "S14N", "S15", "S15D", "S16", "S16D", "S17", "S17D")
-    CUMUL = which in ("S17", "S17D", "S16", "S16D", "S13", "S13D", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B")                           # AR11 R: every earlier generation's laws are passed on
+    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B", "S13", "S13D", "S14", "S14D", "S14N", "S15", "S15D", "S16", "S16D", "S17", "S17D", "S18", "S18D")
+    CUMUL = which in ("S18", "S18D", "S17", "S17D", "S16", "S16D", "S13", "S13D", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B")                           # AR11 R: every earlier generation's laws are passed on
     strat = {}
     if which in ("X21", "X22"):                      # AR21/AR22 independent sets (query cap 16 in every generation)
         import l3ar21_tasks
@@ -537,7 +540,7 @@ def main(which, arm, outdir):
                    "applicability": rec.get("applicability"), "fact": rec.get("fact"), "search_cpu": rec.get("search_cpu"),
                    "common_check": rec.get("common_check"), "gate": rec.get("gate"), "inexpressible": rec.get("inexpressible"), "struct_profile": rec.get("struct_profile"),
                    "struct_feasibility": rec.get("struct_feasibility"), "active_witness": rec.get("active_witness"),
-                   "reassess": rec.get("reassess"), "maintenance": rec.get("maintenance"), "claim_gate": rec.get("claim_gate"), "invention": rec.get("invention"),
+                   "reassess": rec.get("reassess"), "maintenance": rec.get("maintenance"), "claim_gate": rec.get("claim_gate"), "invention": rec.get("invention"), "discrimination": rec.get("discrimination"),
                    "target_queries": rec.get("target_queries"), "target_resolutions": rec.get("target_resolutions"),
                    "lib_view": rec.get("lib_view")}   # AR15 B: C2 stats; AR21: structural construction
             rows.append(row)
@@ -586,6 +589,11 @@ ARMS["Q49NOLIB"] = (ARMS["C29R"][0], ARMS["C29R"][1], False)
 # AR51 (contract results/L3/L3_AR51_CONTRACT.md): improving acquired knowledge between generations (consolidation)
 for _a, _b, _o in (("Q49I", "Q49", {}), ("G50I", "G50", {}), ("I51", "Q49", {"consolidate": True, "consolidate_cpu": 10.0}), ("G51", "G50", {"consolidate": True, "consolidate_cpu": 10.0})):
     AR3_OPTS[_a] = dict(AR3_OPTS[_b], inherit=True, **_o)
+    ARMS[_a] = ARMS["C29R"]; PERSIST_DISK.add(_a); PERSIST_STRUCT.add(_a)
+AR3_OPTS["G52"] = dict(AR3_OPTS["G51"], inherit=False, discriminate=True)   # AR52: + evidence scope by competing structures
+AR3_OPTS["I51S"] = dict(AR3_OPTS["I51"], inherit=False)                       # AR52: AR51 arms without inheritance
+AR3_OPTS["G51S"] = dict(AR3_OPTS["G51"], inherit=False)
+for _a in ("G52", "I51S", "G51S"):
     ARMS[_a] = ARMS["C29R"]; PERSIST_DISK.add(_a); PERSIST_STRUCT.add(_a)
 INHERIT_SRC = "results/L3/ar50/runs/S16_Q49.json"          # the knowledge Q49 acquired on S16 (its own answers)
 CONSOL_LOG = []

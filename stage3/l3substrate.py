@@ -443,3 +443,93 @@ def improve(spec, dom, larger, cpu_budget):
             return cand, info
     info["cpu"] = round(time.process_time() - t0, 3)
     return None, info
+
+
+# ---------------------------------------------------------------- AR52: evidence scope by competing structures
+def _competing(H, K, dom):
+    """the answer's competitors: other relations over the SAME quantities that reproduce the same observations
+    (the substrate's relation step). Returns (functions, info) or None if the answer is not relational."""
+    if H.get("form") == "C1" and isinstance(H.get("concept"), dict):
+        z = S7.predictor(S7._norm(H["concept"]))
+        t = X._lit(H["t"])
+        rows = []
+        for x, y in K.items():
+            r = z(x)
+            if r is not None:
+                rows.append((x, r, y))
+        if len(rows) < CONF["pairs"]:
+            return None
+        vecs = {"u": tuple(a for a, _, _ in rows), "r": tuple(b for _, b, _ in rows)}
+        ys = tuple(c for _, _, c in rows)
+        mk = lambda c: (lambda x: (lambda r: None if r is None else ev(c, {"u": x, "r": r}))(z(x)))
+        return t, vecs, ys, ["r"], mk
+    if H.get("form") == "SELF":
+        ss = [X._lit(s) for s in H["s"]]
+        names = [f"r{i + 1}" for i in range(len(ss))]
+        rows = []
+        for x, y in K.items():
+            kids = [ev(s, {"x": x}) for s in ss]
+            if any(k is None or k == x for k in kids) or not all(k in K for k in kids):
+                continue
+            rows.append((x, [K[k] for k in kids], y))
+        if len(rows) < CONF["pairs"]:
+            return None
+        vecs = {"u": tuple(a for a, _, _ in rows)}
+        for i, n in enumerate(names):
+            vecs[n] = tuple(b[i] for _, b, _ in rows)
+        ys = tuple(c for _, _, c in rows)
+        mk = lambda c: predictor(dict(H, h=X._r(c)))
+        return X._lit(H["h"]), vecs, ys, names, mk
+    return None
+
+
+def discriminate(H, obs, dom, larger, max_q=2, max_comp=64):
+    """keep an answer only where the observations decide it: find the competing structures, look for an input where
+    they disagree (low inputs, then larger-scale ones), ask it, keep what the label supports; if inputs that still
+    separate them remain and no query is left, give no answer (the knowledge of the session is unaffected)."""
+    K = _known(obs, dom)
+    view = _competing(H, K, dom)
+    info = {"applies": view is not None, "competitors": 0, "queries": 0}
+    if view is None:
+        return H, info
+    t, vecs, ys, need, mk = view
+    comps = []
+    for c in _relate(vecs, ys, need):
+        if repr(c) != repr(t):
+            comps.append(c)
+            if len(comps) >= max_comp:
+                break
+    info["competitors"] = len(comps)
+    if not comps:
+        return H, info
+    alive = [(t, mk(t))]
+    for c in comps:                                           # competitors that also reproduce every observation
+        f = mk(c)
+        if all(f(x) == y for x, y in K.items()):
+            alive.append((c, f))
+    info["consistent"] = len(alive) - 1
+    pool = [x for x in _low(dom, 64) + list(larger(dom, list(K), 32)) if x not in K]
+    while True:
+        split = None
+        for x in pool:
+            vals = {repr(f(x)) for _, f in alive}
+            if len(vals) > 1:
+                split = x; break
+        if split is None:
+            break
+        if info["queries"] >= max_q:
+            info["outcome"] = "abstain: undecided"; return None, info
+        y = obs.y(split)
+        if y is None:
+            info["outcome"] = "abstain: no query left"; return None, info
+        info["queries"] += 1
+        pool.remove(split)
+        alive = [(c, f) for c, f in alive if f(split) == y]
+        if not alive:
+            info["outcome"] = "abstain: all refuted"; return None, info
+    c = alive[0][0]
+    if repr(c) == repr(t):
+        info["outcome"] = "kept"; return H, info
+    info["outcome"] = "switched"
+    key = "t" if H.get("form") == "C1" else "h"
+    return dict(H, **{key: X._r(c)}), info

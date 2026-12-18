@@ -16,9 +16,10 @@ import l3ar49_lineages as L49, l3ar48_lineages as L48
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "results/L3/ar50")
 OUT51 = os.path.join(HERE, "results/L3/ar51")
-_out = lambda name: OUT51 if name.startswith("S17") else OUT
+_out = lambda name: OUT51 if name.startswith("S17") else os.path.join(HERE, "results/L3/ar52") if name.startswith("S18") else OUT
 CFG = {"S16": ("AR50-S16", 4, (2, 2, 2), 3), "S16D": ("AR50-S16D", 3, (1, 1, 1), 1),
-       "S17": ("AR51-S17", 4, (2, 2, 2), 3), "S17D": ("AR51-S17D", 3, (1, 1, 1), 1)}      # AR51: same generator, new seeds
+       "S17": ("AR51-S17", 4, (2, 2, 2), 3), "S17D": ("AR51-S17D", 3, (1, 1, 1), 1),
+       "S18": ("AR52-S18", 6, (2, 2, 2), 3), "S18D": ("AR52-S18D", 3, (1, 1, 1), 1)}      # AR52: 6 generations      # AR51: same generator, new seeds
 
 
 def dep_task(r, F, hidden):
