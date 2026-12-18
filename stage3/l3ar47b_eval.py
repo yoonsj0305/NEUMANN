@@ -46,7 +46,7 @@ solvedI = sum(V(I[n]) for n in inv_g1 + inv_g2); solvedN = sum(V(NL[n]) for n in
 loss = [n for n in C if V(C[n]) and not V(I[n])]; nw = [n for n in C if I[n]["verdict"] == "WRONG" and C[n]["verdict"] != "WRONG"]
 rl, rnw = [], []
 for s in REG:
-    c0, c1 = rows(f"{creg(s)}/{s}_C29R.json"), rows(f"{A}/runs_reg/{s}_I47.json")
+    c0, c1 = rows(f"{creg(s)}/{s}_C29R.json"), rows(f"{A}/runs_reg_b/{s}_I47b.json")
     rl += [[s, n, c1[n]["verdict"]] for n in c0 if V(c0[n]) and not V(c1[n])]
     rnw += [[s, n, c0[n]["verdict"]] for n in c0 if c1[n]["verdict"] == "WRONG" and c0[n]["verdict"] != "WRONG"]
 g1both = [n for n in inv_g1 if V(I[n]) and V(ST[n])]
