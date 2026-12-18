@@ -124,6 +124,7 @@ def predictor(spec):
                 return None
             memo[z] = v; stack.pop()
         return memo.get(x)
+    f.memo = memo                                             # AR51: distinct sub-computations = execution cost
     return f
 
 
@@ -339,5 +340,106 @@ def discover(obs, cpu_budget, dom, larger, exp=None):
                     info.update(cpu=round(time.process_time() - t0, 3), refs=k, s=[X._r(s) for s in ss], h=X._r(h), bases=len(base))
                     return spec, info
                 break
+    info["cpu"] = round(time.process_time() - t0, 3)
+    return None, info
+
+
+# ---------------------------------------------------------------- AR51: improving an acquired law (consolidation)
+def cost(spec, pts):
+    """execution cost: distinct sub-computations needed to evaluate the law on pts (one shared memo), and the values"""
+    p = predictor(spec)
+    n0 = len(p.memo)
+    vals = {}
+    for x in pts:
+        vals[x] = p(x)
+    return len(p.memo) - n0, vals
+
+
+def _unfold_nodes(ss, pts):
+    """the same count for the transforms alone (no relation): what any law over this combination must compute"""
+    seen, stack = set(), list(pts)
+    while stack:
+        z = stack.pop()
+        if z in seen:
+            continue
+        seen.add(z)
+        if len(seen) > NODES:
+            return NODES
+        for s in ss:
+            k = ev(s, {"x": z})
+            if k is not None and k != z and k not in seen:
+                stack.append(k)
+    return len(seen)
+
+
+GATE = 64
+
+
+def improve(spec, dom, larger, cpu_budget):
+    """the substrate applied to an acquired law: the law itself is the observation table (no task query); another
+    combination of transforms whose unfolding is cheaper is searched with the same relation and termination steps;
+    accepted only if it reproduces the law on every check point and at larger scale and costs <= half.
+    The original law is kept inside the result (equiv_of) with the evidence; nothing is deleted."""
+    t0 = time.process_time()
+    spec = S7._norm(spec)
+    chk = _check_inputs(dom)
+    big = list(larger(dom, chk[:64], 8))
+    c0, vbig = cost(spec, big)
+    info = {"cost_before": c0, "combos_tried": 0, "relations_tried": 0}
+    p0 = predictor(spec)
+    K = {x: p0(x) for x in chk}
+    K = {x: y for x, y in K.items() if y is not None}
+    K.update({x: y for x, y in vbig.items() if y is not None})
+    if c0 <= GATE * len(big):                              # nothing worth removing: at most GATE sub-computations a point
+        info["reason"] = "cheap"; info["cpu"] = round(time.process_time() - t0, 3); return None, info
+    if len(K) < len(chk) // 2:
+        info["reason"] = "law undefined on the check points"; info["cpu"] = round(time.process_time() - t0, 3); return None, info
+    pts = list(K)
+    T = [(s, sz, b) for s, sz in transforms(dom) if (b := terminating(s, pts)) is not None]
+    cands = []
+    for k in range(1, CONF["refs"] + 1):
+        for combo in itertools.combinations(T, k):
+            est = _unfold_nodes([e[0] for e in combo], big)
+            if est * 2 <= c0:
+                cands.append((est, sum(e[1] for e in combo), combo))
+    cands.sort(key=lambda c: (c[0], c[1]))
+    info["cheaper_combos"] = len(cands)
+    xs = sorted((x for x in K if x not in vbig), key=lambda v: (S7.vbits(v), repr(v)))
+    for est, _, combo in cands:
+        if time.process_time() - t0 > cpu_budget:
+            info["reason"] = "cpu budget"; break
+        info["combos_tried"] += 1
+        ss = [e[0] for e in combo]
+        pairs = []
+        for x in xs:
+            kids = [ev(s, {"x": x}) for s in ss]
+            if any(c is None or c == x for c in kids) or not all(c in K for c in kids):
+                continue
+            pairs.append((x, K[x], [K[c] for c in kids]))
+            if len(pairs) >= 24:
+                break
+        if len(pairs) < CONF["pairs"]:
+            continue
+        names = [f"r{i + 1}" for i in range(len(ss))]
+        vecs = {"u": tuple(p[0] for p in pairs)}
+        for i, nm in enumerate(names):
+            vecs[nm] = tuple(p[2][i] for p in pairs)
+        ys = tuple(p[1] for p in pairs)
+        bases = set().union(*(e[2] for e in combo))
+        if not all(b in K for b in bases):
+            continue
+        for h in _relate(vecs, ys, names):
+            info["relations_tried"] += 1
+            cand = spec_of(ss, h, {b: K[b] for b in bases}, sum(e[1] for e in combo) + _tsize(h))
+            p1 = predictor(cand)
+            if not all(p1(x) == y for x, y in K.items()):
+                continue
+            c1, _ = cost(cand, big)
+            if c1 * 2 > c0:
+                continue
+            cand["equiv_of"] = spec
+            cand["improvement"] = {"cost_before": c0, "cost_after": c1, "agreed_points": len(K)}
+            info.update(cost_after=c1, s=cand["s"], h=cand["h"], cpu=round(time.process_time() - t0, 3))
+            return cand, info
     info["cpu"] = round(time.process_time() - t0, 3)
     return None, info

@@ -15,7 +15,10 @@ import l3ar49_lineages as L49, l3ar48_lineages as L48
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "results/L3/ar50")
-CFG = {"S16": ("AR50-S16", 4, (2, 2, 2), 3), "S16D": ("AR50-S16D", 3, (1, 1, 1), 1)}
+OUT51 = os.path.join(HERE, "results/L3/ar51")
+_out = lambda name: OUT51 if name.startswith("S17") else OUT
+CFG = {"S16": ("AR50-S16", 4, (2, 2, 2), 3), "S16D": ("AR50-S16D", 3, (1, 1, 1), 1),
+       "S17": ("AR51-S17", 4, (2, 2, 2), 3), "S17D": ("AR51-S17D", 3, (1, 1, 1), 1)}      # AR51: same generator, new seeds
 
 
 def dep_task(r, F, hidden):
@@ -73,12 +76,12 @@ def build(name):
             out.append({"name": f"{name}-g{g}-L1-{k - 1}", "gen": g, "cls": "L1", "dom": "list", "rec": spec,
                         "fit": [list(x) for x in L48.fit_lists(r)]})
             print(out[-1]["name"], json.dumps(spec), flush=True)
-    os.makedirs(OUT, exist_ok=True)
-    json.dump({"seed": seed, "tasks": out}, open(os.path.join(OUT, f"families_{name}.json"), "w"), indent=1)
+    os.makedirs(_out(name), exist_ok=True)
+    json.dump({"seed": seed, "tasks": out}, open(os.path.join(_out(name), f"families_{name}.json"), "w"), indent=1)
 
 
 def tasks(T, name):
-    data = json.load(open(os.path.join(OUT, f"families_{name}.json")))
+    data = json.load(open(os.path.join(_out(name), f"families_{name}.json")))
     loop3.set_dom("nat")
     nh = FAM.inputs("nat", "hidden", random.Random(data["seed"] + "-hidden"))
     loop3.set_dom("list")

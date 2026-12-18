@@ -1613,6 +1613,31 @@ def main():
         send(["result", {"candidate": spec, "status": "CANDIDATE" if spec else "UNKNOWN", "record": res["t0"],
                          "denied_access": len(DENIED), "cpu": round(time.process_time() - t0, 2)}])
         return
+    if req.get("kind") == "consolidate":              # AR51: improving acquired laws between generations
+        pub = req["public"]
+        OPTS.update(pub.get("ar3") or {})
+        dom = pub["domain"]
+        loop3.set_dom(dom)
+        import l3substrate as QS
+        out, log = [], []
+        for e in pub.get("library", []):
+            sp = e.get("spec") or {}
+            if sp.get("form") != "SELF" or sp.get("consolidated"):
+                out.append(e); continue
+            t1 = time.process_time()
+            try:
+                cand, info = QS.improve(S7._norm(sp), dom, SS.larger, OPTS.get("consolidate_cpu", 4.0))
+            except Exception as ex:                     # a failed attempt leaves the law as it was
+                cand, info = None, {"error": repr(ex)[:200]}
+            info["id"] = e.get("id"); info["cpu_law"] = round(time.process_time() - t1, 3)
+            log.append(info)
+            if cand is not None:
+                cand["consolidated"] = True
+                out.append(dict(e, spec=cand, unit=dict(e.get("unit") or {}, improves=e.get("id"))))
+            else:
+                out.append(dict(e, spec=dict(sp, consolidated=True)))
+        send(["result", {"library": out, "log": log, "cpu": round(time.process_time() - t0, 3)}])
+        return
     if req.get("kind") == "law-session":
         pub = req["public"]
         global BUDGET, QUERY_CAP, TASK_CPU
