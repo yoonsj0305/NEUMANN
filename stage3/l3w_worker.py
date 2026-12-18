@@ -1487,7 +1487,7 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
         H, st = got if got else (None, None)
         if H is not None and OPTS.get("gate"):     # AR25 B: the single adoption point for every path
             H, st = _gate(H, st, obs, r)
-        if H is not None and OPTS.get("discriminate") and st not in ("unresolved", "hypothesis"):   # AR52
+        if H is not None and OPTS.get("discriminate") and st not in ("unresolved", "hypothesis") and dom in ("nat", "list"):   # AR52 (AR53: domain guard)
             import l3substrate as QS
             PHASE[0] = "verify"
             qd = obs.queries
