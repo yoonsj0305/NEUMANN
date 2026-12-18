@@ -176,6 +176,7 @@ LC_RIPPLE = True   # AR11 R: False = the RIP0 control (LC dependents keep the su
 COUNT_CYCLES = False   # AR42
 KEEP_STRUCTURES = False   # AR42b
 COEXIST = False   # AR43 P0
+OPEN_CLAIMS = False   # AR46
 RIPPLE_KEEP_SUPPORTED = False   # AR40c: keep a dependent whose own evidence refutes the revision but supports the original
 RIPPLE_KEEP_UNDETERMINED = False   # AR40b: keep the original dependent when its evidence fits both versions
 RIPPLE_RECURSIVE = False   # AR15 fix: the dependency closure is followed to any depth (Codex AUDIT: nested dependents)
@@ -358,6 +359,11 @@ def _coexist(library, log):
         if e["id"] in res and e["id"] not in res[e["id"]].get("winners", []):
             if any(x["id"] in res[e["id"]].get("winners", []) for x in rev_of.get(e["id"], [])):
                 pass                                       # the competitor won: superseded above (drop + structure kept)
+            elif OPEN_CLAIMS:                              # AR46: every hypothesis refuted: the claim stays OPEN with all its
+                ev = list(u.get("evidence_points") or []) + [res[e["id"]]["query"]]   # evidence (+ the observation); its
+                keep.append(dict(e, unit=dict(u, claim_status="open", evidence_points=ev)))   # structure is not active
+                log.append(["open", e["id"]])
+                continue
             else:
                 log.append(["refuted", e["id"], e["id"]])
             drop.add(e["id"])

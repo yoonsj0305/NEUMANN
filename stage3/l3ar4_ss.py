@@ -213,10 +213,17 @@ def bidir_candidates(obs, U):
     if len(fit) < 2:
         return []
     t0 = time.process_time()
-    try:
-        t = l3bidir2.bidir2([x for x, _ in fit], [y for _, y in fit], laws, True, BIDIR["k_up"], BIDIR["d_down"])
-    except Exception:
-        t = None
+    mk = (BIDIR["dom"], repr(fit), BIDIR["k_up"], BIDIR["d_down"])
+    if MEMO and mk in _BIDIR_MEMO:                  # AR46: the preimage search reads only the fit points: same input,
+        t = _BIDIR_MEMO[mk]; VIEW_STATS["bidir_memo_hits"] = VIEW_STATS.get("bidir_memo_hits", 0) + 1   # same answer
+    else:
+        try:
+            t = l3bidir2.bidir2([x for x, _ in fit], [y for _, y in fit], laws, True, BIDIR["k_up"], BIDIR["d_down"])
+        except Exception:
+            t = None
+        if MEMO:
+            _BIDIR_MEMO[mk] = t
+    VIEW_STATS["n_bidir"] = VIEW_STATS.get("n_bidir", 0) + 1
     STATS["bidir_cpu"] = STATS.get("bidir_cpu", 0) + time.process_time() - t0
     if t is None:
         return []
@@ -235,7 +242,8 @@ def bidir_candidates(obs, U):
 def _probe(obs, U, lib):
     """the points on which two library functions are compared: the task's points, the pool, the domain's low inputs,
     and every library function's value on those (one composition level, what LC terms of size <= 3 feed them)"""
-    base = list(dict.fromkeys([x for x, _ in obs.all] + list(U) + (list(C15.low(CUR_DOM)) if CUR_DOM else [])))
+    pts0 = obs.fit if MEMO else obs.all                # AR46: given points only (stable within the session)
+    base = list(dict.fromkeys([x for x, _ in pts0] + list(U) + (list(C15.low(CUR_DOM)) if CUR_DOM else [])))
     pts = list(base)
     seen = set(map(repr, pts))
     for _, sp in lib:
@@ -253,6 +261,12 @@ def lib_view(obs, U, lib):
     in the library (claims, evidence and versions are untouched)."""
     if not LIB_DEDUP or not lib:
         return lib
+    if MEMO:                                           # AR46: the view depends on the library and the given points only
+        mk = (tuple(k for k, _ in lib), repr([x for x, _ in obs.fit]), repr(list(U)))
+        if mk in _VIEW_MEMO:
+            VIEW_STATS["view_memo_hits"] = VIEW_STATS.get("view_memo_hits", 0) + 1
+            keep = _VIEW_MEMO[mk]
+            return [lib[i] for i in range(len(lib)) if i in keep]
     rank = lambda k: (2 if k in ARCHIVE_KEYS else 1 if k.endswith(".relink") else 0)
     order = sorted(range(len(lib)), key=lambda i: (rank("lib:" + lib[i][0] if not lib[i][0].startswith("lib:") else lib[i][0]), i))
     P = _probe(obs, U, lib)
@@ -264,17 +278,27 @@ def lib_view(obs, U, lib):
             continue
         seen.add(fp); keep.add(i)
     out = [lib[i] for i in range(len(lib)) if i in keep]   # original order for the search
+    if MEMO:
+        _VIEW_MEMO[mk] = keep
     VIEW_STATS["lib_in"] = VIEW_STATS.get("lib_in", 0) + len(lib); VIEW_STATS["lib_view"] = VIEW_STATS.get("lib_view", 0) + len(out)
     return out
 
+def _tick(k, t0):
+    VIEW_STATS[k] = round(VIEW_STATS.get(k, 0) + time.process_time() - t0, 4)
+    return time.process_time()
+
+
 def exact_candidates(obs, lib, U, bound=None):
     out, cut = [], False
+    t0 = time.process_time()
     lib = lib_view(obs, U, lib)
+    t0 = _tick("t_view", t0)
     k2 = _k_below(bound, 0.0, 4)
     cls, c = ([], False) if k2 < 0 else vs_fragment(obs, lambda P, n: [("x", tuple(P))], k2, 150000,
                          lambda t, s: {"form": "L2", "t": X._r(t), "size": s}, U, lambda t: True)
     out += cls; cut |= c
     l2cls = cls
+    t0 = _tick("t_l2", t0)
     kc = _k_below(bound, math.log2(max(2, len(lib))), 3)
     c1lib = lib
     if LIB_STAGE and C1_STAGE and STRUCT_KEYS:         # AR45c: relations over structure-only entries (the structures of
@@ -308,10 +332,15 @@ def exact_candidates(obs, lib, U, bound=None):
                                  lambda t, s, key=key, cs=cs: {"form": "C1", "concept_family": key, "concept": cs, "t": X._r(t), "size": s},
                                  U, lambda t: t not in ("u", "x"))
             out += cls; cut |= c
-    if BIDIR["on"] and not (BIDIR.get("only_if_empty") and out):    # AR38 / AR39 P1 (only when the base fragment is empty)
+    t0 = _tick("t_c1", t0)
+    lazy_skip = BIDIR.get("rival_need") and len({repr(v) for _, v in out}) >= 2   # AR46: the preimage search runs
+    if lazy_skip:                                          # only when verification would otherwise have no rival
+        VIEW_STATS["bidir_skipped"] = VIEW_STATS.get("bidir_skipped", 0) + 1
+    if BIDIR["on"] and not lazy_skip and not (BIDIR.get("only_if_empty") and out):    # AR38 / AR39 P1
         for sp, vals in bidir_candidates(obs, U):   # added only if no L2 class predicts the same on U
             if not any(sp["t"] == s2["t"] or v2 == vals for s2, v2 in l2cls):
                 out.append((sp, vals)); STATS["bidir_added"] = STATS.get("bidir_added", 0) + 1
+    _tick("t_bidir", t0)
     return out, cut
 
 
@@ -329,7 +358,16 @@ def lc_candidates(obs, lib, U):
     only terms that use an acquired operation (the others are the L2 fragment's)."""
     if not lib:
         return [], False
+    t0 = time.process_time()
     lib = lib_view(obs, U, lib)
+    t0 = _tick("t_view", t0)
+    try:
+        return _lc_staged(obs, lib, U)
+    finally:
+        _tick("t_lc", t0)
+
+
+def _lc_staged(obs, lib, U):
     if LIB_STAGE and ARCHIVE_KEYS:                    # AR45: active structures first; the archive only if they find nothing
         act = [(k, cs) for k, cs in lib if ("lib:" + k if not k.startswith("lib:") else k) not in ARCHIVE_KEYS]
         if len(act) < len(lib):
@@ -683,6 +721,13 @@ def _solve(obs, dom, lib, stats, consts, c2_fit, budget_left, m=M_POOL, cap=None
     if SINGLE_RULE and not unresolved and not rec["tested"]:
         rec["state"] = "HYPOTHESIS(untested)"
         return H, "hypothesis", rec
+    if unresolved and ABSTAIN_TIE:                 # AR46: with no label left to tell them apart, the answer needs a reason;
+        Ls = [S7.LT(c["spec"], nl) for c in C]      # the declared one is shorter description. A tie in length between
+        diff = [i for i in range(1, len(C)) if any(json.dumps(C[i]["vals"].get(u), default=str) !=   # disagreeing laws
+                                                    json.dumps(C[0]["vals"].get(u), default=str) for u in open_pts)]
+        if diff and min(Ls[i] for i in diff) <= Ls[0]:  # (or a shorter rival) leaves no justified choice: abstain
+            rec["state"] = "ABSTAIN"; rec["abstain"] = {"rivals": len(diff), "L0": round(Ls[0], 3), "Lmin_rival": round(min(Ls[i] for i in diff), 3)}
+            return H, "unresolved", rec              # the answer is withheld; the law is kept as a hypothesis (knowledge)
     if unresolved:
         rec["state"] = "UNKNOWN"
         return H, ("unresolved" if evidence else "verified"), rec
@@ -704,6 +749,10 @@ LIB_STAGE = False    # AR45: LC over the active view first; archived structures 
 ARCHIVE_KEYS = set() # AR45: library keys of structure-only (archived) entries (set by the worker)
 VIEW_STATS = {}
 CUR_DOM = None
+ABSTAIN_TIE = False  # AR46: abstain when disagreeing surviving laws are not shorter-first ordered
+MEMO = False         # AR46: reuse results that depend only on unchanged inputs (within one task session)
+_BIDIR_MEMO = {}
+_VIEW_MEMO = {}
 NEW_KEYS = set()     # library keys of knowledge produced by revision (set by the worker)
 
 

@@ -327,6 +327,7 @@ def session(dom, tasks, library, ask):
     AR.COUNT_CYCLES = bool(OPTS.get("know42"))                                  # AR42
     AR.KEEP_STRUCTURES = bool(OPTS.get("keep_structures"))                      # AR42b
     AR.COEXIST = bool(OPTS.get("coexist"))                                       # AR43 P0
+    AR.OPEN_CLAIMS = bool(OPTS.get("open_claims"))                               # AR46
     SS.LC_FAIR = bool(OPTS.get("lc_fair"))                                       # AR43 P1
     if OPTS.get("domain_guard"):                       # AR15 fix: an unknown semantics ends as UNSUPPORTED, not KeyError
         try:
@@ -348,8 +349,11 @@ def session(dom, tasks, library, ask):
     SS.CUR_DOM = dom                                   # AR45: library search view
     SS.LIB_DEDUP, SS.LIB_STAGE = bool(OPTS.get("lib_dedup")), bool(OPTS.get("lib_stage"))
     SS.C1_STAGE = bool(OPTS.get("c1_stage"))                                     # AR45c
+    SS.MEMO = bool(OPTS.get("memo"))                                             # AR46
+    SS.ABSTAIN_TIE = bool(OPTS.get("abstain_tie"))
     SS.STRUCT_KEYS.clear()
-    SS.STRUCT_KEYS.update(f"lib:{e['id']}" for e in library if (e.get("unit") or {}).get("structure_only"))
+    SS.STRUCT_KEYS.update(f"lib:{e['id']}" for e in library if (e.get("unit") or {}).get("structure_only")
+                          or (e.get("unit") or {}).get("claim_status") == "open")   # AR46: an open claim's structure is refuted
     SS.ARCHIVE_KEYS.clear(); SS.VIEW_STATS.clear()
     if SS.LIB_STAGE:                                   # archived structures, and (AR45) unresolved competitors with the
         rev_ids = {e["id"] for e in library if (e.get("unit") or {}).get("claim_status") == "contested"
@@ -372,7 +376,7 @@ def session(dom, tasks, library, ask):
             STRUCT_KNOWN[e["spec"]["dom"]] = e["spec"]
     if OPTS.get("bidir"):                          # AR38: acquired preimage laws as an L2 candidate generator
         SS.BIDIR.update(on=True, dom=dom, d_down=OPTS.get("bidir_down", 3), gate_fix=bool(OPTS.get("bidir_gate_fix")),
-                        only_if_empty=bool(OPTS.get("bidir_only_if_empty")))
+                        only_if_empty=bool(OPTS.get("bidir_only_if_empty")), rival_need=bool(OPTS.get("bidir_rival_need")))
     if OPTS.get("fact_memo"):                      # AR30
         import l3facts as _LF
         _LF.MEMO = True
