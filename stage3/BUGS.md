@@ -5,3 +5,4 @@
 - 2026-12-16 AR24: probe g2a/g3a: C22 VERIFIED (C1, 4 verify queries) -> C24 UNSOLVED. FACT added 2 true observations and failed; the search then found nothing on the larger evidence. Not fixed (engine design question: search outcome is not monotone in the shared evidence).
 - 2026-12-16 AR31: structure store files carry the arm name; a copied warm store has no files for a new arm, so that arm starts cold (C31E first run X21 +6.2 s). Rerun runs_b with the same structure keys; first run kept.
 - 2026-12-17 AR41: l3ar41_eval.py 감사의 task_law_fits_all_observed가 rel 과제에서 False로 나옴 — 기록 trace의 입력이 JSON 리스트라 튜플 입력과 달라지는 측정 결함으로 추정(판정 무관, 수정 안 함).
+- 2026-12-19 AR52: l3substrate.discriminate has no domain guard; in rel sessions it raises and the session is DEFECT (35 regression losses). Not fixed: AR52 answer is no on (a)(b)(c) regardless (rule 2/3).
