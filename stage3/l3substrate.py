@@ -216,8 +216,37 @@ def _known(obs, dom):
     return {x: y for x, y in out.items() if isinstance(x, typ) and not isinstance(x, bool) and isinstance(y, typ)}
 
 
-def discover(obs, cpu_budget, dom, larger):
-    """returns (spec, info) or (None, info)"""
+def experience(lib):
+    """AR50: what earlier discoveries say about the next one (the engine's own SELF laws in its library):
+    how often each transform and each number of references was used, and the relations found"""
+    import collections
+    specs = [e[1] if isinstance(e, tuple) else e.get("spec") for e in lib or []]
+    laws = [S7._norm(v) for v in specs if isinstance(v, dict) and v.get("form") == "SELF"]
+    return {"laws": len(laws), "t": collections.Counter(s for L in laws for s in L["s"]),
+            "k": collections.Counter(len(L["s"]) for L in laws), "h": [(len(L["s"]), L["h"]) for L in laws]}
+
+
+def _past_relations(exp, k, vecs, ys, names):
+    """relations of earlier laws with the same number of references (both leaf orders), checked on the pairs"""
+    seen = set()
+    for kk, h in exp["h"]:
+        if kk != k:
+            continue
+        t = X._lit(h)
+        cands = [t]
+        if k == 2:
+            cands.append(X._lit(h.replace("'r1'", "'#'").replace("'r2'", "'r1'").replace("'#'", "'r2'")))
+        for c in cands:
+            if repr(c) in seen:
+                continue
+            seen.add(repr(c))
+            if all(ev(c, {**{n: vecs[n][i] for n in names}, "u": vecs["u"][i]}) == ys[i] for i in range(len(ys))):
+                yield c
+
+
+def discover(obs, cpu_budget, dom, larger, exp=None):
+    """returns (spec, info) or (None, info). exp (AR50): experience from earlier discoveries orders the search
+    (numbers of references, transforms, relations tried first); nothing is added to the substrate"""
     t0 = time.process_time()
     info = {"probe_queries": 0, "pair_queries": 0, "base_queries": 0, "verify_queries": 0, "combos_tried": 0, "relations_tried": 0}
 
@@ -236,8 +265,16 @@ def discover(obs, cpu_budget, dom, larger):
             T.append((s, sz, b))
     info["terminating"] = [X._r(s) for s, _, _ in T]
     info["n_transforms"] = len(transforms(dom))
-    for k in range(1, CONF["refs"] + 1):
-        combos = sorted(itertools.combinations(T, k), key=lambda c: sum(e[1] for e in c))
+    ks = list(range(1, CONF["refs"] + 1))
+    if exp and exp["laws"]:
+        info["experience_laws"] = exp["laws"]
+        ks.sort(key=lambda k: (-exp["k"][k], k))
+    for k in ks:
+        if exp and exp["laws"]:
+            combos = sorted(itertools.combinations(T, k),
+                            key=lambda c: (-sum(1 for e in c if exp["t"][X._r(e[0])]), -sum(exp["t"][X._r(e[0])] for e in c), sum(e[1] for e in c)))
+        else:
+            combos = sorted(itertools.combinations(T, k), key=lambda c: sum(e[1] for e in c))
         for combo in combos:
             if time.process_time() - t0 > cpu_budget:
                 info["reason"] = "cpu budget"; info["cpu"] = round(time.process_time() - t0, 3); return None, info
@@ -260,7 +297,10 @@ def discover(obs, cpu_budget, dom, larger):
                 vecs[nm] = tuple(p[2][i] for p in pairs)
             ys = tuple(p[1] for p in pairs)
             bases = set().union(*(e[2] for e in combo))
-            for h in _relate(vecs, ys, names):
+            rel = _relate(vecs, ys, names)
+            if exp and exp["laws"]:
+                rel = itertools.chain(_past_relations(exp, k, vecs, ys, names), rel)
+            for h in rel:
                 info["relations_tried"] += 1
                 if time.process_time() - t0 > cpu_budget:
                     break

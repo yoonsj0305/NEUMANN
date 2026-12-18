@@ -1425,7 +1425,8 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                     PHASE[0] = "invent"
                     left = max(0.5, (TASK_CPU or 24) - r["cpu"] - (time.process_time() - t0) - 1.0)
                     q_in = obs.queries
-                    Hq, qinfo = QS.discover(obs, left, dom, SS.larger)
+                    exq = QS.experience(lib) if OPTS.get("experience") else None     # AR50
+                    Hq, qinfo = QS.discover(obs, left, dom, SS.larger, exq)
                     PHASE[0] = "discover"
                     r["invention"] = dict(qinfo, mode="substrate", found=Hq is not None, q_in=q_in, q_out=obs.queries)
                     if Hq is not None:
