@@ -541,6 +541,13 @@ ARMS["I47MOFF"] = (ARMS["C29R"][0], ARMS["C29R"][1], False)
 AR3_OPTS["I47NOLIB"] = dict(AR3_OPTS["I47"])                    # AR47: invention allowed, lineage library removed every
 ARMS["I47NOLIB"] = (ARMS["C29R"][0], ARMS["C29R"][1], False)    # generation; the warm structure store is kept
 PERSIST_DISK.add("I47NOLIB"); PERSIST_STRUCT.add("I47NOLIB")
+_B = dict(invent_small=5, invent_pairs=5, invent_verify=1)       # AR47b: no query reserve; invention uses what is left
+AR3_OPTS["I47b"] = dict(AR3_OPTS["C29R"], invent="rel", **_B)
+AR3_OPTS["STD47b"] = dict(AR3_OPTS["C29R"], invent="std", **_B)
+AR3_OPTS["I47bNOLIB"] = dict(AR3_OPTS["I47b"])
+for _a in ("I47b", "STD47b", "I47bNOLIB"):
+    ARMS[_a] = ARMS["C29R"]; PERSIST_DISK.add(_a); PERSIST_STRUCT.add(_a)
+ARMS["I47bNOLIB"] = (ARMS["C29R"][0], ARMS["C29R"][1], False)
 for _a, _b in (("A46nMOFF", "A46n"), ("C29RMOFF", "C29R")):    # AR47 diagnosis: same engine, empty library every task
     ARMS[_a] = (ARMS[_b][0], ARMS[_b][1], False)
 for _a in ("A46nMOFF", "C29RMOFF", "I47MOFF"):                  # no structure / disk store either: nothing carried over

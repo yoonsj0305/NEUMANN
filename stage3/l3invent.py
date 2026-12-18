@@ -97,12 +97,12 @@ def verify_fresh(spec, obs, n, rng_pts):
     return used >= n, used
 
 
-SMALL = 7          # recursion grounds at small inputs: labels at 0..SMALL give (x, f(x), f(g(x))) for every measure
+SMALL = 7          # (AR47 run 1; AR47b uses SMALL_B through invent_small) recursion grounds at small inputs: labels at 0..SMALL give (x, f(x), f(g(x))) for every measure
 
 
 def _probe_small(obs, info):
     """ask the labels at 0..SMALL (shared by every measure: one observation set, not one per hypothesis)"""
-    for x in range(0, SMALL + 1):
+    for x in range(0, CONF["small"] + 1):
         if x not in obs.known:
             info["probe_queries"] = info.get("probe_queries", 0) + 1
             if obs.y(x) is None:
@@ -116,8 +116,12 @@ def _known(obs):
     return {x: y for x, y in out.items() if isinstance(x, int) and isinstance(y, int)}
 
 
-def discover(obs, cpu_budget, n_verify=2):
+CONF = {"small": SMALL, "pairs": M_PAIRS, "verify": 2}   # AR47b: small 5, pairs 5, verify 1 (fits the queries C29R leaves)
+
+
+def discover(obs, cpu_budget, n_verify=None):
     """relational invention; returns (spec, info) or (None, info)"""
+    n_verify = CONF["verify"] if n_verify is None else n_verify
     t0 = time.process_time()
     info = {"measures_tried": 0, "relations_tried": 0}
     if not _probe_small(obs, info):
@@ -131,7 +135,7 @@ def discover(obs, cpu_budget, n_verify=2):
             info["reason"] = "cpu budget"; break
         info["measures_tried"] += 1
         pairs = [(x, K[x], K[X.ev_x(g, x)]) for x in sorted(K) if x > 0 and X.ev_x(g, x) in K]
-        if len(pairs) < M_PAIRS:
+        if len(pairs) < CONF["pairs"]:
             continue
         us, ys, rs = tuple(p[0] for p in pairs), tuple(p[1] for p in pairs), tuple(p[2] for p in pairs)
         for t, s, v in X.matches([("u", us), ("r", rs)], lambda t, i: X.ev_xr(t, us[i], rs[i]), H_SIZE, ys):
@@ -154,8 +158,9 @@ def discover(obs, cpu_budget, n_verify=2):
     return None, info
 
 
-def standard(obs, cpu_budget, n_verify=2):
+def standard(obs, cpu_budget, n_verify=None):
     """the comparison: enumerate whole REC programs of the same grammar (g, h, c=f(0)) against the given observations"""
+    n_verify = CONF["verify"] if n_verify is None else n_verify
     t0 = time.process_time()
     info = {"programs_tried": 0}
     if not _probe_small(obs, info):                    # the same information as the relational arm

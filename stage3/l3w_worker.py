@@ -1389,6 +1389,8 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                     left = max(0.5, (TASK_CPU or 24) - r["cpu"] - (time.process_time() - t0) - 1.0)
                     ev = r.get("evidence") or {}
                     why = "budget" if (ev.get("exact_cut") or ev.get("search_cut")) else "inexpressible-within-bound"
+                    if OPTS.get("invent_small"):            # AR47b: the probe and checks sized to the queries left
+                        INV.CONF.update(small=OPTS["invent_small"], pairs=OPTS.get("invent_pairs", 5), verify=OPTS.get("invent_verify", 1))
                     Hi, iinfo = (INV.standard if OPTS.get("invent") == "std" else INV.discover)(obs, left)
                     PHASE[0] = "discover"
                     r["invention"] = dict(iinfo, trigger=why, mode=OPTS.get("invent"), found=Hi is not None)
