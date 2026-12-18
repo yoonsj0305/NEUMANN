@@ -35,6 +35,7 @@ CRIT = "X" in FLAGS or ADAPT or STD or RAND or PRICED or ENDS1 or ENDS2 or RIVAL
 BUDGET = None
 SCOPE, SHARE, FITONLY = "S" in FLAGS, "U" in FLAGS, "F" in FLAGS
 MAXRE = 3
+FOREIGN = []                                # AR48: cross-domain source laws (empty unless an arm passes them)
 OPTS = {}                                   # AR3: options from the request ("ar3": {...}); {} = AR2 behaviour
 PHASE = ["discover"]                        # AR3: who asked a query (discover / rival / verify / revise)
 QBY = {}
@@ -1396,6 +1397,29 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                     r["invention"] = dict(iinfo, trigger=why, mode=OPTS.get("invent"), found=Hi is not None)
                     if Hi is not None:
                         return Hi, "verified"
+                if H is None and OPTS.get("invent_list") and dom == "list":   # AR48: the form in another domain
+                    import l3transfer as TR
+                    PHASE[0] = "invent"
+                    tt = time.process_time()
+                    src = [e for e in FOREIGN if (e.get("spec") or {}).get("form") == "REC"]
+                    if OPTS["invent_list"] == "generic":       # GEN48: the form declared; simplest measure first
+                        gate, ms, sigs = True, TR.measures("list"), []
+                    else:                                       # T48 / X48 / NOSRC48: opened and ordered by source laws
+                        sigs = TR.source_signatures(src)
+                        gate = bool(sigs)
+                        ms = TR.order("list", sigs) if gate else []
+                    tr = {"mode": OPTS["invent_list"], "source_laws": len(src), "signatures": sorted(set(sigs)), "gate": gate,
+                          "n_measures": len(ms), "prep_cpu": round(time.process_time() - tt, 3)}
+                    if gate:
+                        left = max(0.5, (TASK_CPU or 24) - r["cpu"] - (time.process_time() - t0) - 1.0)
+                        q_in = obs.queries
+                        Hi, iinfo = TR.discover(obs, left, ms)
+                        tr.update(iinfo, found=Hi is not None, q_in=q_in, q_out=obs.queries, cap=QUERY_CAP, qby=dict(QBY),
+                                  denied_now=_phase_denied())
+                    PHASE[0] = "discover"
+                    r["invention"] = tr
+                    if gate and Hi is not None:
+                        return Hi, "verified"
                 return H, st
             if OPTS.get("adaptive"):                       # AR3 d: fit-only discovery first; queries only if it finds nothing
                 PHASE[0] = "discover0"
@@ -1586,6 +1610,7 @@ def main():
         CAP0[0] = QUERY_CAP
         OPTS.update(pub.get("ar3") or {})
         TARGET_OBS[:] = pub.get("target_obs") or []
+        FOREIGN[:] = pub.get("foreign") or []          # AR48: laws the engine returned in another domain (transfer source)
         STRATEGY.clear(); STRATEGY.update(pub.get("strategy") or {}); STRATEGY_DELTA.clear()
         AR.LC_RIPPLE = OPTS.get("lc_ripple", True)
 

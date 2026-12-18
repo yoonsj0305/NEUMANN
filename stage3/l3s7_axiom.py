@@ -305,6 +305,9 @@ def predictor(spec):
         import l3facts
         return l3facts.from_spec(spec)
     if spec.get("form") == "REC":                            # AR47: an invented self-relation (l3invent)
+        if spec.get("dom") == "list":                        # AR48: the same form in the list domain (l3transfer)
+            import l3transfer
+            return l3transfer.predictor(spec)
         import l3invent
         return l3invent.predictor(spec)
     if spec.get("form") in ("STRUCT", "STRUCTURE"):         # AR21: structural constructions (l3struct)
