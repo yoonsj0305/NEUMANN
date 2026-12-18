@@ -81,6 +81,8 @@ def LT(spec, n_solved=1):
         return TAG + sum(tbits(spec[k]) for k in "abpq") + (tbits(spec["c"]) if spec.get("c") else vbits(spec["c_value"]))
     if f == "R":
         return TAG + hb + tbits(spec["beta"]) + tbits(spec["sigma"]) + tbits(spec["t"])
+    if f == "REC":                       # AR47: measure + relation + base value
+        return TAG + tbits(spec["g"]) + tbits(spec["h"]) + vbits(spec["c"])
     raise ValueError(f)
 
 
@@ -302,6 +304,9 @@ def predictor(spec):
     if spec.get("form") == "FACT":                           # AR24: enumeration-free fact decomposition (l3facts)
         import l3facts
         return l3facts.from_spec(spec)
+    if spec.get("form") == "REC":                            # AR47: an invented self-relation (l3invent)
+        import l3invent
+        return l3invent.predictor(spec)
     if spec.get("form") in ("STRUCT", "STRUCTURE"):         # AR21: structural constructions (l3struct)
         import l3struct
         return l3struct.predictor(spec)

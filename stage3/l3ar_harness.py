@@ -183,6 +183,9 @@ def family_tasks(fam):
     if fam in ("S1", "TC"):                          # AR10 C (l3ar10_lineages.py)
         import l3ar10_lineages as L10
         return L10.tasks_S1(T) if fam == "S1" else L10.tasks_TC(T)
+    if fam in ("S13", "S13D"):                       # AR47 (l3ar47_lineages.py)
+        import l3ar47_lineages as L47
+        return L47.tasks(T, fam)
     if fam in ("S11", "S12", "S12B"):                # AR46 (l3ar46_lineages.py)
         import l3ar46_lineages as L46
         return L46.tasks(T, fam)
@@ -449,8 +452,8 @@ def score(task, spec, status, fit, trace):
 
 def main(which, arm, outdir):
     os.makedirs(outdir, exist_ok=True)
-    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B")
-    CUMUL = which in ("S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B")                           # AR11 R: every earlier generation's laws are passed on
+    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B", "S13", "S13D")
+    CUMUL = which in ("S13", "S13D", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B")                           # AR11 R: every earlier generation's laws are passed on
     strat = {}
     if which in ("X21", "X22"):                      # AR21/AR22 independent sets (query cap 16 in every generation)
         import l3ar21_tasks
@@ -515,7 +518,7 @@ def main(which, arm, outdir):
                    "applicability": rec.get("applicability"), "fact": rec.get("fact"), "search_cpu": rec.get("search_cpu"),
                    "common_check": rec.get("common_check"), "gate": rec.get("gate"), "inexpressible": rec.get("inexpressible"), "struct_profile": rec.get("struct_profile"),
                    "struct_feasibility": rec.get("struct_feasibility"), "active_witness": rec.get("active_witness"),
-                   "reassess": rec.get("reassess"), "maintenance": rec.get("maintenance"), "claim_gate": rec.get("claim_gate"),
+                   "reassess": rec.get("reassess"), "maintenance": rec.get("maintenance"), "claim_gate": rec.get("claim_gate"), "invention": rec.get("invention"),
                    "target_queries": rec.get("target_queries"), "target_resolutions": rec.get("target_resolutions"),
                    "lib_view": rec.get("lib_view")}   # AR15 B: C2 stats; AR21: structural construction
             rows.append(row)
@@ -528,9 +531,19 @@ def main(which, arm, outdir):
     json.dump(rows, open(os.path.join(outdir, f"{which}_{arm}.json"), "w"), indent=1, default=str)
 
 
+AR3_OPTS["I47"] = dict(AR3_OPTS["C29R"], invent="rel", invent_reserve=8)   # AR47: relational invention (self-relation)
+AR3_OPTS["STD47"] = dict(AR3_OPTS["C29R"], invent="std", invent_reserve=8)  # AR47: standard enumeration, same grammar
+AR3_OPTS["I47MOFF"] = dict(AR3_OPTS["I47"])                     # AR47: invention allowed, no accumulated knowledge
+for _a in ("I47", "STD47", "I47MOFF"):
+    ARMS[_a] = ARMS["C29R"]
+    PERSIST_DISK.add(_a); PERSIST_STRUCT.add(_a)
+ARMS["I47MOFF"] = (ARMS["C29R"][0], ARMS["C29R"][1], False)
+AR3_OPTS["I47NOLIB"] = dict(AR3_OPTS["I47"])                    # AR47: invention allowed, lineage library removed every
+ARMS["I47NOLIB"] = (ARMS["C29R"][0], ARMS["C29R"][1], False)    # generation; the warm structure store is kept
+PERSIST_DISK.add("I47NOLIB"); PERSIST_STRUCT.add("I47NOLIB")
 for _a, _b in (("A46nMOFF", "A46n"), ("C29RMOFF", "C29R")):    # AR47 diagnosis: same engine, empty library every task
     ARMS[_a] = (ARMS[_b][0], ARMS[_b][1], False)
-for _a in ("A46nMOFF", "C29RMOFF"):                             # no structure / disk store either: nothing carried over
+for _a in ("A46nMOFF", "C29RMOFF", "I47MOFF"):                  # no structure / disk store either: nothing carried over
     PERSIST_STRUCT.discard(_a); PERSIST_DISK.discard(_a)
 
 

@@ -26,7 +26,7 @@ def justified(dom, fit):
 
 
 def tasks_of(which):
-    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B")
+    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B", "S13", "S13D")
     if which in ("X21", "X22"):
         import l3ar21_tasks
         return l3ar21_tasks.tasks(H.T, seed="AR21-X" if which == "X21" else "AR22-X")

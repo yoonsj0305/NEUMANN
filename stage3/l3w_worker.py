@@ -197,7 +197,10 @@ def _phase_denied():
     if OPTS.get("lazy_chain") and PHASE[0] == "discover0":
         return True
     rv = OPTS.get("reserve")
-    if rv and PHASE[0] != "verify" and QUERY_CAP is not None and sum(v for k, v in QBY.items() if k != "verify") >= QUERY_CAP - rv:
+    if rv and PHASE[0] not in ("verify", "invent") and QUERY_CAP is not None and sum(v for k, v in QBY.items() if k != "verify") >= QUERY_CAP - rv:
+        return True
+    iv = OPTS.get("invent_reserve")                  # AR47: the same cap; the last iv queries are kept for invention
+    if iv and PHASE[0] != "invent" and QUERY_CAP is not None and sum(QBY.values()) >= QUERY_CAP - iv:
         return True
     return False
 
@@ -578,7 +581,7 @@ def _lc_first():
 CONCEPT_FORMS = ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2", "LC")   # LC: AR10 (exists only with the lc option)
 
 
-EXEC_FORMS = ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2", "LC", "K2", "K4", "R", "FACT", "STRUCT")   # S7.predictor dispatch
+EXEC_FORMS = ("L1", "L2", "L3", "L4x", "L4r", "C1", "C2", "LC", "K2", "K4", "R", "FACT", "STRUCT", "REC")   # S7.predictor dispatch
 
 
 def _usable(v):
@@ -1380,6 +1383,17 @@ def session_ar2(dom, fams, solved, lib_keys, res, O, inv_log):
                     Hf = _fact(obs, dom, r)
                     if Hf is not None:
                         return Hf, "verified"
+                if H is None and OPTS.get("invent") and dom == "nat":   # AR47: the representation ran out -> invent
+                    import l3invent as INV
+                    PHASE[0] = "invent"
+                    left = max(0.5, (TASK_CPU or 24) - r["cpu"] - (time.process_time() - t0) - 1.0)
+                    ev = r.get("evidence") or {}
+                    why = "budget" if (ev.get("exact_cut") or ev.get("search_cut")) else "inexpressible-within-bound"
+                    Hi, iinfo = (INV.standard if OPTS.get("invent") == "std" else INV.discover)(obs, left)
+                    PHASE[0] = "discover"
+                    r["invention"] = dict(iinfo, trigger=why, mode=OPTS.get("invent"), found=Hi is not None)
+                    if Hi is not None:
+                        return Hi, "verified"
                 return H, st
             if OPTS.get("adaptive"):                       # AR3 d: fit-only discovery first; queries only if it finds nothing
                 PHASE[0] = "discover0"
