@@ -124,11 +124,13 @@ _46 = dict(memo=True, bidir_rival_need=True, open_claims=True)
 AR3_OPTS["A46n"] = dict(AR3_OPTS["AS45c"], **_46)                                   # AR46 without abstention
 AR3_OPTS["A46"] = dict(AR3_OPTS["A46n"], abstain_tie=True)                          # AR46 main
 AR3_OPTS["N46"] = dict(AR3_OPTS["N45c"], **_46)                                     # AR46 no discrimination (no abstention)
-PERSIST_DISK = {"C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c", "C40cM0", "C42", "C42M0", "C42b", "C42bM0", "C43", "C43Q", "C43L", "C43QL", "C43NL", "C44S", "N45", "D45", "DS45", "AS45", "DS45b", "AS45b", "N45c", "D45c", "DS45c", "AS45c", "M46", "L46", "R46", "A46n", "A46", "N46"}      # AR29: structure knowledge kept across runs, keyed by its definition
+for _a, _b in (("A46nMOFF", "A46n"), ("C29RMOFF", "C29R")):                         # AR47 diagnosis: no accumulated knowledge
+    AR3_OPTS[_a] = dict(AR3_OPTS[_b])
+PERSIST_DISK = {"C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c", "C40cM0", "C42", "C42M0", "C42b", "C42bM0", "C43", "C43Q", "C43L", "C43QL", "C43NL", "C44S", "N45", "D45", "DS45", "AS45", "DS45b", "AS45b", "N45c", "D45c", "DS45c", "AS45c", "M46", "L46", "R46", "A46n", "A46", "N46", "A46nMOFF", "C29RMOFF"}      # AR29: structure knowledge kept across runs, keyed by its definition
 AR3_OPTS.update({"D25K": dict(_C16, struct="scoped", diag_fact="keep", unit_base=True),                 # AR25 A diagnostics
                  "D25H": dict(_C16, struct="scoped", diag_fact="hide", unit_base=True)})
 
-PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c", "C40cM0", "C42", "C42M0", "C42b", "C42bM0", "C43", "C43Q", "C43L", "C43QL", "C43NL", "C44S", "N45", "D45", "DS45", "AS45", "DS45b", "AS45b", "N45c", "D45c", "DS45c", "AS45c", "M46", "L46", "R46", "A46n", "A46", "N46"}     # AR22: structure knowledge acquired in a run is passed to every later session
+PERSIST_STRUCT = {"C21P", "C22", "C23", "C24", "C24B", "C25", "C25S", "C26L", "C26F", "C26F0", "C26A", "C27A", "C28", "C29", "C29R", "C30", "C31", "C31E", "C31K", "C38", "C39", "C39F", "C40", "C40b", "C40c", "C40cM0", "C42", "C42M0", "C42b", "C42bM0", "C43", "C43Q", "C43L", "C43QL", "C43NL", "C44S", "N45", "D45", "DS45", "AS45", "DS45b", "AS45b", "N45c", "D45c", "DS45c", "AS45c", "M46", "L46", "R46", "A46n", "A46", "N46", "A46nMOFF", "C29RMOFF"}     # AR22: structure knowledge acquired in a run is passed to every later session
 AR3_OPTS.update({"Z14": dict(_C10, trace=True), "A14": dict(_C10, trace=True, absence_cert=True)})   # AR14 A
 AR3_OPTS.update({"T13": dict(_C10, trace=True), "X13": dict(_C10, trace=True, ablate=["L1", "L3", "L4r", "L4x", "K", "C2"])})                  # AR11: C11 = C10 options on the ar11a deployment
 _A9N = {k: v for k, v in _A9.items() if k != "ss_revise"}
@@ -526,5 +528,12 @@ def main(which, arm, outdir):
     json.dump(rows, open(os.path.join(outdir, f"{which}_{arm}.json"), "w"), indent=1, default=str)
 
 
+for _a, _b in (("A46nMOFF", "A46n"), ("C29RMOFF", "C29R")):    # AR47 diagnosis: same engine, empty library every task
+    ARMS[_a] = (ARMS[_b][0], ARMS[_b][1], False)
+for _a in ("A46nMOFF", "C29RMOFF"):                             # no structure / disk store either: nothing carried over
+    PERSIST_STRUCT.discard(_a); PERSIST_DISK.discard(_a)
+
+
 if __name__ == "__main__":
     main(*sys.argv[1:4])
+
