@@ -106,6 +106,17 @@ def tasks(T, name):
     import l3ar49_lineages as L49
     loop3.set_dom("nat")
     out = []
+    if name == "F55R":                                   # AR55 F1: fit 16 terms, judged on the next 14
+        data = json.load(open(os.path.join(HERE, "results/L3/ar55/f55r_tasks.json")))
+        for o in data["tasks"]:
+            off, terms = o["offset"], o["terms"]
+            seq = {off + i: v for i, v in enumerate(terms)}
+            fitd = {n: seq[n] for n in range(off, off + 16)}
+            hid = list(range(off + 16, off + 30))
+            out.append(T(f"F55R-{o['id']}", "nat", 1, (lambda seq: lambda x: seq.get(x))(seq),
+                         fit=lambda fitd=fitd: list(fitd.items()), hidden=lambda ex, hid=hid: [x for x in hid if x not in ex],
+                         meta={"lineage": o["id"], "type": "F55R", "cap": 16, "macro": [], "oracle": (lambda fitd: lambda x: fitd.get(x))(fitd)}))
+        return out
     if name in ("OEIS53", "OEIS54"):
         data = json.load(open(os.path.join(OUT, "oeis_tasks.json") if name == "OEIS53" else os.path.join(HERE, "results/L3/ar54/oeis54_tasks.json")))
         for o in data["tasks"]:

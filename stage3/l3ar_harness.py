@@ -183,7 +183,7 @@ def family_tasks(fam):
     if fam in ("S1", "TC"):                          # AR10 C (l3ar10_lineages.py)
         import l3ar10_lineages as L10
         return L10.tasks_S1(T) if fam == "S1" else L10.tasks_TC(T)
-    if fam in ("S19", "S19D", "OEIS53", "OEIS54"):   # AR53 (l3ar53_lineages.py); AR54 new external block
+    if fam in ("S19", "S19D", "OEIS53", "OEIS54", "F55R"):   # AR53 (l3ar53_lineages.py); AR54 new external block
         import l3ar53_lineages as L53
         return L53.tasks(T, fam)
     if fam in ("S18", "S18D"):                       # AR52 (l3ar50_lineages.py generator, 6 generations)
@@ -478,7 +478,7 @@ def score(task, spec, status, fit, trace):
 
 def main(which, arm, outdir):
     os.makedirs(outdir, exist_ok=True)
-    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B", "S13", "S13D", "S14", "S14D", "S14N", "S15", "S15D", "S16", "S16D", "S17", "S17D", "S18", "S18D", "S19", "S19D", "OEIS53", "OEIS54")
+    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B", "S13", "S13D", "S14", "S14D", "S14N", "S15", "S15D", "S16", "S16D", "S17", "S17D", "S18", "S18D", "S19", "S19D", "OEIS53", "OEIS54", "F55R")
     CUMUL = which in ("S19", "S19D", "S18", "S18D", "S17", "S17D", "S16", "S16D", "S13", "S13D", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B")                           # AR11 R: every earlier generation's laws are passed on
     strat = {}
     if which in ("X21", "X22"):                      # AR21/AR22 independent sets (query cap 16 in every generation)
