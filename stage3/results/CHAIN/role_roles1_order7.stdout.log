@@ -1,0 +1,85 @@
+contract add: trims trailing ['0']
+contract mul1: trims trailing ['0']
+preloaded 33 programs from results/CHAIN/chain_admit1_order3_n18_top7_contract1.json,results/CHAIN/chain_admit1_order4_n9_top7_contract1.json,results/CHAIN/chain_admit1_order5_n9_top7_contract1.json,results/CHAIN/chain_admit1_order6_n5_top7_contract1.json
+mined 22 role schemas
+[round 1] bin_pow8 (library 38)
+  active modules: ['add', 'bin_cube', 'bin_cubeplus', 'bin_mul', 'bin_mulsq', 'bin_prod4', 'bin_quad', 'bin_sqplus', 'bin_sumsq', 'binary_addition', 'copy', 'dec_cubeplus', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_mulsq', 'dec_quad', 'dec_sq', 'dec_sq3', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_pal_rev2', 'str_quad', 'str_rev_trip', 'str_trip'] (of 38)
+  evidence: {'copy': 0.7, 'binary_addition': 0.58, 'reverse': 0.48, 'bin_mul': 0.33, 'bin_cube': 0.33, 'mul1': 0.32}
+  role schema from str_dup_pal (string): bin_mul(bin_quad(x), bin_quad(x)) select 1.0000 (50 candidates)
+  role stage: 50 candidates, hit
+  SOLVED round 1 cpu 0.1s calls ['bin_mul', 'bin_quad']
+[round 1] bin_pow16 (library 39)
+  active modules: ['add', 'bin_cube', 'bin_cubeplus', 'bin_mul', 'bin_mulsq', 'bin_pow8', 'bin_prod4', 'bin_quad', 'bin_sqplus', 'bin_sumsq', 'binary_addition', 'copy', 'dec_cubeplus', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_mulsq', 'dec_quad', 'dec_sq', 'dec_sq3', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_pal_rev2', 'str_quad', 'str_rev_trip', 'str_trip'] (of 39)
+  evidence: {'copy': 0.75, 'bin_mul': 0.75, 'bin_sumsq': 0.63, 'binary_addition': 0.57, 'reverse': 0.4, 'dec_mul': 0.35}
+  role schema from str_dup_pal (string): bin_mul(bin_pow8(x), bin_pow8(x)) select 1.0000 (34 candidates)
+  role stage: 34 candidates, hit
+  SOLVED round 1 cpu 0.1s calls ['bin_mul', 'bin_pow8']
+[round 1] dec_pow8 (library 40)
+  active modules: ['add', 'copy', 'dec_cubeplus', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_mulsq', 'dec_quad', 'dec_sq', 'dec_sq3', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_pal_rev2', 'str_quad', 'str_rev_trip', 'str_trip'] (of 40)
+  evidence: {'mul1': 0.1, 'dec_mul': 0.1, 'dec_mul4': 0.1, 'dec_quad': 0.1, 'dec_sq': 0.1, 'dec_mulsq': 0.1}
+  role stage: 252 candidates, no hit
+  knowledge prefix 1: ['str_dup']
+  knowledge prefix 1: ['reverse']
+  knowledge prefix 2: ['str_dup', 'reverse']
+  knowledge prefix 2: ['reverse', 'copy']
+  knowledge prefix 3: ['str_dup', 'reverse', 'str_dup_pal']
+  knowledge prefix 3: ['reverse', 'copy', 'mul1']
+  knowledge prefix 4: ['str_dup', 'reverse', 'str_dup_pal', 'pal1']
+  knowledge prefix 4: ['reverse', 'copy', 'mul1', 'add']
+  unsolved (7.1s)
+[round 1] str_cat4 (library 40)
+  active modules: ['add', 'copy', 'dec_cubeplus', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_mulsq', 'dec_quad', 'dec_sq', 'dec_sq3', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_pal_rev2', 'str_quad', 'str_rev_trip', 'str_trip'] (of 40)
+  evidence: {'copy': 0.77, 'reverse': 0.1, 'add': 0.08, 'mul1': 0.07, 'dec_mul': 0.05, 'dec_sq': 0.03}
+  role schema from dec_mul4 (arith): concat(X1, concat(X2, concat(X3, X4))) select 1.0000 (141 candidates)
+  role stage: 141 candidates, hit
+  SOLVED round 1 cpu 0.1s calls []
+[round 1] str_yxxx (library 41)
+  active modules: ['add', 'copy', 'dec_cubeplus', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_mulsq', 'dec_quad', 'dec_sq', 'dec_sq3', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_cat4', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_pal_rev2', 'str_quad', 'str_rev_trip', 'str_trip'] (of 41)
+  evidence: {'str_dup': 1.0, 'str_trip': 1.0, 'copy': 0.82, 'reverse': 0.28, 'pal1': 0.22, 'str_pal_rev2': 0.22}
+  role stage: 747 candidates, no hit
+  knowledge prefix 1: ['str_trip']
+  top-level: concat(X2, str_trip(X1)) select 1.0000 {'rounds': 1, 'values': 396, 'peak': 396, 'active': 3}
+  SOLVED round 1 cpu 57.4s calls ['str_trip']
+[round 1] str_xxyy (library 42)
+  active modules: ['add', 'copy', 'dec_cubeplus', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_mulsq', 'dec_quad', 'dec_sq', 'dec_sq3', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_cat4', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_pal_rev2', 'str_quad', 'str_rev_trip', 'str_trip', 'str_yxxx'] (of 42)
+  evidence: {'str_dup': 1.0, 'copy': 0.73, 'pal1': 0.3, 'reverse': 0.23, 'mul1': 0.03, 'str_trip': 0.03}
+  role schema from bin_mulsq (arith): concat(X1, concat(X1, concat(X2, X2))) select 1.0000 (175 candidates)
+  role stage: 175 candidates, hit
+  SOLVED round 1 cpu 0.0s calls []
+[round 1] str_xypz (library 43)
+  active modules: ['add', 'copy', 'dec_cubeplus', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_mulsq', 'dec_quad', 'dec_sq', 'dec_sq3', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_cat4', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_pal_rev2', 'str_quad', 'str_rev_trip', 'str_trip', 'str_xxyy', 'str_yxxx'] (of 43)
+  evidence: {'copy': 0.78, 'mul1': 0.12, 'reverse': 0.1, 'dec_mul': 0.1, 'pal1': 0.07, 'str_dup': 0.07}
+  role stage: 918 candidates, no hit
+  knowledge prefix 1: ['copy']
+  knowledge prefix 1: ['reverse']
+  knowledge prefix 2: ['copy', 'dec_mul']
+  memory limit reached
+  unsolved (-1.0s)
+[round 2] dec_pow8 (library 43)
+  active modules: ['add', 'copy', 'dec_cubeplus', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_mulsq', 'dec_quad', 'dec_sq', 'dec_sq3', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_cat4', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_pal_rev2', 'str_quad', 'str_rev_trip', 'str_trip', 'str_xxyy', 'str_yxxx'] (of 43)
+  evidence: {'mul1': 0.1, 'dec_mul': 0.1, 'dec_mul4': 0.1, 'dec_quad': 0.1, 'dec_sq': 0.1, 'dec_mulsq': 0.1}
+  role stage: 252 candidates, no hit
+  knowledge prefix 1: ['str_dup']
+  knowledge prefix 1: ['reverse']
+  knowledge prefix 2: ['str_dup', 'reverse']
+  knowledge prefix 2: ['reverse', 'copy']
+  knowledge prefix 3: ['str_dup', 'reverse', 'str_dup_pal']
+  knowledge prefix 3: ['reverse', 'copy', 'mul1']
+  knowledge prefix 4: ['str_dup', 'reverse', 'str_dup_pal', 'pal1']
+  knowledge prefix 4: ['reverse', 'copy', 'mul1', 'add']
+  unsolved (8.4s)
+[round 2] str_xypz (library 43)
+  active modules: ['add', 'copy', 'dec_cubeplus', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_mulsq', 'dec_quad', 'dec_sq', 'dec_sq3', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_cat4', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_pal_rev2', 'str_quad', 'str_rev_trip', 'str_trip', 'str_xxyy', 'str_yxxx'] (of 43)
+  evidence: {'copy': 0.78, 'mul1': 0.12, 'reverse': 0.1, 'dec_mul': 0.1, 'pal1': 0.07, 'str_dup': 0.07}
+  role stage: 918 candidates, no hit
+  knowledge prefix 1: ['copy']
+  knowledge prefix 1: ['reverse']
+  knowledge prefix 2: ['copy', 'dec_mul']
+  memory limit reached
+  unsolved (-1.0s)
+judge bin_pow8: {'7-10': 1.0, '12-16': 1.0}
+judge bin_pow16: {'6-8': 1.0, '9-12': 1.0}
+judge str_cat4: {'10-20': 1.0, '30-50': 1.0}
+judge str_yxxx: {'20-40': 1.0, '80-120': 1.0}
+judge str_xxyy: {'20-40': 1.0, '80-120': 1.0}
+{"admit": 1, "order": 7, "order_names": ["bin_pow8", "bin_pow16", "dec_pow8", "str_cat4", "str_yxxx", "str_xxyy", "str_xypz"], "rounds": 2, "unsolved": ["dec_pow8", "str_xypz"], "cpu_total": 891.1}

@@ -1,0 +1,198 @@
+contract add: trims trailing ['0']
+contract mul1: trims trailing ['0']
+preloaded 33 programs from results/CHAIN/chain_admit1_order3_n18_top7_contract1.json,results/CHAIN/chain_admit1_order4_n9_top7_contract1.json,results/CHAIN/chain_admit1_order5_n9_top7_contract1.json,results/CHAIN/chain_admit1_order6_n5_top7_contract1.json
+independent tasks from seed rep:767f4659b4665f83bfa1c9d67abee28f7110e55d:q: rind_C0=C b10 s with s = digit sum, rind_A0=A b2 M->L (a*(a*a)), rind_A1=A b10 L->M ((a+(b*a))*a), rind_A2=A b2 M->M (((a*b)*a)+b), rind_C1=C b10 s*s with s = digit sum, rind_C2=C b2 s with s = digit sum, rind_B0=B 2->10 ((a+a)*a), rind_A3=A b2 M->L ((a*(b+b))*b), rind_B1=B 2->10 (b*(a*b)), rind_B2=B 2->10 (a*(a*a)), rind_C3=C b10 s+s with s = digit sum, rind_B3=B 2->10 ((a+a)*b), rind_C4=C b2 s*s+s with s = digit sum, rind_B4=B 10->2 (a*a), rind_B5=B 10->2 ((b*b)+a), rind_A4=A b2 L->M ((a*b)*(b*a)), rind_A5=A b10 M->L (a*(b*b)), rind_C5=C b2 s*s with s = digit sum, rind_B6=B 10->2 (b*(a*a)), rind_A6=A b2 M->L (a*(a+a)), rind_B7=B 2->10 a, rind_A7=A b10 L->M ((b*a)*(a+a)), rind_C6=C b2 s+s with s = digit sum, rind_C7=C b10 s*s+s with s = digit sum
+[round 1] rind_B4 (library 38)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.002}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  converter 10->2 from self-generated examples: None
+  unsolved (0.3s)
+[round 1] rind_A6 (library 38)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.002}
+  seq stats {'nodes': 78, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'structural': 13, 'cpu': 0.003}
+  re-represented by reverse: UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 0.7s calls ['bin_mul', 'binary_addition', 'reverse']
+[round 1] rind_B7 (library 39)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.0}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  exact fold body over rev_list(tokens(X1)): UNKNOWN(exhausted) True
+  converter 2->10 from self-generated examples: fold(λacc,e. add(acc, dec_sqplus(e, acc)), const("0"), rev_list(tokens(X1)))
+  re-represented by invented conv2to10: UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 0.2s calls ['conv2to10']
+[round 1] rind_A2 (library 41)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.003}
+  seq stats {'nodes': 156, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'structural': 13, 'cpu': 0.003}
+  re-represented by reverse + reversed output: UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 0.1s calls ['bin_mul', 'binary_addition', 'reverse']
+[round 1] rind_C6 (library 42)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.002}
+  seq stats {'nodes': 26, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'structural': 13, 'cpu': 0.002}
+  exact fold body over tokens(X1): UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 0.1s calls ['bin_sqplus', 'binary_addition']
+[round 1] rind_B1 (library 43)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.0}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.002}
+  re-represented by rind_B7: UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 0.0s calls ['dec_mul', 'dec_sq', 'rind_B7']
+[round 1] rind_C0 (library 44)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.001}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  exact fold body over tokens(X1): UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 0.1s calls ['add']
+[round 1] rind_B3 (library 45)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.0}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  re-represented by rind_B7: UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 0.0s calls ['add', 'dec_mul', 'rind_B7']
+[round 1] rind_C1 (library 46)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.001}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  re-represented by rind_C0: UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 0.0s calls ['dec_mul', 'rind_C0']
+[round 1] rind_A3 (library 47)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.003}
+  seq stats {'nodes': 156, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'structural': 13, 'cpu': 0.003}
+  re-represented by reverse: UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 0.0s calls ['bin_mul', 'bin_sumsq', 'reverse']
+[round 1] rind_A0 (library 48)
+  exact stats {'homo': 10, 'nodes': 372, 'faithful': True, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'closed': 0, 'cpu': 0.473}
+  re-represented by copy: UNKNOWN(exhausted) False
+  re-represented by reverse: UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 0.8s calls ['bin_cube', 'reverse']
+[round 1] rind_A1 (library 49)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.002}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  re-represented by copy + reversed output: UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 0.0s calls ['add', 'copy', 'dec_mul', 'reverse']
+[round 1] rind_C4 (library 50)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.002}
+  seq stats {'nodes': 26, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'structural': 13, 'cpu': 0.002}
+  re-represented by rind_C0: UNKNOWN(exhausted) False
+  re-represented by rind_C0 + reversed output: UNKNOWN(exhausted) False
+  re-represented by rind_C6: UNKNOWN(exhausted) False
+  re-represented by rind_C6 + reversed output: UNKNOWN(exhausted) False
+  unsolved (8.0s)
+[round 1] rind_B2 (library 50)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.0}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  re-represented by rind_B7: UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 0.1s calls ['dec_mul', 'dec_sq', 'rind_B7']
+[round 1] rind_C3 (library 51)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.001}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  re-represented by rind_C0: UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 0.0s calls ['add', 'rind_C0']
+[round 1] rind_A4 (library 52)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.003}
+  seq stats {'nodes': 156, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'structural': 13, 'cpu': 0.003}
+  re-represented by copy + reversed output: UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 0.1s calls ['bin_mul', 'copy', 'reverse']
+[round 1] rind_C2 (library 53)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.003}
+  seq stats {'nodes': 13, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'structural': 13, 'cpu': 0.003}
+  re-represented by rind_C3: UNKNOWN(exhausted) False
+  re-represented by rind_C3 + reversed output: UNKNOWN(exhausted) False
+  re-represented by rind_C0: UNKNOWN(exhausted) False
+  re-represented by rind_C0 + reversed output: UNKNOWN(exhausted) False
+  re-represented by rind_C6: UNKNOWN(exhausted) False
+  re-represented by rind_C6 + reversed output: UNKNOWN(exhausted) False
+  exact fold body over tokens(X1): UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 9.3s calls ['binary_addition']
+[round 1] rind_B0 (library 54)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.0}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  re-represented by rind_B7: UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 0.0s calls ['add', 'dec_sq', 'rind_B7']
+[round 1] rind_B6 (library 55)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.003}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  unsolved (0.1s)
+[round 1] rind_A5 (library 55)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.002}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  re-represented by reverse: UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 0.0s calls ['dec_mul', 'dec_sq', 'reverse']
+[round 1] rind_A7 (library 56)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.002}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  re-represented by copy + reversed output: UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 0.0s calls ['add', 'copy', 'dec_mul', 'dec_sq', 'reverse']
+[round 1] rind_C7 (library 57)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.001}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  re-represented by rind_C3: UNKNOWN(exhausted) False
+  re-represented by rind_C0: UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 2.1s calls ['add', 'dec_sq', 'rind_C0']
+[round 1] rind_C5 (library 58)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.002}
+  seq stats {'nodes': 13, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'structural': 13, 'cpu': 0.002}
+  re-represented by rind_C7 + reversed output: UNKNOWN(exhausted) False
+  re-represented by rind_C2: UNKNOWN(exhausted) True
+  SOLVED round 1 cpu 3.2s calls ['bin_mul', 'rind_C2']
+[round 1] rind_B5 (library 59)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.003}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.002}
+  unsolved (0.3s)
+[round 2] rind_B4 (library 59)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.002}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  unsolved (0.1s)
+[round 2] rind_C4 (library 59)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.002}
+  seq stats {'nodes': 26, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'structural': 13, 'cpu': 0.002}
+  re-represented by rind_C2: UNKNOWN(exhausted) True
+  SOLVED round 2 cpu 0.0s calls ['bin_sqplus', 'rind_C2']
+[round 2] rind_B6 (library 60)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.003}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  unsolved (0.1s)
+[round 2] rind_B5 (library 60)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.003}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  unsolved (0.1s)
+[round 3] rind_B4 (library 60)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.002}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  unsolved (0.0s)
+[round 3] rind_B6 (library 60)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.003}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  unsolved (0.1s)
+[round 3] rind_B5 (library 60)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': True, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.003}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': True, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  unsolved (0.1s)
+[fallback sweep: OBSERVED pruning off]
+[round 4] rind_B4 (library 60)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': False, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.002}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': False, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  unsolved (0.0s)
+[round 4] rind_B6 (library 60)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': False, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.003}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': False, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  unsolved (0.1s)
+[round 4] rind_B5 (library 60)
+  exact stats {'homo': 0, 'nodes': 0, 'faithful': False, 'prune': False, 'status': 'UNKNOWN(exhausted)', 'cpu': 0.003}
+  seq stats {'nodes': 0, 'closed': 0, 'prune': False, 'status': 'UNKNOWN(proven: output token not in input)', 'cpu': 0.001}
+  unsolved (0.1s)
+judge rind_A6: {'8-14': 1.0, '20-30': 1.0}
+judge rind_B7: {'12-16': 1.0, '20-30': 1.0}
+judge rind_A2: {'8-14': 1.0, '20-30': 1.0}
+judge rind_C6: {'12-20': 1.0, '30-50': 1.0}
+judge rind_B1: {'12-16': 1.0, '20-30': 1.0}
+judge rind_C0: {'10-20': 1.0, '40-60': 1.0}
+judge rind_B3: {'12-16': 1.0, '20-30': 1.0}
+judge rind_C1: {'10-20': 1.0, '40-60': 1.0}
+judge rind_A3: {'8-14': 1.0, '20-30': 1.0}
+judge rind_A0: {'8-14': 1.0, '20-30': 1.0}
+judge rind_A1: {'4-5': 1.0, '6-8': 1.0}
+judge rind_B2: {'12-16': 1.0, '20-30': 1.0}
+judge rind_C3: {'10-20': 1.0, '40-60': 1.0}
+judge rind_A4: {'8-14': 1.0, '20-30': 1.0}
+judge rind_C2: {'12-20': 1.0, '30-50': 1.0}
+judge rind_B0: {'12-16': 1.0, '20-30': 1.0}
+judge rind_A5: {'4-5': 1.0, '6-8': 1.0}
+judge rind_A7: {'4-5': 1.0, '6-8': 1.0}
+judge rind_C7: {'10-20': 1.0, '40-60': 1.0}
+judge rind_C5: {'12-20': 1.0, '30-50': 1.0}
+judge rind_C4: {'12-20': 1.0, '30-50': 1.0}

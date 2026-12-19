@@ -1,0 +1,75 @@
+{
+ "admit": 0,
+ "order": 1,
+ "order_names": [
+  "aud_bin_x61",
+  "aud_bin_mul3add",
+  "aud_dec_mul3add",
+  "aud_dec_pow64",
+  "aud_bin_pow64"
+ ],
+ "rounds": 1,
+ "solved": {
+  "aud_dec_mul3add": {
+   "expr": "dec_mul4(X1, X2, X3, add(X2, X3))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 1.5876,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "add",
+    "dec_mul4"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mul4",
+    [
+     "X",
+     0
+    ],
+    [
+     "X",
+     1
+    ],
+    [
+     "X",
+     2
+    ],
+    [
+     "call",
+     "add",
+     [
+      "X",
+      1
+     ],
+     [
+      "X",
+      2
+     ]
+    ]
+   ],
+   "cpu_loop": 1.6144,
+   "judge": {
+    "4-5": 1.0,
+    "6-8": 1.0
+   }
+  }
+ },
+ "unsolved": [
+  "aud_bin_x61",
+  "aud_bin_mul3add",
+  "aud_dec_pow64",
+  "aud_bin_pow64"
+ ],
+ "cpu_total": 28.4,
+ "task_cpu": {
+  "aud_bin_x61": 9.2309,
+  "aud_bin_mul3add": 3.5271,
+  "aud_dec_mul3add": 1.6144,
+  "aud_dec_pow64": 3.065,
+  "aud_bin_pow64": 6.1075
+ },
+ "task_cpu_sum": 23.5449,
+ "tasks_desc": {}
+}

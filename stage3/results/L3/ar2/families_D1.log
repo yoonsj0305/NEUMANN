@@ -1,0 +1,11 @@
+D1 unneeded ('compose', ('union', 'x', ('comp', 'x')), ('conv', 'x')) | S1 ('union', 'x', ('comp', 'x')) | t2 ('conv', 'r') | t3 ('comp', 'r')
+D1 unneeded ('inter', ('comp', 'x'), ('comp', ('ident', 'x'))) | S1 ('comp', 'x') | t2 ('comp', 'r') | t3 ('conv', 'r')
+D1 unneeded ('union', ('compose', ('ident', 'x'), 'x'), ('ident', ('conv', 'x'))) | S1 ('compose', ('ident', 'x'), 'x') | t2 ('ident', ('ident', 'r')) | t3 ('ident', 'r')
+D1 correct ('compose', ('union', ('comp', 'x'), 'x'), ('comp', 'x')) | S1 ('union', ('comp', 'x'), 'x') | t2 ('compose', ('comp', 'u'), 'r') | t3 ('comp', ('conv', 'r'))
+D1 wrong ('inter', ('comp', 'x'), ('conv', 'x')) | S1 ('comp', 'x') | t2 ('union', 'r', ('ident', 'r')) | t3 ('inter', ('comp', 'u'), 'r')
+D1 wrong ('compose', ('comp', 'x'), ('compose', 'x', ('comp', 'x'))) | S1 ('comp', 'x') | t2 ('inter', 'r', ('conv', 'u')) | t3 ('union', 'r', ('comp', 'u'))
+D1 correct ('compose', ('union', 'x', ('comp', 'x')), ('compose', ('ident', 'x'), 'x')) | S1 ('union', 'x', ('comp', 'x')) | t2 ('union', ('conv', 'r'), 'u') | t3 ('compose', ('comp', 'r'), 'u')
+D1 correct ('inter', ('compose', ('conv', 'x'), 'x'), ('comp', 'x')) | S1 ('compose', ('conv', 'x'), 'x') | t2 ('conv', ('comp', 'r')) | t3 ('compose', 'r', ('comp', 'u'))
+D1 wrong ('compose', ('union', 'x', ('conv', 'x')), ('compose', 'x', ('conv', 'x'))) | S1 ('union', 'x', ('conv', 'x')) | t2 ('union', ('conv', 'r'), 'r') | t3 ('union', ('comp', 'r'), 'u')
+D1 scope ('compose', ('union', 'x', ('ident', 'x')), ('union', 'x', ('ident', 'x'))) | S1 ('union', 'x', ('ident', 'x')) | t2 ('union', ('conv', 'r'), 'r') | t3 ('compose', ('comp', 'u'), 'r')
+D1 tries 600000 {'wrong': 3, 'scope': 1, 'correct': 3, 'unneeded': 3}

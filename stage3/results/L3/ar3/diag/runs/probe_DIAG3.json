@@ -1,0 +1,713 @@
+[
+ {
+  "set": "probe",
+  "arm": "DIAG3",
+  "name": "g1a",
+  "domain": "rel",
+  "generation": 1,
+  "verdict": "VERIFIED",
+  "checked": 674,
+  "status": null,
+  "spec": {
+   "form": "L1",
+   "kind": "gfp",
+   "axioms": [
+    "('conv', 'x')",
+    "('comp', ('ident', 'x'))"
+   ],
+   "necessary": true
+  },
+  "hypothesis": null,
+  "queries": 0,
+  "worker_task_cpu": 4.31,
+  "process_cpu": 4.782,
+  "score_cpu": 0.01,
+  "revision": null,
+  "revision_candidates": null,
+  "critique": [],
+  "library_in": 0,
+  "library_out": 1,
+  "ingest": [],
+  "meta": {},
+  "cpu_budget_hit": false,
+  "verify": [
+   [
+    "no rival",
+    "L1"
+   ]
+  ],
+  "pipeline_calls": 2,
+  "calls": {
+   "rivals": 0,
+   "alternatives": 0,
+   "neighbours": 0
+  },
+  "stderr_tail": null
+ },
+ {
+  "set": "probe",
+  "arm": "DIAG3",
+  "name": "g1b",
+  "domain": "rel",
+  "generation": 1,
+  "verdict": "VERIFIED",
+  "checked": 672,
+  "status": null,
+  "spec": {
+   "form": "L1",
+   "kind": "gfp",
+   "axioms": [
+    "('comp', 'x')",
+    "('conv', 'x')"
+   ],
+   "necessary": true
+  },
+  "hypothesis": null,
+  "queries": 5,
+  "worker_task_cpu": 9.72,
+  "process_cpu": 10.149,
+  "score_cpu": 0.005,
+  "revision": null,
+  "revision_candidates": null,
+  "critique": [],
+  "library_in": 0,
+  "library_out": 1,
+  "ingest": [],
+  "meta": {},
+  "cpu_budget_hit": false,
+  "verify": [
+   [
+    "rival",
+    "L1",
+    16.7,
+    "L4x",
+    47.4,
+    1,
+    "{\"form\": \"L4x\", \"a\": \"('compose', 'x', ('comp', 'x'))\", \"b\": \"('inter', ('conv', 'x'), ('comp', 'x'))\", \"p\": \"x\", \"q\": \"('conv', ('compose', 'x', 'x'))\"}"
+   ],
+   [
+    "rival refuted",
+    "L4x"
+   ],
+   [
+    "rival",
+    "L1",
+    16.7,
+    "L4x",
+    60.1,
+    5,
+    "{\"form\": \"L4x\", \"a\": \"('inter', 'x', ('comp', 'x'))\", \"b\": \"('inter', ('conv', 'x'), ('comp', 'x'))\", \"p\": \"('inter', 'x', ('ident', 'x'))\", \"q\": \"('inter', 'x', ('compose', 'x', 'x'))\"}"
+   ],
+   [
+    "rival refuted",
+    "L4x"
+   ],
+   [
+    "rival",
+    "L1",
+    16.7,
+    "L4x",
+    53.7,
+    1,
+    "{\"form\": \"L4x\", \"a\": \"('comp', ('union', 'x', ('ident', 'x')))\", \"b\": \"('inter', ('conv', 'x'), ('comp', 'x'))\", \"p\": \"('comp', 'x')\", \"q\": \"('compose', ('comp', 'x'), 'x')\"}"
+   ],
+   [
+    "rival refuted",
+    "L4x"
+   ],
+   [
+    "rival",
+    "L1",
+    16.7,
+    "L4x",
+    60.1,
+    18,
+    "{\"form\": \"L4x\", \"a\": \"('inter', ('conv', 'x'), ('comp', 'x'))\", \"b\": \"('comp', ('union', 'x', ('ident', 'x')))\", \"p\": \"('compose', 'x', 'x')\", \"q\": \"('compose', 'x', ('compose', 'x', 'x'))\"}"
+   ],
+   [
+    "rival refuted",
+    "L4x"
+   ],
+   [
+    "rival",
+    "L1",
+    16.7,
+    "C2",
+    41.0,
+    2,
+    "{\"form\": \"C2\", \"laws\": [\"('inter', 'x', ('conv', 'x'))\", \"('compose', 'y', 'y')\"], \"t\": \"('conv', ('inter', 'u', ('comp', 'r')))\", \"size\": 3}"
+   ],
+   [
+    "rival refuted",
+    "C2"
+   ],
+   [
+    "no rival",
+    "L1"
+   ]
+  ],
+  "pipeline_calls": 7,
+  "calls": {
+   "rivals": 0,
+   "alternatives": 0,
+   "neighbours": 0
+  },
+  "stderr_tail": null
+ },
+ {
+  "set": "probe",
+  "arm": "DIAG3",
+  "name": "n1",
+  "domain": "nat",
+  "generation": 1,
+  "verdict": "UNKNOWN",
+  "checked": 0,
+  "status": "UNKNOWN(unresolved rivals)",
+  "spec": null,
+  "hypothesis": {
+   "form": "L2",
+   "t": "('dbl', ('inc', ('dbl', 'x')))",
+   "size": 3
+  },
+  "queries": 16,
+  "worker_task_cpu": 0.24,
+  "process_cpu": 1.123,
+  "score_cpu": 0.0,
+  "revision": null,
+  "revision_candidates": null,
+  "critique": [],
+  "library_in": 0,
+  "library_out": 1,
+  "ingest": [],
+  "meta": {},
+  "cpu_budget_hit": false,
+  "verify": [
+   [
+    "rival",
+    "L2",
+    18.6,
+    "K4",
+    85.0,
+    1,
+    "{\"form\": \"K4\", \"a\": \"('dbl', ('inc', ('dbl', 'u')))\", \"b\": \"('inc', ('sq', ('inc', 'u')))\", \"p\": \"('sq', ('min', 'u', 'r'))\", \"q\": \"('min', 'u', ('dbl', 'r'))\", \"c\": \"('inc', ('inc', ('sub', 'x', 'x')))\", \"c_value\": 2, \"c_size\": 3}"
+   ],
+   [
+    "unresolved",
+    "L2",
+    "K4"
+   ]
+  ],
+  "pipeline_calls": 2,
+  "calls": {
+   "rivals": 0,
+   "alternatives": 0,
+   "neighbours": 0
+  },
+  "stderr_tail": null
+ },
+ {
+  "set": "probe",
+  "arm": "DIAG3",
+  "name": "s1",
+  "domain": "list",
+  "generation": 1,
+  "verdict": "UNKNOWN",
+  "checked": 0,
+  "status": "UNKNOWN(unresolved rivals)",
+  "spec": null,
+  "hypothesis": {
+   "form": "L2",
+   "t": "('odds', ('sort', 'x'))",
+   "size": 2
+  },
+  "queries": 16,
+  "worker_task_cpu": 0.57,
+  "process_cpu": 2.285,
+  "score_cpu": 0.0,
+  "revision": null,
+  "revision_candidates": null,
+  "critique": [],
+  "library_in": 0,
+  "library_out": 1,
+  "ingest": [],
+  "meta": {},
+  "cpu_budget_hit": false,
+  "verify": [
+   [
+    "rival",
+    "L2",
+    15.5,
+    "L4x",
+    36.4,
+    4,
+    "{\"form\": \"L4x\", \"a\": \"('tail', 'x')\", \"b\": \"('odds', ('sort', 'x'))\", \"p\": \"x\", \"q\": \"('sort', 'x')\"}"
+   ],
+   [
+    "unresolved",
+    "L2",
+    "L4x"
+   ]
+  ],
+  "pipeline_calls": 2,
+  "calls": {
+   "rivals": 0,
+   "alternatives": 0,
+   "neighbours": 0
+  },
+  "stderr_tail": null
+ },
+ {
+  "set": "probe",
+  "arm": "DIAG3",
+  "name": "g2a",
+  "domain": "rel",
+  "generation": 2,
+  "verdict": "VERIFIED",
+  "checked": 673,
+  "status": null,
+  "spec": {
+   "form": "C1",
+   "concept_family": "lib:t702138433845",
+   "concept": {
+    "form": "L1",
+    "kind": "gfp",
+    "axioms": [
+     "('conv', 'x')",
+     "('comp', ('ident', 'x'))"
+    ],
+    "necessary": true
+   },
+   "t": "('inter', ('comp', 'u'), ('compose', 'r', 'r'))",
+   "size": 3
+  },
+  "hypothesis": null,
+  "queries": 0,
+  "worker_task_cpu": 1.38,
+  "process_cpu": 1.805,
+  "score_cpu": 0.016,
+  "revision": null,
+  "revision_candidates": null,
+  "critique": [],
+  "library_in": 2,
+  "library_out": 1,
+  "ingest": [],
+  "meta": {},
+  "cpu_budget_hit": false,
+  "verify": [
+   [
+    "no rival",
+    "C1"
+   ]
+  ],
+  "pipeline_calls": 2,
+  "calls": {
+   "rivals": 0,
+   "alternatives": 0,
+   "neighbours": 0
+  },
+  "stderr_tail": null
+ },
+ {
+  "set": "probe",
+  "arm": "DIAG3",
+  "name": "g2b",
+  "domain": "rel",
+  "generation": 2,
+  "verdict": "UNSOLVED",
+  "checked": 0,
+  "status": null,
+  "spec": null,
+  "hypothesis": null,
+  "queries": 2,
+  "worker_task_cpu": 12.47,
+  "process_cpu": 12.816,
+  "score_cpu": 0.0,
+  "revision": null,
+  "revision_candidates": null,
+  "critique": [],
+  "library_in": 2,
+  "library_out": 0,
+  "ingest": [],
+  "meta": {},
+  "cpu_budget_hit": false,
+  "verify": [
+   [
+    "rival",
+    "L2",
+    6.2,
+    "L4x",
+    47.4,
+    24,
+    "{\"form\": \"L4x\", \"a\": \"x\", \"b\": \"('union', 'x', ('compose', 'x', 'x'))\", \"p\": \"('union', 'x', ('comp', 'x'))\", \"q\": \"('compose', ('conv', 'x'), 'x')\"}"
+   ],
+   [
+    "rival refuted",
+    "L4x"
+   ],
+   [
+    "rival",
+    "L2",
+    6.2,
+    "L4x",
+    53.7,
+    19,
+    "{\"form\": \"L4x\", \"a\": \"x\", \"b\": \"('union', 'x', ('compose', 'x', ('compose', 'x', 'x')))\", \"p\": \"('union', 'x', ('comp', 'x'))\", \"q\": \"('compose', ('conv', 'x'), 'x')\"}"
+   ],
+   [
+    "both refuted",
+    "L2",
+    "L4x"
+   ]
+  ],
+  "pipeline_calls": 11,
+  "calls": {
+   "rivals": 0,
+   "alternatives": 0,
+   "neighbours": 0
+  },
+  "stderr_tail": null
+ },
+ {
+  "set": "probe",
+  "arm": "DIAG3",
+  "name": "n2",
+  "domain": "nat",
+  "generation": 2,
+  "verdict": "VERIFIED",
+  "checked": 284,
+  "status": null,
+  "spec": {
+   "form": "C1",
+   "concept_family": "lib:t635353897009",
+   "concept": {
+    "form": "L2",
+    "t": "('dbl', ('inc', ('dbl', 'x')))",
+    "size": 3
+   },
+   "t": "('add', 'u', ('sq', 'r'))",
+   "size": 2
+  },
+  "hypothesis": null,
+  "queries": 16,
+  "worker_task_cpu": 2.3,
+  "process_cpu": 3.177,
+  "score_cpu": 0.002,
+  "revision": null,
+  "revision_candidates": null,
+  "critique": [],
+  "library_in": 1,
+  "library_out": 1,
+  "ingest": [],
+  "meta": {},
+  "cpu_budget_hit": false,
+  "verify": [
+   [
+    "no rival",
+    "C1"
+   ]
+  ],
+  "pipeline_calls": 2,
+  "calls": {
+   "rivals": 0,
+   "alternatives": 0,
+   "neighbours": 0
+  },
+  "stderr_tail": null
+ },
+ {
+  "set": "probe",
+  "arm": "DIAG3",
+  "name": "s2",
+  "domain": "list",
+  "generation": 2,
+  "verdict": "VERIFIED",
+  "checked": 436,
+  "status": null,
+  "spec": {
+   "form": "C1",
+   "concept_family": "lib:t392310033980",
+   "concept": {
+    "form": "L2",
+    "t": "('odds', ('sort', 'x'))",
+    "size": 2
+   },
+   "t": "('rev', ('cat', 'r', ('last', 'u')))",
+   "size": 3
+  },
+  "hypothesis": null,
+  "queries": 16,
+  "worker_task_cpu": 1.8,
+  "process_cpu": 3.382,
+  "score_cpu": 0.014,
+  "revision": null,
+  "revision_candidates": null,
+  "critique": [],
+  "library_in": 1,
+  "library_out": 1,
+  "ingest": [],
+  "meta": {},
+  "cpu_budget_hit": false,
+  "verify": [
+   [
+    "no rival",
+    "C1"
+   ]
+  ],
+  "pipeline_calls": 2,
+  "calls": {
+   "rivals": 0,
+   "alternatives": 0,
+   "neighbours": 0
+  },
+  "stderr_tail": null
+ },
+ {
+  "set": "probe",
+  "arm": "DIAG3",
+  "name": "g3a",
+  "domain": "rel",
+  "generation": 3,
+  "verdict": "VERIFIED",
+  "checked": 674,
+  "status": null,
+  "spec": {
+   "form": "C1",
+   "concept_family": "lib:t201305739732",
+   "concept": {
+    "form": "C1",
+    "concept_family": "lib:t702138433845",
+    "concept": {
+     "form": "L1",
+     "kind": "gfp",
+     "axioms": [
+      "('conv', 'x')",
+      "('comp', ('ident', 'x'))"
+     ],
+     "necessary": true
+    },
+    "t": "('inter', ('comp', 'u'), ('compose', 'r', 'r'))",
+    "size": 3
+   },
+   "t": "('inter', ('conv', 'u'), ('comp', 'r'))",
+   "size": 3
+  },
+  "hypothesis": null,
+  "queries": 0,
+  "worker_task_cpu": 3.51,
+  "process_cpu": 3.938,
+  "score_cpu": 0.018,
+  "revision": null,
+  "revision_candidates": null,
+  "critique": [],
+  "library_in": 1,
+  "library_out": 1,
+  "ingest": [],
+  "meta": {},
+  "cpu_budget_hit": false,
+  "verify": [
+   [
+    "no rival",
+    "C1"
+   ]
+  ],
+  "pipeline_calls": 2,
+  "calls": {
+   "rivals": 0,
+   "alternatives": 0,
+   "neighbours": 0
+  },
+  "stderr_tail": null
+ },
+ {
+  "set": "probe",
+  "arm": "DIAG3",
+  "name": "g3b",
+  "domain": "rel",
+  "generation": 3,
+  "verdict": "UNSOLVED",
+  "checked": 0,
+  "status": null,
+  "spec": null,
+  "hypothesis": null,
+  "queries": 4,
+  "worker_task_cpu": 6.9,
+  "process_cpu": 7.298,
+  "score_cpu": 0.0,
+  "revision": null,
+  "revision_candidates": null,
+  "critique": [],
+  "library_in": 1,
+  "library_out": 0,
+  "ingest": [],
+  "meta": {},
+  "cpu_budget_hit": false,
+  "verify": [
+   [
+    "rival",
+    "L2",
+    15.7,
+    "L4x",
+    47.4,
+    5,
+    "{\"form\": \"L4x\", \"a\": \"x\", \"b\": \"('inter', 'x', ('conv', 'x'))\", \"p\": \"('inter', 'x', ('ident', 'x'))\", \"q\": \"('inter', 'x', ('compose', 'x', 'x'))\"}"
+   ],
+   [
+    "rival refuted",
+    "L4x"
+   ],
+   [
+    "rival",
+    "L2",
+    15.7,
+    "L4x",
+    41.0,
+    1,
+    "{\"form\": \"L4x\", \"a\": \"('compose', 'x', ('compose', 'x', 'x'))\", \"b\": \"('inter', 'x', ('conv', 'x'))\", \"p\": \"x\", \"q\": \"('conv', 'x')\"}"
+   ],
+   [
+    "rival refuted",
+    "L4x"
+   ],
+   [
+    "rival",
+    "L2",
+    15.7,
+    "L4x",
+    60.1,
+    2,
+    "{\"form\": \"L4x\", \"a\": \"('compose', 'x', ('compose', 'x', 'x'))\", \"b\": \"('inter', 'x', ('conv', 'x'))\", \"p\": \"('inter', 'x', ('comp', 'x'))\", \"q\": \"('inter', 'x', ('compose', 'x', 'x'))\"}"
+   ],
+   [
+    "rival refuted",
+    "L4x"
+   ],
+   [
+    "rival",
+    "L2",
+    15.7,
+    "L4x",
+    60.1,
+    2,
+    "{\"form\": \"L4x\", \"a\": \"('inter', 'x', ('conv', ('compose', 'x', 'x')))\", \"b\": \"('inter', 'x', ('conv', 'x'))\", \"p\": \"('inter', 'x', ('conv', 'x'))\", \"q\": \"('inter', 'x', ('ident', 'x'))\"}"
+   ],
+   [
+    "both refuted",
+    "L2",
+    "L4x"
+   ]
+  ],
+  "pipeline_calls": 7,
+  "calls": {
+   "rivals": 0,
+   "alternatives": 0,
+   "neighbours": 0
+  },
+  "stderr_tail": null
+ },
+ {
+  "set": "probe",
+  "arm": "DIAG3",
+  "name": "n3",
+  "domain": "nat",
+  "generation": 3,
+  "verdict": "VERIFIED",
+  "checked": 286,
+  "status": null,
+  "spec": {
+   "form": "C1",
+   "concept_family": "lib:t301911425443",
+   "concept": {
+    "form": "C1",
+    "concept_family": "lib:t635353897009",
+    "concept": {
+     "form": "L2",
+     "t": "('dbl', ('inc', ('dbl', 'x')))",
+     "size": 3
+    },
+    "t": "('add', 'u', ('sq', 'r'))",
+    "size": 2
+   },
+   "t": "('half', ('add', 'u', ('sq', 'r')))",
+   "size": 3
+  },
+  "hypothesis": null,
+  "queries": 16,
+  "worker_task_cpu": 2.4,
+  "process_cpu": 3.268,
+  "score_cpu": 0.002,
+  "revision": null,
+  "revision_candidates": null,
+  "critique": [],
+  "library_in": 1,
+  "library_out": 1,
+  "ingest": [],
+  "meta": {},
+  "cpu_budget_hit": false,
+  "verify": [
+   [
+    "no rival",
+    "C1"
+   ]
+  ],
+  "pipeline_calls": 2,
+  "calls": {
+   "rivals": 0,
+   "alternatives": 0,
+   "neighbours": 0
+  },
+  "stderr_tail": null
+ },
+ {
+  "set": "probe",
+  "arm": "DIAG3",
+  "name": "s3",
+  "domain": "list",
+  "generation": 3,
+  "verdict": "VERIFIED",
+  "checked": 448,
+  "status": null,
+  "spec": {
+   "form": "C1",
+   "concept_family": "lib:t423170193911",
+   "concept": {
+    "form": "C1",
+    "concept_family": "lib:t392310033980",
+    "concept": {
+     "form": "L2",
+     "t": "('odds', ('sort', 'x'))",
+     "size": 2
+    },
+    "t": "('rev', ('cat', 'r', ('last', 'u')))",
+    "size": 3
+   },
+   "t": "('tail', ('inc', ('cat', 'r', 'u')))",
+   "size": 3
+  },
+  "hypothesis": null,
+  "queries": 16,
+  "worker_task_cpu": 1.83,
+  "process_cpu": 3.474,
+  "score_cpu": 0.004,
+  "revision": null,
+  "revision_candidates": null,
+  "critique": [],
+  "library_in": 1,
+  "library_out": 1,
+  "ingest": [],
+  "meta": {},
+  "cpu_budget_hit": false,
+  "verify": [
+   [
+    "no rival",
+    "C1"
+   ]
+  ],
+  "pipeline_calls": 2,
+  "calls": {
+   "rivals": 0,
+   "alternatives": 0,
+   "neighbours": 0
+  },
+  "stderr_tail": null
+ }
+]

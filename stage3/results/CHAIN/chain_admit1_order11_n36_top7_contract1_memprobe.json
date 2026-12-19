@@ -1,0 +1,7496 @@
+{
+ "admit": 1,
+ "order": 11,
+ "order_names": [
+  "ind_dec4",
+  "ind_bin2",
+  "ind_dec0",
+  "ind_bin4",
+  "ind_str4",
+  "ind_bin0",
+  "ind_dec2",
+  "ind_dec6",
+  "ind_str2",
+  "ind_str6",
+  "ind_str0",
+  "ind_bin6",
+  "rind_B0",
+  "rind_A1",
+  "rind_C0",
+  "rind_C6",
+  "rind_B5",
+  "rind_C5",
+  "rind_C2",
+  "rind_C4",
+  "rind_A6",
+  "rind_B7",
+  "rind_A4",
+  "rind_B3",
+  "fsm_P4",
+  "fsm_RI4",
+  "fsm_P0",
+  "fsm_CA0",
+  "fsm_CB2",
+  "fsm_RI2",
+  "fsm_P2",
+  "fsm_RI0",
+  "fsm_CB0",
+  "fsm_CB4",
+  "fsm_CA4",
+  "fsm_CA2"
+ ],
+ "rounds": 2,
+ "solved": {
+  "ind_bin2": {
+   "expr": "bin_mul(X1, bin_cube(X2))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 2.7851,
+   "round": 1,
+   "how": "disc:search",
+   "calls": [
+    "bin_cube",
+    "bin_mul"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "bin_cube",
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "cpu_loop": 2.7851,
+   "phase": "ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "c5599d90753e30de",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_cube",
+     "bin_mul"
+    ]
+   },
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "ind_dec0": {
+   "expr": "dec_mul(dec_sq(X1), dec_sq(X2))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.095,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "dec_mul",
+    "dec_sq"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mul",
+    [
+     "call",
+     "dec_sq",
+     [
+      "X",
+      0
+     ]
+    ],
+    [
+     "call",
+     "dec_sq",
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "cpu_loop": 0.095,
+   "phase": "ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "07211a0c1138e0e5",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "dec_mul",
+     "dec_sq"
+    ]
+   },
+   "judge": {
+    "4-5": 1.0,
+    "6-8": 1.0
+   }
+  },
+  "ind_bin4": {
+   "expr": "binary_addition(ind_bin2(X1, X2), ind_bin2(X1, X2))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.5124,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "binary_addition",
+    "ind_bin2"
+   ],
+   "expr_json": [
+    "call",
+    "binary_addition",
+    [
+     "call",
+     "ind_bin2",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ]
+    ],
+    [
+     "call",
+     "ind_bin2",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "cpu_loop": 0.5124,
+   "phase": "ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "67fcd01f239526fb",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "binary_addition",
+     "ind_bin2"
+    ]
+   },
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "ind_str4": {
+   "expr": "concat(reverse(X1), concat(X2, concat(X2, reverse(X1))))",
+   "size": 9,
+   "select": 1.0,
+   "cpu": 0.1158,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "reverse",
+     [
+      "X",
+      0
+     ]
+    ],
+    [
+     "concat",
+     [
+      "X",
+      1
+     ],
+     [
+      "concat",
+      [
+       "X",
+       1
+      ],
+      [
+       "call",
+       "reverse",
+       [
+        "X",
+        0
+       ]
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.1158,
+   "phase": "ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "9529e7d1be2fde66",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "reverse"
+    ]
+   },
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "ind_bin0": {
+   "expr": "binary_addition(X1, bin_mul(X2, X3))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0672,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "bin_mul",
+    "binary_addition"
+   ],
+   "expr_json": [
+    "call",
+    "binary_addition",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "bin_mul",
+     [
+      "X",
+      1
+     ],
+     [
+      "X",
+      2
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0673,
+   "phase": "ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "06b0411710d7c445",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mul",
+     "binary_addition"
+    ]
+   },
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "ind_dec2": {
+   "expr": "dec_mul(X1, add(X2, X3))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.1322,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "add",
+    "dec_mul"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mul",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "add",
+     [
+      "X",
+      1
+     ],
+     [
+      "X",
+      2
+     ]
+    ]
+   ],
+   "cpu_loop": 0.1322,
+   "phase": "ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "ad242e027a2f9071",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "add",
+     "dec_mul"
+    ]
+   },
+   "judge": {
+    "4-5": 1.0,
+    "6-8": 1.0
+   }
+  },
+  "ind_dec6": {
+   "expr": "dec_mul(X1, dec_mul(X2, X3))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.1051,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "dec_mul"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mul",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "dec_mul",
+     [
+      "X",
+      1
+     ],
+     [
+      "X",
+      2
+     ]
+    ]
+   ],
+   "cpu_loop": 0.1051,
+   "phase": "ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "534bdbed754c792a",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "dec_mul"
+    ]
+   },
+   "judge": {
+    "4-5": 1.0,
+    "6-8": 1.0
+   }
+  },
+  "ind_str2": {
+   "expr": "concat(str_dup(X2), str_dup(X1))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0064,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "str_dup"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "str_dup",
+     [
+      "X",
+      1
+     ]
+    ],
+    [
+     "call",
+     "str_dup",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0064,
+   "phase": "ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "859f3b3f716b98f3",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "str_dup"
+    ]
+   },
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "ind_str6": {
+   "expr": "concat(X3, concat(X1, X2))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0037,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     2
+    ],
+    [
+     "concat",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0037,
+   "phase": "ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "9be1e1b1c95ae304",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": []
+   },
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "ind_str0": {
+   "expr": "concat(pal1(X2), reverse(X1))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0148,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "pal1",
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "pal1",
+     [
+      "X",
+      1
+     ]
+    ],
+    [
+     "call",
+     "reverse",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0148,
+   "phase": "ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "0995595e8cec7f86",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "pal1",
+     "reverse"
+    ]
+   },
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "ind_bin6": {
+   "expr": "bin_mul(X2, bin_sumsq(X1, X1))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0938,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "bin_mul",
+    "bin_sumsq"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "X",
+     1
+    ],
+    [
+     "call",
+     "bin_sumsq",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0938,
+   "phase": "ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "53cb008bfcb5b871",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mul",
+     "bin_sumsq"
+    ]
+   },
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "rind_B0": {
+   "expr": "fold(\u03bbacc,e. add(acc, add(acc, e)), const(\"0\"), rev_list(tokens(X1)))",
+   "size": 10,
+   "select": 1.0,
+   "cpu": 0.101,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "add"
+   ],
+   "expr_json": [
+    "fold",
+    [
+     "call",
+     "add",
+     [
+      "acc"
+     ],
+     [
+      "call",
+      "add",
+      [
+       "acc"
+      ],
+      [
+       "e"
+      ]
+     ]
+    ],
+    [
+     "const",
+     "0"
+    ],
+    [
+     "rev",
+     [
+      "tokens",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.101,
+   "phase": "rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "5e79aecc9086dfc5",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "add"
+    ]
+   },
+   "judge": {
+    "12-16": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "rind_A1": {
+   "expr": "dec_mul(dec_sq(reverse(X1)), dec_mul(reverse(X1), reverse(X2)))",
+   "size": 9,
+   "select": 1.0,
+   "cpu": 0.671,
+   "round": 1,
+   "how": "disc:search",
+   "calls": [
+    "dec_mul",
+    "dec_sq",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mul",
+    [
+     "call",
+     "dec_sq",
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       0
+      ]
+     ]
+    ],
+    [
+     "call",
+     "dec_mul",
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       0
+      ]
+     ],
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       1
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.671,
+   "phase": "rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "e8db246ed93b8fb5",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "dec_mul",
+     "dec_sq",
+     "reverse"
+    ]
+   },
+   "judge": {
+    "4-5": 1.0,
+    "6-8": 1.0
+   }
+  },
+  "rind_C0": {
+   "expr": "fold(\u03bbacc,e. binary_addition(acc, e), const(\"0\"), tokens(X1))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.7894,
+   "round": 1,
+   "how": "disc:search",
+   "calls": [
+    "binary_addition"
+   ],
+   "expr_json": [
+    "fold",
+    [
+     "call",
+     "binary_addition",
+     [
+      "acc"
+     ],
+     [
+      "e"
+     ]
+    ],
+    [
+     "const",
+     "0"
+    ],
+    [
+     "tokens",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 0.7894,
+   "phase": "rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "ed124d6b3ee32b27",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "binary_addition"
+    ]
+   },
+   "judge": {
+    "12-20": 1.0,
+    "30-50": 1.0
+   }
+  },
+  "rind_C6": {
+   "expr": "fold(\u03bbacc,e. binary_addition(acc, ind_bin6(e, e)), const(\"0\"), tokens(X1))",
+   "size": 9,
+   "select": 1.0,
+   "cpu": 0.0561,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "binary_addition",
+    "ind_bin6"
+   ],
+   "expr_json": [
+    "fold",
+    [
+     "call",
+     "binary_addition",
+     [
+      "acc"
+     ],
+     [
+      "call",
+      "ind_bin6",
+      [
+       "e"
+      ],
+      [
+       "e"
+      ]
+     ]
+    ],
+    [
+     "const",
+     "0"
+    ],
+    [
+     "tokens",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0561,
+   "phase": "rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "e4357455beb1782a",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "binary_addition",
+     "ind_bin6"
+    ]
+   },
+   "judge": {
+    "12-20": 1.0,
+    "30-50": 1.0
+   }
+  },
+  "rind_B5": {
+   "expr": "add(rind_B0(x), dec_sq(rind_B0(x)))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 14.4131,
+   "round": 1,
+   "how": "disc:search",
+   "calls": [
+    "add",
+    "dec_sq",
+    "rind_B0"
+   ],
+   "expr_json": [
+    "call",
+    "add",
+    [
+     "call",
+     "rind_B0",
+     [
+      "x"
+     ]
+    ],
+    [
+     "call",
+     "dec_sq",
+     [
+      "call",
+      "rind_B0",
+      [
+       "x"
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 14.4131,
+   "phase": "rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "cf07c5c15db499b1",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "add",
+     "dec_sq",
+     "rind_B0"
+    ]
+   },
+   "judge": {
+    "12-16": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "rind_C4": {
+   "expr": "bin_mul(rind_C0(x), rind_C0(x))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.2646,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "bin_mul",
+    "rind_C0"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "call",
+     "rind_C0",
+     [
+      "x"
+     ]
+    ],
+    [
+     "call",
+     "rind_C0",
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 0.2646,
+   "phase": "rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "7008b2bf43cf1946",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mul",
+     "rind_C0"
+    ]
+   },
+   "judge": {
+    "12-20": 1.0,
+    "30-50": 1.0
+   }
+  },
+  "rind_B7": {
+   "expr": "dec_mul(rind_B0(X2), dec_sq(rind_B0(X1)))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 0.1924,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "dec_mul",
+    "dec_sq",
+    "rind_B0"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mul",
+    [
+     "call",
+     "rind_B0",
+     [
+      "X",
+      1
+     ]
+    ],
+    [
+     "call",
+     "dec_sq",
+     [
+      "call",
+      "rind_B0",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.1924,
+   "phase": "rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "a33b93ef5f9cf330",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "dec_mul",
+     "dec_sq",
+     "rind_B0"
+    ]
+   },
+   "judge": {
+    "12-16": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "rind_A4": {
+   "expr": "reverse(bin_mul(reverse(X1), bin_mul(reverse(X2), reverse(X2))))",
+   "size": 9,
+   "select": 1.0,
+   "cpu": 4.4537,
+   "round": 3,
+   "how": "disc:search",
+   "calls": [
+    "bin_mul",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "call",
+     "bin_mul",
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       0
+      ]
+     ],
+     [
+      "call",
+      "bin_mul",
+      [
+       "call",
+       "reverse",
+       [
+        "X",
+        1
+       ]
+      ],
+      [
+       "call",
+       "reverse",
+       [
+        "X",
+        1
+       ]
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 14.697,
+   "phase": "rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "eb9861dbed3f516d",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mul",
+     "reverse"
+    ]
+   },
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "fsm_P4": {
+   "expr": "concept_fsm_P4#STATE(X1)",
+   "size": 2,
+   "select": 1.0,
+   "cpu": 0.0723,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_P4#STATE"
+   ],
+   "expr_json": [
+    "call",
+    "concept_fsm_P4#STATE",
+    [
+     "X",
+     0
+    ]
+   ],
+   "cpu_loop": 0.0723,
+   "phase": "fsm:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "bad314c2481c4126",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_P4#STATE"
+    ]
+   },
+   "judge": {
+    "30-60": 1.0,
+    "100-200": 1.0
+   }
+  },
+  "fsm_RI4": {
+   "expr": "reverse(concept_fsm_RI4#INreverseUNDOreverseSTATE(reverse(X1)))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0218,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_RI4#INreverseUNDOreverseSTATE",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "call",
+     "concept_fsm_RI4#INreverseUNDOreverseSTATE",
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0218,
+   "phase": "fsm:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "f29b7f69b55b0335",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_RI4#INreverseUNDOreverseSTATE",
+     "reverse"
+    ]
+   },
+   "judge": {
+    "30-60": 1.0,
+    "100-200": 1.0
+   }
+  },
+  "fsm_P0": {
+   "expr": "concept_fsm_P0#STATE(X1)",
+   "size": 2,
+   "select": 1.0,
+   "cpu": 0.0138,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_P0#STATE"
+   ],
+   "expr_json": [
+    "call",
+    "concept_fsm_P0#STATE",
+    [
+     "X",
+     0
+    ]
+   ],
+   "cpu_loop": 0.0138,
+   "phase": "fsm:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "3328bba95ad19ece",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_P0#STATE"
+    ]
+   },
+   "judge": {
+    "30-60": 1.0,
+    "100-200": 1.0
+   }
+  },
+  "fsm_CB2": {
+   "expr": "reverse(concat(concept_fsm_CB2#UNDOreverseSUFX30962STATE(X1), reverse(X1)))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 5.7069,
+   "round": 1,
+   "how": "disc:search",
+   "calls": [
+    "concept_fsm_CB2#UNDOreverseSUFX30962STATE",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "concat",
+     [
+      "call",
+      "concept_fsm_CB2#UNDOreverseSUFX30962STATE",
+      [
+       "X",
+       0
+      ]
+     ],
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 5.7069,
+   "phase": "fsm:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "752aacbbdb351e05",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_CB2#UNDOreverseSUFX30962STATE",
+     "reverse"
+    ]
+   },
+   "judge": {
+    "30-60": 1.0,
+    "100-200": 1.0
+   }
+  },
+  "fsm_P2": {
+   "expr": "concept_fsm_P2#STATE(X1)",
+   "size": 2,
+   "select": 1.0,
+   "cpu": 0.0002,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_P2#STATE"
+   ],
+   "expr_json": [
+    "call",
+    "concept_fsm_P2#STATE",
+    [
+     "X",
+     0
+    ]
+   ],
+   "cpu_loop": 0.0002,
+   "phase": "fsm:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "175d5c87a19a0f9a",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_P2#STATE"
+    ]
+   },
+   "judge": {
+    "30-60": 1.0,
+    "100-200": 1.0
+   }
+  },
+  "fsm_RI0": {
+   "expr": "reverse(concept_fsm_RI0#INreverseUNDOreverseSTATE(reverse(X1)))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0298,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_RI0#INreverseUNDOreverseSTATE",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "call",
+     "concept_fsm_RI0#INreverseUNDOreverseSTATE",
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0298,
+   "phase": "fsm:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "1dbd6ea5a414e0ed",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_RI0#INreverseUNDOreverseSTATE",
+     "reverse"
+    ]
+   },
+   "judge": {
+    "30-60": 1.0,
+    "100-200": 1.0
+   }
+  },
+  "fsm_CB0": {
+   "expr": "reverse(concat(concept_fsm_CB0#UNDOreverseSUFX30962STATE(X1), reverse(X1)))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 0.0258,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_CB0#UNDOreverseSUFX30962STATE",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "concat",
+     [
+      "call",
+      "concept_fsm_CB0#UNDOreverseSUFX30962STATE",
+      [
+       "X",
+       0
+      ]
+     ],
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0258,
+   "phase": "fsm:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   "module_id": "689fb48360b26514",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_CB0#UNDOreverseSUFX30962STATE",
+     "reverse"
+    ]
+   },
+   "judge": {
+    "30-60": 1.0,
+    "100-200": 1.0
+   }
+  }
+ },
+ "unsolved": [
+  "ind_dec4",
+  "rind_C5",
+  "rind_C2",
+  "rind_A6",
+  "rind_B3",
+  "fsm_CA0",
+  "fsm_RI2",
+  "fsm_CB4",
+  "fsm_CA4",
+  "fsm_CA2"
+ ],
+ "cpu_total": 332.5,
+ "task_cpu": {
+  "ind_dec4": 20.0116,
+  "ind_bin2": 2.7851,
+  "ind_dec0": 0.095,
+  "ind_bin4": 0.5124,
+  "ind_str4": 0.1158,
+  "ind_bin0": 0.0673,
+  "ind_dec2": 0.1322,
+  "ind_dec6": 0.1051,
+  "ind_str2": 0.0064,
+  "ind_str6": 0.0037,
+  "ind_str0": 0.0148,
+  "ind_bin6": 0.0938,
+  "rind_B0": 0.101,
+  "rind_A1": 0.671,
+  "rind_C0": 0.7894,
+  "rind_C6": 0.0561,
+  "rind_B5": 14.4131,
+  "rind_C5": 20.0201,
+  "rind_C2": 20.0056,
+  "rind_C4": 0.2646,
+  "rind_A6": 20.0004,
+  "rind_B7": 0.1924,
+  "rind_A4": 14.697,
+  "rind_B3": 20.0102,
+  "fsm_P4": 0.0723,
+  "fsm_RI4": 0.0218,
+  "fsm_P0": 0.0138,
+  "fsm_CA0": 27.9022,
+  "fsm_CB2": 5.7069,
+  "fsm_RI2": 28.2814,
+  "fsm_P2": 0.0002,
+  "fsm_RI0": 0.0298,
+  "fsm_CB0": 0.0258,
+  "fsm_CB4": 40.9863,
+  "fsm_CA4": 30.9187,
+  "fsm_CA2": 55.2763
+ },
+ "task_cpu_sum": 324.3994,
+ "schedule": [],
+ "akd": [],
+ "wclock": {
+  "det": true,
+  "virtual_s": 332.473,
+  "real_cpu_s": 343.176,
+  "counts": {
+   "now": 150878,
+   "call_row": 22770020,
+   "call_tok": 3080723354,
+   "decode": 577062,
+   "body_examples": 1428,
+   "plan_seq": 641,
+   "probe_row": 4130260,
+   "plan_node": 687826,
+   "fold_check": 7778,
+   "struct_check": 231088,
+   "struct_cell": 930237000
+  },
+  "weights": {
+   "call_row": 2.9639964420997787e-06,
+   "decode": 0.00017327714308317763,
+   "struct_check": 2.435895743314805e-05,
+   "fold_check": 1.2505931297613584e-06,
+   "body_examples": 0.026133477899427705,
+   "plan_seq": 0.0,
+   "plan_node": 9.597665870582012e-06,
+   "probe_row": 0.0,
+   "merge": 2e-05,
+   "now": 1e-06,
+   "call_tok": 1.900130716156093e-08,
+   "struct_cell": 6.099923779238907e-08,
+   "struct_elem": 4.649538689188254e-06,
+   "struct_inv": 5.299531260547341e-07
+  },
+  "watchdog": []
+ },
+ "calib": [
+  {
+   "task": "ind_dec4",
+   "real": 0.91502,
+   "virtual": 0.63901,
+   "counts": {
+    "now": 106,
+    "call_row": 37764,
+    "call_tok": 93631,
+    "decode": 2126,
+    "body_examples": 6
+   }
+  },
+  {
+   "task": "ind_bin2",
+   "real": 1.2121,
+   "virtual": 2.78508,
+   "counts": {
+    "now": 65,
+    "call_row": 94433,
+    "call_tok": 957396,
+    "decode": 13749,
+    "body_examples": 4
+   }
+  },
+  {
+   "task": "ind_dec0",
+   "real": 0.05175,
+   "virtual": 0.09497,
+   "counts": {
+    "now": 20,
+    "call_row": 10740,
+    "call_tok": 20505,
+    "decode": 362
+   }
+  },
+  {
+   "task": "ind_bin4",
+   "real": 0.18711,
+   "virtual": 0.51243,
+   "counts": {
+    "now": 39,
+    "call_row": 18303,
+    "call_tok": 191099,
+    "decode": 2623
+   }
+  },
+  {
+   "task": "ind_str4",
+   "real": 0.04063,
+   "virtual": 0.11582,
+   "counts": {
+    "now": 52,
+    "call_row": 1413,
+    "call_tok": 6068,
+    "decode": 40,
+    "body_examples": 4,
+    "plan_seq": 1
+   }
+  },
+  {
+   "task": "ind_bin0",
+   "real": 0.0438,
+   "virtual": 0.06725,
+   "counts": {
+    "now": 43,
+    "call_row": 4536,
+    "call_tok": 20724,
+    "decode": 308
+   }
+  },
+  {
+   "task": "ind_dec2",
+   "real": 0.06594,
+   "virtual": 0.13223,
+   "counts": {
+    "now": 35,
+    "call_row": 13403,
+    "call_tok": 24050,
+    "decode": 531
+   }
+  },
+  {
+   "task": "ind_dec6",
+   "real": 0.05509,
+   "virtual": 0.10512,
+   "counts": {
+    "now": 36,
+    "call_row": 12515,
+    "call_tok": 21544,
+    "decode": 390
+   }
+  },
+  {
+   "task": "ind_str2",
+   "real": 0.01664,
+   "virtual": 0.00635,
+   "counts": {
+    "now": 30,
+    "call_row": 1392,
+    "call_tok": 6221,
+    "decode": 12,
+    "plan_seq": 1
+   }
+  },
+  {
+   "task": "ind_str6",
+   "real": 0.01962,
+   "virtual": 0.00372,
+   "counts": {
+    "now": 38,
+    "call_row": 354,
+    "call_tok": 1874,
+    "decode": 15,
+    "plan_seq": 1
+   }
+  },
+  {
+   "task": "ind_str0",
+   "real": 0.02001,
+   "virtual": 0.0148,
+   "counts": {
+    "now": 30,
+    "call_row": 1891,
+    "call_tok": 8371,
+    "decode": 52,
+    "plan_seq": 1
+   }
+  },
+  {
+   "task": "ind_bin6",
+   "real": 0.04411,
+   "virtual": 0.09382,
+   "counts": {
+    "now": 38,
+    "call_row": 5756,
+    "call_tok": 34541,
+    "decode": 439
+   }
+  },
+  {
+   "task": "ind_dec4",
+   "real": 28.68774,
+   "virtual": 19.37256,
+   "counts": {
+    "now": 5891,
+    "call_row": 2448162,
+    "call_tok": 230189816,
+    "decode": 11015,
+    "body_examples": 223,
+    "plan_seq": 42,
+    "probe_row": 256120
+   }
+  },
+  {
+   "task": "rind_B0",
+   "real": 0.03275,
+   "virtual": 0.10096,
+   "counts": {
+    "now": 192,
+    "call_row": 12100,
+    "call_tok": 8340,
+    "decode": 72,
+    "body_examples": 2,
+    "plan_seq": 1
+   }
+  },
+  {
+   "task": "rind_A1",
+   "real": 0.25657,
+   "virtual": 0.67101,
+   "counts": {
+    "now": 242,
+    "call_row": 95195,
+    "call_tok": 359526,
+    "decode": 1600,
+    "body_examples": 4,
+    "plan_seq": 1,
+    "probe_row": 2260
+   }
+  },
+  {
+   "task": "rind_C0",
+   "real": 0.22687,
+   "virtual": 0.7894,
+   "counts": {
+    "now": 353,
+    "call_row": 30150,
+    "call_tok": 214083,
+    "decode": 3562,
+    "body_examples": 3,
+    "plan_seq": 2,
+    "probe_row": 1060
+   }
+  },
+  {
+   "task": "rind_C6",
+   "real": 0.0277,
+   "virtual": 0.05608,
+   "counts": {
+    "now": 189,
+    "call_row": 8014,
+    "call_tok": 14937,
+    "decode": 33,
+    "body_examples": 1,
+    "plan_seq": 1,
+    "probe_row": 1060
+   }
+  },
+  {
+   "task": "rind_B5",
+   "real": 14.99715,
+   "virtual": 14.41311,
+   "counts": {
+    "now": 4743,
+    "call_row": 778583,
+    "call_tok": 349169641,
+    "decode": 21289,
+    "body_examples": 68,
+    "plan_seq": 35,
+    "probe_row": 157840
+   }
+  },
+  {
+   "task": "rind_C5",
+   "real": 27.95666,
+   "virtual": 20.02009,
+   "counts": {
+    "now": 7330,
+    "call_row": 1388127,
+    "call_tok": 319322831,
+    "decode": 24246,
+    "body_examples": 89,
+    "plan_seq": 46,
+    "probe_row": 267720,
+    "plan_node": 344214
+   }
+  },
+  {
+   "task": "rind_C2",
+   "real": 32.36513,
+   "virtual": 20.00558,
+   "counts": {
+    "now": 8341,
+    "call_row": 1878360,
+    "call_tok": 422692233,
+    "decode": 19889,
+    "body_examples": 94,
+    "plan_seq": 53,
+    "probe_row": 396840,
+    "plan_node": 51599
+   }
+  },
+  {
+   "task": "rind_C4",
+   "real": 0.17355,
+   "virtual": 0.26458,
+   "counts": {
+    "now": 1761,
+    "call_row": 28264,
+    "call_tok": 97166,
+    "decode": 721,
+    "body_examples": 2,
+    "plan_seq": 12,
+    "probe_row": 14200
+   }
+  },
+  {
+   "task": "rind_A6",
+   "real": 1.38213,
+   "virtual": 2.01608,
+   "counts": {
+    "now": 3271,
+    "call_row": 247575,
+    "call_tok": 1146823,
+    "decode": 167,
+    "body_examples": 47,
+    "plan_seq": 21,
+    "probe_row": 23740
+   }
+  },
+  {
+   "task": "rind_B7",
+   "real": 0.11592,
+   "virtual": 0.19236,
+   "counts": {
+    "now": 339,
+    "call_row": 13992,
+    "call_tok": 32230,
+    "decode": 262,
+    "body_examples": 4,
+    "plan_seq": 2,
+    "probe_row": 2120
+   }
+  },
+  {
+   "task": "rind_A4",
+   "real": 1.0777,
+   "virtual": 2.02278,
+   "counts": {
+    "now": 3147,
+    "call_row": 351005,
+    "call_tok": 1817822,
+    "decode": 475,
+    "body_examples": 33,
+    "plan_seq": 21,
+    "probe_row": 23740
+   }
+  },
+  {
+   "task": "rind_B3",
+   "real": 15.91461,
+   "virtual": 10.91061,
+   "counts": {
+    "now": 3717,
+    "call_row": 873180,
+    "call_tok": 264623877,
+    "decode": 11751,
+    "body_examples": 48,
+    "plan_seq": 27,
+    "probe_row": 77100
+   }
+  },
+  {
+   "task": "rind_C5",
+   "real": 0.20274,
+   "virtual": 1e-05,
+   "counts": {
+    "now": 12
+   }
+  },
+  {
+   "task": "rind_C2",
+   "real": 0.21027,
+   "virtual": 1e-05,
+   "counts": {
+    "now": 12
+   }
+  },
+  {
+   "task": "rind_A6",
+   "real": 4.97373,
+   "virtual": 8.13532,
+   "counts": {
+    "now": 4350,
+    "call_row": 455517,
+    "call_tok": 5688029,
+    "decode": 25237,
+    "body_examples": 88,
+    "plan_seq": 22,
+    "probe_row": 86880
+   }
+  },
+  {
+   "task": "rind_A4",
+   "real": 6.02768,
+   "virtual": 8.22048,
+   "counts": {
+    "now": 1700,
+    "call_row": 970213,
+    "call_tok": 48802205,
+    "decode": 17038,
+    "body_examples": 56,
+    "plan_seq": 8,
+    "probe_row": 69140
+   }
+  },
+  {
+   "task": "rind_B3",
+   "real": 15.69995,
+   "virtual": 9.09953,
+   "counts": {
+    "now": 2425,
+    "call_row": 671216,
+    "call_tok": 209687821,
+    "decode": 15310,
+    "body_examples": 18,
+    "plan_seq": 13,
+    "probe_row": 168920
+   }
+  },
+  {
+   "task": "rind_C5",
+   "real": 0.16357,
+   "virtual": 1e-05,
+   "counts": {
+    "now": 12
+   }
+  },
+  {
+   "task": "rind_C2",
+   "real": 0.15249,
+   "virtual": 1e-05,
+   "counts": {
+    "now": 12
+   }
+  },
+  {
+   "task": "rind_A6",
+   "real": 6.85545,
+   "virtual": 9.84897,
+   "counts": {
+    "now": 3149,
+    "call_row": 782706,
+    "call_tok": 47593292,
+    "decode": 34594,
+    "body_examples": 24,
+    "plan_seq": 5,
+    "probe_row": 247240
+   }
+  },
+  {
+   "task": "rind_A4",
+   "real": 3.67605,
+   "virtual": 4.45375,
+   "counts": {
+    "now": 771,
+    "call_row": 530654,
+    "call_tok": 27371032,
+    "decode": 13620,
+    "plan_seq": 3,
+    "probe_row": 47500
+   }
+  },
+  {
+   "task": "rind_B3",
+   "real": 0.26378,
+   "virtual": 1e-05,
+   "counts": {
+    "now": 12
+   }
+  },
+  {
+   "task": "rind_C5",
+   "real": 0.17909,
+   "virtual": 1e-05,
+   "counts": {
+    "now": 12
+   }
+  },
+  {
+   "task": "rind_C2",
+   "real": 0.18019,
+   "virtual": 1e-05,
+   "counts": {
+    "now": 12
+   }
+  },
+  {
+   "task": "rind_A6",
+   "real": 0.18824,
+   "virtual": 1e-05,
+   "counts": {
+    "now": 13
+   }
+  },
+  {
+   "task": "rind_B3",
+   "real": 0.18699,
+   "virtual": 1e-05,
+   "counts": {
+    "now": 12
+   }
+  },
+  {
+   "task": "fsm_P4",
+   "real": 0.07008,
+   "virtual": 0.07228,
+   "counts": {
+    "now": 325,
+    "call_row": 3680,
+    "call_tok": 14539,
+    "decode": 36,
+    "body_examples": 2,
+    "plan_seq": 2,
+    "probe_row": 2120,
+    "fold_check": 1811
+   }
+  },
+  {
+   "task": "fsm_RI4",
+   "real": 0.0428,
+   "virtual": 0.02183,
+   "counts": {
+    "now": 166,
+    "call_row": 4476,
+    "call_tok": 20379,
+    "decode": 45,
+    "plan_seq": 1,
+    "probe_row": 2120,
+    "fold_check": 166
+   }
+  },
+  {
+   "task": "fsm_P0",
+   "real": 0.03679,
+   "virtual": 0.01377,
+   "counts": {
+    "now": 166,
+    "call_row": 3436,
+    "call_tok": 13269,
+    "decode": 18,
+    "plan_seq": 1,
+    "probe_row": 2120,
+    "fold_check": 37
+   }
+  },
+  {
+   "task": "fsm_CA0",
+   "real": 14.81892,
+   "virtual": 11.2746,
+   "counts": {
+    "now": 5357,
+    "call_row": 796353,
+    "call_tok": 223438440,
+    "decode": 13869,
+    "body_examples": 78,
+    "plan_seq": 40,
+    "probe_row": 70340,
+    "plan_node": 23093
+   }
+  },
+  {
+   "task": "fsm_CB2",
+   "real": 6.84462,
+   "virtual": 5.7069,
+   "counts": {
+    "now": 4340,
+    "call_row": 451804,
+    "call_tok": 72518896,
+    "decode": 7786,
+    "body_examples": 54,
+    "plan_seq": 28,
+    "probe_row": 62540,
+    "plan_node": 23431,
+    "fold_check": 190
+   }
+  },
+  {
+   "task": "fsm_RI2",
+   "real": 18.66525,
+   "virtual": 21.76907,
+   "counts": {
+    "now": 11970,
+    "call_row": 1455046,
+    "call_tok": 228558050,
+    "decode": 52682,
+    "body_examples": 96,
+    "plan_seq": 49,
+    "probe_row": 442440,
+    "struct_check": 9603,
+    "struct_cell": 20166300
+   }
+  },
+  {
+   "task": "fsm_P2",
+   "real": 0.01377,
+   "virtual": 0.00016,
+   "counts": {
+    "now": 13,
+    "fold_check": 115
+   }
+  },
+  {
+   "task": "fsm_RI0",
+   "real": 0.04832,
+   "virtual": 0.02984,
+   "counts": {
+    "now": 189,
+    "call_row": 6108,
+    "call_tok": 23247,
+    "decode": 63,
+    "plan_seq": 1,
+    "probe_row": 2240,
+    "fold_check": 148
+   }
+  },
+  {
+   "task": "fsm_CB0",
+   "real": 0.03777,
+   "virtual": 0.02584,
+   "counts": {
+    "now": 13,
+    "call_row": 4232,
+    "call_tok": 31463,
+    "decode": 71,
+    "probe_row": 2120,
+    "fold_check": 310
+   }
+  },
+  {
+   "task": "fsm_CB4",
+   "real": 24.10572,
+   "virtual": 27.87249,
+   "counts": {
+    "now": 14135,
+    "call_row": 1887101,
+    "call_tok": 190115375,
+    "decode": 49236,
+    "body_examples": 86,
+    "plan_seq": 45,
+    "probe_row": 444640,
+    "fold_check": 5001,
+    "struct_check": 28042,
+    "struct_cell": 117776400
+   }
+  },
+  {
+   "task": "fsm_CA4",
+   "real": 19.14643,
+   "virtual": 22.93984,
+   "counts": {
+    "now": 12813,
+    "call_row": 1628403,
+    "call_tok": 102740647,
+    "decode": 63432,
+    "body_examples": 88,
+    "plan_seq": 45,
+    "probe_row": 373600,
+    "struct_check": 10184,
+    "struct_cell": 42772800
+   }
+  },
+  {
+   "task": "fsm_CA2",
+   "real": 32.35083,
+   "virtual": 35.20503,
+   "counts": {
+    "now": 13070,
+    "call_row": 1888235,
+    "call_tok": 235012748,
+    "decode": 40036,
+    "body_examples": 76,
+    "plan_seq": 41,
+    "probe_row": 277600,
+    "plan_node": 118994,
+    "struct_check": 53694,
+    "struct_cell": 225514800
+   }
+  },
+  {
+   "task": "fsm_CA0",
+   "real": 12.44279,
+   "virtual": 16.62755,
+   "counts": {
+    "now": 9592,
+    "call_row": 722963,
+    "call_tok": 33407711,
+    "decode": 18415,
+    "body_examples": 60,
+    "plan_seq": 30,
+    "probe_row": 105040,
+    "plan_node": 126495,
+    "struct_check": 28042,
+    "struct_cell": 117776400
+   }
+  },
+  {
+   "task": "fsm_RI2",
+   "real": 3.919,
+   "virtual": 6.51229,
+   "counts": {
+    "now": 9073,
+    "call_row": 398808,
+    "call_tok": 2670798,
+    "decode": 13521,
+    "body_examples": 56,
+    "plan_seq": 28,
+    "probe_row": 189700,
+    "struct_check": 9603,
+    "struct_cell": 20166300
+   }
+  },
+  {
+   "task": "fsm_CB4",
+   "real": 9.63129,
+   "virtual": 13.11381,
+   "counts": {
+    "now": 5500,
+    "call_row": 316203,
+    "call_tok": 5563289,
+    "decode": 23624,
+    "body_examples": 4,
+    "plan_seq": 2,
+    "probe_row": 105100,
+    "struct_check": 28042,
+    "struct_cell": 117776400
+   }
+  },
+  {
+   "task": "fsm_CA4",
+   "real": 5.43804,
+   "virtual": 7.97881,
+   "counts": {
+    "now": 4103,
+    "call_row": 263252,
+    "call_tok": 4210983,
+    "decode": 23664,
+    "body_examples": 6,
+    "plan_seq": 4,
+    "probe_row": 68760,
+    "struct_check": 10184,
+    "struct_cell": 42772800
+   }
+  },
+  {
+   "task": "fsm_CA2",
+   "real": 16.61611,
+   "virtual": 20.07127,
+   "counts": {
+    "now": 7325,
+    "call_row": 505018,
+    "call_tok": 39845490,
+    "decode": 15243,
+    "body_examples": 4,
+    "plan_seq": 5,
+    "probe_row": 136300,
+    "struct_check": 53694,
+    "struct_cell": 225514800
+   }
+  }
+ ],
+ "memo_log": [
+  [
+   "ind_dec4",
+   0,
+   3286
+  ],
+  [
+   "ind_bin2",
+   0,
+   3416
+  ],
+  [
+   "ind_dec0",
+   35841,
+   3425
+  ],
+  [
+   "ind_bin4",
+   39921,
+   3426
+  ],
+  [
+   "ind_str4",
+   46445,
+   3429
+  ],
+  [
+   "ind_bin0",
+   47112,
+   3430
+  ],
+  [
+   "ind_dec2",
+   48629,
+   3430
+  ],
+  [
+   "ind_dec6",
+   55215,
+   3432
+  ],
+  [
+   "ind_str2",
+   60852,
+   3433
+  ],
+  [
+   "ind_str6",
+   61978,
+   3434
+  ],
+  [
+   "ind_str0",
+   62196,
+   3434
+  ],
+  [
+   "ind_bin6",
+   63778,
+   3435
+  ],
+  [
+   "ind_dec4",
+   65430,
+   3435
+  ],
+  [
+   "rind_B0",
+   0,
+   4671
+  ],
+  [
+   "rind_A1",
+   799,
+   4671
+  ],
+  [
+   "rind_C0",
+   22893,
+   4671
+  ],
+  [
+   "rind_C6",
+   31693,
+   4671
+  ],
+  [
+   "rind_B5",
+   31944,
+   4671
+  ],
+  [
+   "rind_C5",
+   146867,
+   4671
+  ],
+  [
+   "rind_C2",
+   0,
+   4673
+  ],
+  [
+   "rind_C4",
+   0,
+   4673
+  ],
+  [
+   "rind_A6",
+   5063,
+   4673
+  ],
+  [
+   "rind_B7",
+   0,
+   4673
+  ],
+  [
+   "rind_A4",
+   2881,
+   4673
+  ],
+  [
+   "rind_B3",
+   0,
+   4673
+  ],
+  [
+   "rind_C5",
+   0,
+   4673
+  ],
+  [
+   "rind_C2",
+   0,
+   4673
+  ],
+  [
+   "rind_A6",
+   0,
+   4673
+  ],
+  [
+   "rind_A4",
+   0,
+   4673
+  ],
+  [
+   "rind_B3",
+   0,
+   4673
+  ],
+  [
+   "rind_C5",
+   0,
+   4673
+  ],
+  [
+   "rind_C2",
+   0,
+   4673
+  ],
+  [
+   "rind_A6",
+   0,
+   4673
+  ],
+  [
+   "rind_A4",
+   0,
+   4673
+  ],
+  [
+   "rind_B3",
+   50124,
+   4673
+  ],
+  [
+   "rind_C5",
+   0,
+   4673
+  ],
+  [
+   "rind_C2",
+   0,
+   4673
+  ],
+  [
+   "rind_A6",
+   0,
+   4673
+  ],
+  [
+   "rind_B3",
+   0,
+   4673
+  ],
+  [
+   "fsm_P4",
+   0,
+   4673
+  ],
+  [
+   "fsm_RI4",
+   764,
+   4673
+  ],
+  [
+   "fsm_P0",
+   1593,
+   4673
+  ],
+  [
+   "fsm_CA0",
+   1794,
+   4673
+  ],
+  [
+   "fsm_CB2",
+   69,
+   4673
+  ],
+  [
+   "fsm_RI2",
+   158321,
+   4673
+  ],
+  [
+   "fsm_P2",
+   0,
+   4673
+  ],
+  [
+   "fsm_RI0",
+   0,
+   4673
+  ],
+  [
+   "fsm_CB0",
+   1065,
+   4673
+  ],
+  [
+   "fsm_CB4",
+   3036,
+   4673
+  ],
+  [
+   "fsm_CA4",
+   0,
+   4673
+  ],
+  [
+   "fsm_CA2",
+   0,
+   4673
+  ],
+  [
+   "fsm_CA0",
+   0,
+   4673
+  ],
+  [
+   "fsm_RI2",
+   0,
+   4673
+  ],
+  [
+   "fsm_CB4",
+   0,
+   4673
+  ],
+  [
+   "fsm_CA4",
+   0,
+   4673
+  ],
+  [
+   "fsm_CA2",
+   0,
+   4673
+  ]
+ ],
+ "attempts_total": 1772,
+ "task_cpu_budget_ledger": {
+  "ind_dec4": 20.0116,
+  "ind_bin2": 2.7851,
+  "ind_dec0": 0.095,
+  "ind_bin4": 0.5124,
+  "ind_str4": 0.1158,
+  "ind_bin0": 0.0673,
+  "ind_dec2": 0.1322,
+  "ind_dec6": 0.1051,
+  "ind_str2": 0.0064,
+  "ind_str6": 0.0037,
+  "ind_str0": 0.0148,
+  "ind_bin6": 0.0938,
+  "rind_B0": 0.101,
+  "rind_A1": 0.671,
+  "rind_C0": 0.7894,
+  "rind_C6": 0.0561,
+  "rind_B5": 14.4131,
+  "rind_C5": 20.0201,
+  "rind_C2": 20.0056,
+  "rind_C4": 0.2646,
+  "rind_A6": 20.0004,
+  "rind_B7": 0.1924,
+  "rind_A4": 14.697,
+  "rind_B3": 20.0102,
+  "fsm_P4": 0.0723,
+  "fsm_RI4": 0.0218,
+  "fsm_P0": 0.0138,
+  "fsm_CA0": 27.9022,
+  "fsm_CB2": 5.7069,
+  "fsm_RI2": 21.5123,
+  "fsm_P2": 0.0002,
+  "fsm_RI0": 0.0298,
+  "fsm_CB0": 0.0258,
+  "fsm_CB4": 28.1138,
+  "fsm_CA4": 22.9788,
+  "fsm_CA2": 35.0713
+ },
+ "tasks_desc": {
+  "ind_dec0": "((a*(b*a))*b)",
+  "ind_dec2": "(a*(c+b))",
+  "ind_dec4": "(((a*a)+a)+(b+c))",
+  "ind_dec6": "(b*(c*a))",
+  "ind_bin0": "(a+(c*b))",
+  "ind_bin2": "((a*b)*(b*b))",
+  "ind_bin4": "((b*(b+b))*(b*a))",
+  "ind_bin6": "((b*a)*(a+a))",
+  "ind_str0": "yryrx",
+  "ind_str2": "yyxx",
+  "ind_str4": "R(xryryx)",
+  "ind_str6": "zxy",
+  "rind_C0": "C b2 s with s = digit sum",
+  "rind_C2": "C b10 s*s with s = digit sum",
+  "rind_B0": "B 2->10 a",
+  "rind_C4": "C b2 s*s with s = digit sum",
+  "rind_C5": "C b10 s*s+s with s = digit sum",
+  "rind_A1": "A b10 M->L (a*(b*(a*a)))",
+  "rind_C6": "C b2 s+s with s = digit sum",
+  "rind_B3": "B 10->2 (a*(a*a))",
+  "rind_A4": "A b2 M->M ((b*a)*b)",
+  "rind_A6": "A b2 M->M ((a*b)+(b*b))",
+  "rind_B5": "B 2->10 ((a*a)+a)",
+  "rind_B7": "B 2->10 ((a*a)*b)",
+  "fsm_P0": "P hidden states 2 (of 2), inputs 2, outputs 3",
+  "fsm_P2": "P hidden states 3 (of 3), inputs 4, outputs 3",
+  "fsm_P4": "P hidden states 4 (of 4), inputs 3, outputs 2",
+  "fsm_RI0": "RI hidden states 5 (of 5), inputs 2, outputs 3",
+  "fsm_RI2": "RI hidden states 3 (of 3), inputs 2, outputs 2",
+  "fsm_RI4": "RI hidden states 2 (of 2), inputs 3, outputs 2",
+  "fsm_CA0": "CA hidden states 3 (of 4), inputs 3, outputs 2",
+  "fsm_CA2": "CA hidden states 2 (of 2), inputs 4, outputs 3",
+  "fsm_CA4": "CA hidden states 5 (of 6), inputs 2, outputs 2",
+  "fsm_CB0": "CB hidden states 5 (of 5), inputs 3, outputs 3",
+  "fsm_CB2": "CB hidden states 3 (of 3), inputs 3, outputs 3",
+  "fsm_CB4": "CB hidden states 6 (of 6), inputs 3, outputs 2"
+ },
+ "concept_units": {
+  "concept_fsm_P4#STATE": {
+   "name": "concept_fsm_P4#STATE",
+   "kind": "fsm",
+   "machine": {
+    "n_states": 4,
+    "delta": [
+     [
+      0,
+      "0",
+      1
+     ],
+     [
+      0,
+      "1",
+      2
+     ],
+     [
+      0,
+      "2",
+      0
+     ],
+     [
+      1,
+      "2",
+      3
+     ],
+     [
+      1,
+      "1",
+      0
+     ],
+     [
+      1,
+      "0",
+      1
+     ],
+     [
+      2,
+      "1",
+      2
+     ],
+     [
+      2,
+      "2",
+      0
+     ],
+     [
+      2,
+      "0",
+      0
+     ],
+     [
+      3,
+      "0",
+      1
+     ],
+     [
+      3,
+      "1",
+      3
+     ],
+     [
+      3,
+      "2",
+      0
+     ]
+    ],
+    "lam": [
+     [
+      0,
+      "0",
+      "0"
+     ],
+     [
+      0,
+      "1",
+      "1"
+     ],
+     [
+      0,
+      "2",
+      "1"
+     ],
+     [
+      1,
+      "2",
+      "1"
+     ],
+     [
+      1,
+      "1",
+      "0"
+     ],
+     [
+      1,
+      "0",
+      "1"
+     ],
+     [
+      2,
+      "1",
+      "0"
+     ],
+     [
+      2,
+      "2",
+      "0"
+     ],
+     [
+      2,
+      "0",
+      "1"
+     ],
+     [
+      3,
+      "0",
+      "1"
+     ],
+     [
+      3,
+      "1",
+      "0"
+     ],
+     [
+      3,
+      "2",
+      "1"
+     ]
+    ]
+   }
+  },
+  "concept_fsm_RI4#INreverseUNDOreverseSTATE": {
+   "name": "concept_fsm_RI4#INreverseUNDOreverseSTATE",
+   "kind": "fsm",
+   "machine": {
+    "n_states": 2,
+    "delta": [
+     [
+      0,
+      "0",
+      0
+     ],
+     [
+      0,
+      "1",
+      0
+     ],
+     [
+      0,
+      "2",
+      1
+     ],
+     [
+      1,
+      "2",
+      1
+     ],
+     [
+      1,
+      "1",
+      0
+     ],
+     [
+      1,
+      "0",
+      0
+     ]
+    ],
+    "lam": [
+     [
+      0,
+      "0",
+      "1"
+     ],
+     [
+      0,
+      "1",
+      "0"
+     ],
+     [
+      0,
+      "2",
+      "1"
+     ],
+     [
+      1,
+      "2",
+      "1"
+     ],
+     [
+      1,
+      "1",
+      "1"
+     ],
+     [
+      1,
+      "0",
+      "0"
+     ]
+    ]
+   }
+  },
+  "concept_fsm_P0#STATE": {
+   "name": "concept_fsm_P0#STATE",
+   "kind": "fsm",
+   "machine": {
+    "n_states": 2,
+    "delta": [
+     [
+      0,
+      "1",
+      1
+     ],
+     [
+      0,
+      "0",
+      0
+     ],
+     [
+      1,
+      "0",
+      1
+     ],
+     [
+      1,
+      "1",
+      0
+     ]
+    ],
+    "lam": [
+     [
+      0,
+      "1",
+      "2"
+     ],
+     [
+      0,
+      "0",
+      "2"
+     ],
+     [
+      1,
+      "0",
+      "0"
+     ],
+     [
+      1,
+      "1",
+      "0"
+     ]
+    ]
+   }
+  },
+  "concept_fsm_CB2#UNDOreverseSUFX30962STATE": {
+   "name": "concept_fsm_CB2#UNDOreverseSUFX30962STATE",
+   "kind": "fsm",
+   "machine": {
+    "n_states": 3,
+    "delta": [
+     [
+      0,
+      "0",
+      0
+     ],
+     [
+      0,
+      "2",
+      2
+     ],
+     [
+      0,
+      "1",
+      1
+     ],
+     [
+      1,
+      "2",
+      1
+     ],
+     [
+      1,
+      "0",
+      2
+     ],
+     [
+      1,
+      "1",
+      0
+     ],
+     [
+      2,
+      "1",
+      1
+     ],
+     [
+      2,
+      "0",
+      0
+     ],
+     [
+      2,
+      "2",
+      0
+     ]
+    ],
+    "lam": [
+     [
+      0,
+      "0",
+      "0"
+     ],
+     [
+      0,
+      "2",
+      "0"
+     ],
+     [
+      0,
+      "1",
+      "0"
+     ],
+     [
+      1,
+      "2",
+      "2"
+     ],
+     [
+      1,
+      "0",
+      "1"
+     ],
+     [
+      1,
+      "1",
+      "1"
+     ],
+     [
+      2,
+      "1",
+      "2"
+     ],
+     [
+      2,
+      "0",
+      "2"
+     ],
+     [
+      2,
+      "2",
+      "2"
+     ]
+    ]
+   }
+  },
+  "concept_fsm_P2#STATE": {
+   "name": "concept_fsm_P2#STATE",
+   "kind": "fsm",
+   "machine": {
+    "n_states": 3,
+    "delta": [
+     [
+      0,
+      "2",
+      1
+     ],
+     [
+      0,
+      "0",
+      1
+     ],
+     [
+      0,
+      "1",
+      0
+     ],
+     [
+      0,
+      "3",
+      1
+     ],
+     [
+      1,
+      "1",
+      1
+     ],
+     [
+      1,
+      "2",
+      2
+     ],
+     [
+      1,
+      "3",
+      0
+     ],
+     [
+      1,
+      "0",
+      1
+     ],
+     [
+      2,
+      "3",
+      1
+     ],
+     [
+      2,
+      "0",
+      0
+     ],
+     [
+      2,
+      "2",
+      2
+     ],
+     [
+      2,
+      "1",
+      0
+     ]
+    ],
+    "lam": [
+     [
+      0,
+      "2",
+      "0"
+     ],
+     [
+      0,
+      "0",
+      "0"
+     ],
+     [
+      0,
+      "1",
+      "0"
+     ],
+     [
+      0,
+      "3",
+      "0"
+     ],
+     [
+      1,
+      "1",
+      "0"
+     ],
+     [
+      1,
+      "2",
+      "2"
+     ],
+     [
+      1,
+      "3",
+      "0"
+     ],
+     [
+      1,
+      "0",
+      "2"
+     ],
+     [
+      2,
+      "3",
+      "1"
+     ],
+     [
+      2,
+      "0",
+      "0"
+     ],
+     [
+      2,
+      "2",
+      "1"
+     ],
+     [
+      2,
+      "1",
+      "0"
+     ]
+    ]
+   }
+  },
+  "concept_fsm_RI0#INreverseUNDOreverseSTATE": {
+   "name": "concept_fsm_RI0#INreverseUNDOreverseSTATE",
+   "kind": "fsm",
+   "machine": {
+    "n_states": 5,
+    "delta": [
+     [
+      0,
+      "0",
+      1
+     ],
+     [
+      0,
+      "1",
+      2
+     ],
+     [
+      1,
+      "0",
+      3
+     ],
+     [
+      1,
+      "1",
+      4
+     ],
+     [
+      2,
+      "0",
+      4
+     ],
+     [
+      2,
+      "1",
+      0
+     ],
+     [
+      3,
+      "1",
+      3
+     ],
+     [
+      3,
+      "0",
+      1
+     ],
+     [
+      4,
+      "1",
+      4
+     ],
+     [
+      4,
+      "0",
+      3
+     ]
+    ],
+    "lam": [
+     [
+      0,
+      "0",
+      "0"
+     ],
+     [
+      0,
+      "1",
+      "1"
+     ],
+     [
+      1,
+      "0",
+      "0"
+     ],
+     [
+      1,
+      "1",
+      "2"
+     ],
+     [
+      2,
+      "0",
+      "1"
+     ],
+     [
+      2,
+      "1",
+      "0"
+     ],
+     [
+      3,
+      "1",
+      "0"
+     ],
+     [
+      3,
+      "0",
+      "1"
+     ],
+     [
+      4,
+      "1",
+      "1"
+     ],
+     [
+      4,
+      "0",
+      "1"
+     ]
+    ]
+   }
+  },
+  "concept_fsm_CB0#UNDOreverseSUFX30962STATE": {
+   "name": "concept_fsm_CB0#UNDOreverseSUFX30962STATE",
+   "kind": "fsm",
+   "machine": {
+    "n_states": 5,
+    "delta": [
+     [
+      0,
+      "0",
+      1
+     ],
+     [
+      0,
+      "1",
+      1
+     ],
+     [
+      0,
+      "2",
+      2
+     ],
+     [
+      1,
+      "0",
+      1
+     ],
+     [
+      1,
+      "2",
+      4
+     ],
+     [
+      1,
+      "1",
+      3
+     ],
+     [
+      2,
+      "1",
+      0
+     ],
+     [
+      2,
+      "2",
+      1
+     ],
+     [
+      2,
+      "0",
+      1
+     ],
+     [
+      3,
+      "2",
+      1
+     ],
+     [
+      3,
+      "1",
+      1
+     ],
+     [
+      3,
+      "0",
+      2
+     ],
+     [
+      4,
+      "2",
+      1
+     ],
+     [
+      4,
+      "1",
+      0
+     ],
+     [
+      4,
+      "0",
+      3
+     ]
+    ],
+    "lam": [
+     [
+      0,
+      "0",
+      "2"
+     ],
+     [
+      0,
+      "1",
+      "0"
+     ],
+     [
+      0,
+      "2",
+      "0"
+     ],
+     [
+      1,
+      "0",
+      "2"
+     ],
+     [
+      1,
+      "2",
+      "1"
+     ],
+     [
+      1,
+      "1",
+      "2"
+     ],
+     [
+      2,
+      "1",
+      "0"
+     ],
+     [
+      2,
+      "2",
+      "1"
+     ],
+     [
+      2,
+      "0",
+      "2"
+     ],
+     [
+      3,
+      "2",
+      "0"
+     ],
+     [
+      3,
+      "1",
+      "2"
+     ],
+     [
+      3,
+      "0",
+      "2"
+     ],
+     [
+      4,
+      "2",
+      "1"
+     ],
+     [
+      4,
+      "1",
+      "2"
+     ],
+     [
+      4,
+      "0",
+      "1"
+     ]
+    ]
+   }
+  }
+ },
+ "phases": [
+  [
+   "ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   [
+    "ind_dec4",
+    "ind_bin2",
+    "ind_dec0",
+    "ind_bin4",
+    "ind_str4",
+    "ind_bin0",
+    "ind_dec2",
+    "ind_dec6",
+    "ind_str2",
+    "ind_str6",
+    "ind_str0",
+    "ind_bin6"
+   ]
+  ],
+  [
+   "rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   [
+    "rind_B0",
+    "rind_A1",
+    "rind_C0",
+    "rind_C6",
+    "rind_B5",
+    "rind_C5",
+    "rind_C2",
+    "rind_C4",
+    "rind_A6",
+    "rind_B7",
+    "rind_A4",
+    "rind_B3"
+   ]
+  ],
+  [
+   "fsm:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1",
+   [
+    "fsm_P4",
+    "fsm_RI4",
+    "fsm_P0",
+    "fsm_CA0",
+    "fsm_CB2",
+    "fsm_RI2",
+    "fsm_P2",
+    "fsm_RI0",
+    "fsm_CB0",
+    "fsm_CB4",
+    "fsm_CA4",
+    "fsm_CA2"
+   ]
+  ]
+ ],
+ "phase_cpu": {
+  "ind:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1": 23.943,
+  "rep:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1": 111.221,
+  "fsm:231ce9a42c953b6e240c3419e78f53a2b721e3b4:1": 189.235
+ },
+ "methods": [
+  {
+   "method": [
+    "IN",
+    "bin_cube"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [
+    "ind_bin2"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "bin_cube"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [
+    "ind_bin2"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "dec_sq"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [
+    "ind_dec0"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "dec_sq"
+   ],
+   "from": [
+    "ind",
+    "rep"
+   ],
+   "tasks": [
+    "ind_dec0",
+    "rind_A1",
+    "rind_B5",
+    "rind_B7"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "?"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [],
+   "abstracted_from": [
+    "bin_cube",
+    "dec_sq"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "?"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [],
+   "abstracted_from": [
+    "bin_cube",
+    "dec_sq"
+   ]
+  },
+  {
+   "method": [
+    "PREX",
+    "X2"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [
+    "ind_str4"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "reverse"
+   ],
+   "from": [
+    "ind",
+    "rep",
+    "fsm"
+   ],
+   "tasks": [
+    "ind_str4",
+    "ind_str0",
+    "rind_A1",
+    "rind_A4",
+    "fsm_RI4",
+    "fsm_CB2",
+    "fsm_RI0",
+    "fsm_CB0"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "reverse"
+   ],
+   "from": [
+    "ind",
+    "rep",
+    "fsm"
+   ],
+   "tasks": [
+    "ind_str4",
+    "ind_str0",
+    "rind_A1",
+    "rind_A4",
+    "fsm_RI4",
+    "fsm_CB2",
+    "fsm_RI0",
+    "fsm_CB0"
+   ]
+  },
+  {
+   "method": [
+    "PREX",
+    "reverse(X1)"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [
+    "ind_str4"
+   ]
+  },
+  {
+   "method": [
+    "SUFX",
+    "concat(X2, concat(X2, reverse(X1)))"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [
+    "ind_str4"
+   ]
+  },
+  {
+   "method": [
+    "SUFX",
+    "reverse(X1)"
+   ],
+   "from": [
+    "ind",
+    "fsm"
+   ],
+   "tasks": [
+    "ind_str4",
+    "ind_str0",
+    "fsm_CB2",
+    "fsm_CB0"
+   ]
+  },
+  {
+   "method": [
+    "SUFX",
+    "concat(X2, reverse(X1))"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [
+    "ind_str4"
+   ]
+  },
+  {
+   "method": [
+    "PREX",
+    "str_dup(X2)"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [
+    "ind_str2"
+   ]
+  },
+  {
+   "method": [
+    "SUFX",
+    "str_dup(X1)"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [
+    "ind_str2"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "str_dup"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [
+    "ind_str2"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "str_dup"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [
+    "ind_str2"
+   ]
+  },
+  {
+   "method": [
+    "SUFX",
+    "?(X1)"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [],
+   "abstracted_from": [
+    "reverse",
+    "str_dup"
+   ]
+  },
+  {
+   "method": [
+    "SUFX",
+    "concat(X1, X2)"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [
+    "ind_str6"
+   ]
+  },
+  {
+   "method": [
+    "PREX",
+    "X3"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [
+    "ind_str6"
+   ]
+  },
+  {
+   "method": [
+    "SUFX",
+    "X2"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [
+    "ind_str6"
+   ]
+  },
+  {
+   "method": [
+    "PREX",
+    "X1"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [
+    "ind_str6"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "pal1"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [
+    "ind_str0"
+   ]
+  },
+  {
+   "method": [
+    "PREX",
+    "pal1(X2)"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [
+    "ind_str0"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "pal1"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [
+    "ind_str0"
+   ]
+  },
+  {
+   "method": [
+    "PREX",
+    "?(X2)"
+   ],
+   "from": [
+    "ind"
+   ],
+   "tasks": [],
+   "abstracted_from": [
+    "pal1",
+    "str_dup"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "rind_B0"
+   ],
+   "from": [
+    "rep"
+   ],
+   "tasks": [
+    "rind_B5",
+    "rind_B7"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "rind_B0"
+   ],
+   "from": [
+    "rep"
+   ],
+   "tasks": [
+    "rind_B5",
+    "rind_B7"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "rind_C0"
+   ],
+   "from": [
+    "rep"
+   ],
+   "tasks": [
+    "rind_C4"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "rind_C0"
+   ],
+   "from": [
+    "rep"
+   ],
+   "tasks": [
+    "rind_C4"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "concept_fsm_P4#STATE"
+   ],
+   "from": [
+    "fsm"
+   ],
+   "tasks": [
+    "fsm_P4"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "concept_fsm_P4#STATE"
+   ],
+   "from": [
+    "fsm"
+   ],
+   "tasks": [
+    "fsm_P4"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "concept_fsm_RI4#INreverseUNDOreverseSTATE"
+   ],
+   "from": [
+    "fsm"
+   ],
+   "tasks": [
+    "fsm_RI4"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "concept_fsm_P0#STATE"
+   ],
+   "from": [
+    "fsm"
+   ],
+   "tasks": [
+    "fsm_P0"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "concept_fsm_P0#STATE"
+   ],
+   "from": [
+    "fsm"
+   ],
+   "tasks": [
+    "fsm_P0"
+   ]
+  },
+  {
+   "method": [
+    "PREX",
+    "concept_fsm_CB2#UNDOreverseSUFX30962STATE(X1)"
+   ],
+   "from": [
+    "fsm"
+   ],
+   "tasks": [
+    "fsm_CB2"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "concept_fsm_CB2#UNDOreverseSUFX30962STATE"
+   ],
+   "from": [
+    "fsm"
+   ],
+   "tasks": [
+    "fsm_CB2"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "concept_fsm_CB2#UNDOreverseSUFX30962STATE"
+   ],
+   "from": [
+    "fsm"
+   ],
+   "tasks": [
+    "fsm_CB2"
+   ]
+  },
+  {
+   "method": [
+    "PREX",
+    "?(X1)"
+   ],
+   "from": [
+    "fsm"
+   ],
+   "tasks": [],
+   "abstracted_from": [
+    "concept_fsm_CB2#UNDOreverseSUFX30962STATE",
+    "reverse"
+   ]
+  },
+  {
+   "method": [
+    "LASTOF",
+    ""
+   ],
+   "from": [
+    "fsm"
+   ],
+   "tasks": [],
+   "rule": "repair of CERT:mealy-length: state-inducer solutions so far all had len_eq (4 solutions), prefix_closed (4 solutions)"
+  },
+  {
+   "method": [
+    "UNDO",
+    "concept_fsm_P2#STATE"
+   ],
+   "from": [
+    "fsm"
+   ],
+   "tasks": [
+    "fsm_P2"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "concept_fsm_P2#STATE"
+   ],
+   "from": [
+    "fsm"
+   ],
+   "tasks": [
+    "fsm_P2"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "concept_fsm_RI0#INreverseUNDOreverseSTATE"
+   ],
+   "from": [
+    "fsm"
+   ],
+   "tasks": [
+    "fsm_RI0"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "concept_fsm_CB0#UNDOreverseSUFX30962STATE"
+   ],
+   "from": [
+    "fsm"
+   ],
+   "tasks": [
+    "fsm_CB0"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "concept_fsm_CB0#UNDOreverseSUFX30962STATE"
+   ],
+   "from": [
+    "fsm"
+   ],
+   "tasks": [
+    "fsm_CB0"
+   ]
+  },
+  {
+   "method": [
+    "PREX",
+    "concept_fsm_CB0#UNDOreverseSUFX30962STATE(X1)"
+   ],
+   "from": [
+    "fsm"
+   ],
+   "tasks": [
+    "fsm_CB0"
+   ]
+  }
+ ],
+ "fail_records": [
+  {
+   "fp": [
+    3,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    3,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.639,
+   "task": "ind_dec4"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": true,
+   "t": 2.7851,
+   "task": "ind_bin2"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": true,
+   "t": 0.095,
+   "task": "ind_dec0"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": true,
+   "t": 0.5124,
+   "task": "ind_bin4"
+  },
+  {
+   "fp": [
+    2,
+    [
+     2,
+     0,
+     1
+    ],
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "x2",
+    true
+   ],
+   "solved": true,
+   "t": 0.1158,
+   "task": "ind_str4"
+  },
+  {
+   "fp": [
+    3,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    3,
+    "other",
+    true
+   ],
+   "solved": true,
+   "t": 0.0673,
+   "task": "ind_bin0"
+  },
+  {
+   "fp": [
+    3,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    3,
+    "other",
+    true
+   ],
+   "solved": true,
+   "t": 0.1322,
+   "task": "ind_dec2"
+  },
+  {
+   "fp": [
+    3,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    3,
+    "other",
+    true
+   ],
+   "solved": true,
+   "t": 0.1051,
+   "task": "ind_dec6"
+  },
+  {
+   "fp": [
+    2,
+    [
+     2,
+     0,
+     1
+    ],
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "x2",
+    true
+   ],
+   "solved": true,
+   "t": 0.0064,
+   "task": "ind_str2"
+  },
+  {
+   "fp": [
+    3,
+    [
+     1,
+     0,
+     1
+    ],
+    10,
+    10,
+    true,
+    true
+   ],
+   "sig": [
+    3,
+    "eq",
+    true
+   ],
+   "solved": true,
+   "t": 0.0037,
+   "task": "ind_str6"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": true,
+   "t": 0.0148,
+   "task": "ind_str0"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": true,
+   "t": 0.0938,
+   "task": "ind_bin6"
+  },
+  {
+   "fp": [
+    3,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    3,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.0116,
+   "task": "ind_dec4"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    2,
+    10,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    false
+   ],
+   "solved": true,
+   "t": 0.101,
+   "task": "rind_B0"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": true,
+   "t": 0.671,
+   "task": "rind_A1"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": true,
+   "t": 0.7894,
+   "task": "rind_C0"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": true,
+   "t": 0.0561,
+   "task": "rind_C6"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    2,
+    10,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    false
+   ],
+   "solved": true,
+   "t": 14.4131,
+   "task": "rind_B5"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.0201,
+   "task": "rind_C5"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.0056,
+   "task": "rind_C2"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": true,
+   "t": 0.2646,
+   "task": "rind_C4"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": null,
+   "t": 2.0161,
+   "task": "rind_A6"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    10,
+    false,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    false
+   ],
+   "solved": true,
+   "t": 0.1924,
+   "task": "rind_B7"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": null,
+   "t": 2.0228,
+   "task": "rind_A4"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 10.9106,
+   "task": "rind_B3"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.0201,
+   "task": "rind_C5"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.0056,
+   "task": "rind_C2"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": null,
+   "t": 10.1514,
+   "task": "rind_A6"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": null,
+   "t": 10.2433,
+   "task": "rind_A4"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.0101,
+   "task": "rind_B3"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.0201,
+   "task": "rind_C5"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.0056,
+   "task": "rind_C2"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.0004,
+   "task": "rind_A6"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": true,
+   "t": 14.697,
+   "task": "rind_A4"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.0101,
+   "task": "rind_B3"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.0201,
+   "task": "rind_C5"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.0056,
+   "task": "rind_C2"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.0004,
+   "task": "rind_A6"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.0102,
+   "task": "rind_B3"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    3,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "solved": true,
+   "t": 0.0723,
+   "task": "fsm_P4"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    3,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "solved": true,
+   "t": 0.0218,
+   "task": "fsm_RI4"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    2,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": true,
+   "t": 0.0138,
+   "task": "fsm_P0"
+  },
+  {
+   "fp": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    3,
+    3,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "solved": false,
+   "t": 11.2746,
+   "task": "fsm_CA0"
+  },
+  {
+   "fp": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    3,
+    3,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "solved": true,
+   "t": 5.7069,
+   "task": "fsm_CB2"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "solved": false,
+   "t": 21.7691,
+   "task": "fsm_RI2"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    4,
+    3,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "solved": true,
+   "t": 0.0002,
+   "task": "fsm_P2"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    3,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": true,
+   "t": 0.0298,
+   "task": "fsm_RI0"
+  },
+  {
+   "fp": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    3,
+    3,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "solved": true,
+   "t": 0.0258,
+   "task": "fsm_CB0"
+  },
+  {
+   "fp": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    3,
+    3,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "solved": false,
+   "t": 27.8725,
+   "task": "fsm_CB4"
+  },
+  {
+   "fp": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "solved": false,
+   "t": 22.9398,
+   "task": "fsm_CA4"
+  },
+  {
+   "fp": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    4,
+    4,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "solved": false,
+   "t": 35.205,
+   "task": "fsm_CA2"
+  },
+  {
+   "fp": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    3,
+    3,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "solved": false,
+   "t": 27.9022,
+   "task": "fsm_CA0"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "solved": false,
+   "t": 21.5123,
+   "task": "fsm_RI2"
+  },
+  {
+   "fp": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    3,
+    3,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "solved": false,
+   "t": 28.1138,
+   "task": "fsm_CB4"
+  },
+  {
+   "fp": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "solved": false,
+   "t": 22.9788,
+   "task": "fsm_CA4"
+  },
+  {
+   "fp": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    4,
+    4,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "solved": false,
+   "t": 35.0713,
+   "task": "fsm_CA2"
+  }
+ ],
+ "esc_records": [
+  {
+   "fp": [
+    3,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    3,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    3,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    3,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    1,
+    null,
+    10,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.0
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "solved": false,
+   "t": 1.466
+  },
+  {
+   "fp": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    3,
+    3,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "solved": false,
+   "t": 7.871
+  },
+  {
+   "fp": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "solved": false,
+   "t": 2.86
+  },
+  {
+   "fp": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    4,
+    4,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "solved": false,
+   "t": 15.069
+  },
+  {
+   "fp": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    3,
+    3,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "solved": false,
+   "t": 7.871
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "solved": false,
+   "t": 1.466
+  },
+  {
+   "fp": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    3,
+    3,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "solved": false,
+   "t": 7.871
+  },
+  {
+   "fp": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "solved": false,
+   "t": 2.86
+  },
+  {
+   "fp": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    4,
+    4,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "solved": false,
+   "t": 15.069
+  }
+ ],
+ "struct_memory": [],
+ "inducer_props": {
+  "STATE": {
+   "one_seq": [
+    7,
+    0
+   ],
+   "len_eq": [
+    7,
+    0
+   ],
+   "prefix_closed": [
+    7,
+    0
+   ]
+  }
+ },
+ "fail_certs": {
+  "CERT:arity": 95,
+  "CERT:mealy-length": 366,
+  "CERT:non-causal": 62
+ },
+ "amnesia": [],
+ "disc_status": {
+  "ind_dec4": {
+   "attempts": 122,
+   "concluded": {
+    "CERT": 38,
+    "EXHAUSTED": 71
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 9,
+    "rows": 300
+   },
+   "signature": [
+    3,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    3,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "self_check_rejects": 2,
+   "struct_cpu": 0.0,
+   "struct": "none",
+   "certs": [
+    "CERT:arity"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget"
+  },
+  "ind_bin2": {
+   "attempts": 5,
+   "concluded": {
+    "CERT": 1,
+    "EXHAUSTED": 1
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 10,
+    "rows": 194
+   },
+   "signature": [
+    2,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "search"
+   }
+  },
+  "ind_dec0": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [
+    "ind"
+   ],
+   "holdout": {
+    "cut_len": 6,
+    "rows": 300
+   },
+   "signature": [
+    2,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    2,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "ind_bin4": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [
+    "ind"
+   ],
+   "holdout": {
+    "cut_len": 10,
+    "rows": 186
+   },
+   "signature": [
+    2,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "ind_str4": {
+   "attempts": 3,
+   "concluded": {
+    "CERT": 1,
+    "EXHAUSTED": 1
+   },
+   "transfer_from": [
+    "ind"
+   ],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 300
+   },
+   "signature": [
+    2,
+    "x2",
+    true
+   ],
+   "fingerprint": [
+    2,
+    [
+     2,
+     0,
+     1
+    ],
+    10,
+    10,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "ind_bin0": {
+   "attempts": 2,
+   "concluded": {
+    "CERT": 1
+   },
+   "transfer_from": [
+    "ind"
+   ],
+   "holdout": {
+    "cut_len": 14,
+    "rows": 175
+   },
+   "signature": [
+    3,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    3,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "ind_dec2": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [
+    "ind"
+   ],
+   "holdout": {
+    "cut_len": 9,
+    "rows": 300
+   },
+   "signature": [
+    3,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    3,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "ind_dec6": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [
+    "ind"
+   ],
+   "holdout": {
+    "cut_len": 9,
+    "rows": 300
+   },
+   "signature": [
+    3,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    3,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "ind_str2": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [
+    "ind"
+   ],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 300
+   },
+   "signature": [
+    2,
+    "x2",
+    true
+   ],
+   "fingerprint": [
+    2,
+    [
+     2,
+     0,
+     1
+    ],
+    10,
+    10,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "ind_str6": {
+   "attempts": 2,
+   "concluded": {
+    "CERT": 1
+   },
+   "transfer_from": [
+    "ind"
+   ],
+   "holdout": {
+    "cut_len": 16,
+    "rows": 235
+   },
+   "signature": [
+    3,
+    "eq",
+    true
+   ],
+   "fingerprint": [
+    3,
+    [
+     1,
+     0,
+     1
+    ],
+    10,
+    10,
+    true,
+    true
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "ind_str0": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [
+    "ind"
+   ],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 300
+   },
+   "signature": [
+    2,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    2,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "ind_bin6": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [
+    "ind"
+   ],
+   "holdout": {
+    "cut_len": 10,
+    "rows": 209
+   },
+   "signature": [
+    2,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "rind_B0": {
+   "attempts": 3,
+   "concluded": {
+    "CERT": 1,
+    "EXHAUSTED": 1
+   },
+   "transfer_from": [
+    "ind"
+   ],
+   "holdout": {
+    "cut_len": 7,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "other",
+    false
+   ],
+   "fingerprint": [
+    1,
+    null,
+    2,
+    10,
+    false,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "FOLD",
+    "found_by": "learned"
+   }
+  },
+  "rind_A1": {
+   "attempts": 4,
+   "concluded": {
+    "EXHAUSTED": 2,
+    "CERT": 1
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 6,
+    "rows": 300
+   },
+   "signature": [
+    2,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    2,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [
+    [
+     "IN",
+     "reverse",
+     "reverse",
+     "ind"
+    ]
+   ],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [
+     [
+      "IN",
+      "reverse"
+     ]
+    ],
+    "inducer": "PLAN",
+    "found_by": "search"
+   }
+  },
+  "rind_C0": {
+   "attempts": 7,
+   "concluded": {
+    "EXHAUSTED": 2,
+    "CERT": 2
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 7,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    1,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "FOLD",
+    "found_by": "search"
+   }
+  },
+  "rind_C6": {
+   "attempts": 2,
+   "concluded": {
+    "EXHAUSTED": 1
+   },
+   "transfer_from": [
+    "ind",
+    "rep"
+   ],
+   "holdout": {
+    "cut_len": 7,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    1,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "FOLD",
+    "found_by": "learned"
+   }
+  },
+  "rind_B5": {
+   "attempts": 104,
+   "concluded": {
+    "EXHAUSTED": 56,
+    "CERT": 34
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 7,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "other",
+    false
+   ],
+   "fingerprint": [
+    1,
+    null,
+    2,
+    10,
+    false,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [
+    [
+     "IN",
+     "rind_B0",
+     "?",
+     "ind"
+    ]
+   ],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [
+     [
+      "IN",
+      "rind_B0"
+     ]
+    ],
+    "inducer": "PLAN",
+    "found_by": "search"
+   }
+  },
+  "rind_C5": {
+   "attempts": 138,
+   "concluded": {
+    "EXHAUSTED": 65,
+    "CERT": 43
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 5,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    1,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "struct_cpu": 0.0,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget"
+  },
+  "rind_C2": {
+   "attempts": 148,
+   "concluded": {
+    "EXHAUSTED": 80,
+    "CERT": 47
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 5,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    1,
+    null,
+    10,
+    10,
+    true,
+    false
+   ],
+   "struct_cpu": 0.0,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget"
+  },
+  "rind_C4": {
+   "attempts": 15,
+   "concluded": {
+    "EXHAUSTED": 13,
+    "CERT": 1
+   },
+   "transfer_from": [
+    "rep"
+   ],
+   "holdout": {
+    "cut_len": 7,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    1,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [
+    [
+     "IN",
+     "rind_C0",
+     "?",
+     "ind"
+    ]
+   ],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [
+     [
+      "IN",
+      "rind_C0"
+     ]
+    ],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "rind_A6": {
+   "attempts": 117,
+   "concluded": {
+    "EXHAUSTED": 85,
+    "CERT": 28
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 10,
+    "rows": 182
+   },
+   "signature": [
+    2,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "struct_cpu": 0.0,
+   "struct": "none",
+   "certs": [
+    "CERT:arity"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget"
+  },
+  "rind_B7": {
+   "attempts": 6,
+   "concluded": {
+    "EXHAUSTED": 3,
+    "CERT": 2
+   },
+   "transfer_from": [
+    "rep"
+   ],
+   "holdout": {
+    "cut_len": 13,
+    "rows": 280
+   },
+   "signature": [
+    2,
+    "other",
+    false
+   ],
+   "fingerprint": [
+    2,
+    null,
+    2,
+    10,
+    false,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [
+    [
+     "IN",
+     "rind_B0",
+     "rind_B0",
+     "rep"
+    ]
+   ],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [
+     [
+      "IN",
+      "rind_B0"
+     ]
+    ],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "rind_A4": {
+   "attempts": 78,
+   "concluded": {
+    "EXHAUSTED": 43,
+    "CERT": 22
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 10,
+    "rows": 209
+   },
+   "signature": [
+    2,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "struct_cpu": 0.0,
+   "struct": "none",
+   "certs": [
+    "CERT:arity"
+   ],
+   "status": "SOLVED",
+   "cause": "deferred by learned allocation (8.1s; 90% of 6 solved problems of this shape took <= 0.67s)",
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [
+    [
+     "IN",
+     "reverse",
+     "reverse",
+     "ind"
+    ],
+    [
+     "UNDO",
+     "reverse",
+     "reverse",
+     "ind"
+    ]
+   ],
+   "strategy": {
+    "transforms": [
+     [
+      "IN",
+      "reverse"
+     ],
+     [
+      "UNDO",
+      "reverse"
+     ]
+    ],
+    "inducer": "PLAN",
+    "found_by": "search"
+   }
+  },
+  "rind_B3": {
+   "attempts": 106,
+   "concluded": {
+    "EXHAUSTED": 63,
+    "CERT": 33
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 3,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    1,
+    null,
+    10,
+    2,
+    true,
+    false
+   ],
+   "struct_cpu": 0.0,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget"
+  },
+  "fsm_P4": {
+   "attempts": 5,
+   "concluded": {
+    "EXHAUSTED": 3,
+    "CERT": 1
+   },
+   "transfer_from": [
+    "ind",
+    "rep"
+   ],
+   "holdout": {
+    "cut_len": 9,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "eq",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    3,
+    2,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "STATE",
+    "found_by": "learned"
+   }
+  },
+  "fsm_RI4": {
+   "attempts": 3,
+   "concluded": {
+    "CERT": 1,
+    "EXHAUSTED": 1
+   },
+   "transfer_from": [
+    "rep"
+   ],
+   "holdout": {
+    "cut_len": 9,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "eq",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    3,
+    2,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [
+    [
+     "IN",
+     "reverse",
+     "reverse",
+     "ind"
+    ],
+    [
+     "UNDO",
+     "reverse",
+     "reverse",
+     "ind"
+    ]
+   ],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [
+     [
+      "IN",
+      "reverse"
+     ],
+     [
+      "UNDO",
+      "reverse"
+     ]
+    ],
+    "inducer": "STATE",
+    "found_by": "learned"
+   }
+  },
+  "fsm_P0": {
+   "attempts": 3,
+   "concluded": {
+    "CERT": 1,
+    "EXHAUSTED": 1
+   },
+   "transfer_from": [
+    "fsm",
+    "ind",
+    "rep"
+   ],
+   "holdout": {
+    "cut_len": 9,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "eq",
+    false
+   ],
+   "fingerprint": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    2,
+    false,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "STATE",
+    "found_by": "learned"
+   }
+  },
+  "fsm_CA0": {
+   "attempts": 187,
+   "concluded": {
+    "CERT": 48,
+    "EXHAUSTED": 123
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 9,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "x2",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    3,
+    3,
+    true,
+    false
+   ],
+   "struct_memory_limit": true,
+   "struct_cpu": 7.871,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length",
+    "CERT:non-causal"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget"
+  },
+  "fsm_CB2": {
+   "attempts": 83,
+   "concluded": {
+    "CERT": 27,
+    "EXHAUSTED": 51
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 9,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "x2",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    3,
+    3,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [
+    [
+     "UNDO",
+     "reverse",
+     "reverse",
+     "ind"
+    ],
+    [
+     "SUFX",
+     "reverse(X1)",
+     "reverse(X1)",
+     "ind"
+    ]
+   ],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [
+     [
+      "UNDO",
+      "reverse"
+     ],
+     [
+      "SUFX",
+      [
+       "call",
+       "reverse",
+       [
+        "X",
+        0
+       ]
+      ]
+     ]
+    ],
+    "inducer": "STATE",
+    "found_by": "search"
+   }
+  },
+  "fsm_RI2": {
+   "attempts": 210,
+   "concluded": {
+    "CERT": 57,
+    "EXHAUSTED": 145
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 9,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "eq",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "rules_made": [
+    [
+     "LASTOF"
+    ]
+   ],
+   "struct_memory_limit": true,
+   "struct_cpu": 1.466,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length",
+    "CERT:non-causal"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget"
+  },
+  "fsm_P2": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [
+    "fsm",
+    "ind",
+    "rep"
+   ],
+   "holdout": {
+    "cut_len": 9,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "eq",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    4,
+    3,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "STATE",
+    "found_by": "learned"
+   }
+  },
+  "fsm_RI0": {
+   "attempts": 3,
+   "concluded": {
+    "CERT": 1,
+    "EXHAUSTED": 1
+   },
+   "transfer_from": [
+    "fsm",
+    "rep"
+   ],
+   "holdout": {
+    "cut_len": 9,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "eq",
+    false
+   ],
+   "fingerprint": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    3,
+    false,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [
+    [
+     "IN",
+     "reverse",
+     "reverse",
+     "ind"
+    ],
+    [
+     "UNDO",
+     "reverse",
+     "reverse",
+     "ind"
+    ]
+   ],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [
+     [
+      "IN",
+      "reverse"
+     ],
+     [
+      "UNDO",
+      "reverse"
+     ]
+    ],
+    "inducer": "STATE",
+    "found_by": "learned"
+   }
+  },
+  "fsm_CB0": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [
+    "fsm"
+   ],
+   "holdout": {
+    "cut_len": 9,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "x2",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    3,
+    3,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [
+    [
+     "UNDO",
+     "reverse",
+     "reverse",
+     "ind"
+    ],
+    [
+     "SUFX",
+     "reverse(X1)",
+     "reverse(X1)",
+     "ind"
+    ]
+   ],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [
+     [
+      "UNDO",
+      "reverse"
+     ],
+     [
+      "SUFX",
+      [
+       "call",
+       "reverse",
+       [
+        "X",
+        0
+       ]
+      ]
+     ]
+    ],
+    "inducer": "STATE",
+    "found_by": "learned"
+   }
+  },
+  "fsm_CB4": {
+   "attempts": 137,
+   "concluded": {
+    "EXHAUSTED": 82,
+    "CERT": 44
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 9,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "x2",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    3,
+    3,
+    true,
+    false
+   ],
+   "struct_memory_limit": true,
+   "struct_cpu": 7.871,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length",
+    "CERT:non-causal"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget"
+  },
+  "fsm_CA4": {
+   "attempts": 143,
+   "concluded": {
+    "CERT": 47,
+    "EXHAUSTED": 93
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 9,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "x2",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "struct_memory_limit": true,
+   "struct_cpu": 2.86,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length",
+    "CERT:non-causal"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget"
+  },
+  "fsm_CA2": {
+   "attempts": 127,
+   "concluded": {
+    "CERT": 40,
+    "EXHAUSTED": 69
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 9,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "x2",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    4,
+    4,
+    true,
+    false
+   ],
+   "struct_cpu": 15.069,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length",
+    "CERT:non-causal"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget"
+  }
+ },
+ "disc_memory": [
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "cpu": 1.2232,
+   "task_cpu": 2.7851,
+   "task": "ind_bin2",
+   "dom": "ind"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "cpu": 0.0204,
+   "task_cpu": 0.095,
+   "task": "ind_dec0",
+   "dom": "ind"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "cpu": 0.4361,
+   "task_cpu": 0.5124,
+   "task": "ind_bin4",
+   "dom": "ind"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    2,
+    "x2",
+    true
+   ],
+   "cpu": 0.0053,
+   "task_cpu": 0.1158,
+   "task": "ind_str4",
+   "dom": "ind"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    3,
+    "other",
+    true
+   ],
+   "cpu": 0.0268,
+   "task_cpu": 0.0672,
+   "task": "ind_bin0",
+   "dom": "ind"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    3,
+    "other",
+    true
+   ],
+   "cpu": 0.1025,
+   "task_cpu": 0.1322,
+   "task": "ind_dec2",
+   "dom": "ind"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    3,
+    "other",
+    true
+   ],
+   "cpu": 0.05,
+   "task_cpu": 0.1051,
+   "task": "ind_dec6",
+   "dom": "ind"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    2,
+    "x2",
+    true
+   ],
+   "cpu": 0.0032,
+   "task_cpu": 0.0064,
+   "task": "ind_str2",
+   "dom": "ind"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    3,
+    "eq",
+    true
+   ],
+   "cpu": 0.0037,
+   "task_cpu": 0.0037,
+   "task": "ind_str6",
+   "dom": "ind"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "cpu": 0.0054,
+   "task_cpu": 0.0148,
+   "task": "ind_str0",
+   "dom": "ind"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "cpu": 0.0252,
+   "task_cpu": 0.0938,
+   "task": "ind_bin6",
+   "dom": "ind"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "FOLD",
+   "sig": [
+    1,
+    "other",
+    false
+   ],
+   "cpu": 0.0651,
+   "task_cpu": 0.101,
+   "task": "rind_B0",
+   "dom": "rep"
+  },
+  {
+   "t": [
+    [
+     "IN",
+     "reverse"
+    ]
+   ],
+   "tpl": [
+    [
+     "IN",
+     "reverse"
+    ]
+   ],
+   "ind": "PLAN",
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "cpu": 0.0457,
+   "task_cpu": 0.671,
+   "task": "rind_A1",
+   "dom": "rep"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "FOLD",
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "cpu": 0.1751,
+   "task_cpu": 0.7894,
+   "task": "rind_C0",
+   "dom": "rep"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "FOLD",
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "cpu": 0.0336,
+   "task_cpu": 0.0561,
+   "task": "rind_C6",
+   "dom": "rep"
+  },
+  {
+   "t": [
+    [
+     "IN",
+     "rind_B0"
+    ]
+   ],
+   "tpl": [
+    [
+     "IN",
+     "?"
+    ]
+   ],
+   "ind": "PLAN",
+   "sig": [
+    1,
+    "other",
+    false
+   ],
+   "cpu": 0.052,
+   "task_cpu": 14.4131,
+   "task": "rind_B5",
+   "dom": "rep"
+  },
+  {
+   "t": [
+    [
+     "IN",
+     "rind_C0"
+    ]
+   ],
+   "tpl": [
+    [
+     "IN",
+     "?"
+    ]
+   ],
+   "ind": "PLAN",
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "cpu": 0.0251,
+   "task_cpu": 0.2646,
+   "task": "rind_C4",
+   "dom": "rep"
+  },
+  {
+   "t": [
+    [
+     "IN",
+     "rind_B0"
+    ]
+   ],
+   "tpl": [
+    [
+     "IN",
+     "?"
+    ]
+   ],
+   "ind": "PLAN",
+   "sig": [
+    2,
+    "other",
+    false
+   ],
+   "cpu": 0.0097,
+   "task_cpu": 0.1924,
+   "task": "rind_B7",
+   "dom": "rep"
+  },
+  {
+   "t": [
+    [
+     "IN",
+     "reverse"
+    ],
+    [
+     "UNDO",
+     "reverse"
+    ]
+   ],
+   "tpl": [
+    [
+     "IN",
+     "reverse"
+    ],
+    [
+     "UNDO",
+     "reverse"
+    ]
+   ],
+   "ind": "PLAN",
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "cpu": 0.2261,
+   "task_cpu": 4.4537,
+   "task": "rind_A4",
+   "dom": "rep"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "STATE",
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "cpu": 0.0023,
+   "task_cpu": 0.0723,
+   "task": "fsm_P4",
+   "dom": "fsm"
+  },
+  {
+   "t": [
+    [
+     "IN",
+     "reverse"
+    ],
+    [
+     "UNDO",
+     "reverse"
+    ]
+   ],
+   "tpl": [
+    [
+     "IN",
+     "reverse"
+    ],
+    [
+     "UNDO",
+     "reverse"
+    ]
+   ],
+   "ind": "STATE",
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "cpu": 0.0002,
+   "task_cpu": 0.0218,
+   "task": "fsm_RI4",
+   "dom": "fsm"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "STATE",
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "cpu": 0.0,
+   "task_cpu": 0.0138,
+   "task": "fsm_P0",
+   "dom": "fsm"
+  },
+  {
+   "t": [
+    [
+     "UNDO",
+     "reverse"
+    ],
+    [
+     "SUFX",
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "tpl": [
+    [
+     "UNDO",
+     "reverse"
+    ],
+    [
+     "SUFX",
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "ind": "STATE",
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "cpu": 0.0002,
+   "task_cpu": 5.7069,
+   "task": "fsm_CB2",
+   "dom": "fsm"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "STATE",
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "cpu": 0.0001,
+   "task_cpu": 0.0002,
+   "task": "fsm_P2",
+   "dom": "fsm"
+  },
+  {
+   "t": [
+    [
+     "IN",
+     "reverse"
+    ],
+    [
+     "UNDO",
+     "reverse"
+    ]
+   ],
+   "tpl": [
+    [
+     "IN",
+     "reverse"
+    ],
+    [
+     "UNDO",
+     "reverse"
+    ]
+   ],
+   "ind": "STATE",
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "cpu": 0.0002,
+   "task_cpu": 0.0298,
+   "task": "fsm_RI0",
+   "dom": "fsm"
+  },
+  {
+   "t": [
+    [
+     "UNDO",
+     "reverse"
+    ],
+    [
+     "SUFX",
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "tpl": [
+    [
+     "UNDO",
+     "reverse"
+    ],
+    [
+     "SUFX",
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "ind": "STATE",
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "cpu": 0.0004,
+   "task_cpu": 0.0258,
+   "task": "fsm_CB0",
+   "dom": "fsm"
+  }
+ ]
+}

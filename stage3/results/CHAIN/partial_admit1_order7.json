@@ -1,0 +1,154 @@
+{
+ "partial": true,
+ "solved": {
+  "bin_pow16": {
+   "expr": "bin_quad(bin_quad(x))",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.6,
+   "round": 1,
+   "how": "schema",
+   "calls": [
+    "bin_quad"
+   ],
+   "expr_json": [
+    "call",
+    "bin_quad",
+    [
+     "call",
+     "bin_quad",
+     [
+      "x"
+     ]
+    ]
+   ]
+  },
+  "str_cat4": {
+   "expr": "concat(X1, concat(X2, concat(X3, X4)))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.2,
+   "round": 1,
+   "how": "search",
+   "calls": [],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     0
+    ],
+    [
+     "concat",
+     [
+      "X",
+      1
+     ],
+     [
+      "concat",
+      [
+       "X",
+       2
+      ],
+      [
+       "X",
+       3
+      ]
+     ]
+    ]
+   ]
+  },
+  "bin_pow8": {
+   "expr": "bin_mul(bin_quad(x), bin_quad(x))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 2.7,
+   "round": 1,
+   "how": "role",
+   "calls": [
+    "bin_mul",
+    "bin_quad"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "call",
+     "bin_quad",
+     [
+      "x"
+     ]
+    ],
+    [
+     "call",
+     "bin_quad",
+     [
+      "x"
+     ]
+    ]
+   ]
+  },
+  "str_xxyy": {
+   "expr": "concat(str_dup(X1), str_dup(X2))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0,
+   "round": 1,
+   "how": "search",
+   "calls": [
+    "str_dup"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "str_dup",
+     [
+      "X",
+      0
+     ]
+    ],
+    [
+     "call",
+     "str_dup",
+     [
+      "X",
+      1
+     ]
+    ]
+   ]
+  },
+  "str_yxxx": {
+   "expr": "concat(X2, concat(X1, str_dup(X1)))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 0.1,
+   "round": 1,
+   "how": "search",
+   "calls": [
+    "str_dup"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     1
+    ],
+    [
+     "concat",
+     [
+      "X",
+      0
+     ],
+     [
+      "call",
+      "str_dup",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ]
+  }
+ }
+}

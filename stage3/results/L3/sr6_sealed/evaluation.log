@@ -1,0 +1,98 @@
+B nat {'UNSOLVED': 12, 'VERIFIED': 16}
+E1 nat {'UNSOLVED': 12, 'VERIFIED': 16}
+E2 nat {'VERIFIED': 24, 'UNSOLVED': 4}
+E4 nat {'VERIFIED': 22, 'UNSOLVED': 6}
+B list {'UNKNOWN': 8, 'WRONG': 4, 'VERIFIED': 16}
+E1 list {'UNKNOWN': 8, 'WRONG': 4, 'VERIFIED': 16}
+E2 list {'UNKNOWN': 8, 'WRONG': 4, 'VERIFIED': 16}
+E4 list {'UNKNOWN': 8, 'WRONG': 4, 'VERIFIED': 16}
+B rel {'VERIFIED': 36}
+E1 rel {'VERIFIED': 36}
+E2 rel {'VERIFIED': 36}
+E4 rel {'VERIFIED': 36}
+{
+ "totals": {
+  "B": {
+   "UNSOLVED": 12,
+   "VERIFIED": 68,
+   "UNKNOWN": 8,
+   "WRONG": 4
+  },
+  "E1": {
+   "UNSOLVED": 12,
+   "VERIFIED": 68,
+   "UNKNOWN": 8,
+   "WRONG": 4
+  },
+  "E2": {
+   "VERIFIED": 76,
+   "UNSOLVED": 4,
+   "UNKNOWN": 8,
+   "WRONG": 4
+  },
+  "E4": {
+   "VERIFIED": 74,
+   "UNSOLVED": 6,
+   "UNKNOWN": 8,
+   "WRONG": 4
+  }
+ },
+ "gates": {
+  "G1 invention (nat constants >= 1)": true,
+  "G2 definability on kernel domain": true,
+  "G3 boundary recognition (E1 nat WRONG = 0)": true,
+  "G4 reuse (one constant in >= 2 families)": false,
+  "G5 causal effect (E2 - E1 nat VERIFIED >= 4)": true,
+  "G6 correctness (E2 nat WRONG = 0)": true,
+  "G7 no regression (B verified subset of E2 verified)": true,
+  "G8 no family names in decision code": true,
+  "G9 invariant concept beyond nat": true,
+  "H15 common cause (E2 >= 12 and E1 <= 3 of the B nat failures)": false
+ },
+ "h15": {
+  "b_nat_failures": 12,
+  "verified_E2": 8,
+  "verified_E1": 0
+ },
+ "reuse": {
+  "nat|dev1|('inc', ('inc', ('inc', ('sub', 'x', 'x'))))": [
+   "distance_to_ten"
+  ],
+  "nat|dev2|('inc', ('sq', ('inc', ('inc', ('inc', ('sub', 'x', 'x'))))))": [
+   "distance_to_ten"
+  ],
+  "nat|dev3|('inc', ('inc', ('inc', ('sub', 'x', 'x'))))": [
+   "distance_to_ten"
+  ],
+  "nat|dev4|('inc', ('sq', ('inc', ('inc', ('inc', ('sub', 'x', 'x'))))))": [
+   "distance_to_ten"
+  ],
+  "nat|dev1|('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))": [
+   "next_multiple_five"
+  ],
+  "nat|dev2|('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))": [
+   "next_multiple_five"
+  ],
+  "nat|dev3|('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))": [
+   "next_multiple_five"
+  ],
+  "nat|dev4|('inc', ('dbl', ('inc', ('inc', ('sub', 'x', 'x')))))": [
+   "next_multiple_five"
+  ]
+ },
+ "g8_hits": [],
+ "regressions_B_to_E2": [],
+ "E2_not_E4": [
+  [
+   "nat",
+   "distance_to_ten",
+   "dev2"
+  ],
+  [
+   "nat",
+   "distance_to_ten",
+   "dev4"
+  ]
+ ],
+ "E4_not_E2": []
+}
