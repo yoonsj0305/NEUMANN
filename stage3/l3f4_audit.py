@@ -25,6 +25,9 @@ def _big(v):
     return v is None or loop2.DOM["big"](v)
 
 
+MEM_PARTIAL = {}
+
+
 def search(leaves, ys, t_end):
     """returns (members of the label class, completed size, nodes); size = number of operations"""
     U, B = list(loop2.UNARY.items()), list(loop2.BINARY.items())
@@ -35,6 +38,7 @@ def search(leaves, ys, t_end):
         if v not in seen:
             seen[v] = name; lv[0].append(v)
     done, s, nodes = 0, 0, 0
+    MEM_PARTIAL.clear(); MEM_PARTIAL.update(members=members, done=0)
     while s < M_MAX:
         s += 1
         cur, aborted = {}, False
@@ -76,6 +80,7 @@ def search(leaves, ys, t_end):
         if aborted:
             return members, done, nodes
         seen.update(cur); lv[s] = list(cur); done = s
+        MEM_PARTIAL["done"] = done
     return members, done, nodes
 
 
@@ -137,7 +142,11 @@ def audit(item):
     leaves = {"x": tuple(xs), "r1": tuple(fit[n - 1] for n in xs), "r2": tuple(fit[n - 2] for n in xs), "r3": tuple(fit[n - 3] for n in xs)}
     ys = tuple(fit[n] for n in xs)
     t0 = time.process_time()
-    members, done, nodes = search(leaves, ys, t0 + DIAG_CPU)
+    try:
+        members, done, nodes = search(leaves, ys, t0 + DIAG_CPU)
+    except MemoryError:                                # memory bound reached: the level is not completed
+        import gc; gc.collect()
+        members, done, nodes = MEM_PARTIAL.get("members", []), MEM_PARTIAL.get("done", 0), -1
     cpu = time.process_time() - t0
     good, bad, fitfail = [], [], 0
     for t in members:
@@ -165,11 +174,18 @@ if __name__ == "__main__":
     out = sys.argv[1]
     k, K = (int(a) for a in sys.argv[2].split("/")) if len(sys.argv) > 2 else (0, 1)
     os.makedirs(out, exist_ok=True)
+    import resource                                      # one process, bounded memory (a MemoryError ends the level)
+    resource.setrlimit(resource.RLIMIT_AS, (int(6.0 * 2 ** 30), int(6.0 * 2 ** 30)))
     items = unsolved()
     rows = []
+    inc = os.path.join(out, f"audit_{k}of{K}.jsonl")
+    done_ids = {json.loads(l)["id"] for l in open(inc)} if os.path.exists(inc) else set()
+    rows = [json.loads(l) for l in open(inc)] if os.path.exists(inc) else []
     for i, it in enumerate(items):
-        if i % K != k:
+        if i % K != k or it[1] in done_ids:
             continue
         r = audit(it); rows.append(r)
+        with open(inc, "a") as fh:
+            fh.write(json.dumps(r) + "\n")
         print(r["set"], r["id"], r["class"], r["completed_size"], r["members"], r["n_good"], r["n_bad"], r["cpu"], flush=True)
     json.dump(rows, open(os.path.join(out, f"audit_{k}of{K}.json"), "w"), indent=1)
