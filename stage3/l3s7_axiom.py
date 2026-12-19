@@ -81,6 +81,8 @@ def LT(spec, n_solved=1):
         return TAG + sum(tbits(spec[k]) for k in "abpq") + (tbits(spec["c"]) if spec.get("c") else vbits(spec["c_value"]))
     if f == "R":
         return TAG + hb + tbits(spec["beta"]) + tbits(spec["sigma"]) + tbits(spec["t"])
+    if f == "M54":                       # AR54: the term (laws are referenced, not re-described)
+        return TAG + tbits(spec["t"]) + len(spec["laws"]) * math.log2(max(2, n_solved) + 1)
     if f == "SELF":                      # AR49: transforms + relation + base table
         return TAG + sum(tbits(t) for t in spec["s"]) + tbits(spec["h"]) + sum(vbits(_tup(k)) + vbits(_tup(v)) for k, v in spec["base"])
     if f == "REC":                       # AR47: measure + relation + base value
@@ -306,6 +308,11 @@ def predictor(spec):
     if spec.get("form") == "FACT":                           # AR24: enumeration-free fact decomposition (l3facts)
         import l3facts
         return l3facts.from_spec(spec)
+    if spec.get("form") == "M54":                            # AR54: a relation over quantities (l3m54)
+        laws = [predictor(_norm(L)) for L in spec["laws"]]
+        t = X._lit(spec["t"])
+        import l3m54
+        return lambda x: l3m54.ev(t, dict({"x": x}, **{f"z{i}": (lambda v: v)(f(x)) for i, f in enumerate(laws)}), laws)
     if spec.get("form") == "SELF":                           # AR49: a self-reference acquired by the substrate
         import l3substrate
         return l3substrate.predictor(spec)

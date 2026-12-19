@@ -7,3 +7,5 @@
 - 2026-12-17 AR41: l3ar41_eval.py 감사의 task_law_fits_all_observed가 rel 과제에서 False로 나옴 — 기록 trace의 입력이 JSON 리스트라 튜플 입력과 달라지는 측정 결함으로 추정(판정 무관, 수정 안 함).
 - 2026-12-19 AR52: l3substrate.discriminate has no domain guard; in rel sessions it raises and the session is DEFECT (35 regression losses). Not fixed: AR52 answer is no on (a)(b)(c) regardless (rule 2/3).
 - 2026-12-19 AR53: fixed the AR52 discriminate domain guard (substrate covers nat/list only); the AR52 record is unchanged.
+- 2026-12-19 AR54: l3std53.judge excluded every x < 64 from judging (asked | range(64)); OEIS hidden points (n 16..39) were never judged and S19 judging skipped 0..63. AR53 STD/STDLIB numbers are invalid; corrected runs in results/L3/ar53/runs_fix (RESULTS.md correction entry).
+- 2026-12-19 AR54: harness score excluded every queried point from judging, also queries that got no label (OEIS answers only the fit range); the judged set shrank with each unanswered query. Fixed: only revealed labels leave the judged set (harness and l3std53). AR53 OEIS53 rows re-scored offline (results/L3/ar53/rescore_oeis.json).

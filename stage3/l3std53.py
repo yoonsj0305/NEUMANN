@@ -114,21 +114,22 @@ def solve(task, libops):
     while True:
         t = enumerate_first(ex, libops, t0)
         if t is None:
-            return None, q, time.process_time() - t0, len(ex)
+            return None, q, time.process_time() - t0, len(ex), asked
         ok, checked = True, 0
         while checked < CHECKS and pool and q < CAP:
             x = pool.pop(0); asked.add(x)
             y = oracle(x); q += 1
-            if y is None:
+            if y is None:                              # (AR54: an unanswered query reveals nothing; the point stays judged)
+                asked.discard(x)
                 continue
             checked += 1
             if evaluate(t, x, libops) != y:
                 ex.append((x, y)); ok = False; break
         if ok:
-            return t, q, time.process_time() - t0, len(ex)
+            return t, q, time.process_time() - t0, len(ex), asked
         if q >= CAP:                                   # no query left: answer with what the examples support
             t = enumerate_first(ex, libops, t0)
-            return t, q, time.process_time() - t0, len(ex)
+            return t, q, time.process_time() - t0, len(ex), asked
 
 
 def judge(task, t, libops, asked):
@@ -163,9 +164,8 @@ def main(which, arm, outdir, engine_rows=None):
                             libops.append(S7.predictor(S7._norm(sp)))
                         except Exception:
                             pass
-        term, q, cpu, nex = solve(t, libops)
-        asked = set(x for x, _ in t._fit())
-        v = judge(t, term, libops, asked | set(range(0, 64)))
+        term, q, cpu, nex, asked = solve(t, libops)
+        v = judge(t, term, libops, asked)          # (AR54 correction: judged on every hidden point except fit and asked)
         rows.append({"name": t.name, "generation": t.generation, "arm": arm, "verdict": v, "worker_task_cpu": round(cpu, 3),
                      "queries": q, "examples": nex, "term": repr(term) if term else None, "size": tsize(term) if term else None,
                      "library_ops": len(libops)})

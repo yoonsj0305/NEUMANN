@@ -183,7 +183,7 @@ def family_tasks(fam):
     if fam in ("S1", "TC"):                          # AR10 C (l3ar10_lineages.py)
         import l3ar10_lineages as L10
         return L10.tasks_S1(T) if fam == "S1" else L10.tasks_TC(T)
-    if fam in ("S19", "S19D", "OEIS53"):             # AR53 (l3ar53_lineages.py)
+    if fam in ("S19", "S19D", "OEIS53", "OEIS54"):   # AR53 (l3ar53_lineages.py); AR54 new external block
         import l3ar53_lineages as L53
         return L53.tasks(T, fam)
     if fam in ("S18", "S18D"):                       # AR52 (l3ar50_lineages.py generator, 6 generations)
@@ -336,7 +336,13 @@ def run_session(task, arm, library, cap, strategy=None):
         pub["foreign"] = foreign_for(arm)
     if strategy:                                     # AR11 B: the system's own strategy memory, relayed like the library
         pub["strategy"] = dict(strategy)
-    if arm in ("STD", "STDINC", "STDG", "STDINCG") or arm in ISS_OPTS:
+    if arm in ("M54", "M54S"):                       # AR54: the minimal engine (one principle), same protocol
+        if task.form != "regular":
+            return fit, tid, {"records": {tid: {"spec": None, "status": "UNSUPPORTED(input/output format)"}}, "library": []}, [], 0.0
+        pub["probe_pool"] = [enc(x) for x in std_pool(task.domain, fit)]
+        pub["m54"] = {"self": arm == "M54S"}
+        cmd, cwd = [sys.executable, "-B", os.path.join(HERE, "l3m54.py")], HERE
+    elif arm in ("STD", "STDINC", "STDG", "STDINCG") or arm in ISS_OPTS:
         if task.form != "regular":
             return fit, tid, {"records": {tid: {"spec": None, "status": "UNSUPPORTED(input/output format)"}}, "library": []}, [], 0.0
         pub["probe_pool"] = [enc(x) for x in std_pool(task.domain, fit)]
@@ -447,7 +453,7 @@ def score(task, spec, status, fit, trace):
     if spec.get("form") == "STANDARD":
         return "UNSOLVED", 0
     pred = S7.predictor(S7._norm(spec))
-    seen = {x for x, _ in fit} | {x for x, _ in trace}
+    seen = {x for x, _ in fit} | {x for x, y in trace if y is not None}   # AR54: only a revealed label leaves the judged set
     n = 0
     scoped = spec.get("form") == "STRUCT" and spec.get("scope") is not None    # AR22: abstention outside the declared scope
     if scoped:
@@ -472,7 +478,7 @@ def score(task, spec, status, fit, trace):
 
 def main(which, arm, outdir):
     os.makedirs(outdir, exist_ok=True)
-    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B", "S13", "S13D", "S14", "S14D", "S14N", "S15", "S15D", "S16", "S16D", "S17", "S17D", "S18", "S18D", "S19", "S19D", "OEIS53")
+    FAMS = ("D1", "D2", "E1", "E2", "R1", "R2", "S1", "TC", "S2", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B", "S13", "S13D", "S14", "S14D", "S14N", "S15", "S15D", "S16", "S16D", "S17", "S17D", "S18", "S18D", "S19", "S19D", "OEIS53", "OEIS54")
     CUMUL = which in ("S19", "S19D", "S18", "S18D", "S17", "S17D", "S16", "S16D", "S13", "S13D", "S3", "S3N", "S4", "S5", "S6", "S6B", "S7", "S8", "S8B", "S9", "S10", "S10B", "S11", "S12", "S12B")                           # AR11 R: every earlier generation's laws are passed on
     strat = {}
     if which in ("X21", "X22"):                      # AR21/AR22 independent sets (query cap 16 in every generation)
@@ -543,7 +549,7 @@ def main(which, arm, outdir):
                    "applicability": rec.get("applicability"), "fact": rec.get("fact"), "search_cpu": rec.get("search_cpu"),
                    "common_check": rec.get("common_check"), "gate": rec.get("gate"), "inexpressible": rec.get("inexpressible"), "struct_profile": rec.get("struct_profile"),
                    "struct_feasibility": rec.get("struct_feasibility"), "active_witness": rec.get("active_witness"),
-                   "reassess": rec.get("reassess"), "maintenance": rec.get("maintenance"), "claim_gate": rec.get("claim_gate"), "invention": rec.get("invention"), "discrimination": rec.get("discrimination"),
+                   "reassess": rec.get("reassess"), "maintenance": rec.get("maintenance"), "claim_gate": rec.get("claim_gate"), "invention": rec.get("invention"), "discrimination": rec.get("discrimination"), "decided": rec.get("decided"),
                    "target_queries": rec.get("target_queries"), "target_resolutions": rec.get("target_resolutions"),
                    "lib_view": rec.get("lib_view")}   # AR15 B: C2 stats; AR21: structural construction
             rows.append(row)
@@ -641,6 +647,8 @@ AR3_OPTS["N53NOVOCAB"] = dict(AR3_OPTS["N53"])                                  
 for _a in ("N53SCAN", "N53", "N53NOVOCAB"):
     ARMS[_a] = ARMS["C29R"]; PERSIST_DISK.add(_a); PERSIST_STRUCT.add(_a)
 ARMS["N53NOVOCAB"] = (ARMS["C29R"][0], ARMS["C29R"][1], False)
+for _a in ("M54", "M54S"):                                              # AR54 (l3m54.py; library kept like C29R)
+    ARMS[_a] = ARMS["C29R"]
 FOREIGN_SRC = {"T48": "results/L3/ar47/runs_b/S13_I47b.json", "X48": "results/L3/ar47/runs_b/S13_I47b.json"}
 
 
