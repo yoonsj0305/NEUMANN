@@ -188,7 +188,7 @@ def run(stream, arm, outdir):
         off, vals = o["offset"], o["terms"]
         tab = {off + j: vals[j] for j in range(16)}
         judged = {off + j: vals[j] for j in range(16, 30)}
-        active = [c for c in lib if meta[c]["promoted"] or i - meta[c]["last"] <= W]
+        active = [] if arm == "HUMAN" else [c for c in lib if meta[c]["promoted"] or i - meta[c]["last"] <= W]
         if arm == "HUMAN":
             lib = {}
             active = []
