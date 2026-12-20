@@ -54,3 +54,4 @@
 - 남은 실패 대부분에는 조건 분기, 같음, 위치, 길이가 필요하다(예: "remove all occurrences of 3", "add the index to every element").
 
 ## 실행 기록
+- 2026-12-21: 평가 200개 × 4팔이 끝났다. 답은 아니오다(B1 미충족, B2·B3 충족).
