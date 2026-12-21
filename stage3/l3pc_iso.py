@@ -57,7 +57,7 @@ def _run_in_process(stream, arm, n, audit=None):
 
 
 def _run_subprocess(stream, arm, n, pre=""):
-    code = f"import json,sys; sys.path.insert(0,{HERE!r}); {pre}; import l3pc_iso as I; json.dump(I._run_in_process({stream!r},{arm!r},{n}), sys.stdout)"
+    code = f"import json,sys; sys.path.insert(0,{HERE!r})\n{pre}\nimport l3pc_iso as I; json.dump(I._run_in_process({stream!r},{arm!r},{n}), sys.stdout)"
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=HERE, env=dict(os.environ, PYTHONHASHSEED="0"))
     return [tuple(x) for x in json.loads(r.stdout)]
 

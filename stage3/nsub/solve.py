@@ -2,8 +2,9 @@
 calls and the same budget splits). Structures:
   ("T", term, cid)                 y(n) = term(x, r1, r2, r3 [, z = K_cid(n)])
   ("R", q, cid, (table, sub))      y(n) = q(n) + S(n), q = y(n-1) or K_cid(n); S solves the residual table
-Quantities offered to a search (one concept at a time, as in AR58) are built by supply_* below."""
+Quantities offered to a search (one concept at a time, as in AR58) come only from nsub.supply."""
 from .search import enum_first
+from . import supply
 
 
 def ops(t):
@@ -17,17 +18,10 @@ def ssize(st):
 
 
 def direct(tab, lib, cids, ctx, t_end, depth):
-    ns = sorted(tab)
-    xs = [n for n in ns if n - 3 in tab]
+    xs, ys, base = supply.observed(tab)
     if len(xs) < 5:
         return None
-    ys = tuple(tab[n] for n in xs)
-    base = {"x": tuple(xs), "r1": tuple(tab[n - 1] for n in xs), "r2": tuple(tab[n - 2] for n in xs), "r3": tuple(tab[n - 3] for n in xs)}
-    zs = {}
-    for cid in cids:
-        zv = tuple(lib[cid](n) for n in xs)
-        if all(v is not None for v in zv):
-            zs[cid] = zv
+    zs = dict(supply.knowledge(lib, cids, xs, ctx))
     found = []
     for cid, zv in zs.items():
         if ctx.now() > t_end:
@@ -57,17 +51,7 @@ def solve(tab, lib, cids, depth, arm, t_end, formed, ctx):
                if arm in ("NOLAYER", "ML") and depth < (1 if arm == "NOLAYER" else dmax) else t_end, depth)
     if arm in ("FIX", "STD") or depth >= (1 if arm == "NOLAYER" else dmax) or (s is not None and ssize(s) <= 1):
         return s
-    ns = sorted(tab)
-    cands = []
-    res = {n: tab[n] - tab[n - 1] for n in ns if n - 1 in tab}
-    cands.append(("r1", None, res))
-    for cid in (cids if arm == "ML" or (arm == "NOLAYER" and depth == 0) else []):
-        kv = {n: lib[cid](n) for n in ns}
-        if all(v is not None for v in kv.values()):
-            cands.append(("z", cid, {n: tab[n] - kv[n] for n in ns}))
-    dl = ctx.sem.dl
-    cands = [(q, c, r) for q, c, r in cands if len(r) >= 8 and min(r.values()) >= 0 and dl(r.values()) < dl([tab[n] for n in r])]
-    cands.sort(key=lambda c: dl(c[2].values()))
+    cands = supply.residuals(tab, lib, cids if arm == "ML" or (arm == "NOLAYER" and depth == 0) else [], ctx)
     best = s
     for q, cid, r in cands:
         if ctx.now() > t_end:
