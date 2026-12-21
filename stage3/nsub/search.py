@@ -63,7 +63,7 @@ def _fresh(leaves, ys, ctx, t_end, max_ops, need):
                     w = tuple(op(a) for a in v)
                 except Exception:
                     continue
-                if (None in w if (skip and name in NONINCREASING) else any(b is None or b > BOUND for b in w)) or w in seen or w in cur:
+                if ((None in w) if (skip and name in NONINCREASING) else (max(w) > BOUND) if skip else any(b is None or b > BOUND for b in w)) or w in seen or w in cur:
                     continue
                 cur[w] = (name, t)
                 if w == ys and _ok(cur[w], need):
@@ -80,7 +80,7 @@ def _fresh(leaves, ys, ctx, t_end, max_ops, need):
                             w = tuple(op(p, q) for p, q in zip(v1, v2))
                         except Exception:
                             continue
-                        if (None in w if (skip and name in NONINCREASING) else any(b is None or b > BOUND for b in w)) or w in seen or w in cur:
+                        if ((None in w) if (skip and name in NONINCREASING) else (max(w) > BOUND) if skip else any(b is None or b > BOUND for b in w)) or w in seen or w in cur:
                             continue
                         cur[w] = (name, t1, t2)
                         if w == ys and _ok(cur[w], need):
@@ -114,7 +114,7 @@ def _fresh_keyed(leaves, ys, ctx, t_end, max_ops, need, skip):
                     w = tuple(op(a) for a in v)
                 except Exception:
                     continue
-                if (None in w if (skip and name in NONINCREASING) else any(b is None or b > BOUND for b in w)) or w in seen:
+                if ((None in w) if (skip and name in NONINCREASING) else (max(w) > BOUND) if skip else any(b is None or b > BOUND for b in w)) or w in seen:
                     continue
                 seen[w] = (name, t); cur.append(w)
                 if w == ys and _ok(seen[w], need):
@@ -131,7 +131,7 @@ def _fresh_keyed(leaves, ys, ctx, t_end, max_ops, need, skip):
                             w = tuple(op(p, q) for p, q in zip(v1, v2))
                         except Exception:
                             continue
-                        if (None in w if (skip and name in NONINCREASING) else any(b is None or b > BOUND for b in w)) or w in seen:
+                        if ((None in w) if (skip and name in NONINCREASING) else (max(w) > BOUND) if skip else any(b is None or b > BOUND for b in w)) or w in seen:
                             continue
                         seen[w] = (name, t1, t2); cur.append(w)
                         if w == ys and _ok(seen[w], need):
@@ -184,7 +184,7 @@ class Bank:
                         w = tuple(op(a) for a in v)
                     except Exception:
                         continue
-                    if (None in w if (skip and name in NONINCREASING) else any(b is None or b > BOUND for b in w)) or w in seen or (not keyed and w in cur):
+                    if ((None in w) if (skip and name in NONINCREASING) else (max(w) > BOUND) if skip else any(b is None or b > BOUND for b in w)) or w in seen or (not keyed and w in cur):
                         continue
                     cur[w] = (name, t)
                     if keyed:
@@ -201,7 +201,7 @@ class Bank:
                                 w = tuple(op(p, q) for p, q in zip(v1, v2))
                             except Exception:
                                 continue
-                            if (None in w if (skip and name in NONINCREASING) else any(b is None or b > BOUND for b in w)) or w in seen or (not keyed and w in cur):
+                            if ((None in w) if (skip and name in NONINCREASING) else (max(w) > BOUND) if skip else any(b is None or b > BOUND for b in w)) or w in seen or (not keyed and w in cur):
                                 continue
                             cur[w] = (name, t1, t2)
                             if keyed:

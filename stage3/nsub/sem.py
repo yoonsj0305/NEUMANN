@@ -10,8 +10,10 @@ import loop3_suite as _S
 
 BOUND = 10 ** 15
 DOMAIN, RESOURCE, ERROR = "domain", "resource", "error"
-# operations whose value cannot exceed the larger input when every input is a non-negative integer (used only by the
-# bound-check deduplication of C-2, and only when the leaves are non-negative)
+# bound-check deduplication of C-2 (only when every leaf value is a non-negative integer <= BOUND; then every value in
+# the bank is one, since all operations preserve non-negative integers): results of these operations cannot exceed the
+# larger input, so only None (div/mod by 0) must be tested; the other operations (inc dbl sq add mul) never return
+# None on integers, so only the bound must be tested (max(w) > BOUND)
 NONINCREASING = frozenset({"dec", "half", "sub", "div", "mod", "max", "min"})
 
 
