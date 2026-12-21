@@ -361,4 +361,53 @@ def hb5():
 
 
 if __name__ == "__main__":
-    {"selftest": selftest, "hb3": hb3, "hb1": hb1, "hb4": hb4, "hb5": hb5}[sys.argv[1]]()
+    if sys.argv[1] != "c4real":
+        {"selftest": selftest, "hb3": hb3, "hb1": hb1, "hb4": hb4, "hb5": hb5}[sys.argv[1]]()
+
+
+CACHE = {}
+
+
+def c4real():
+    """C4 on the frozen AR58 outputs: every top-level direct structure T[t] (no concept) of REL/REV STD and ML runs,
+    reference minimum over the same leaves (x, r1, r2, r3 on the fit table), max 4 operations."""
+    st = json.load(open(os.path.join(HERE, "results/L3/ar58/streams.json")))
+    out = {}
+    for s in ("REL", "REV"):
+        tasks = {o["id"]: o for o in st[s]}
+        for arm in ("STD", "ML", "FIX"):
+            rows = json.load(open(os.path.join(HERE, f"results/L3/ar58/runs/{s}_{arm}.json")))["rows"]
+            cases = []
+            for r in rows:
+                o = tasks[r["id"]]
+                tab = {o["offset"] + j: o["terms"][j] for j in range(16)}
+                xs = [n for n in sorted(tab) if n - 3 in tab]
+                leaves = {"x": tuple(xs), "r1": tuple(tab[n - 1] for n in xs), "r2": tuple(tab[n - 2] for n in xs), "r3": tuple(tab[n - 3] for n in xs)}
+                ys = tuple(tab[n] for n in xs)
+                f = None
+                if r["struct"] and r["struct"].startswith("T[") and ", z=" not in r["struct"]:
+                    f = ast.literal_eval(r["struct"][2:-1])
+                elif r["struct"]:
+                    continue                                            # residual / concept structures: not a direct search result
+                cases.append({"id": r["id"], "leaves": leaves, "ys": ys, "found": f, "explored": 2})
+            d, checked = [], 0
+            for c in cases:
+                key = (c["id"], c["ys"])
+                lim = 2 if c["found"] is None else min(nops(c["found"]) - 1, 3)
+                if lim < 0:
+                    continue
+                if (key, lim) not in CACHE:
+                    CACHE[(key, lim)] = ref_min_size(c["leaves"], c["ys"], lim)
+                m = CACHE[(key, lim)]
+                checked += 1
+                if m is not None:
+                    d.append({"id": c["id"], "kind": "missed" if c["found"] is None else "not_minimal", "ref_min": m,
+                              "engine": None if c["found"] is None else nops(c["found"])})
+            out[f"{s}/{arm}"] = {"checked": checked, "limit": "found: smaller term searched up to min(size-1, 3); not found: up to 2", "differences": d}
+    json.dump(out, open(os.path.join(PB, "c4_real_ar58.json"), "w"), indent=1, default=str)
+    for k, v in out.items():
+        print(k, v["checked"], v["differences"])
+
+
+if __name__ == "__main__" and sys.argv[1] == "c4real":
+    c4real()
