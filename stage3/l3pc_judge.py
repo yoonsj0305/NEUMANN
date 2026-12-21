@@ -21,6 +21,8 @@ def verdicts(comp):
     truth = {o["id"]: {o["offset"] + j: o["terms"][j] for j in range(16, 30)} for o in d}
     out = {}
     for t in comp["tasks"]:
+        if t.get("unknown"):
+            out[t["id"]] = "UNKNOWN"; continue
         if t["struct"] is None:
             out[t["id"]] = "UNSOLVED"; continue
         p = {n: v for n, v in t["predictions"]}

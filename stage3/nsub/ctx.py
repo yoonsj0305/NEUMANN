@@ -6,8 +6,8 @@ from .sem import NatAR58
 
 
 class Config:
-    def __init__(self, cpu=20.0, dmax=2, window=30, obs_key=False, share_bank=False, skip_bound=False):
-        self.cpu, self.dmax, self.window = cpu, dmax, window
+    def __init__(self, cpu=20.0, dmax=2, window=30, obs_key=False, share_bank=False, skip_bound=False, mem_cap_gib=3):
+        self.cpu, self.dmax, self.window, self.mem_cap_gib = cpu, dmax, window, mem_cap_gib
         self.obs_key, self.share_bank, self.skip_bound = obs_key, share_bank, skip_bound
 
 

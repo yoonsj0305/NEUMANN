@@ -6,7 +6,7 @@ None and <= 10**15, checked at every node. Three kinds of bottom are distinguish
   ERROR     the operation raised (not observed in this semantics; kept as its own kind)
 The AR58 search treats all three as 'not a candidate' (preserved); the kinds are reported separately."""
 import math
-import loop3_suite as _S
+from types import MappingProxyType
 
 BOUND = 10 ** 15
 DOMAIN, RESOURCE, ERROR = "domain", "resource", "error"
@@ -17,11 +17,19 @@ DOMAIN, RESOURCE, ERROR = "domain", "resource", "error"
 NONINCREASING = frozenset({"dec", "half", "sub", "div", "mod", "max", "min"})
 
 
+# the AR58 natural-number operations, owned by the substrate (the same definitions as loop3_suite.NAT, which other
+# modules can rebind through loop2/loop3 globals; nothing here reads those)
+_U = MappingProxyType({"inc": lambda n: n + 1, "dec": lambda n: max(0, n - 1), "dbl": lambda n: 2 * n, "half": lambda n: n // 2,
+      "sq": lambda n: n * n})
+_B = MappingProxyType({"add": lambda a, b: a + b, "sub": lambda a, b: max(0, a - b), "mul": lambda a, b: a * b,
+      "div": lambda a, b: a // b if b else None, "mod": lambda a, b: a % b if b else None, "max": max, "min": min})
+
+
 class NatAR58:
     id = "nat-ar58-pernode-1e15"
 
     def __init__(self, counter=None):
-        U, B = dict(_S.NAT["U"]), dict(_S.NAT["B"])
+        U, B = dict(_U), dict(_B)
         if counter is not None:                       # work-unit mode: count every element application
             U = {k: _count(f, counter) for k, f in U.items()}
             B = {k: _count(f, counter) for k, f in B.items()}

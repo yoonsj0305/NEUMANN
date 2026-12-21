@@ -5,7 +5,12 @@ order   one process, work-unit mode: REL[:25] ML -> REL[:25] STD -> contaminate 
         (loop3.set_dom("list"), loop3_suite.NAT["U"]["inc"] rebound, loop2 globals rebound, an attempt to write the
         substrate's own operation table) -> REL[:25] ML again; each must equal the same run in a separate process
 frozen  the same contamination around the frozen AR58 engine in one process (CPU mode), for comparison only
-Usage: python3 l3pc_iso.py static | order | frozen"""
+imports the same run in fresh processes after importing modules that rebind loop2/loop3 globals at import time
+        (l3lst sets the domain on import; loop3.set_dom("list")) and before them; all must be identical
+files   every file the engine process opens during a run (audit hook): no file holding hidden terms may appear
+state   knowledge records after a run: observed values never overwritten (obs == the table it was built from,
+        claim.agrees_on == obs indices), predictions disjoint from observations, structure (lib) apart from claim (meta)
+Usage: python3 l3pc_iso.py static | order | frozen | imports | files | state"""
 import ast, io, json, os, subprocess, sys, contextlib, types
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "results/L3/phaseC")
@@ -42,17 +47,17 @@ def static():
     return res
 
 
-def _run_in_process(stream, arm, n):
+def _run_in_process(stream, arm, n, audit=None):
     from nsub.ctx import Config, Context
     from nsub import run as R
     ctx = Context(Config(**R.CONFIGS["C2c"]), "wu", K)
     with contextlib.redirect_stdout(io.StringIO()):
-        out = R.run_stream(R.fit_view(stream)[:n], arm, ctx)
+        out = R.run_stream(R.fit_view(stream)[:n], arm, ctx, audit)
     return [(t["id"], t["struct"], t["predictions"], t["apps"], t["calls"]) for t in out]
 
 
-def _run_subprocess(stream, arm, n):
-    code = f"import json,sys; sys.path.insert(0,{HERE!r}); import l3pc_iso as I; json.dump(I._run_in_process({stream!r},{arm!r},{n}), sys.stdout)"
+def _run_subprocess(stream, arm, n, pre=""):
+    code = f"import json,sys; sys.path.insert(0,{HERE!r}); {pre}; import l3pc_iso as I; json.dump(I._run_in_process({stream!r},{arm!r},{n}), sys.stdout)"
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=HERE, env=dict(os.environ, PYTHONHASHSEED="0"))
     return [tuple(x) for x in json.loads(r.stdout)]
 
@@ -114,5 +119,56 @@ def frozen(n=25):
     print(res)
 
 
+def imports(n=25):
+    base = _run_subprocess("REL", "ML", n)
+    res = {}
+    for name, pre in (("l3lst imported first", "import l3lst"), ("loop3.set_dom('list') first", "import loop3; loop3.set_dom('list')"),
+                      ("loop3_suite.NAT inc rebound first", "import loop3_suite; loop3_suite.NAT['U']['inc'] = (lambda n: n + 2)")):
+        res[name] = _norm(_run_subprocess("REL", "ML", n, pre)) == _norm(base)
+    json.dump(res, open(os.path.join(OUT, "c3_imports.json"), "w"), indent=1)
+    print(res)
+
+
+def files(n=25):
+    code = ("import sys,json; sys.path.insert(0,%r); opened=[]\n"
+            "sys.addaudithook(lambda e,a: opened.append(str(a[0])) if e=='open' and isinstance(a[0],str) else None)\n"
+            "import l3pc_iso as I; I._run_in_process('REL','ML',%d)\n"
+            "print(json.dumps(sorted(set(p for p in opened if not p.endswith(('.py','.pyc','.so')) and '/lib/python' not in p))))") % (HERE, n)
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=HERE, env=dict(os.environ, PYTHONHASHSEED="0"))
+    opened = json.loads(r.stdout.strip().splitlines()[-1])
+    hidden = [p for p in opened if p.endswith("streams.json") and "phaseC" not in p]
+    res = {"files_opened": opened, "hidden_term_files_opened": hidden}
+    json.dump(res, open(os.path.join(OUT, "c3_files.json"), "w"), indent=1)
+    print(res)
+
+
+def state(n=75):
+    from nsub import run as R
+    audit = {}
+    _run_in_process("REL", "ML", n, audit)
+    lib, meta = audit["lib"], audit["meta"]
+    v = {"knowledge": len(lib), "obs_overlap_pred": 0, "claim_mismatch": 0, "missing_claim": 0, "structure_in_meta": 0}
+    fit = {o["id"]: o for o in R.fit_view("REL")}
+    def walk(f):
+        yield f
+        if f.struct[0] == "R":
+            yield from walk(f.sub)
+    for cid, f in lib.items():
+        for g in walk(f):
+            v["obs_overlap_pred"] += len(set(g.obs) & set(g.pred))
+        m = meta[cid]
+        if "claim" not in m:
+            v["missing_claim"] += 1
+        elif m["claim"]["agrees_on"] != sorted(f.obs):
+            v["claim_mismatch"] += 1
+        if cid.startswith("L"):
+            o = fit[cid[1:]]
+            if {o["offset"] + j: x for j, x in enumerate(o["fit"])} != f.obs:
+                v["claim_mismatch"] += 1
+        v["structure_in_meta"] += sum(1 for x in m.values() if hasattr(x, "struct"))
+    json.dump(v, open(os.path.join(OUT, "c3_state.json"), "w"), indent=1)
+    print(v)
+
+
 if __name__ == "__main__":
-    {"static": static, "order": order, "frozen": frozen}[sys.argv[1]]()
+    {"static": static, "order": order, "frozen": frozen, "imports": imports, "files": files, "state": state}[sys.argv[1]]()
