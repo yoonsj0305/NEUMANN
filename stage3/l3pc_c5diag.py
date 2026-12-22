@@ -1,6 +1,7 @@
 """C-5 failure diagnosis (registered in PHASEC_CONTRACT.md; not a judgment; nsub unchanged).
 stream <stream> <config> <factor> <out>   deterministic work-unit run with the budget multiplied by factor
-swap <factor>                             D3: A008488 solved from four knowledge states"""
+swap <factor> [solve_factor]               D3/D3b: A008488 solved from four knowledge states
+budget <factors...>                       D4: A008487 under the C-4 setting at growing budgets"""
 import contextlib, io, json, resource, sys, time
 from nsub.ctx import Config, Context
 from nsub import run as R
@@ -60,10 +61,32 @@ def swap(f, g=None):
     json.dump(res, open(f"results/L3/phaseC/c5_diag_swap_x{f}" + (f"_solve{g}" if g != f else "") + ".json", "w"), indent=1)
 
 
+def budget(*factors):
+    """D4: A008487 solved by the C-4 setting (no bounds) at growing budgets from one C-4 knowledge state (1.5x)"""
+    view = R.fit_view("REL"); n = [o["id"] for o in view].index("A008487"); o = view[n]
+    tab = {o["offset"] + j: v for j, v in enumerate(o["fit"])}
+    ctx = ctx_for("C2c", 1.5); aud = {}
+    with contextlib.redirect_stdout(io.StringIO()):
+        R.run_stream(view[:n], "ML", ctx, aud)
+    lib, meta = dict(aud["lib"]), {c: dict(m) for c, m in aud["meta"].items()}
+    act = [c for c in lib if meta[c]["promoted"] or n - meta[c]["last"] <= ctx.cfg.window]
+    res = {}
+    for engine, fs in (("C2c", [float(x) for x in factors]), ("C5", [1.0])):
+        for f in fs:
+            c = ctx_for(engine, f)
+            for fn in lib.values():
+                rebind(fn, c)
+            formed = []
+            s = solve(tab, lib, act, 0, "ML", c.now() + c.cfg.cpu, formed, c)
+            res[f"{engine} x{f}"] = [show(s) if s else None, ssize(s) if s else None, c.apps[0], [show(st) for _, st in formed]]
+            print(engine, f, res[f"{engine} x{f}"], flush=True)
+    json.dump(res, open("results/L3/phaseC/c5_diag_budget_A008487.json", "w"), indent=1)
+
+
 def show_fn(f):
     s = f.struct
     return f"T[{s[1]!r}, z={s[2]}]" if s[0] == "T" else f"R[{s[1]} {s[2]} + {show_fn(f.sub)}]"
 
 
 if __name__ == "__main__":
-    {"stream": stream, "swap": swap}[sys.argv[1]](*sys.argv[2:])
+    {"stream": stream, "swap": swap, "budget": budget}[sys.argv[1]](*sys.argv[2:])
