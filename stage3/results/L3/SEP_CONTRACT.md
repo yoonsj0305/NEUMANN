@@ -204,3 +204,7 @@
 - 실행 명령: `python3 l3pc_sep_test.py gate <흐름> <n>`, `python3 l3pc_sep_test.py run <흐름>`, `python3 l3pc_sep_judge.py`, `python3 l3pc_sep_cpu.py run|judge`. 모두 PYTHONHASHSEED=0.
 
 ## 13. 실행 기록
+- **2026-12-22 20:31–21:08 관문.** 관문 1: 열 흐름 200과제 실행, 3,162호출에서 nsub 파이썬 열거와 도구가 100% 같음(구조, 예측, 작업, 호출 기록). 관문 2: 엔진 쪽이 연 자료는 calibration.json과 sep_fit.json뿐. results/L3/sep/gate.jsonl.
+- **21:09–21:32 흐름 실행.** 열 흐름 × 여섯 팔 × 다섯 예산, 중단·재시작 없음, UNKNOWN 0. 실행 전 동결 파일 16개 해시 확인. results/L3/sep/runs.tar.gz, run_*.log.
+- **21:32 채점.** results/L3/sep/judgment.json, judgment.txt.
+- **21:33 실제 CPU 반복 시작.** 가설 판정은 이미 정해졌지만, 사전에 정한 측정이라 그대로 수행한다.
