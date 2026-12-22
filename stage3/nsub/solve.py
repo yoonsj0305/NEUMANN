@@ -52,7 +52,9 @@ def direct(tab, lib, cids, ctx, t_end, depth, limit=None):
             break
         if tiny_cap < 0:
             _note(ctx, "tiny_skipped"); break
+        prev, ctx.owner = ctx.owner, cid
         t = enum_first(dict(base, z=zv), ys, ctx, min(t_end, ctx.now() + 0.2), max_ops=tiny_cap, need=["z"], tag="tiny", depth=depth)
+        ctx.owner = prev
         if t is not None:
             found.append(("T", t, cid))
     if found and min(ssize(f) for f in found) <= 1:
@@ -77,7 +79,9 @@ def direct(tab, lib, cids, ctx, t_end, depth, limit=None):
             if ccap is not None and ccap < 0:
                 _note(ctx, "concept_skipped"); break
             left = t_end - ctx.now()
+            prev, ctx.owner = ctx.owner, cid
             t = enum_first(dict(base, z=zv), ys, ctx, ctx.now() + max(0.05, left / max(1, len(zs))), max_ops=ccap, need=["z"], tag="concept", depth=depth)
+            ctx.owner = prev
             if t is not None:
                 found.append(("T", t, cid)); break
     r = min(found, key=ssize) if found else None
@@ -86,7 +90,10 @@ def direct(tab, lib, cids, ctx, t_end, depth, limit=None):
     return r
 
 
-def solve(tab, lib, cids, depth, arm, t_end, formed, ctx, limit=None):
+def solve(tab, lib, cids, depth, arm, t_end, formed, ctx, limit=None, events=None):
+    """events (separation contract, SEPARATION.md section 9): if a list is given at the top level, every improvement of the
+    best structure appends (structure, its explained tables, work counter). Nothing is searched for it; without it the list of a replaced
+    structure is dropped, as in AR58."""
     dmax = ctx.cfg.dmax
     bnb = ctx.cfg.bnb
     if bnb and limit is not None and limit <= 0:
@@ -94,6 +101,8 @@ def solve(tab, lib, cids, depth, arm, t_end, formed, ctx, limit=None):
         return None
     s = direct(tab, lib, cids if arm != "FIX" else [], ctx, ctx.now() + (t_end - ctx.now()) / 2
                if arm in ("NOLAYER", "ML") and depth < (1 if arm == "NOLAYER" else dmax) else t_end, depth, limit if bnb else None)
+    if events is not None and s is not None:
+        events.append((s, [], ctx.apps[0]))
     if arm in ("FIX", "STD") or depth >= (1 if arm == "NOLAYER" else dmax) or (s is not None and ssize(s) <= 1):
         return s
     cands = supply.residuals(tab, lib, cids if arm == "ML" or (arm == "NOLAYER" and depth == 0) else [], ctx)
@@ -110,11 +119,15 @@ def solve(tab, lib, cids, depth, arm, t_end, formed, ctx, limit=None):
                     _note(ctx, "residual_skipped"); continue
         sub_cids = cids if arm == "ML" else []
         sub_formed = []
+        prev, ctx.owner = ctx.owner, (ctx.owner if cid is None else cid)
         sub = solve(r, lib, sub_cids, depth + 1, arm, t_end, sub_formed, ctx, sub_limit)
+        ctx.owner = prev
         if sub is not None:
             cand = ("R", q, cid, (r, sub))
             if best is None or ssize(cand) < ssize(best):
                 best = cand; chosen = sub_formed + [(r, sub)]
+                if events is not None:
+                    events.append((best, chosen, ctx.apps[0]))
     if best is not None and best[0] == "R":
         formed.extend(chosen)
     if bnb and limit is not None and best is not None and ssize(best) >= limit:

@@ -21,6 +21,8 @@ def _record(ctx, tag, depth, leaves, ys, max_ops, need, r, a0, c0):
         import hashlib
         md5 = lambda x: hashlib.md5(repr(x).encode()).hexdigest()[:16]
         ctx.trace.append([tag, depth, md5(list(leaves.items())), md5(ys), max_ops, list(need), repr(r), ctx.apps[0] - a0])
+    own = ctx.stats.setdefault("owner", {})             # cost ledger: work by the item that opened it (None = no knowledge)
+    own[ctx.owner] = own.get(ctx.owner, 0) + ctx.apps[0] - a0
     st = ctx.stats["per_tag"].setdefault(tag, [0, 0, 0.0])
     st[0] += 1; st[1] += ctx.apps[0] - a0
     import time
