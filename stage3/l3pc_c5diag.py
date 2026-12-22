@@ -83,10 +83,38 @@ def budget(*factors):
     json.dump(res, open("results/L3/phaseC/c5_diag_budget_A008487.json", "w"), indent=1)
 
 
+class Schedule(Config):
+    """a per-task budget schedule (x20 s nominal): run_stream reads cfg.cpu exactly once per task"""
+    def __init__(self, factors, **kw):
+        self._f, self._i = list(factors), 0
+        super().__init__(**kw)
+
+    @property
+    def cpu(self):
+        f = self._f[self._i]; self._i += 1
+        return 20.0 * f
+
+    @cpu.setter
+    def cpu(self, v):
+        pass
+
+
+def chain(name, n_low, *high):
+    """D5: C-4 setting, the first n_low REL tasks at 1.5x, then the given factors for the following tasks"""
+    fs = [1.5] * int(n_low) + [float(x) for x in high]
+    ctx = Context(Schedule(fs, **R.CONFIGS["C2c"]), "wu", K)
+    out = R.run_stream(R.fit_view("REL")[:len(fs)], "ML", ctx)
+    assert ctx.cfg._i == len(fs)
+    res = [[t["id"], f, t["struct"], t["ssize"], t["apps"]] for t, f in zip(out, fs)]
+    json.dump({"schedule": fs, "tasks": res}, open(f"results/L3/phaseC/c5_diag_chain_{name}.json", "w"), indent=1)
+    for x in res[-2:]:
+        print("CHAIN", name, x, flush=True)
+
+
 def show_fn(f):
     s = f.struct
     return f"T[{s[1]!r}, z={s[2]}]" if s[0] == "T" else f"R[{s[1]} {s[2]} + {show_fn(f.sub)}]"
 
 
 if __name__ == "__main__":
-    {"stream": stream, "swap": swap, "budget": budget}[sys.argv[1]](*sys.argv[2:])
+    {"stream": stream, "swap": swap, "budget": budget, "chain": chain}[sys.argv[1]](*sys.argv[2:])
