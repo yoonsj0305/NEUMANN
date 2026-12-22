@@ -11,12 +11,13 @@ Writes the common comparison format (see l3pc_old.py). Usage:
 import json, os, resource, sys, time
 from .ctx import Config, Context
 from .apply import Fn
-from .solve import solve, uses, residual_layers, show
+from .solve import solve, uses, residual_layers, show, ssize
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from types import MappingProxyType as _RO
 CONFIGS = _RO({"C1": _RO({}), "C2a": _RO({"obs_key": True}), "C2b": _RO({"share_bank": True}), "C2c": _RO({"skip_bound": True}),
-               "C2": _RO({"obs_key": True, "share_bank": True, "skip_bound": True})})
+               "C2": _RO({"obs_key": True, "share_bank": True, "skip_bound": True}),
+               "C5": _RO({"skip_bound": True, "bnb": True})})
 
 
 def build_fn(tab, st, lib, ctx):
@@ -84,7 +85,8 @@ def run_stream(tasks, arm, ctx, audit=None):
                                      "claim": {"agrees_on": sorted(r), "status": "OBSERVED"},
                                      "justification": {"task": o["id"], "method": "inverted residual of the fit table"}}
         out.append({"id": o["id"], "struct": show(s) if s else None, "predictions": preds, "apps": apps, "cpu": round(cpu, 4),
-                    "calls": ctx.trace, "layers": residual_layers(s) if s else 0, "unknown": unknown})
+                    "calls": ctx.trace, "layers": residual_layers(s) if s else 0, "unknown": unknown,
+                    "ssize": ssize(s) if s else None})
         ctx.trace = None
         ctx.end_task()
         print(arm, i, o["id"], out[-1]["struct"], round(cpu, 2), flush=True)
@@ -107,6 +109,7 @@ def main(stream, arm, mode, config, outfile, limit=None):
                           "virtual_apps": ctx.stats.get("virtual_apps", 0), "mem_cap_gib": ctx.cfg.mem_cap_gib,
                           "observation_reads": ctx.stats.get("observation_reads", 0), "verification_queries": ctx.stats.get("verification_queries", 0),
                           "unknown": sum(1 for t in tasks if t.get("unknown")),
+                          "bnb": ctx.stats.get("bnb", {}),
                           "supply": {k2: [v[0], v[1], round(v[2], 2)] for k2, v in ctx.stats.get("supply", {}).items()}}},
               open(outfile, "w"))
 
