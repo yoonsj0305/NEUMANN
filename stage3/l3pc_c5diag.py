@@ -32,8 +32,8 @@ def rebind(f, ctx):
         rebind(d, ctx)
 
 
-def swap(f):
-    f = float(f); view = R.fit_view("REL"); n = [o["id"] for o in view].index("A008488"); o = view[n]
+def swap(f, g=None):
+    f = float(f); g = float(g) if g else f; view = R.fit_view("REL"); n = [o["id"] for o in view].index("A008488"); o = view[n]
     tab = {o["offset"] + j: v for j, v in enumerate(o["fit"])}
     st = {}
     for cfg in ("C2c", "C5"):
@@ -50,14 +50,14 @@ def swap(f):
                 order = [k for k in lib]
                 new = {k: st[donor][0][k] for k in KEYS(st[donor][0])}
                 lib = {k: (new[k] if k in new else lib[k]) for k in order}
-            ctx = ctx_for(engine, f)
-            for g in lib.values():
-                rebind(g, ctx)
+            ctx = ctx_for(engine, g)
+            for fn in lib.values():
+                rebind(fn, ctx)
             act = [c for c in lib if meta[c]["promoted"] or n - meta[c]["last"] <= ctx.cfg.window]
             s = solve(tab, lib, act, 0, "ML", ctx.now() + ctx.cfg.cpu, [], ctx)
             res[f"{name} | engine {engine}"] = [show(s) if s else None, ctx.apps[0]]
             print(name, engine, show(s) if s else None, ctx.apps[0], flush=True)
-    json.dump(res, open(f"results/L3/phaseC/c5_diag_swap_x{f}.json", "w"), indent=1)
+    json.dump(res, open(f"results/L3/phaseC/c5_diag_swap_x{f}" + (f"_solve{g}" if g != f else "") + ".json", "w"), indent=1)
 
 
 def show_fn(f):
