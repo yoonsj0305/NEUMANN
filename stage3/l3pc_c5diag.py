@@ -1,0 +1,69 @@
+"""C-5 failure diagnosis (registered in PHASEC_CONTRACT.md; not a judgment; nsub unchanged).
+stream <stream> <config> <factor> <out>   deterministic work-unit run with the budget multiplied by factor
+swap <factor>                             D3: A008488 solved from four knowledge states"""
+import contextlib, io, json, resource, sys, time
+from nsub.ctx import Config, Context
+from nsub import run as R
+from nsub.solve import solve, show, ssize
+K = json.load(open("results/L3/phaseB/ar58/calibration.json"))["k_cpu_per_application"]
+
+
+def ctx_for(cfg, f):
+    return Context(Config(**dict(R.CONFIGS[cfg], cpu=20.0 * f)), "wu", K)
+
+
+def cap():
+    c = 3 * 2 ** 30; resource.setrlimit(resource.RLIMIT_AS, (c, c))
+
+
+def stream(s, cfg, f, out):
+    cap(); ctx = ctx_for(cfg, float(f)); c0 = time.process_time()
+    tasks = R.run_stream(R.fit_view(s), "ML", ctx)
+    json.dump({"engine": f"nsub {cfg} x{f}", "stream": s, "arm": "ML", "mode": "wu", "k": K, "tasks": tasks,
+               "totals": {"process_cpu": round(time.process_time() - c0, 2), "applications": ctx.apps[0], "bnb": ctx.stats.get("bnb", {}),
+                          "maxrss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)}}, open(out, "w"))
+
+
+def rebind(f, ctx):
+    f.ctx = ctx
+    if f.struct[0] == "R":
+        rebind(f.sub, ctx)
+    for d in f.deps.values():
+        rebind(d, ctx)
+
+
+def swap(f):
+    f = float(f); view = R.fit_view("REL"); n = [o["id"] for o in view].index("A008488"); o = view[n]
+    tab = {o["offset"] + j: v for j, v in enumerate(o["fit"])}
+    st = {}
+    for cfg in ("C2c", "C5"):
+        ctx = ctx_for(cfg, f); aud = {}
+        with contextlib.redirect_stdout(io.StringIO()):
+            R.run_stream(view[:n], "ML", ctx, aud)
+        st[cfg] = (dict(aud["lib"]), {c: dict(m) for c, m in aud["meta"].items()})
+    KEYS = lambda lib: [c for c in lib if c == "LA008487" or c.startswith("FA008487_")]
+    res = {"factor": f, "knowledge_A008487": {c: {k: [show_fn(st[c][0][k]), [st[c][0][k](x) for x in range(1, 9)]] for k in KEYS(st[c][0])} for c in st}}
+    for name, base, donor in (("C4 state", "C2c", None), ("C5 state", "C5", None), ("C5 state + C4 A008487 knowledge", "C5", "C2c"), ("C4 state + C5 A008487 knowledge", "C2c", "C5")):
+        for engine in ("C2c", "C5"):
+            lib, meta = dict(st[base][0]), st[base][1]
+            if donor:
+                order = [k for k in lib]
+                new = {k: st[donor][0][k] for k in KEYS(st[donor][0])}
+                lib = {k: (new[k] if k in new else lib[k]) for k in order}
+            ctx = ctx_for(engine, f)
+            for g in lib.values():
+                rebind(g, ctx)
+            act = [c for c in lib if meta[c]["promoted"] or n - meta[c]["last"] <= ctx.cfg.window]
+            s = solve(tab, lib, act, 0, "ML", ctx.now() + ctx.cfg.cpu, [], ctx)
+            res[f"{name} | engine {engine}"] = [show(s) if s else None, ctx.apps[0]]
+            print(name, engine, show(s) if s else None, ctx.apps[0], flush=True)
+    json.dump(res, open(f"results/L3/phaseC/c5_diag_swap_x{f}.json", "w"), indent=1)
+
+
+def show_fn(f):
+    s = f.struct
+    return f"T[{s[1]!r}, z={s[2]}]" if s[0] == "T" else f"R[{s[1]} {s[2]} + {show_fn(f.sub)}]"
+
+
+if __name__ == "__main__":
+    {"stream": stream, "swap": swap}[sys.argv[1]](*sys.argv[2:])
