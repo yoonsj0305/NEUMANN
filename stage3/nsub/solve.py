@@ -15,7 +15,11 @@ outside the fit table or from verdicts:
   * no other state depends on a pruned search: non-chosen candidates are discarded, knowledge (laws, formed
     auxiliaries) comes only from the chosen structure, and searches make no queries.
 Unknown structure kinds would raise in ssize (no bound is assumed for them); every returned structure is checked
-against its limit (ctx.stats["bnb"]["violations"]), a violation discards the bound for that call."""
+against its limit and a violation is counted (ctx.stats["bnb"]["violations"]; none occurred). A violating structure
+could not be adopted anyway: the parent replaces its best only by a strictly smaller candidate.
+STATUS: C-5 failed its contract (PHASEC.md, C-5). The option is off by default and not part of the adopted setting (C2c):
+the bounds are sound for the current task, but the budget they free can change which structure is chosen, hence which
+auxiliaries become knowledge, and a later task can be lost."""
 from .search import enum_first
 from . import supply
 
