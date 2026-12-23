@@ -1,0 +1,315 @@
+{
+ "table": {
+  "grown:tuned:100": {
+   "right": 1124,
+   "wrong": 35,
+   "use cpu": 169.6,
+   "total cpu": 862.7,
+   "concepts": 99
+  },
+  "grown:net:100": {
+   "right": 1120,
+   "wrong": 32,
+   "use cpu": 187.5,
+   "total cpu": 579.6,
+   "concepts": 99
+  },
+  "own:net:100": {
+   "right": 1098,
+   "wrong": 37,
+   "use cpu": 235.5,
+   "total cpu": 336.9,
+   "concepts": 79
+  },
+  "grown:none:100": {
+   "right": 1057,
+   "wrong": 21,
+   "use cpu": 88.0,
+   "total cpu": 311.2,
+   "concepts": 103
+  },
+  "grown:none:300": {
+   "right": 1079,
+   "wrong": 39,
+   "use cpu": 210.0,
+   "total cpu": 524.1,
+   "concepts": 104
+  },
+  "grown:none:700": {
+   "right": 1093,
+   "wrong": 45,
+   "use cpu": 437.7,
+   "total cpu": 921.3,
+   "concepts": 103
+  },
+  "grown:none:1500": {
+   "right": 1109,
+   "wrong": 39,
+   "use cpu": 636.1,
+   "total cpu": 1289.0,
+   "concepts": 103
+  },
+  "stitch:none:300": {
+   "right": 1060,
+   "wrong": 49,
+   "use cpu": 180.2,
+   "total cpu": 361.9,
+   "concepts": 54
+  },
+  "own:engine:1": {
+   "right": 945,
+   "wrong": 10,
+   "use cpu": 25.8,
+   "total cpu": 87.2,
+   "concepts": 79
+  },
+  "own:engine:4": {
+   "right": 993,
+   "wrong": 18,
+   "use cpu": 125.9,
+   "total cpu": 187.3,
+   "concepts": 79
+  },
+  "own:engine:16": {
+   "right": 1028,
+   "wrong": 19,
+   "use cpu": 562.4,
+   "total cpu": 623.8,
+   "concepts": 79
+  },
+  "pure": {
+   "right": 262,
+   "wrong": 4,
+   "use cpu": 88.3,
+   "total cpu": 488.6,
+   "concepts": 0
+  }
+ },
+ "P1 equal total, training included": {
+  "against": "grown:none:700",
+  "mean %p": 2.58,
+  "95%": [
+   0.67,
+   4.58
+  ],
+  "worlds up": 8,
+  "yes": true
+ },
+ "P2 equal use, training excluded": {
+  "against": "grown:none:300",
+  "mean %p": 3.75,
+  "95%": [
+   1.42,
+   6.25
+  ],
+  "worlds up": 9,
+  "yes": true
+ },
+ "P3 frozen engine, equal total": {
+  "against": "own:engine:16",
+  "mean %p": 8.0,
+  "95%": [
+   3.75,
+   12.5
+  ],
+  "worlds up": 8,
+  "yes": true
+ },
+ "P4 pure network": {
+  "against": "pure",
+  "mean %p": 71.83,
+  "95%": [
+   69.25,
+   74.25
+  ],
+  "worlds up": 10,
+  "yes": true
+ },
+ "P5a engine -> net": {
+  "against": "grown:net:100",
+  "mean %p": 0.33,
+  "95%": [
+   -0.17,
+   0.92
+  ],
+  "worlds up": 4,
+  "yes": false
+ },
+ "P5b net -> library": {
+  "against": "own:net:100",
+  "mean %p": 1.83,
+  "95%": [
+   0.42,
+   3.92
+  ],
+  "worlds up": 7,
+  "yes": true
+ },
+ "record: Stitch library": {
+  "against": "stitch:none:300",
+  "mean %p": 5.33,
+  "95%": [
+   2.5,
+   8.5
+  ],
+  "worlds up": 9,
+  "yes": true
+ },
+ "P1 budget covered": true,
+ "by operations in the hidden law (9 = 9 or more)": {
+  "3": {
+   "grown:tuned:100": [
+    36,
+    36
+   ],
+   "grown:none:100": [
+    36,
+    36
+   ],
+   "grown:none:700": [
+    36,
+    36
+   ],
+   "own:engine:1": [
+    36,
+    36
+   ],
+   "pure": [
+    22,
+    36
+   ]
+  },
+  "4": {
+   "grown:tuned:100": [
+    98,
+    100
+   ],
+   "grown:none:100": [
+    98,
+    100
+   ],
+   "grown:none:700": [
+    99,
+    100
+   ],
+   "own:engine:1": [
+    91,
+    100
+   ],
+   "pure": [
+    26,
+    100
+   ]
+  },
+  "5": {
+   "grown:tuned:100": [
+    188,
+    191
+   ],
+   "grown:none:100": [
+    186,
+    191
+   ],
+   "grown:none:700": [
+    189,
+    191
+   ],
+   "own:engine:1": [
+    176,
+    191
+   ],
+   "pure": [
+    55,
+    191
+   ]
+  },
+  "6": {
+   "grown:tuned:100": [
+    125,
+    133
+   ],
+   "grown:none:100": [
+    121,
+    133
+   ],
+   "grown:none:700": [
+    122,
+    133
+   ],
+   "own:engine:1": [
+    109,
+    133
+   ],
+   "pure": [
+    35,
+    133
+   ]
+  },
+  "7": {
+   "grown:tuned:100": [
+    124,
+    127
+   ],
+   "grown:none:100": [
+    121,
+    127
+   ],
+   "grown:none:700": [
+    120,
+    127
+   ],
+   "own:engine:1": [
+    111,
+    127
+   ],
+   "pure": [
+    22,
+    127
+   ]
+  },
+  "8": {
+   "grown:tuned:100": [
+    125,
+    131
+   ],
+   "grown:none:100": [
+    118,
+    131
+   ],
+   "grown:none:700": [
+    120,
+    131
+   ],
+   "own:engine:1": [
+    109,
+    131
+   ],
+   "pure": [
+    33,
+    131
+   ]
+  },
+  "9": {
+   "grown:tuned:100": [
+    428,
+    482
+   ],
+   "grown:none:100": [
+    377,
+    482
+   ],
+   "grown:none:700": [
+    407,
+    482
+   ],
+   "own:engine:1": [
+    313,
+    482
+   ],
+   "pure": [
+    69,
+    482
+   ]
+  }
+ }
+}
