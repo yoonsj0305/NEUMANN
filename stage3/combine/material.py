@@ -76,7 +76,7 @@ def fullh(p,hid):
 if __name__=="__main__":
     for dom in("list","int"):
         print("==",dom)
-        for arm in("L","B","J","O"):
+        for arm in("L","B","O"):          # J adds operators that its record does not spell out, so its answers cannot be rebuilt; the plan did not need it
             R=[one(dom,arm,w) for w in range(1,6)]; H=[h for o,_,_ in R for h in o]; g=lambda k,m,l=None:sum(len(h[k])>=m for h in H if l is None or h["level"]==l)
             if arm=="L": print("hidden principles",len(H),"| written out, one unary chain (all that J can form):",sum(h["unary"] for h in H))
             print(f"{arm}: solutions {sum(n for *_,n in R)} | principles with >=2 of their callers solved {sum(h['solved']>=2 for h in H)} (layer 2: {sum(h['solved']>=2 for h in H if h['level']==2)}, layer 4: {sum(h['solved']>=2 for h in H if h['level']==4)}) | present in >=1 / >=2 solutions: as M part {g('M',1)}/{g('M',2)}, J chain {g('J',1)}/{g('J',2)}, one-hole part {g('hole',1)}/{g('hole',2)}, by value only counted {g('value',1)}/{g('value',2)} | one-hole but not M or J in >=2: {sum(len(h['hole'])>=2 and len(h['M'])<2 and len(h['J'])<2 for h in H)} | any shared new part (>=2 solutions): M {sum(s['M'] for _,s,_ in R)}, J {sum(s['J'] for _,s,_ in R)}, one-hole {sum(s['hole'] for _,s,_ in R)}")
