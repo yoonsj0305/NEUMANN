@@ -179,3 +179,6 @@ C-무작위가 중요하다. 여기서는 만든 정리가 모두 참이라, **"
 ## 출처
 - [set.mm](https://github.com/metamath/set.mm) `414fbc0e` · [Generating Theorems by Generating Proof Structures](https://www.arxiv.org/pdf/2602.15511) · [Self-Supervised Theorem Discovery](https://arxiv.org/pdf/2606.28747) · [Lemmas: Generation, Selection, Application](https://arxiv.org/pdf/2303.05854)
 - 논문은 읽기 도구의 요약을 거쳤다. 수치는 동결 전에 원문의 표로 확인한다.
+
+---
+**보류 (2026-12-24, 서준 23:05).** 본문 계약이 종료됐고 이 부속 연구도 보류한다. 위의 글은 그대로 둔다.
