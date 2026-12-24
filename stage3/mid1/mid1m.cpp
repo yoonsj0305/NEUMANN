@@ -64,11 +64,11 @@ struct Run{ const V&x; map<int,V> tb; map<array<int,2>,V> m; int nr; Run(const V
 vector<V> X,Y; int NE,NS=16;
 // ---- pool of supplied columns
 struct Imp{int e;V g;int s;}; // one value per example
-struct Pool{ int q,R,RS; V of; vector<I> d; vector<int> ex; vector<float> bt; vector<int> lv; unordered_map<U,int> seen; map<int,vector<Imp>> imp; bool rowt; size_t cap; set<U> ban;
- int n()const{return ex.size();} const I* c(int i)const{return &d[(size_t)i*R];}
+struct Pool{ int q,R,RS; V of; vector<I*> d; Pool(const Pool&)=delete; ~Pool(){for(I*b:d)free(b);} vector<int> ex; vector<float> bt; vector<int> lv; unordered_map<U,int> seen; map<int,vector<Imp>> imp; bool rowt; size_t cap; set<U> ban;
+ int n()const{return ex.size();} const I* c(int i)const{return d[i>>10]+(size_t)(i&1023)*R;}
  U h(const I*v,int m)const{U s=1469598103934665603ULL;for(int r=0;r<m;r++){s=(s^(U)(unsigned)v[r])*0x9E3779B97F4A7C15ULL;s^=s>>29;}return s;}
  int add(const I*v,int e){ return add(v,0,[e]{return e;}); }
- template<class M> int add(const I*v,float eb,M m){ U k=h(v,R); if(!ban.empty()&&ban.count(k))return -1; auto it=seen.find(k); if(it!=seen.end()){if(eb>=bt[it->second]-.01)return -1;int e=m();float b=dl(e);if(b<bt[it->second]-.01){bt[it->second]=b;ex[it->second]=e;}return -1;} if(ex.size()>=cap)return -1; int e=m(); seen.emplace(k,ex.size()); d.insert(d.end(),v,v+R); ex.push_back(e); bt.push_back(dl(e)); return ex.size()-1; }
+ template<class M> int add(const I*v,float eb,M m){ U k=h(v,R); if(!ban.empty()&&ban.count(k))return -1; auto it=seen.find(k); if(it!=seen.end()){if(eb>=bt[it->second]-.01)return -1;int e=m();float b=dl(e);if(b<bt[it->second]-.01){bt[it->second]=b;ex[it->second]=e;}return -1;} if(ex.size()>=cap)return -1; int e=m(); seen.emplace(k,ex.size()); if(!(ex.size()&1023))d.push_back((I*)malloc((size_t)1024*max(R,1)*sizeof(I)));memcpy(d.back()+(ex.size()&1023)*(size_t)R,v,R*sizeof(I)); ex.push_back(e); bt.push_back(dl(e)); return ex.size()-1; }
  // q>=0: rows of a list term on every example (shown ones first); q==-1: places of the shown answers; q==-2: one row per example
  Pool(int q,const vector<V>*ans=0,size_t cap=600000):q(q),rowt(q>=0),cap(cap){ of.push_back(0); for(int e=0;e<NE;e++){int k=q>=0?lrun(q,X[e]).size():q==-1?(e<NS?(*ans)[e].size():0):1;of.push_back(of.back()+k);} R=of[NE];RS=of[NS]; }
  bool okS(const I*v){for(int r=0;r<RS;r++)if(v[r]<0)return false;return true;}
@@ -202,8 +202,8 @@ Out solve(){ // verdict 1 right 0 wrong -1 silent (no law) -2 silent (rule)
    else { int want=eff; if(!GP||(eff>=2&&GP->cap==1)){ } P=GP; if(!P||P->cap==(size_t)(eff>=2?0:-1)){} static int lvl; if(!GP||lvl<(want>2?3:min(top+1,2))){ delete GP; GP=new Pool(-2,0,400000); lvl=want>2?3:min(top+1,2); imports(*GP,-2); bool nw=!PL.count(0); Pool*B=pool(0); if(nw)prep(B); B->upto(want>2?3:min(top+1,2),T0+TL*.5); set<V> sv; 
        auto agg=[&](int i,int sz,bool sc){ V v(NE); int e=B->ex[i]; const I*c=B->c(i); if(sc)for(int o:{ADD,MUL,MAX}){ int in=o==MUL; bool ok=true; for(int k=0;k<NE;k++){I u=in;for(int r=B->of[k];r<B->of[k+1];r++)u=apo(o,u,c[r]);v[k]=u;if(k<NS&&u<0)ok=false;} if(ok&&sv.insert(v).second)GP->imp[sz].push_back({mk('L',mk('s',mk('2',mk('u'),e,o),-1,in),0),v,sz}); } };
        if(banned.empty()&&!noform)for(int s=0;s<(int)B->lv.size()-1;s++)for(int i=B->lv[s];i<B->lv[s+1];i++)agg(i,s+2,true); } P=GP; }
-   if(eff>=3){ size_t tot=0; auto sz=[](Pool*p){return p->d.capacity()*sizeof(I)+p->ex.size()*70;}; for(auto&p:PL)tot+=sz(p.second);for(auto&p:AP)tot+=sz(p.second); // big tables not in use are dropped and rebuilt when needed
-     if(tot>(size_t)900<<20){ for(auto i=PL.begin();i!=PL.end();)if(i->second!=P&&i->second->lv.size()>4){delete i->second;i=PL.erase(i);}else ++i; for(auto i=AP.begin();i!=AP.end();)if(i->second!=P&&i->second->lv.size()>4){delete i->second;i=AP.erase(i);}else ++i; } }
+   { size_t tot=0; auto sz=[](Pool*p){return (size_t)p->n()*p->R*sizeof(I)+p->ex.size()*70;}; for(auto&p:PL)tot+=sz(p.second);for(auto&p:AP)tot+=sz(p.second); // big tables not in use are dropped and rebuilt when needed
+     if(tot>(size_t)900<<20){ for(auto i=PL.begin();i!=PL.end();)if(i->second!=P&&i->second->n()>20000){delete i->second;i=PL.erase(i);}else ++i; for(auto i=AP.begin();i!=AP.end();)if(i->second!=P&&i->second->n()>20000){delete i->second;i=AP.erase(i);}else ++i; } }
    P->upto(min(top,eff>=3?3:2),T0+TL); return P; };
  auto finish=[&](bool any){ // the shortest whole program; equal length and different predictions, or a law not shorter than its evidence -> silent
    for(;;){ double bb=1e9;const Frame*bf=0; for(auto&f:frames){double s=f.b;bool k=true;for(auto&d:f.d){double m=memo[key(d)]->best();if(m>1e8){k=false;break;}s+=m;}if(k&&s<bb){bb=s;bf=&f;}} if(!bf)return false;
