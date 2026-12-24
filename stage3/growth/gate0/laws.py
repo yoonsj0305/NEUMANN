@@ -79,15 +79,19 @@ def bio(root, why):
     for f in sorted(glob.glob(root + '/SysBio-SR-KineSelect/Dataset/SysBioSR/**/equation.json', recursive=True)):
         j = json.load(open(f)); part = f.split('/')[-4] if f.split('/')[-3] not in ('main', 'challenge', 'stress') else f.split('/')[-3]
         try:
-            C = dict(zip(j['const_names'], j['consts'][0])); S.append(system('bio', f.split('/')[-2], j['state_names'], j['substituted'][0], C))
+            S.append(system('bio', f.split('/')[-2], [f'x_{i}' for i in range(j['dim'])], j['substituted'][0], {}))
             why['생물 ' + part + ' 다항식'] += 1
         except (No, SyntaxError, ValueError, OverflowError) as e: why['생물 ' + part + ' 다항식 아님/못 읽음'] += 1
     return S
+def record(d):
+    """필요한 네 칸만 읽는다. 상수는 2/3처럼 적힌 것도 있다"""
+    num = lambda v: [num(x) for x in v.elts] if isinstance(v, (ast.List, ast.Tuple)) else poly(v, {}, 0).get((), 0.)
+    return {k.value: (num(v) if k.value == 'consts' else ast.literal_eval(v)) for k, v in zip(d.keys, d.values) if k.value in ('id', 'eq', 'dim', 'consts')}
 def book(root, why):
     S = []
     for a in ast.parse(open(root + '/ODEBench/odebench/strogatz_equations.py').read()).body:
         if isinstance(a, ast.Assign) and getattr(a.targets[0], 'id', '') == 'equations':
-            for e in ast.literal_eval(a.value):
+            for e in map(record, a.value.elts):
                 try: S.append(system('book', str(e['id']), [f'x_{i}' for i in range(e['dim'])], e['eq'].split('|'), {f'c_{i}': c for i, c in enumerate(e['consts'][0])})); why['책 다항식'] += 1
                 except (No, SyntaxError, ValueError, OverflowError): why['책 다항식 아님/못 읽음'] += 1
     return S
