@@ -4,3 +4,4 @@
 - `weave.c`, `sense.py`, `solve.py`, `proto.py`: v1. `v0/`: 버린 첫 설계. `pure.py`: 순수 신경망 비교군
 - `worlds.py`, `judge.py`, `tally.py`: 평가 쪽. 학습자 프로그램은 정답 파일을 열지 않는다
 - [FORM_DESIGN.md](FORM_DESIGN.md): 다음 연구(표현 형성)의 설계와 반증 기준. 미승인, 미실행
+- [FORM_D0_CHECKS.md](FORM_D0_CHECKS.md): D0의 점검표와 설계의 빈틈 (실행 담당에게)
