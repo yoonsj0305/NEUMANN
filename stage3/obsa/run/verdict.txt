@@ -1,0 +1,14 @@
+problems 2000
+16 terms, 1 s, evidence rule: right 84 wrong 99 silent 410 no law 1407 cpu 1485 | without the rule right 104 wrong 489
+asking up to 4, 1 s: right 106 wrong 90 cpu 1612 terms asked 1503 | the same without searching again: right 103 wrong 62
+O1 asking repairs the answers: wrong 99 -> 90 (at most half), right +1.10%p [+0.65, +1.60] (lower end > 0) => False
+O2 asking leads to new laws: of 428 problems with a refuted law 3 end right = 0.7% (needs >= 10%) => False
+O3 four times the search on 800 problems, both asking: right +4.12%p [+2.75, +5.62] -> +4.12%p [+2.75, +5.62] | difference +0.00%p [+0.00, +0.00] (lower end > 0) =>  False | cpu 594 -> 2440 wrong 31 -> 36
+the first 800 : right with nothing more 27 | only by asking 7 | only by searching longer 0 | only by both 0 | by neither 766
+fixed CPU s per right answer 17.68, terms asked per right answer 0.00
+asking CPU s per right answer 15.21, terms asked per right answer 14.18
+price of one asked term at which both cost the same per right answer: 0.174 CPU s
+lists, rand 16 more observations: solved 0 of 20, wrong 0 cpu 567
+lists, chosen 16 more observations: solved 0 of 20, wrong 0 cpu 566
+O4 observations open unsolved lists (>= 3 of 20) => False
+VERDICT a problem should be a source that can be asked (O1): NO | asking also forms structure that search alone does not find (O2 or O4): NO
