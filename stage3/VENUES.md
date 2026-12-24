@@ -92,3 +92,7 @@
 ## 출처
 - Metamath [set.mm](https://github.com/metamath/set.mm) `414fbc0e` · 회로 저장소 11개와 커밋은 `venues/circuits.txt`
 - [Lemmas: Generation, Selection, Application](https://arxiv.org/pdf/2303.05854) · [Self-Supervised Theorem Discovery](https://arxiv.org/pdf/2606.28747) · [LLM Library Learning Fails](https://arxiv.org/abs/2504.03048)
+
+## 8. 정정 (2026-12-24, 덧붙임)
+- 6절의 "양성 대조는 LOOP-2의 세계(새로 만들지 않음)"와 35% 예측을 거둔다. 실행 담당이 저장된 풀이로 세니 그 세계 그대로는 완벽한 추출기로도 새로 열 문제가 목록 0, 정수 2개였다. 두 숫자를 바꾼 [COMBINE_CONTRACT.md](COMBINE_CONTRACT.md) 4절의 세계를 따른다.
+- 5절의 "보조정리를 주지 않으면 이득이 준다"는 무작위로 뽑은 정리의 셈이다. 아무 데도 쓰이지 않은 목표끼리만 나눈 셈은 [COMBINE_ANNEX_PROOF.md](COMBINE_ANNEX_PROOF.md) 3절에 있다. 거기서도 나눌 것은 남는다(352 → 28조각, 상한).
