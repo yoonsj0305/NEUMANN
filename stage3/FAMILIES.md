@@ -95,3 +95,10 @@ dysts 1.0의 222개 항목 중 읽을 수 있고 시간에 기대지 않는 다�
 - 숨은 변수: [Ribera 등, 신경망 없는 방법과 실제 회로](https://arxiv.org/pdf/2105.10068v2) · [Lu 등, 부호기 + 희소 법칙](https://www.nature.com/articles/s42005-022-00987-z) · [Bakarji 등, 지연 자동부호기와 물레방아](https://arxiv.org/pdf/2201.05136) · [Kaptanoglu 등, 모두 보이는 70개 계](https://arxiv.org/pdf/2302.10787) · [예측과 법칙은 다르다](https://arxiv.org/pdf/2607.18490) · dysts 1.0 (PyPI, `flows.py` sha256 `e625a352…`)
 - 회로, 제어: [기준선 모음](https://eprints.whiterose.ac.uk/id/eprint/245745/1/benchmarking-for-nonlinear-system-identification-submission-platform-and-baseline-results.pdf) · [DS3M의 비교표](https://arxiv.org/html/2611.25274v1) · [숨은 상태와 SINDy](https://arxiv.org/pdf/2403.00578)
 - 수학: [매듭과 Bruhat의 검토](https://www.arxiv.org/pdf/2112.04324) · [조합론 9종](https://arxiv.org/pdf/2503.06366) · [타원곡선](https://ar5iv.labs.arxiv.org/html/2204.10140)
+
+## 9. 정정 (2026-12-24, 덧붙임. 위의 글은 고치지 않음)
+실행 담당의 독립 확인([families/REVIEW.md](families/REVIEW.md))을 받아들인다. 셈은 재현됐고 아래 넷이 잘못이거나 지나쳤다.
+- **3절 "잡음 10%에서는 대부분 실패한다":** 한 방법(Ribera 등)에 대한 말이다. 신경망 없는 **HDI를 빠뜨렸다.** HDI는 FitzHugh–Nagumo를 잡음 50%에서도, 실측 자료 둘에서도 풀었다고 보고한다.
+- **4절 "식 한 줄의 75%가 되풀이된다":** 우연만으로도 64%가 나온다. "재사용의 단위는 식 한 줄"은 이 수로 뒷받침되지 않는다.
+- **2절 "한 행에 여럿":** 변수 하나를 숨기면 대부분 둘만 남는다. 이름만 채운다.
+- **7절의 세 팔 시험은 거둔다.** 도함수 기준선만으로는 틈의 까닭을 알 수 없다. 숨은 변수를 준 팔은 천장이 아니라 **정보가 더해진 참고 조건**이다. [GROWTH_CONTRACT.md](GROWTH_CONTRACT.md)의 관문 1이 대신한다.
