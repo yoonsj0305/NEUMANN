@@ -24,7 +24,7 @@ if __name__=="__main__":
                 if a=="D": pairs["chosen"]+=1; pairs["chosen, its problems share a hidden principle"]+=bool(sh); pairs["chosen, share one and the middle is it"]+=any(h in m for h in sh)
                 lines.append(f"{a} world {w} #{n}: problems {ps} places {len(t)} share {sh} is {m}" if a!="R" else "") 
             if a=="R": found[a]["mean needed forms in 10 draws x1000"]+=round(1000*hit/len(r["chosen"])*10); continue
-            found[a]["needed, itself"]+=sum("p" in got[h] for h in need[w]); found[a]["needed, itself or one step away"]+=sum(h in got for h in need[w]); found[a]["all hidden, itself or one step away"]+=len(got); found[a]["candidates"]+=len(r["chosen"]); found[a]["candidates that are a needed one"]+=hit; found[a]["questions"]+=r["count"]["asked"]; found[a]["w%d"%w]=sum(h in got for h in need[w])
+            found[a]["needed, itself"]+=sum("p" in got.get(h,()) for h in need[w]); found[a]["needed, itself or one step away"]+=sum(h in got for h in need[w]); found[a]["all hidden, itself or one step away"]+=len(got); found[a]["candidates"]+=len(r["chosen"]); found[a]["candidates that are a needed one"]+=hit; found[a]["questions"]+=r["count"]["asked"]; found[a]["w%d"%w]=sum(h in got for h in need[w])
             if a=="D":
                 for i,j,n1,n2 in r["stat"]["bits"]:
                     s_=any({posed[i],posed[j]}<=call[h] for h in hs); k="sharing" if s_ else "not sharing"; pairs["problem pairs "+k]+=1; pairs["agreeing middles, "+k]+=n1; pairs["above the cut for chance, "+k]+=n2
