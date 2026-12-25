@@ -158,7 +158,7 @@ for dom, w in (("int", 1), ("list", 5)):
     print(dom, w, "answers and node counts identical:", same, "| solved", len(r["solved"]), "of", len(r["posed"]))
 PY
 ```
-- 맞으면 `int 1 … True | solved 14 of 17`, `list 5 … True | solved …`가 나온다. CPU 시간은 기계마다 다르고 견주지 않는다.
+- 맞으면 `int 1 … True | solved 14 of 17`과 `list 5 … True | solved 13 of 17`이 나온다. **커밋 `08b8a8c9`를 새 폴더에 복제해 이 글의 명령 그대로 돌려 확인했다**(해시 52개 일치, 130초). CPU 시간은 기계마다 다르고 견주지 않는다.
 - 열 세계를 모두 돌리면 약 50분이다. 오늘 G0에서 **10세계 모두 같았다**([기록](arch/inquiry/g1/run/log_g0.txt)).
 - **공통 실행기:** `cd stage3/unify && python3 rerun.py | sort`를 `sort rerun.txt`와 견준다. 줄의 순서는 실행마다 바뀌므로 정렬해서 본다.
 - C-4, ABS, NS-0, MID-1은 각 폴더의 계약과 README를 따른다. **오늘은 해시만 확인했고 다시 돌리지 않았다.**
