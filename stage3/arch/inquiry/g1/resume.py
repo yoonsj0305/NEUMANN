@@ -8,5 +8,5 @@ for a in("D","S1","S2_20000","S2_60000","R","S2_200000"):
     for w in range(1,6):
         if os.path.exists(f"{D}/{a}_w{w}.json"): continue
         if used()>CAP: print("cap before",w,a,flush=True); continue
-        p=subprocess.run([sys.executable,"-c",src.replace(a1,f"for w in({w},):").replace(a2,f'for a in("{a}",):').replace("os.path.abspath(__file__)",repr(H+"/g1.py")),D,str(CAP)],capture_output=True,text=True); print(p.stdout.strip().split("\n")[0],"code",p.returncode,p.stderr[-200:],"| used",round(used()),flush=True)
+        p=subprocess.run([sys.executable,"-c",src.replace(a1,f"for w in({w},):").replace(a2,f'for a in("{a}",):').replace("os.path.abspath(__file__)",repr(H+"/g1.py")).replace("os.makedirs(D);",""),D,str(CAP)],capture_output=True,text=True); print(p.stdout.strip().split("\n")[0],"code",p.returncode,p.stderr[-200:],"| used",round(used()),flush=True)
 print("END")
