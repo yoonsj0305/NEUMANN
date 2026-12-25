@@ -65,7 +65,7 @@ class View:
         return row,ok
 class Loop:
     def __init__(s,w,policy,cpu,M=400000,memory=True,group=True,skeleton=True,feedback=False,log=None,former=None,patience=20.,share=40.,start=None):
-        s.former,s.patience,s.share,s.cand,s.made,s.tried=former,patience,share,None,[],set(); s.w,s.p,s.cpu,s.M,s.memory,s.group,s.skeleton,s.feedback=w,policy,cpu,M,memory,group,skeleton,feedback; s.t0=time.process_time(); s.log=log or (lambda *a:None); s.found=[]; s.stat=dict(rounds=0,groups=0,left=0,expansions=0,shelf=0,direct=0); s.v=View(w); s.t0=s.v.t1-s.v.cost; s.stat["cpu peel"]=s.v.cost; s.laws0=len(w.inv)
+        s.block=None; s.former,s.patience,s.share,s.cand,s.made,s.tried=former,patience,share,None,[],set(); s.w,s.p,s.cpu,s.M,s.memory,s.group,s.skeleton,s.feedback=w,policy,cpu,M,memory,group,skeleton,feedback; s.t0=time.process_time(); s.log=log or (lambda *a:None); s.found=[]; s.stat=dict(rounds=0,groups=0,left=0,expansions=0,shelf=0,direct=0); s.v=View(w); s.t0=s.v.t1-s.v.cost; s.stat["cpu peel"]=s.v.cost; s.laws0=len(w.inv)
     def t(s): return time.process_time()-s.t0
     def open_(s): o=np.zeros(64,np.uint8); o[[i for i in range(s.w.n) if i not in s.w.solved]]=1; return o
     def accept(s,prob,prog,how,mid=None,members=()):
@@ -186,6 +186,8 @@ class Loop:
                     p=v.cx.whole(c,("T","x"))
                     if G.verify(p,w.tasks[i],w.inv) and all(G.safe(p,v.S.X[x],w.inv)==y for x,y in v.asked[i].items() if y is not None): opened.append((i,c))
                 del G.UNARY["T"]
+                if opened and s.block=="stay" and any(k.startswith("stay") for k,_ in atoms(r)): st["refused on purpose"]=st.get("refused on purpose",0)+1; continue
+                if opened and s.block and s.block!="stay" and any(all(a(x)==G.UNARY[s.block](x) for x in (val(int(q)) for q in v.pl)) for _,a in atoms(r)): st["refused on purpose"]=st.get("refused on purpose",0)+1; continue
                 if not opened: st["fitted but wrong"]=st.get("fitted but wrong",0)+1; continue
                 s.former.good(at_); mid=s.settle(r,how,len({v.cx.c[c][0] for c in cx}))
                 for i,c in opened: s.accept(i,v.cx.whole(c,mid),"formed",mid if G.size(mid)>1 else None)

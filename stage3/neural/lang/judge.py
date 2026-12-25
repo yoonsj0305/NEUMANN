@@ -11,8 +11,10 @@ def human(q):
         p=shelf_prog(h)
         if all(G.run(p,x,[])==q(x) for x in LG[:200]): return p
     return None
+WO={}
+for w in range(1,6): b=json.load(open(f"{S_}/results/LOOP2/B_list_latent_w{w}.json")); WO[w]=(b,)+G.make_world(b["seed"],"latent")      # before any made operation is named: the world maker draws from the table of operations
 for f in sorted(glob.glob(D+"/*_w*_*.json")):
-    x=json.load(open(f)); w=x["world"]; load(x); b=json.load(open(f"{S_}/results/LOOP2/B_list_latent_w{w}.json")); C,hid=G.make_world(b["seed"],"latent"); po=b["posed"]; inv=[TREE(p) for p in x["inv"]]; good=[];bad=[]
+    x=json.load(open(f)); w=x["world"]; load(x); b,C,hid=WO[w]; po=b["posed"]; inv=[TREE(p) for p in x["inv"]]; good=[];bad=[]
     for i,p in x["solved"].items():
         c=po[int(i)]; p=TREE(p)
         try: ok=all(G.safe(p,q,inv)==y for q,y in G.make_task(C[c][2],hid,f"{b['seed']}:{c}")["final"]) and all(G.run(p,q,inv)==G.run(C[c][2],q,hid) for q in LG)
