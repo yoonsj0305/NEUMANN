@@ -35,10 +35,10 @@ class View:
         s.t1=time.process_time(); d,rec,S,X=s.d,s.how,s.S,s.S.X; L.reset()
         s.d=d; ids=np.array([vid(tuple(v)) for v in d["vals"]]+[-1],np.int32); s.T=ids[d["table"]]; s.own=d["own"].astype(int); assert len(rec)==len(s.T); s.cx=Ctx(); fix=lambda p:tuple(o if isinstance(o,str) else (o[0],o[1],S.G[o[2]][0]) for o in p); s.C=I32([s.cx.add(int(o),fix(c[0]),S.G[c[1]][0]) for o,c in zip(s.own,rec)]); s.whole=[s.cx.add(i,(),"x") for i in range(w.n)]
         for i in range(w.n): e=[z for k in("test","valid","train") for z in w.tasks[i][k]]+[(X[x],y) for x,y in s.asked[i].items() if y is not None]; L.problem(i,P(I32([vid(a) for a,_ in e])),P(I32([vid(b) for _,b in e])),len(e))
-        q=list(s.asked[0]); qx=I32([vid(X[x]) for x in q]); qy=[I32([vid(a[x]) for x in q]) for a in s.asked]; t2=time.process_time(); n=len(s.T); al=np.zeros(n,np.int8); s.T=np.empty((n,W),np.int32); L.fullall(P(s.C),P(I32(s.own)),n,P(qx),(ct.c_void_p*w.n)(*[P(y) for y in qy]),len(qx),P(al),P(s.T)); p=I32(d["pairs"]); o=np.empty(len(p),np.int32); L.compat(P(p),len(p),P(o)); p=p[o>=MIN]
+        q=list(s.asked[0]); places([X[x] for x in q[W:]]); s.pl=I32(sys.modules["space"].PL_); qx=I32([vid(X[x]) for x in q]); qy=[I32([vid(a[x]) for x in q]) for a in s.asked]; t2=time.process_time(); n=len(s.T); al=np.zeros(n,np.int8); s.T=np.empty((n,WW),np.int32); L.fullall(P(s.C),P(I32(s.own)),n,P(qx),(ct.c_void_p*w.n)(*[P(y) for y in qy]),len(qx),P(al),P(s.T)); p=I32(d["pairs"]); o=np.empty(len(p),np.int32); L.compat(P(p),len(p),P(o)); p=p[o>=MIN]
         k=np.nonzero(al)[0]; new=np.full(n,-1); new[k]=np.arange(len(k)); s.about=dict(middles=n,alive=len(k),pairs=len(o),pairs_alive=len(p)); s.old=k; s.T,s.own,s.C=np.ascontiguousarray(s.T[k]),s.own[k],np.ascontiguousarray(s.C[k])                    # what an answer contradicts is gone, for every arm
-        r_,u=np.nonzero(s.T>=0); uq,ent=np.unique(u.astype(np.int64)*(1<<40)+s.T[r_,u],return_inverse=True); pl=(uq>>40).astype(np.uint8); F=np.empty((len(uq),NF),np.float32); L.factsmany(P(pl),P(I32(uq&((1<<40)-1))),len(uq),P(F)); s.d=dict(pf=F,place=pl,row=r_,ent=ent,glob=d["glob"][k],own=s.own,pairs=new[p])
-        c=np.bincount(ent); tot=np.bincount(pl,c,W); kind=np.bincount(pl,minlength=W); s.bits=np.zeros(s.T.shape,np.float32); s.bits[r_,u]=-np.log2((c+1)/(tot[pl]+kind[pl]+1))[ent]; A=np.full(s.T.shape,-1,np.int32); A[r_,u]=ent; s.d["A"]=A; s.floor=L.nvals()
+        r_,u=np.nonzero(s.T[:,:W]>=0); uq,ent=np.unique(u.astype(np.int64)*(1<<40)+s.T[r_,u],return_inverse=True); pl=(uq>>40).astype(np.uint8); F=np.empty((len(uq),NF),np.float32); L.factsmany(P(pl),P(I32(uq&((1<<40)-1))),len(uq),P(F)); s.d=dict(pf=F,place=pl,row=r_,ent=ent,glob=d["glob"][k],own=s.own,pairs=new[p])
+        c=np.bincount(ent); tot=np.bincount(pl,c,W); kind=np.bincount(pl,minlength=W); s.bits=np.zeros((len(k),W),np.float32); s.bits[r_,u]=-np.log2((c+1)/(tot[pl]+kind[pl]+1))[ent]; A=np.full((len(k),W),-1,np.int32); A[r_,u]=ent; s.d["A"]=A; s.floor=L.nvals()
     def see(s,w):
         global _peeler; t0=time.process_time(); _peeler=_peeler or PL.Peeler(); Pe=_peeler; t1=time.process_time(); S=Pe.S; rec=[]; old=type(S).tables
         def tables(i,xs): t,c=old(S,i,xs); k=(t>=0).sum(1)>=PL.MINP if len(t) else np.zeros(0,bool); rec.extend(z for z,q in zip(c,k) if q); return t,c
@@ -54,9 +54,8 @@ class View:
             t=dict(o[:2*n].reshape(-1,2).tolist()); sh=[u for u in t if u in M]
             if ok and (any(M[u]!=t[u] for u in sh) or len(sh)<MIN): continue
             M.update(t); ok.append(int(k))
-        row=np.full(W,-1,np.int32)
-        for u,x in M.items():
-            if u<W: row[u]=x
+        row=np.full(WW,-1,np.int32)
+        for j,u in enumerate(s.pl.tolist()): row[j]=M.get(u,-1)
         return row,ok
 class Loop:
     def __init__(s,w,policy,cpu,M=400000,memory=True,group=True,skeleton=True,feedback=False,log=None):
@@ -68,7 +67,7 @@ class Loop:
         if s.t()>s.cpu or prob in w.solved or not G.verify(prog,w.tasks[prob],w.inv) or any(G.safe(prog,s.v.S.X[x],w.inv)!=y for x,y in s.v.asked[prob].items() if y is not None): return False
         w.solved[prob]=prog; s.found.append(dict(problem=prob,how=how,at=round(s.t(),1),round=s.stat["rounds"],size=G.size(prog),laws=sorted((lambda a:(G.refs(prog,a),a)[1])(set())),prog=repr(prog),members=sorted({int(s.v.own[k]) for k in members}),middle=repr(mid) if mid else None)); s.log("  +",prob,how,"at",round(s.t(),1),prog); s.new.append((prog,mid)); return True
     def round(s):
-        w,v=s.w,s.v; s.stat["rounds"]+=1; s.new=[]; L.clearlaws(); rewind(v.floor); v.cx.pr={}                                          # laws first, then the programs of the outsides again
+        w,v=s.w,s.v; s.stat["rounds"]+=1; s.new=[]; L.clearlaws(); rewind(v.floor); L.setplaces(P(v.pl)); v.cx.pr={}                                          # laws first, then the programs of the outsides again
         for p in w.inv: c=I32(code(p)); L.addlaw(P(c),len(c))
         old=v.cx.c; v.cx=Ctx(); [v.cx.add(*c) for c in old]; s.stat["shelf"]=L.shelf(s.M,12); L.reset()
         o=np.empty(200,np.int32); op=s.open_(); k=L.direct(P(v.T),P(v.C),len(v.T),MIN,P(op),P(o),100)
@@ -76,9 +75,7 @@ class Loop:
         if s.new or not s.skeleton: return
         roots=[]; q=[]; n=0; op=s.open_(); U=np.nonzero(op)[0]
         for i in U:
-            row=np.full(W,-1,np.int32)
-            for x,y in v.asked[i].items():
-                if x<W: row[x]=vid(y)
+            row=I32([vid(y) for y in v.asked[i].values()])
             roots.append((i,[v.whole[i]],[])); r=L.root(P(row),len(roots)-1); q.append((math.log(len(U)),n,r)); n+=1
         G_=s.p.propose(v,op) if s.group else iter(()); rank=0; seen=set(); quiet=None; fd=np.empty(900,np.int32); ch=np.empty(NS,np.int32); heapq.heapify(q)
         def more():
@@ -130,7 +127,7 @@ class Plain:
     """no learning: groups by the number of bits on which two middles agree, every possible step alike"""
     name="P"
     def pairs(s,v,op):
-        p=v.d["pairs"]; p=p[(op[v.own[p[:,0]]]|op[v.own[p[:,1]]])>0]; a,b=v.T[p[:,0]],v.T[p[:,1]]; sh=(a>=0)&(b>=0); return p,sh
+        p=v.d["pairs"]; p=p[(op[v.own[p[:,0]]]|op[v.own[p[:,1]]])>0]; a,b=v.T[p[:,0]],v.T[p[:,1]]; sh=(a[:,:W]>=0)&(b[:,:W]>=0); return p,sh
     def propose(s,v,op):
         p,sh=s.pairs(v,op); sc=(v.bits[p[:,0]]*sh).sum(1); return spread(v,p,sc,lambda row,c,mem:v.bits[c].sum(1))
     def logits(s,states): return np.zeros((len(states),NS))

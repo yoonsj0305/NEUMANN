@@ -3,7 +3,7 @@ import sys,os,ctypes as ct,subprocess,atexit
 import numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); S_=H+"/../.."; sys.path[:0]=[S_,S_+"/arch/inquiry/g1",S_+"/neural/i0"]
 import loop2 as G; G.set_domain("list")
-UN=list(G.UNARY); BI=list(G.BINARY); W,NS,NF=85,82,60; MIN=8
+UN=list(G.UNARY); BI=list(G.BINARY); W,WW,NS,NF=85,128,82,60; MIN=8
 assert UN==["rev","sort","tail","init","evens","odds","rotl","rotr","dup","dedup","head","last","inc"] and BI==["cat","il"]
 SIMPLE=["x"]+[(o,"x") for o in UN]
 def lib():
@@ -19,7 +19,12 @@ def vid(t):
 def rewind(n):
     L.rewindv(int(n))
     for t in [t for t,k in _c.items() if k>=n]: del _c[t]
+def places(lists):
+    """the 43 longer places of a world"""
+    global PL_; PL_=I32(list(range(W))+[vid(t) for t in lists]); assert len(PL_)==WW and PL_.max()<21845; L.setplaces(P(PL_))
+def wide(row): r=np.full(WW,-1,np.int32); r[:len(row)]=row; return r
 def val(k): b=(ct.c_uint8*64)(); n=L.getv(int(k),b); return tuple(b[:n])
+_r=__import__("random").Random("places"); places([t for t in dict.fromkeys(tuple(_r.randrange(4) for _ in range(_r.randint(4,5))) for _ in range(99))][:43])
 def code(p):
     if p=="x": return [-1]
     if p[0]=="I": return code(p[2])+[200+p[1]]

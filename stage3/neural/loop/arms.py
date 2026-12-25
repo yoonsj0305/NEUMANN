@@ -36,7 +36,7 @@ class Neural(Linear):
         z,h=N.talk(P_,z,own,None,k,top); a,_=sims(z); t4=-np.sort(-a,1)[:,:4]; s.z,s.gl=z,d["glob"].astype(np.float32); s.se=N.seed(P_,z,h[own],s.gl,t4)
     def nxt(s,v,g,a_row,a_known,c,more):
         """log odds of `c` coming next against stopping. g: mean of the members' vectors"""
-        sh=a_known&(v.T[c]>=0); ex=np.stack([sh.sum(1)/64,(v.bits[c]*sh).sum(1)/128,np.full(len(c),float(more))],1).astype(np.float32); return s.N.nxt(s.g,g,s.z[c],s.gl[c],ex)-s.N.li(s.g["stop"],np.concatenate([g,np.full((len(g),1),float(more),np.float32)],1))[:,0]
+        sh=a_known[:,:W]&(v.T[c][:,:W]>=0); ex=np.stack([sh.sum(1)/64,(v.bits[c]*sh).sum(1)/128,np.full(len(c),float(more))],1).astype(np.float32); return s.N.nxt(s.g,g,s.z[c],s.gl[c],ex)-s.N.li(s.g["stop"],np.concatenate([g,np.full((len(g),1),float(more),np.float32)],1))[:,0]
     def propose(s,v,op):
         s.read(v); p,_=s.pairs(v,op); L_=lambda x:-np.logaddexp(0,-x); sc=np.zeros(len(p)); a,b=p[:,0],p[:,1]
         for x,y in((a,b),(b,a)): sc+=np.concatenate([s.se[x[i:i+20000]]+L_(s.nxt(v,s.z[x[i:i+20000]],None,v.T[x[i:i+20000]]>=0,y[i:i+20000],0)) for i in range(0,len(p),20000)])/2 if len(p) else 0

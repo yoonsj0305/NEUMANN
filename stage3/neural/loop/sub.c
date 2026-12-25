@@ -3,13 +3,14 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-#define W 85
+#define W 128          // places: 85 lists of length <= 3 and 43 longer ones that every problem was asked
+#define SHORT 85
 #define ML 48
 #define DOM 21845
 #define SETCAP 64
 #define NS 82
 #define FAR 20000u      // a remainder whose rarest place still fits this many programs says too little
-#define HITS 256      // shortest agreeing programs tried for one remainder
+#define HITS 1024      // shortest agreeing programs tried for one remainder
 typedef int32_t I;
 static uint8_t*ar=0; static size_t na=0,ca=0; static uint32_t*of=0; static uint8_t*ln=0; static I nv=0,cv=0; static I*ht=0; static uint32_t hm=0;
 static uint64_t hb(const uint8_t*b,int l){ uint64_t h=1469598103934665603ull^l; for(int i=0;i<l;i++){ h^=b[i]+1; h*=1099511628211ull; } return h^(h>>29); }
@@ -53,7 +54,8 @@ typedef struct{ uint64_t k; I*y; uint16_t*w,*h; } BT; static BT*bt=0; static uin
 static BT*btab(int o,int side,I g){ if(!bt){ bm=(1<<16)-1; bt=calloc(bm+1,sizeof(BT)); } uint64_t k=((uint64_t)g*4+o*2+side)+1; uint32_t p=(k*11400714819323198485ull>>40)&bm; while(bt[p].k&&bt[p].k!=k) p=(p+1)&bm; BT*b=bt+p; if(b->k) return b; if(bn>=6000){ for(uint32_t q=0;q<=bm;q++) if(bt[q].k){ free(bt[q].y); free(bt[q].w); free(bt[q].h); bt[q].k=0; } bn=0; p=(k*11400714819323198485ull>>40)&bm; b=bt+p; } bn++; b->k=k; b->y=malloc(4*BW); b->w=malloc(2*BW); b->h=calloc(16384,2);   // chained by first position
   for(I v=0;v<BW;v++){ I y=side==0?b2(o,v,g):b2(o,g,v); b->y[v]=y; uint32_t q=((uint32_t)y*2654435761u)>>18; b->w[v]=b->h[q]; b->h[q]=v+1; } return b; }
 // ---- the simple known operands: the place itself, or one operation of it
-static I gplace[14][W],dom85[W]; static int ready=0; static void prep(){ for(int u=0;u<W;u++){ dom85[u]=u; gplace[0][u]=u; for(int o=0;o<13;o++) gplace[1+o][u]=u1(o,u); } ready=1; }
+static I gplace[14][W],pid[W]; static int pix[DOM]; static int ready=0; static void prep(){ for(int i=0;i<DOM;i++) pix[i]=-1; for(int u=0;u<W;u++){ pix[pid[u]]=u; gplace[0][u]=pid[u]; for(int o=0;o<13;o++) gplace[1+o][u]=u1(o,pid[u]); } ready=1; }
+void setplaces(const I*x){ memcpy(pid,x,4*W); prep(); }
 // ---- states
 typedef struct{ uint16_t c[W]; int n; I*v; uint64_t h; } Bo;                        // what is known
 typedef struct{ uint64_t h; Bo*b; int par; int16_t step,dep; int root; } St; static St*S=0; static int ns=0,cs=0;       // a state keeps only its step; what is known is worked out again when it is taken up
@@ -68,7 +70,7 @@ static int off(const Bo*s,int step,int minp,Bo**out){ Bo n; memset(&n,0,sizeof n
       if(step<13){ L=lim[step]; for(int j=0;j<c&&!many;j++){ I y=v[j]; if(ln[y]>mx) mx=ln[y]; if(y>=pn[step]) continue; I b=y?ps[step][y]:0,e=ps[step][y+1]; if(e-b>16||k+e-b>SETCAP||(sq[step]&&e>b&&ln[pl[step][e-1]]==7)){ many=1; break; } for(I i=b;i<e;i++) t[k++]=pl[step][i]; } }
       else { int z=step-13,o=z/28,sd=z/14%2,g=z%14; I gv=gplace[g][u]; if(gv<0) continue; BT*b=btab(o,sd,gv); if(!b) continue; L=6; for(int j=0;j<c&&!many;j++){ I y=v[j]; if(ln[y]>mx) mx=ln[y]; for(int w=b->h[((uint32_t)y*2654435761u)>>18];w;w=b->w[w-1]) if(b->y[w-1]==y){ if(k>=SETCAP){ many=1; break; } t[k++]=w-1; } } }
       if(many) continue; if(!k){ if(mx<=L) return -1; continue; } if(k>1){ qsort(t,k,4,cmp); int m=1; for(int i=1;i<k;i++) if(t[i]!=t[m-1]) t[m++]=t[i]; k=m; } n.c[u]=k; bnn+=k; known++; } }
-  else { int o=step-69; static I sets[W][SETCAP]; int cn[W]; memset(cn,0,sizeof cn); for(int u=0;u<W;u++){ int c=s->c[u]; if(!c) continue; I t=u1(o,u); if(t<0||t>=W) continue; const I*v=s->v+o0[u]; if(!cn[t]){ memcpy(sets[t],v,4*c); cn[t]=c; } else { int m=0,i=0,j=0; while(i<cn[t]&&j<c){ if(sets[t][i]<v[j]) i++; else if(sets[t][i]>v[j]) j++; else { sets[t][m++]=v[j]; i++; j++; } } if(!m) return -1; cn[t]=m; } }
+  else { int o=step-69; static I sets[W][SETCAP]; int cn[W]; memset(cn,0,sizeof cn); for(int u=0;u<W;u++){ int c=s->c[u]; if(!c) continue; I t=u1(o,pid[u]); if(t<0||t>=DOM||pix[t]<0) continue; t=pix[t]; const I*v=s->v+o0[u]; if(!cn[t]){ memcpy(sets[t],v,4*c); cn[t]=c; } else { int m=0,i=0,j=0; while(i<cn[t]&&j<c){ if(sets[t][i]<v[j]) i++; else if(sets[t][i]>v[j]) j++; else { sets[t][m++]=v[j]; i++; j++; } } if(!m) return -1; cn[t]=m; } }
     for(int u=0;u<W;u++) if(cn[u]){ memcpy(buf+bnn,sets[u],4*cn[u]); bnn+=cn[u]; n.c[u]=cn[u]; known++; } }
   if(known<minp) return -2; int i=0; I first=-1; int diff=0; for(int u=0;u<W;u++) for(int j=0;j<n.c[u];j++,i++){ h=(h^(buf[i]*100003ull+u))*1099511628211ull; if(first<0) first=buf[i]; else if(buf[i]!=first) diff=1; } if(!diff) return -2;
   n.n=bnn; n.v=malloc(4*bnn); memcpy(n.v,buf,4*bnn); n.h=h; *out=malloc(sizeof n); **out=n; return 0; }
@@ -78,15 +80,15 @@ void slim(int i){ if(S[i].dep>0) thin(i); }
 void drop(int si){ if(si==ns-1){ thin(si); ns--; } }
 uint64_t hash(int si){ return S[si].h; } int depth(int si){ return S[si].dep; } int rootof(int si){ return S[si].root; }
 int steps(int si,int*out){ int d=S[si].dep; for(int i=d-1;i>=0;i--){ out[i]=S[si].step; si=S[si].par; } return d; }
-int known(int si,int*single){ Bo*b=thick(si,8); int k=0; *single=0; for(int u=0;u<W;u++){ k+=b->c[u]>0; *single+=b->c[u]==1; } return k; }
-int entries(int si,int cap,uint8_t*pl_,I*v,float*w){ Bo*b=thick(si,8); int n=0,a=0; for(int u=0;u<W;u++){ int c=b->c[u]; for(int j=0;j<c&&j<cap;j++){ pl_[n]=u; v[n]=b->v[a+j]; w[n++]=1.f/(c<cap?c:cap); } a+=c; } return n; }
+int known(int si,int*single){ Bo*b=thick(si,8); int k=0; *single=0; for(int u=0;u<SHORT;u++){ k+=b->c[u]>0; *single+=b->c[u]==1; } return k; }
+int entries(int si,int cap,uint8_t*pl_,I*v,float*w,int lim_){ Bo*b=thick(si,8); int n=0,a=0; for(int u=0;u<lim_;u++){ int c=b->c[u]; for(int j=0;j<c&&j<cap;j++){ pl_[n]=u; v[n]=b->v[a+j]; w[n++]=1.f/(c<cap?c:cap); } a+=c; } return n; }
 // forget every value above n (between rounds): nothing kept refers to them
 void rewindv(I n){ reset(); if(n>=nv) return; for(int o=0;o<13+nl;o++){ if(mcap[o]>n){ for(I i=n;i<mcap[o];i++) memo[o][i]=-9; } for(I i=0;i<mcap[o]&&i<n;i++) if(memo[o][i]>=n) memo[o][i]=-9; } if(bt) for(uint32_t p=0;p<=bm;p++) if(bt[p].k){ free(bt[p].y); free(bt[p].w); free(bt[p].h); bt[p].k=0; } bn=0; na=of[n]; nv=n; memset(ht,255,4ull*(hm+1)); for(I i=0;i<nv;i++){ uint32_t p=hb(ar+of[i],ln[i])&hm; while(ht[p]>=0) p=(p+1)&hm; ht[p]=i; } }
 // ---- the shelf: programs written shortest first, one for each behaviour on the 85 places
 static I*R=0; static int nr=0,cr=0; static I*rp=0; static uint8_t*rc=0; static uint64_t*pk=0; static uint32_t*pst=0; static I*prow=0; static uint32_t pm=0;
 static uint32_t*rh=0; static uint32_t rm=0;
 static int addrow(const I*r,int o,int a,int b,int c){ int d=0; I f=-1; int df=0; for(int u=0;u<W;u++){ if(r[u]>=0){ d++; if(f<0) f=r[u]; else if(r[u]!=f) df=1; } } if(d<60||!df) return -1; uint64_t h=5; for(int u=0;u<W;u++) h=(h^(uint32_t)r[u])*1099511628211ull; uint32_t p=(h^(h>>31))&rm; while(rh[p]){ if(!memcmp(R+(size_t)(rh[p]-1)*W,r,4*W)) return -1; p=(p+1)&rm; } memcpy(R+(size_t)nr*W,r,4*W); rp[3*nr]=o; rp[3*nr+1]=a; rp[3*nr+2]=b; rc[nr]=c; rh[p]=++nr; return nr-1; }
-int shelf(int M,int maxc){ if(!ready) prep(); if(M>cr){ cr=M; R=realloc(R,4ull*W*M); rp=realloc(rp,12ull*M); rc=realloc(rc,M); prow=realloc(prow,4ull*W*M); } rm=1; while(rm<2u*M) rm=rm*2+1; free(rh); rh=calloc(rm+1ull,4); nr=0; I r[W]; for(int u=0;u<W;u++) r[u]=u; addrow(r,-1,-1,-1,0); int st[64]; st[0]=0; st[1]=1;
+int shelf(int M,int maxc){ if(!ready) prep(); if(M>cr){ cr=M; R=realloc(R,4ull*W*M); rp=realloc(rp,12ull*M); rc=realloc(rc,M); prow=realloc(prow,4ull*W*M); } rm=1; while(rm<2u*M) rm=rm*2+1; free(rh); rh=calloc(rm+1ull,4); nr=0; I r[W]; for(int u=0;u<W;u++) r[u]=pid[u]; addrow(r,-1,-1,-1,0); int st[64]; st[0]=0; st[1]=1;
   for(int c=1;c<=maxc&&nr<M;c++){ for(int k=nl-1;k>=-13;k--){ int o=k>=0?13+k:k+13; for(int i=st[c-1];i<st[c]&&nr<M;i++){ const I*a=R+(size_t)i*W; for(int u=0;u<W;u++) r[u]=u1(o,a[u]); addrow(r,k>=0?200+k:o,i,-1,c); } }
     for(int d=0;d<c&&nr<M;d++) for(int i=st[d];i<st[d+1]&&nr<M;i++) for(int j=st[c-1-d];j<st[c-d]&&nr<M;j++) for(int o=0;o<2&&nr<M;o++){ const I*a=R+(size_t)i*W,*b=R+(size_t)j*W; for(int u=0;u<W;u++) r[u]=b2(o,a[u],b[u]); addrow(r,100+o,i,j,c); }
     st[c+1]=nr; if(st[c+1]==st[c]) break; }
@@ -112,7 +114,7 @@ int fullmid(int c,const I*x,const I*y,int n,I*out){ const Cx*k=X+c; int m=0; for
     if(!ok||na_!=1) continue; I u=evalc(code+k->gs,k->gn,x[e]); if(u<0) continue; int j=0; for(;j<m;j++) if(out[2*j]==u) break; if(j<m){ if(out[2*j+1]!=A[0]) return -1; } else { out[2*m]=u; out[2*m+1]=A[0]; m++; } } return m; }
 // the same for all contexts at once, places in order; then: do two of them agree everywhere they meet?
 static I*fm=0; static int*fs=0; static int cmp2(const void*a,const void*b){ I x=*(I*)a,y=*(I*)b; return (x>y)-(x<y); }
-void fullall(const int*c,const int*prob,int n,const I*x,const I*const*y,int m,int8_t*alive,I*row){ free(fm); free(fs); fs=malloc(4*(n+1)); int cap_=1<<20,k=0; fm=malloc(4*cap_); I o[2*256]; for(int i=0;i<n;i++){ fs[i]=k; int z=fullmid(c[i],x,y[prob[i]],m,o); alive[i]=z>0; for(int u=0;u<W;u++) row[(size_t)i*W+u]=-1; if(z>0){ qsort(o,z,8,cmp2); if(k+2*z>cap_){ cap_*=2; fm=realloc(fm,4ull*cap_); } memcpy(fm+k,o,8*z); k+=2*z; for(int j=0;j<z;j++) if(o[2*j]<W) row[(size_t)i*W+o[2*j]]=o[2*j+1]; } } fs[n]=k; }
+void fullall(const int*c,const int*prob,int n,const I*x,const I*const*y,int m,int8_t*alive,I*row){ free(fm); free(fs); fs=malloc(4*(n+1)); int cap_=1<<20,k=0; fm=malloc(4*cap_); I o[2*256]; for(int i=0;i<n;i++){ fs[i]=k; int z=fullmid(c[i],x,y[prob[i]],m,o); alive[i]=z>0; for(int u=0;u<W;u++) row[(size_t)i*W+u]=-1; if(z>0){ qsort(o,z,8,cmp2); if(k+2*z>cap_){ cap_*=2; fm=realloc(fm,4ull*cap_); } memcpy(fm+k,o,8*z); k+=2*z; for(int j=0;j<z;j++) if(o[2*j]<DOM&&pix[o[2*j]]>=0) row[(size_t)i*W+pix[o[2*j]]]=o[2*j+1]; } } fs[n]=k; }
 int getfull(int i,I*o){ memcpy(o,fm+fs[i],4*(fs[i+1]-fs[i])); return (fs[i+1]-fs[i])/2; }
 void compat(const int*p,int n,int*out){ for(int q=0;q<n;q++){ int a=fs[p[2*q]],ae=fs[p[2*q]+1],b=fs[p[2*q+1]],be=fs[p[2*q+1]+1],s=0; while(a<ae&&b<be){ if(fm[a]<fm[b]) a+=2; else if(fm[a]>fm[b]) b+=2; else { if(fm[a+1]!=fm[b+1]){ s=-1; break; } s++; a+=2; b+=2; } } out[q]=s; } }
 static int64_t nver=0,nstep=0; int64_t verified(){ return nver; }
@@ -128,7 +130,7 @@ int64_t nsteps(){ return nstep; }
 #include "facts.c"
 void factsid(int u,I v,float*f){ facts(ar+of[u],ln[u],ar+of[v],ln[v],f); }
 // everything a policy may see of a state: average and largest facts (weight 1/size of the set, at most 4 of a set), and six exact counts
-int seen(int si,uint8_t*pu,I*pv,float*w){ return entries(si,4,pu,pv,w); }
+int seen(int si,uint8_t*pu,I*pv,float*w){ return entries(si,4,pu,pv,w,SHORT); }
 void factsmany(const uint8_t*u,const I*v,int n,float*f){ for(int i=0;i<n;i++) factsid(u[i],v[i],f+(size_t)i*NF); }
 // which rows of T agree with the row q on at least m shared places
 int agreeing(const I*T,int n,const I*q,int m,int*out,int cap){ int p[W],k=0,c=0; for(int u=0;u<W;u++) if(q[u]>=0) p[k++]=u; for(int i=0;i<n&&c<cap;i++){ const I*r=T+(size_t)i*W; int s=0,j=0; for(;j<k;j++){ I v=r[p[j]]; if(v<0) continue; if(v!=q[p[j]]) break; s++; } if(j==k&&s>=m) out[c++]=i; } return c; }

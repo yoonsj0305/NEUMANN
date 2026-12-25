@@ -30,7 +30,7 @@ def walk(r,p,stop=4,most=4):
     if (row>=0).sum()<60 or len(set(row.tolist()))<6: return []
     k=r.uniform(.4,1.); row[[u for u in range(W) if r.random()>k]]=-1
     if (row>=0).sum()<12: return []
-    s=L.root(P(I32(row)),0); out=[]
+    s=L.root(P(I32(wide(row))),0); out=[]
     while G.size(p)>stop and len(out)<most:
         t=nexts(p); ch=[(a,q,L.peel(s,a,MIN)) for a,q in t]; ch=[c for c in ch if c[2]>=0]
         if not ch: break
