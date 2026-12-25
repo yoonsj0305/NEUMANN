@@ -10,7 +10,7 @@ for name,w,C,hid,seed,hs,posed,sb,so in worlds():
         if k not in B and not all(v is None for v in k): B.add(k); inv.append(p)
     for h in b["hist"]:
         for i in h["solved_now"]: keep(sol[i])
-    T={i:G.make_task(C[i][2],hid,f"{seed}:{i}") for i in posed}; T.update({h:G.make_task(C[h][2],hid,f"middle:{seed}:{h}") for h in hs}); done=set(sol); new=[]; bud=30000; nv=G.Inverses(); mid=[]
+    T={i:G.make_task(C[i][2],hid,f"{seed}:{i}") for i in posed}; T.update({} if sys.argv[2:]==["alone"] else {h:G.make_task(C[h][2],hid,f"middle:{seed}:{h}") for h in hs}); done=set(sol); new=[]; bud=30000; nv=G.Inverses(); mid=[]
     for rnd in range(14):
         voc=list(G.UNARY)+[("I",k) for k in range(len(inv))]; cs={o:2 for o in voc+list(G.BINARY)}; now=[]
         for i in [j for j in T if j not in done]:
