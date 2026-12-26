@@ -1,0 +1,16 @@
+wrong answers in all arms 0
+of the 112: {'own': 4, 'K': 11, 'wrong': 1, 'all': 60, 'ops': 15}
+2. all known 20 {'own': 4, 'K': 17, 'wrong': 3} | inside the 112 11 {'own': 0, 'K': 9, 'wrong': 0}
+3. one unknown call, through a known middle law 9 {'own': [('c4', 5), ('c4', 9)], 'K': [('c2', 7), ('c4', 5)], 'wrong': [('c4', 5)]} new hidden operations {'own': [], 'K': [], 'wrong': []}
+4. own, needing a hidden operation [(('c4', 5), 'made', ['R2']), (('c4', 9), 'made', ['R2']), (('c5', 5), 'finished', ['R3']), (('c5', 7), 'finished', ['R3'])] others [(('c2', 9), 'finished'), (('c8', 6), 'said'), (('c8', 8), 'finished'), (('c8', 10), 'said')]
+    ('c2', 9) ('cat', ('R6', ('last', 'x')), ('R3', ('cat', ('R3', 'x'), ('dedup', 'x')))) {'R6': "('il', ('sort', ('inc', 'x')), ('R0', ('sort', 'x')))", 'R3': "('sort', ('inc', 'x'))"}
+    ('c4', 5) ('cat', ('R2', ('evens', 'x')), ('T0', 'x')) {'R2': "('rotl', ('dedup', ('il', 'x', ('odds', ('dedup', 'x')))))"}
+    ('c4', 9) ('cat', ('R2', ('evens', ('sort', 'x'))), ('T0', ('cat', ('last', 'x'), 'x'))) {'R2': "('rotl', ('dedup', ('il', 'x', ('odds', ('dedup', 'x')))))"}
+    ('c5', 5) ('R3', ('rotr', ('dedup', ('rotr', ('rev', 'x'))))) {'R3': "('cat', ('tail', 'x'), ('R0', ('cat', 'x', ('head', 'x'))))"}
+    ('c5', 7) ('cat', ('R3', ('rotr', ('dedup', ('rotr', 'x')))), ('rev', ('evens', 'x'))) {'R3': "('cat', ('tail', 'x'), ('R0', ('cat', 'x', ('head', 'x'))))"}
+    ('c8', 6) ('R2', ('sort', ('evens', ('il', ('tail', 'x'), 'x')))) {'R2': "('il', ('rev', 'x'), ('inc', ('evens', 'x')))"}
+    ('c8', 8) ('inc', ('tail', ('rev', ('R2', ('sort', 'x'))))) {'R2': "('il', ('rev', 'x'), ('inc', ('evens', 'x')))"}
+    ('c8', 10) ('R2', ('sort', ('inc', ('evens', ('rotr', 'x'))))) {'R2': "('il', ('rev', 'x'), ('inc', ('evens', 'x')))"}
+all laws, by what is left unknown outside the laws {'more left': (0, 16), 'one left': (14, 43), 'outside the boxes nothing': (37, 42), 'known only': (9, 11)} new hidden operations [(('c1', 8), 'M3'), (('c1', 16), 'M2'), (('c4', 6), 'M3'), (('c4', 8), 'M1'), (('c6', 11), 'M3'), (('c9', 11), 'M2')] made 15
+only K 9 only ops 11 K or ops or own 25 all laws but none of these 46
+cpu by arm {'replay': 31, 'own': 93, 'K': 41, 'wrong': 51, 'all': 90, 'ops': 23, 'machines only': 12}

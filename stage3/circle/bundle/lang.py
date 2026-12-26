@@ -4,7 +4,10 @@ from form import *; HB=os.path.dirname(os.path.abspath(__file__))
 class Word:
     """a program of operations the language already has, under one name"""
     def __init__(s,p): s.p=p
-    def __call__(s,x): return G.safe(s.p,x,[])
+    def __call__(s,x):
+        if len(x)<=12: return G.safe(s.p,x,[])
+        try: return G.run(s.p,x,[])                                                                    # long lists only judge; the search never sees them
+        except Exception: return None
 def tell(hidden=()):
     """put every made operation into the exact part; the ones in `hidden` can be run inside a word but never used by themselves"""
     L.clearrules()
