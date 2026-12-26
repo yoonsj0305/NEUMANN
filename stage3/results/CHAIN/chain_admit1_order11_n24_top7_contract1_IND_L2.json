@@ -1,0 +1,1015 @@
+{
+ "admit": 1,
+ "order": 11,
+ "order_names": [
+  "ind_bin5",
+  "ind_str3",
+  "ind_str4",
+  "ind_dec3",
+  "ind_str6",
+  "ind_bin0",
+  "ind_dec0",
+  "ind_bin3",
+  "ind_dec4",
+  "ind_dec7",
+  "ind_dec1",
+  "ind_dec2",
+  "ind_bin4",
+  "ind_bin1",
+  "ind_bin2",
+  "ind_bin7",
+  "ind_dec5",
+  "ind_dec6",
+  "ind_str2",
+  "ind_str0",
+  "ind_str5",
+  "ind_str7",
+  "ind_str1",
+  "ind_bin6"
+ ],
+ "rounds": 3,
+ "solved": {
+  "ind_bin5": {
+   "expr": "bin_prod4(X1, X1, X1, bin_mul(X2, X2))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 3.6766,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "bin_mul",
+    "bin_prod4"
+   ],
+   "expr_json": [
+    "call",
+    "bin_prod4",
+    [
+     "X",
+     0
+    ],
+    [
+     "X",
+     0
+    ],
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "bin_mul",
+     [
+      "X",
+      1
+     ],
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "cpu_loop": 3.6766,
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "ind_dec3": {
+   "expr": "dec_mul(x, dec_sq(x))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0649,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "dec_mul",
+    "dec_sq"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mul",
+    [
+     "x"
+    ],
+    [
+     "call",
+     "dec_sq",
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0651,
+   "judge": {
+    "4-5": 1.0,
+    "6-8": 1.0
+   }
+  },
+  "ind_str6": {
+   "expr": "concat(reverse(X1), reverse(X2))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0061,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "reverse",
+     [
+      "X",
+      0
+     ]
+    ],
+    [
+     "call",
+     "reverse",
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0077,
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "ind_bin0": {
+   "expr": "bin_prod4(X1, X2, X3, binary_addition(X2, X3))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 8.0851,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "bin_prod4",
+    "binary_addition"
+   ],
+   "expr_json": [
+    "call",
+    "bin_prod4",
+    [
+     "X",
+     0
+    ],
+    [
+     "X",
+     1
+    ],
+    [
+     "X",
+     2
+    ],
+    [
+     "call",
+     "binary_addition",
+     [
+      "X",
+      1
+     ],
+     [
+      "X",
+      2
+     ]
+    ]
+   ],
+   "cpu_loop": 8.0852,
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "ind_dec0": {
+   "expr": "dec_mul(X1, add(X1, add(X2, X2)))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.0386,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "add",
+    "dec_mul"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mul",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "add",
+     [
+      "X",
+      0
+     ],
+     [
+      "call",
+      "add",
+      [
+       "X",
+       1
+      ],
+      [
+       "X",
+       1
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0858,
+   "judge": {
+    "4-5": 1.0,
+    "6-8": 1.0
+   }
+  },
+  "ind_dec4": {
+   "expr": "add(X1, dec_mul(X1, X2))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0103,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "add",
+    "dec_mul"
+   ],
+   "expr_json": [
+    "call",
+    "add",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "dec_mul",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "cpu_loop": 0.3121,
+   "judge": {
+    "4-5": 1.0,
+    "6-8": 1.0
+   }
+  },
+  "ind_dec7": {
+   "expr": "add(dec_mul(X1, X2), dec_mul(X2, add(X1, X3)))",
+   "size": 9,
+   "select": 1.0,
+   "cpu": 0.1195,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "add",
+    "dec_mul"
+   ],
+   "expr_json": [
+    "call",
+    "add",
+    [
+     "call",
+     "dec_mul",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ]
+    ],
+    [
+     "call",
+     "dec_mul",
+     [
+      "X",
+      1
+     ],
+     [
+      "call",
+      "add",
+      [
+       "X",
+       0
+      ],
+      [
+       "X",
+       2
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.1197,
+   "judge": {
+    "4-5": 1.0,
+    "6-8": 1.0
+   }
+  },
+  "ind_dec1": {
+   "expr": "dec_mul(X2, ind_dec3(X1))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0335,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "dec_mul",
+    "ind_dec3"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mul",
+    [
+     "X",
+     1
+    ],
+    [
+     "call",
+     "ind_dec3",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0357,
+   "judge": {
+    "4-5": 1.0,
+    "6-8": 1.0
+   }
+  },
+  "ind_dec2": {
+   "expr": "ind_dec4(X1, dec_sq(X2))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0272,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "dec_sq",
+    "ind_dec4"
+   ],
+   "expr_json": [
+    "call",
+    "ind_dec4",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "dec_sq",
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0282,
+   "judge": {
+    "4-5": 1.0,
+    "6-8": 1.0
+   }
+  },
+  "ind_bin4": {
+   "expr": "binary_addition(X1, bin_cube(X2))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0083,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "bin_cube",
+    "binary_addition"
+   ],
+   "expr_json": [
+    "call",
+    "binary_addition",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "bin_cube",
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0088,
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "ind_bin1": {
+   "expr": "binary_addition(bin_quad(X1), bin_mul(X1, bin_mul(X1, X2)))",
+   "size": 8,
+   "select": 1.0,
+   "cpu": 0.1074,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "bin_mul",
+    "bin_quad",
+    "binary_addition"
+   ],
+   "expr_json": [
+    "call",
+    "binary_addition",
+    [
+     "call",
+     "bin_quad",
+     [
+      "X",
+      0
+     ]
+    ],
+    [
+     "call",
+     "bin_mul",
+     [
+      "X",
+      0
+     ],
+     [
+      "call",
+      "bin_mul",
+      [
+       "X",
+       0
+      ],
+      [
+       "X",
+       1
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.1075,
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "ind_bin2": {
+   "expr": "binary_addition(bin_mulsq(X1, X2), bin_mulsq(X1, X2))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.0571,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "bin_mulsq",
+    "binary_addition"
+   ],
+   "expr_json": [
+    "call",
+    "binary_addition",
+    [
+     "call",
+     "bin_mulsq",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ]
+    ],
+    [
+     "call",
+     "bin_mulsq",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0577,
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "ind_bin7": {
+   "expr": "binary_addition(bin_mul(X1, X2), bin_mul(X1, X2))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.0277,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "bin_mul",
+    "binary_addition"
+   ],
+   "expr_json": [
+    "call",
+    "binary_addition",
+    [
+     "call",
+     "bin_mul",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ]
+    ],
+    [
+     "call",
+     "bin_mul",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0281,
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "ind_dec5": {
+   "expr": "add(x, dec_sumsq(x, x))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0131,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "add",
+    "dec_sumsq"
+   ],
+   "expr_json": [
+    "call",
+    "add",
+    [
+     "x"
+    ],
+    [
+     "call",
+     "dec_sumsq",
+     [
+      "x"
+     ],
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0134,
+   "judge": {
+    "4-5": 1.0,
+    "6-8": 1.0
+   }
+  },
+  "ind_dec6": {
+   "expr": "add(x, dec_sqplus(x, x))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0074,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "add",
+    "dec_sqplus"
+   ],
+   "expr_json": [
+    "call",
+    "add",
+    [
+     "x"
+    ],
+    [
+     "call",
+     "dec_sqplus",
+     [
+      "x"
+     ],
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0077,
+   "judge": {
+    "4-5": 1.0,
+    "6-8": 1.0
+   }
+  },
+  "ind_str2": {
+   "expr": "concat(X2, ind_str6(X1, str_dup(X2)))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 0.0113,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "ind_str6",
+    "str_dup"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     1
+    ],
+    [
+     "call",
+     "ind_str6",
+     [
+      "X",
+      0
+     ],
+     [
+      "call",
+      "str_dup",
+      [
+       "X",
+       1
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0114,
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "ind_str0": {
+   "expr": "concat(X3, reverse(ind_str6(X2, X1)))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 0.0107,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "ind_str6",
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     2
+    ],
+    [
+     "call",
+     "reverse",
+     [
+      "call",
+      "ind_str6",
+      [
+       "X",
+       1
+      ],
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.011,
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "ind_str5": {
+   "expr": "concat(reverse(str_rev_trip(X2)), reverse(X1))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 0.0114,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "reverse",
+    "str_rev_trip"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "reverse",
+     [
+      "call",
+      "str_rev_trip",
+      [
+       "X",
+       1
+      ]
+     ]
+    ],
+    [
+     "call",
+     "reverse",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0116,
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "ind_str7": {
+   "expr": "concat(pal1(reverse(X1)), X2)",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0058,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "pal1",
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "pal1",
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       0
+      ]
+     ]
+    ],
+    [
+     "X",
+     1
+    ]
+   ],
+   "cpu_loop": 0.006,
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "ind_str1": {
+   "expr": "concat(ind_str6(X2, reverse(X1)), ind_str6(reverse(X1), X3))",
+   "size": 9,
+   "select": 1.0,
+   "cpu": 0.0183,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "ind_str6",
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "ind_str6",
+     [
+      "X",
+      1
+     ],
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       0
+      ]
+     ]
+    ],
+    [
+     "call",
+     "ind_str6",
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       0
+      ]
+     ],
+     [
+      "X",
+      2
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0183,
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "ind_bin6": {
+   "expr": "bin_prod4(X1, X2, X3, X3)",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0697,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "bin_prod4"
+   ],
+   "expr_json": [
+    "call",
+    "bin_prod4",
+    [
+     "X",
+     0
+    ],
+    [
+     "X",
+     1
+    ],
+    [
+     "X",
+     2
+    ],
+    [
+     "X",
+     2
+    ]
+   ],
+   "cpu_loop": 0.0701,
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "ind_str3": {
+   "expr": "concat(ind_str6(X1, X3), ind_str6(X2, X2))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.0096,
+   "round": 2,
+   "how": "plan2",
+   "calls": [
+    "ind_str6"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "ind_str6",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      2
+     ]
+    ],
+    [
+     "call",
+     "ind_str6",
+     [
+      "X",
+      1
+     ],
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0472,
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "ind_str4": {
+   "expr": "concat(X1, ind_str6(pal1(X2), X1))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 0.0151,
+   "round": 2,
+   "how": "plan2",
+   "calls": [
+    "ind_str6",
+    "pal1"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "ind_str6",
+     [
+      "call",
+      "pal1",
+      [
+       "X",
+       1
+      ]
+     ],
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0278,
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  }
+ },
+ "unsolved": [
+  "ind_bin3"
+ ],
+ "cpu_total": 213.6,
+ "task_cpu": {
+  "ind_bin5": 3.6766,
+  "ind_str3": 0.0472,
+  "ind_str4": 0.0278,
+  "ind_dec3": 0.0651,
+  "ind_str6": 0.0077,
+  "ind_bin0": 8.0852,
+  "ind_dec0": 0.0858,
+  "ind_bin3": 182.8388,
+  "ind_dec4": 0.3121,
+  "ind_dec7": 0.1197,
+  "ind_dec1": 0.0357,
+  "ind_dec2": 0.0282,
+  "ind_bin4": 0.0088,
+  "ind_bin1": 0.1075,
+  "ind_bin2": 0.0577,
+  "ind_bin7": 0.0281,
+  "ind_dec5": 0.0134,
+  "ind_dec6": 0.0077,
+  "ind_str2": 0.0114,
+  "ind_str0": 0.011,
+  "ind_str5": 0.0116,
+  "ind_str7": 0.006,
+  "ind_str1": 0.0183,
+  "ind_bin6": 0.0701
+ },
+ "task_cpu_sum": 195.6816,
+ "tasks_desc": {
+  "ind_dec0": "((a+(b+b))*a)",
+  "ind_dec1": "((a*a)*(a*b))",
+  "ind_dec2": "(((b*b)*a)+a)",
+  "ind_dec3": "(a*(a*a))",
+  "ind_dec4": "((b*a)+a)",
+  "ind_dec5": "((a*(a+a))+a)",
+  "ind_dec6": "((a*a)+(a+a))",
+  "ind_dec7": "(b*((a+a)+c))",
+  "ind_bin0": "(((b*c)*a)*(c+b))",
+  "ind_bin1": "((a*(b+(a*a)))*a)",
+  "ind_bin2": "((a*(a+a))*(b*b))",
+  "ind_bin3": "((a*c)*((c*b)+b))",
+  "ind_bin4": "(a+(b*(b*b)))",
+  "ind_bin5": "(a*(b*(b*(a*a))))",
+  "ind_bin6": "(((a*c)*c)*b)",
+  "ind_bin7": "((a+a)*b)",
+  "ind_str0": "zxy",
+  "ind_str1": "ryxxrz",
+  "ind_str2": "R(yyxry)",
+  "ind_str3": "rxrzryry",
+  "ind_str4": "xyryrx",
+  "ind_str5": "R(xryyy)",
+  "ind_str6": "rxry",
+  "ind_str7": "rxxy"
+ }
+}

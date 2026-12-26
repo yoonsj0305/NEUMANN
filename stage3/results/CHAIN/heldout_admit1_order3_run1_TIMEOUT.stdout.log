@@ -1,0 +1,103 @@
+contract add: trims trailing ['0']
+contract mul1: trims trailing ['0']
+[round 1] pal3 (library 5)
+  active modules: ['copy', 'reverse'] (of 5)
+  knowledge prefix 1: ['reverse']
+  knowledge prefix 2: ['reverse', 'copy']
+  unsolved (12.7s)
+[round 1] bin_mul (library 5)
+  active modules: ['add', 'binary_addition', 'copy', 'mul1', 'reverse'] (of 5)
+  knowledge prefix 1: ['binary_addition']
+  knowledge prefix 2: ['binary_addition', 'mul1']
+  fold: fold(λacc,e. binary_addition(acc, binary_addition(acc, mul1(X2, e))), const("0"), rev_list(tokens(X1))) select 1.0000
+  SOLVED round 1 cpu 5.9s calls ['binary_addition', 'mul1']
+[round 1] pal1 (library 6)
+  active modules: ['copy', 'reverse'] (of 6)
+  knowledge prefix 1: ['reverse']
+  top-level: concat(x, reverse(x)) select 1.0000 {'rounds': 2, 'values': 181, 'peak': 169, 'active': 4}
+  SOLVED round 1 cpu 0.0s calls ['reverse']
+[round 1] bin_sumsq (library 7)
+  active modules: ['add', 'bin_mul', 'binary_addition', 'copy', 'mul1', 'pal1', 'reverse'] (of 7)
+  knowledge prefix 1: ['bin_mul']
+  knowledge prefix 2: ['bin_mul', 'binary_addition']
+  top-level: binary_addition(bin_mul(X1, x), bin_mul(X2, X2)) select 1.0000 {'rounds': 5, 'values': 7230, 'peak': 4543, 'active': 7}
+  SOLVED round 1 cpu 3.8s calls ['bin_mul', 'binary_addition']
+[round 1] str_dup (library 8)
+  active modules: ['copy', 'pal1', 'reverse'] (of 8)
+  knowledge prefix 1: ['pal1']
+  top-level: concat(x, x) select 1.0000 {'rounds': 2, 'values': 39, 'peak': 27, 'active': 4}
+  SOLVED round 1 cpu 0.0s calls []
+[round 1] str_dup_pal (library 9)
+  active modules: ['copy', 'pal1', 'reverse', 'str_dup'] (of 9)
+  knowledge prefix 1: ['str_dup']
+  knowledge prefix 2: ['str_dup', 'pal1']
+  top-level: str_dup(pal1(x)) select 1.0000 {'rounds': 2, 'values': 281, 'peak': 145, 'active': 4}
+  SOLVED round 1 cpu 11.4s calls ['pal1', 'str_dup']
+[round 1] dec_sumsq (library 10)
+  active modules: ['add', 'copy', 'mul1', 'pal1', 'reverse', 'str_dup', 'str_dup_pal'] (of 10)
+  knowledge prefix 1: ['mul1']
+  knowledge prefix 2: ['mul1', 'add']
+  knowledge prefix 3: ['mul1', 'add', 'str_dup_pal']
+  knowledge prefix 4: ['mul1', 'add', 'str_dup_pal', 'str_dup']
+  unsolved (463.8s)
+[round 1] bin_mul4 (library 10)
+  active modules: ['add', 'bin_mul', 'bin_sumsq', 'binary_addition', 'copy', 'mul1', 'pal1', 'reverse', 'str_dup', 'str_dup_pal'] (of 10)
+  knowledge prefix 1: ['str_dup_pal']
+  knowledge prefix 2: ['str_dup_pal', 'str_dup']
+  knowledge prefix 3: ['str_dup_pal', 'str_dup', 'bin_sumsq']
+  knowledge prefix 4: ['str_dup_pal', 'str_dup', 'bin_sumsq', 'pal1']
+  fold size 8: memory limit
+  unsolved (819.8s)
+[round 1] dec_mul (library 10)
+  active modules: ['add', 'copy', 'mul1', 'pal1', 'reverse', 'str_dup', 'str_dup_pal'] (of 10)
+  knowledge prefix 1: ['mul1']
+  knowledge prefix 2: ['mul1', 'add']
+  fold: fold(λacc,e. add(mul1(X2, e), concat(const("0"), acc)), const("0"), rev_list(tokens(X1))) select 1.0000
+  SOLVED round 1 cpu 259.6s calls ['add', 'mul1']
+[round 1] dec_mul3 (library 11)
+  active modules: ['add', 'copy', 'dec_mul', 'mul1', 'pal1', 'reverse', 'str_dup', 'str_dup_pal'] (of 11)
+  knowledge prefix 1: ['dec_mul']
+  top-level: dec_mul(X1, dec_mul(X2, X3)) select 1.0000 {'rounds': 2, 'values': 1283, 'peak': 1243, 'active': 4}
+  SOLVED round 1 cpu 0.3s calls ['dec_mul']
+[round 1] bin_poly (library 12)
+  active modules: ['add', 'bin_mul', 'bin_sumsq', 'binary_addition', 'copy', 'dec_mul', 'dec_mul3', 'mul1', 'pal1', 'reverse', 'str_dup', 'str_dup_pal'] (of 12)
+  knowledge prefix 1: ['dec_mul3']
+  knowledge prefix 2: ['dec_mul3', 'dec_mul']
+  knowledge prefix 3: ['dec_mul3', 'dec_mul', 'str_dup_pal']
+  knowledge prefix 4: ['dec_mul3', 'dec_mul', 'str_dup_pal', 'str_dup']
+  unsolved (217.7s)
+[round 1] dec_sqplus (library 12)
+  active modules: ['add', 'copy', 'dec_mul', 'mul1', 'pal1', 'reverse', 'str_dup', 'str_dup_pal'] (of 12)
+  knowledge prefix 1: ['dec_mul']
+  knowledge prefix 2: ['dec_mul', 'mul1']
+  knowledge prefix 3: ['dec_mul', 'mul1', 'add']
+  top-level: add(X2, dec_mul(X1, x)) select 1.0000 {'rounds': 2, 'values': 3061, 'peak': 1760, 'active': 4}
+  SOLVED round 1 cpu 232.6s calls ['add', 'dec_mul']
+[round 1] str_pal_dup (library 13)
+  active modules: ['copy', 'pal1', 'reverse', 'str_dup', 'str_dup_pal'] (of 13)
+  knowledge prefix 1: ['str_dup_pal']
+  knowledge prefix 2: ['str_dup_pal', 'str_dup']
+  fold size 8: memory limit
+  knowledge prefix 3: ['str_dup_pal', 'str_dup', 'pal1']
+  top-level: pal1(str_dup(x)) select 1.0000 {'rounds': 2, 'values': 176, 'peak': 164, 'active': 4}
+  SOLVED round 1 cpu 70.4s calls ['pal1', 'str_dup']
+[round 1] dec_mul4 (library 14)
+  active modules: ['add', 'copy', 'dec_mul', 'dec_mul3', 'dec_sqplus', 'mul1', 'pal1', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup'] (of 14)
+  knowledge prefix 1: ['str_pal_dup']
+  knowledge prefix 2: ['str_pal_dup', 'dec_sqplus']
+  knowledge prefix 3: ['str_pal_dup', 'dec_sqplus', 'dec_mul3']
+  knowledge prefix 4: ['str_pal_dup', 'dec_sqplus', 'dec_mul3', 'dec_mul']
+  top-level: dec_mul(X1, dec_mul(X2, dec_mul(X3, X4))) select 1.0000 {'rounds': 5, 'values': 909542, 'peak': 810384, 'active': 7}
+  SOLVED round 1 cpu 1122.3s calls ['dec_mul']
+[round 1] pal4 (library 15)
+  active modules: ['copy', 'pal1', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup'] (of 15)
+  knowledge prefix 1: ['str_pal_dup']
+  knowledge prefix 2: ['str_pal_dup', 'str_dup_pal']
+  top-level: str_pal_dup(str_dup_pal(x)) select 1.0000 {'rounds': 2, 'values': 300, 'peak': 154, 'active': 4}
+  SOLVED round 1 cpu 18.9s calls ['str_dup_pal', 'str_pal_dup']
+[round 1] dec_cube (library 16)
+  active modules: ['copy', 'pal1', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup'] (of 16)
+  knowledge prefix 1: ['pal4']
+  knowledge prefix 2: ['pal4', 'str_pal_dup']
+  knowledge prefix 3: ['pal4', 'str_pal_dup', 'str_dup_pal']
+  knowledge prefix 4: ['pal4', 'str_pal_dup', 'str_dup_pal', 'str_dup']

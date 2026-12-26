@@ -1,0 +1,15 @@
+ORC rel dev1 c0: +10 ['symmetric_closure', 'symmetric_part', 'reflexive_closure', 'upto_two_steps', 'new_in_two_steps', 'three_step', 'siblings', 'equivalence_closure', 'redundant_edges_removed', 'common_descendant'] total 10/10 cpu 110.9s vocab 8 pool 21 q 226 revoked 2 promoted 1 pending 5 meta {'closure': [0, 0], 'dproposal': [0, 0], 'learned': [0, 0]}
+Traceback (most recent call last):
+  File "/home/claude/neumann/stage3/loop3_ri2.py", line 320, in <module>
+    res = run(cond, dom, seed, sc, log=lambda s: print(s, flush=True))
+  File "/home/claude/neumann/stage3/loop3_ri2.py", line 285, in run
+    prog, _ = loop2.solve(tasks[i], vocab + extra_task.get(i, []), inv, cap, cs)
+              ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/neumann/stage3/loop3_ri2.py", line 13, in <lambda>
+    loop2.solve = lambda task, voc, inv, b, cs: SS.solve_seeded(task, voc, inv, b, cs, [])   # fixed solver for everyone
+                                                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/neumann/stage3/loop3_seed.py", line 22, in solve_seeded
+    un = [(op, costs[op]) for op in vocab_u]
+               ~~~~~^^^^
+KeyError: ('I', 0)
+TIMEOUT_OR_ERROR

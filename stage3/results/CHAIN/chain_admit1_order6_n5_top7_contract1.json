@@ -1,0 +1,191 @@
+{
+ "admit": 1,
+ "order": 6,
+ "order_names": [
+  "dec_poly3",
+  "bin_prod4",
+  "bin_sq3",
+  "bin_cubeplus",
+  "dec_mulsq"
+ ],
+ "rounds": 2,
+ "solved": {
+  "dec_poly3": {
+   "expr": "add(X4, dec_mul(X1, dec_mul(X2, X3)))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 280.3,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "add",
+    "dec_mul"
+   ],
+   "expr_json": [
+    "call",
+    "add",
+    [
+     "X",
+     3
+    ],
+    [
+     "call",
+     "dec_mul",
+     [
+      "X",
+      0
+     ],
+     [
+      "call",
+      "dec_mul",
+      [
+       "X",
+       1
+      ],
+      [
+       "X",
+       2
+      ]
+     ]
+    ]
+   ],
+   "judge": {
+    "5-8": 1.0,
+    "10-15": 1.0
+   }
+  },
+  "bin_prod4": {
+   "expr": "bin_mul(X1, bin_mul(X2, bin_mul(X3, X4)))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.9,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "bin_mul"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "bin_mul",
+     [
+      "X",
+      1
+     ],
+     [
+      "call",
+      "bin_mul",
+      [
+       "X",
+       2
+      ],
+      [
+       "X",
+       3
+      ]
+     ]
+    ]
+   ],
+   "judge": {
+    "10-16": 1.0,
+    "25-40": 1.0
+   }
+  },
+  "bin_cubeplus": {
+   "expr": "binary_addition(X2, bin_mul(X1, bin_mul(X1, x)))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 2.7,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "bin_mul",
+    "binary_addition"
+   ],
+   "expr_json": [
+    "call",
+    "binary_addition",
+    [
+     "X",
+     1
+    ],
+    [
+     "call",
+     "bin_mul",
+     [
+      "X",
+      0
+     ],
+     [
+      "call",
+      "bin_mul",
+      [
+       "X",
+       0
+      ],
+      [
+       "x"
+      ]
+     ]
+    ]
+   ],
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "dec_mulsq": {
+   "expr": "dec_mul(X1, dec_mul(X1, dec_mul(X2, X2)))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 80.0,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "dec_mul"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mul",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "dec_mul",
+     [
+      "X",
+      0
+     ],
+     [
+      "call",
+      "dec_mul",
+      [
+       "X",
+       1
+      ],
+      [
+       "X",
+       1
+      ]
+     ]
+    ]
+   ],
+   "judge": {
+    "5-8": 1.0,
+    "10-15": 1.0
+   }
+  }
+ },
+ "unsolved": [
+  "bin_sq3"
+ ],
+ "cpu_total": 646.2
+}

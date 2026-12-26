@@ -1,0 +1,86 @@
+  wrong S 1 [] [11]
+hidden   world     0     T     S     L     N S-bdedup S-brev S-bsort
+0            w1     -    10    11    10     9     -     -     -
+0            w2     -    16    16    16    15     -     -     -
+0            w3     -    12     8    12    12     -     -     -
+0            w4     -    17    17    17    17     -     -     -
+0            w5     -    14    14    13    13     -     -     -
+dedup        w3     7    12    10    11     7     -     -     -
+dedup        w4     2    17    11     8     2     -     -     -
+dedup        w5     6    14    13     6     6     -     -     -
+dedup+inc    w4     2    17    17    17     8    17     -     -
+inc          w1    10    10    12    12    12     -     -     -
+inc          w4     8    17    17    17     8     -     -     -
+inc          w5     4    14    14    13    14     -     -     -
+rev          w1    11    10     8     8     8     -     -     -
+rev          w2     8    16     8    11    14     -     -     -
+rev          w3    12    12    12    12    12     -     -     -
+rev+dedup    w2     3    16    14    16     9     -    10     -
+sort         w2    12    16    16    14    12     -     -     -
+sort         w3     4    12    12    12    10     -     -     -
+sort         w4    14    17    17    17    12     -     -     -
+sort+dedup   w3     3    12    10    10     7     -     -     6
+single operations hidden, all cells: {'0': 98, 'T': 167, 'S': 150, 'L': 141, 'N': 117} | by operation {'rev': {'0': 31, 'T': 38, 'S': 28, 'L': 31, 'N': 34}, 'sort': {'0': 30, 'T': 45, 'S': 45, 'L': 43, 'N': 34}, 'dedup': {'0': 15, 'T': 43, 'S': 34, 'L': 25, 'N': 15}, 'inc': {'0': 22, 'T': 41, 'S': 43, 'L': 42, 'N': 34}}
+('L', 1, '0') right 10 wrong 0 tables 0 fitted 0 refuted by the parents 0 made []
+('N', 1, '0') right 9 wrong 0 tables 0 fitted 0 refuted by the parents 0 made []
+('S', 1, '0') right 11 wrong 1 tables 0 fitted 0 refuted by the parents 0 made []
+('L', 2, '0') right 16 wrong 0 tables 192 fitted 37 refuted by the parents 37 made []
+('N', 2, '0') right 15 wrong 0 tables 16 fitted 2 refuted by the parents 2 made []
+('S', 2, '0') right 16 wrong 0 tables 324 fitted 3 refuted by the parents 3 made []
+('L', 3, '0') right 12 wrong 0 tables 64 fitted 7 refuted by the parents 7 made []
+('N', 3, '0') right 12 wrong 0 tables 16 fitted 3 refuted by the parents 3 made []
+('S', 3, '0') right 8 wrong 0 tables 1345 fitted 18 refuted by the parents 18 made []
+('L', 4, '0') right 17 wrong 0 tables 0 fitted 0 refuted by the parents 0 made []
+('N', 4, '0') right 17 wrong 0 tables 0 fitted 0 refuted by the parents 0 made []
+('S', 4, '0') right 17 wrong 0 tables 0 fitted 0 refuted by the parents 0 made []
+('L', 5, '0') right 13 wrong 0 tables 14 fitted 6 refuted by the parents 6 made []
+('N', 5, '0') right 13 wrong 0 tables 14 fitted 9 refuted by the parents 9 made []
+('S', 5, '0') right 14 wrong 0 tables 14 fitted 6 refuted by the parents 6 made []
+('L', 3, 'dedup') right 11 wrong 0 tables 96 fitted 8 refuted by the parents 7 made [('R0', 'found again', "('dedup', 'x')", 9, 4, 82.3)]
+('N', 3, 'dedup') right 7 wrong 0 tables 24 fitted 0 refuted by the parents 0 made []
+('S', 3, 'dedup') right 10 wrong 0 tables 112 fitted 6 refuted by the parents 5 made [('R0', 'a chain of human operations', "('dedup', ('sort', 'x'))", 5, 3, 51.5)]
+('L', 4, 'dedup') right 8 wrong 0 tables 48 fitted 2 refuted by the parents 1 made [('R0', 'found again', "('dedup', 'x')", 9, 6, 84.2)]
+('N', 4, 'dedup') right 2 wrong 0 tables 24 fitted 0 refuted by the parents 0 made []
+('S', 4, 'dedup') right 11 wrong 0 tables 48 fitted 2 refuted by the parents 1 made [('R0', 'found again', "('dedup', 'x')", 3, 9, 66.8)]
+('L', 5, 'dedup') right 6 wrong 0 tables 224 fitted 7 refuted by the parents 7 made []
+('N', 5, 'dedup') right 6 wrong 0 tables 16 fitted 0 refuted by the parents 0 made []
+('S', 5, 'dedup') right 13 wrong 0 tables 153 fitted 7 refuted by the parents 6 made [('R0', 'found again', "('dedup', 'x')", 3, 7, 46.9)]
+('L', 4, 'dedup+inc') right 17 wrong 0 tables 88 fitted 6 refuted by the parents 4 made [('R0', 'a chain of human operations', "('rev', ('dedup', ('rev', 'x')))", 9, 15, 44.2), ('R1', 'found again', "('inc', 'x')", 1, 9, 87.9)]
+('N', 4, 'dedup+inc') right 8 wrong 0 tables 40 fitted 6 refuted by the parents 5 made [('R0', 'a chain of human operations', "('rev', ('dedup', ('rev', 'x')))", 3, 6, 133.7)]
+('S', 4, 'dedup+inc') right 17 wrong 0 tables 88 fitted 6 refuted by the parents 4 made [('R0', 'a chain of human operations', "('rev', ('dedup', ('rev', 'x')))", 3, 15, 46.2), ('R1', 'found again', "('inc', 'x')", 1, 9, 75.8)]
+('S-bdedup', 4, 'dedup+inc') right 17 wrong 0 tables 144 fitted 7 refuted by the parents 4 made [('R0', 'a chain of human operations', "('rev', ('dedup', ('rev', 'x')))", 3, 15, 39.9), ('R1', 'found again', "('inc', 'x')", 1, 9, 67.1)]
+('L', 1, 'inc') right 12 wrong 0 tables 8 fitted 1 refuted by the parents 0 made [('R0', 'found again', "('inc', 'x')", 1, 3, 77.2)]
+('N', 1, 'inc') right 12 wrong 0 tables 8 fitted 1 refuted by the parents 0 made [('R0', 'found again', "('inc', 'x')", 1, 3, 85.6)]
+('S', 1, 'inc') right 12 wrong 0 tables 8 fitted 1 refuted by the parents 0 made [('R0', 'found again', "('inc', 'x')", 1, 3, 76.0)]
+('L', 4, 'inc') right 17 wrong 0 tables 64 fitted 1 refuted by the parents 0 made [('R0', 'found again', "('inc', 'x')", 1, 9, 47.7)]
+('N', 4, 'inc') right 8 wrong 0 tables 32 fitted 0 refuted by the parents 0 made []
+('S', 4, 'inc') right 17 wrong 0 tables 64 fitted 1 refuted by the parents 0 made [('R0', 'found again', "('inc', 'x')", 1, 9, 37.8)]
+('L', 5, 'inc') right 13 wrong 0 tables 9 fitted 2 refuted by the parents 1 made [('R0', 'found again', "('inc', 'x')", 1, 9, 47.8)]
+('N', 5, 'inc') right 14 wrong 0 tables 8 fitted 2 refuted by the parents 1 made [('R0', 'found again', "('inc', 'x')", 1, 10, 59.8)]
+('S', 5, 'inc') right 14 wrong 0 tables 9 fitted 2 refuted by the parents 1 made [('R0', 'found again', "('inc', 'x')", 1, 10, 41.9)]
+('L', 1, 'rev') right 8 wrong 0 tables 0 fitted 0 refuted by the parents 0 made []
+('N', 1, 'rev') right 8 wrong 0 tables 0 fitted 0 refuted by the parents 0 made []
+('S', 1, 'rev') right 8 wrong 0 tables 144 fitted 2 refuted by the parents 2 made []
+('L', 2, 'rev') right 11 wrong 0 tables 8 fitted 3 refuted by the parents 0 made [('R0', 'a chain of human operations', "('rotl', ('rev', 'x'))", 14, 1, 89.1), ('R1', 'a chain of human operations', "('rev', ('evens', ('rev', 'x')))", 3, 1, 89.1), ('R2', 'found again', "('rev', 'x')", 1, 1, 89.1)]
+('N', 2, 'rev') right 14 wrong 0 tables 8 fitted 4 refuted by the parents 1 made [('R0', 'a chain of human operations', "('rotl', ('rev', 'x'))", 5, 3, 82.2), ('R1', 'a chain of human operations', "('rev', ('evens', ('rev', 'x')))", 3, 1, 82.2), ('R2', 'found again', "('rev', 'x')", 1, 5, 82.2)]
+('S', 2, 'rev') right 8 wrong 0 tables 0 fitted 0 refuted by the parents 0 made []
+('L', 3, 'rev') right 12 wrong 0 tables 192 fitted 18 refuted by the parents 18 made []
+('N', 3, 'rev') right 12 wrong 0 tables 8 fitted 1 refuted by the parents 1 made []
+('S', 3, 'rev') right 12 wrong 0 tables 320 fitted 21 refuted by the parents 21 made []
+('L', 2, 'rev+dedup') right 16 wrong 0 tables 32 fitted 3 refuted by the parents 0 made [('R0', 'a chain of human operations', "('rotl', ('rev', 'x'))", 14, 10, 52.9), ('R1', 'a chain of human operations', "('rev', ('evens', ('rev', 'x')))", 3, 2, 52.9), ('R2', 'a chain of human operations', "('rotl', ('dedup', 'x'))", 15, 7, 89.8)]
+('N', 2, 'rev+dedup') right 9 wrong 0 tables 24 fitted 4 refuted by the parents 1 made [('R0', 'a chain of human operations', "('rotl', ('rev', 'x'))", 5, 3, 86.7), ('R1', 'a chain of human operations', "('rev', ('evens', ('rev', 'x')))", 3, 1, 86.7), ('R2', 'found again', "('rev', 'x')", 1, 2, 86.8)]
+('S', 2, 'rev+dedup') right 14 wrong 0 tables 40 fitted 3 refuted by the parents 0 made [('R0', 'a chain of human operations', "('sort', ('evens', ('rev', 'x')))", 5, 1, 72.6), ('R1', 'found again', "('rev', 'x')", 1, 8, 92.7), ('R2', 'found again', "('dedup', 'x')", 3, 5, 129.0)]
+('S-brev', 2, 'rev+dedup') right 10 wrong 0 tables 288 fitted 16 refuted by the parents 4 made [('R0', 'a chain of human operations', "('sort', ('evens', ('rev', 'x')))", 5, 1, 56.7), ('R1', 'found again', "('dedup', 'x')", 3, 5, 78.0), ('R2', 'a chain of human operations', "('rev', ('sort', ('evens', ('rotr', 'x'))))", 7, 1, 144.4)]
+('L', 2, 'sort') right 14 wrong 0 tables 8 fitted 2 refuted by the parents 0 made [('R0', 'found again', "('sort', 'x')", 2, 1, 85.5), ('R1', 'a chain of human operations', "('rev', ('sort', 'x'))", 2, 1, 85.5)]
+('N', 2, 'sort') right 12 wrong 0 tables 8 fitted 2 refuted by the parents 0 made [('R0', 'found again', "('sort', 'x')", 2, 0, 100.8), ('R1', 'a chain of human operations', "('rev', ('sort', 'x'))", 2, 0, 100.8)]
+('S', 2, 'sort') right 16 wrong 0 tables 8 fitted 2 refuted by the parents 0 made [('R0', 'a chain of human operations', "('sort', ('evens', ('rev', 'x')))", 5, 2, 68.1), ('R1', 'a chain of human operations', "('rev', ('sort', 'x'))", 2, 3, 68.1)]
+('L', 3, 'sort') right 12 wrong 0 tables 8 fitted 2 refuted by the parents 0 made [('R0', 'a chain of human operations', "('inc', ('inc', ('inc', ('sort', ('inc', ('init', 'x'))))))", 11, 2, 61.3), ('R1', 'found again', "('sort', 'x')", 2, 6, 61.3)]
+('N', 3, 'sort') right 10 wrong 0 tables 8 fitted 2 refuted by the parents 0 made [('R0', 'a chain of human operations', "('inc', ('inc', ('inc', ('sort', ('inc', ('init', 'x'))))))", 5, 2, 79.7), ('R1', 'found again', "('sort', 'x')", 2, 4, 79.7)]
+('S', 3, 'sort') right 12 wrong 0 tables 8 fitted 2 refuted by the parents 0 made [('R0', 'a chain of human operations', "('inc', ('inc', ('inc', ('sort', ('inc', ('init', 'x'))))))", 5, 2, 50.2), ('R1', 'found again', "('sort', 'x')", 2, 6, 50.2)]
+('L', 4, 'sort') right 17 wrong 0 tables 8 fitted 3 refuted by the parents 2 made [('R0', 'found again', "('sort', 'x')", 2, 3, 62.2)]
+('N', 4, 'sort') right 12 wrong 0 tables 8 fitted 2 refuted by the parents 0 made [('R0', 'a chain of human operations', "('rev', ('sort', 'x'))", 2, 0, 102.2), ('R1', 'found again', "('sort', 'x')", 2, 0, 102.2)]
+('S', 4, 'sort') right 17 wrong 0 tables 8 fitted 3 refuted by the parents 2 made [('R0', 'found again', "('sort', 'x')", 2, 3, 62.8)]
+('L', 3, 'sort+dedup') right 10 wrong 0 tables 104 fitted 8 refuted by the parents 5 made [('R0', 'a chain of human operations', "('inc', ('inc', ('inc', ('sort', ('inc', ('init', 'x'))))))", 11, 1, 62.1), ('R1', 'found again', "('sort', 'x')", 2, 6, 62.1), ('R2', 'not in the human language', 'None', 9, 3, 118.6)]
+('N', 3, 'sort+dedup') right 7 wrong 0 tables 24 fitted 2 refuted by the parents 0 made [('R0', 'a chain of human operations', "('inc', ('inc', ('inc', ('sort', ('inc', ('init', 'x'))))))", 5, 1, 77.7), ('R1', 'found again', "('sort', 'x')", 2, 3, 77.7)]
+('S', 3, 'sort+dedup') right 10 wrong 0 tables 104 fitted 8 refuted by the parents 5 made [('R0', 'a chain of human operations', "('inc', ('inc', ('inc', ('sort', ('inc', ('init', 'x'))))))", 5, 1, 61.7), ('R1', 'found again', "('sort', 'x')", 2, 5, 61.7), ('R2', 'a chain of human operations', "('dedup', ('sort', 'x'))", 5, 3, 117.1)]
+('S-bsort', 3, 'sort+dedup') right 6 wrong 0 tables 778 fitted 10 refuted by the parents 7 made [('R0', 'a chain of human operations', "('inc', ('inc', ('inc', ('sort', ('inc', ('init', 'x'))))))", 5, 2, 63.1), ('R1', 'a chain of human operations', "('dedup', ('sort', 'x'))", 5, 1, 100.6)]

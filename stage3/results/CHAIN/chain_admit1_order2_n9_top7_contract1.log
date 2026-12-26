@@ -1,0 +1,77 @@
+contract add: trims trailing ['0']
+contract mul1: trims trailing ['0']
+[round 1] bin_mul (library 5)
+  active modules: ['add', 'binary_addition', 'copy', 'mul1', 'reverse'] (of 5)
+  knowledge prefix 1: ['binary_addition']
+  knowledge prefix 2: ['binary_addition', 'mul1']
+  fold: fold(λacc,e. binary_addition(acc, binary_addition(acc, mul1(X2, e))), const("0"), rev_list(tokens(X1))) select 1.0000
+  SOLVED round 1 cpu 6.1s calls ['binary_addition', 'mul1']
+[round 1] pal1 (library 6)
+  active modules: ['copy', 'reverse'] (of 6)
+  knowledge prefix 1: ['reverse']
+  top-level: concat(x, reverse(x)) select 1.0000 {'rounds': 2, 'values': 181, 'peak': 169, 'active': 4}
+  SOLVED round 1 cpu 0.0s calls ['reverse']
+[round 1] bin_mul3 (library 7)
+  active modules: ['add', 'bin_mul', 'binary_addition', 'copy', 'mul1', 'pal1', 'reverse'] (of 7)
+  knowledge prefix 1: ['pal1']
+  knowledge prefix 2: ['pal1', 'bin_mul']
+  top-level: bin_mul(X1, bin_mul(X2, X3)) select 1.0000 {'rounds': 5, 'values': 684, 'peak': 521, 'active': 7}
+  SOLVED round 1 cpu 10.3s calls ['bin_mul']
+[round 1] bin_sumsq (library 8)
+  active modules: ['add', 'bin_mul', 'binary_addition', 'copy', 'mul1', 'pal1', 'reverse'] (of 8)
+  knowledge prefix 1: ['bin_mul']
+  knowledge prefix 2: ['bin_mul', 'binary_addition']
+  top-level: binary_addition(bin_mul(X1, x), bin_mul(X2, X2)) select 1.0000 {'rounds': 5, 'values': 7230, 'peak': 4543, 'active': 7}
+  SOLVED round 1 cpu 3.5s calls ['bin_mul', 'binary_addition']
+[round 1] pal2 (library 9)
+  active modules: ['copy', 'pal1', 'reverse'] (of 9)
+  knowledge prefix 1: ['pal1']
+  top-level: pal1(pal1(x)) select 1.0000 {'rounds': 1, 'values': 136, 'peak': 136, 'active': 3}
+  SOLVED round 1 cpu 0.0s calls ['pal1']
+[round 1] dec_sumsq (library 10)
+  active modules: ['add', 'copy', 'mul1', 'pal1', 'pal2', 'reverse'] (of 10)
+  knowledge prefix 1: ['mul1']
+  knowledge prefix 2: ['mul1', 'add']
+  knowledge prefix 3: ['mul1', 'add', 'pal2']
+  knowledge prefix 4: ['mul1', 'add', 'pal2', 'pal1']
+  unsolved (424.7s)
+[round 1] pal3 (library 10)
+  active modules: ['copy', 'pal1', 'pal2', 'reverse'] (of 10)
+  knowledge prefix 1: ['pal2']
+  top-level: concat(pal2(x), pal2(x)) select 1.0000 {'rounds': 2, 'values': 2758, 'peak': 2344, 'active': 4}
+  SOLVED round 1 cpu 0.1s calls ['pal2']
+[round 1] dec_mul3 (library 11)
+  active modules: ['add', 'copy', 'mul1', 'pal1', 'pal2', 'pal3', 'reverse'] (of 11)
+  knowledge prefix 1: ['pal3']
+  knowledge prefix 2: ['pal3', 'pal2']
+  knowledge prefix 3: ['pal3', 'pal2', 'pal1']
+  knowledge prefix 4: ['pal3', 'pal2', 'pal1', 'reverse']
+  unsolved (407.3s)
+[round 1] dec_mul (library 11)
+  active modules: ['add', 'copy', 'mul1', 'pal1', 'pal2', 'pal3', 'reverse'] (of 11)
+  knowledge prefix 1: ['mul1']
+  knowledge prefix 2: ['mul1', 'add']
+  fold: fold(λacc,e. add(mul1(X2, e), concat(const("0"), acc)), const("0"), rev_list(tokens(X1))) select 1.0000
+  SOLVED round 1 cpu 251.4s calls ['add', 'mul1']
+[round 2] dec_sumsq (library 12)
+  active modules: ['add', 'copy', 'dec_mul', 'mul1', 'pal1', 'pal2', 'pal3', 'reverse'] (of 12)
+  knowledge prefix 1: ['dec_mul']
+  knowledge prefix 2: ['dec_mul', 'mul1']
+  knowledge prefix 3: ['dec_mul', 'mul1', 'add']
+  top-level: add(dec_mul(X1, x), dec_mul(X2, X2)) select 1.0000 {'rounds': 3, 'values': 260834, 'peak': 160514, 'active': 5}
+  SOLVED round 2 cpu 192.6s calls ['add', 'dec_mul']
+[round 2] dec_mul3 (library 13)
+  active modules: ['add', 'copy', 'dec_mul', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'reverse'] (of 13)
+  knowledge prefix 1: ['dec_sumsq']
+  knowledge prefix 2: ['dec_sumsq', 'dec_mul']
+  top-level: dec_mul(X1, dec_mul(X2, X3)) select 1.0000 {'rounds': 2, 'values': 1606, 'peak': 1563, 'active': 4}
+  SOLVED round 2 cpu 267.5s calls ['dec_mul']
+judge bin_mul: {'15-25': 1.0, '40-80': 1.0}
+judge pal1: {'20-40': 1.0, '80-120': 1.0}
+judge bin_mul3: {'12-20': 1.0, '30-60': 1.0}
+judge bin_sumsq: {'15-25': 1.0, '40-80': 1.0}
+judge pal2: {'20-40': 1.0, '80-120': 1.0}
+judge pal3: {'15-30': 1.0, '50-80': 1.0}
+judge dec_mul: {'8-12': 1.0, '20-30': 1.0}
+judge dec_sumsq: {'8-12': 1.0, '20-30': 1.0}
+judge dec_mul3: {'6-10': 1.0, '15-25': 1.0}

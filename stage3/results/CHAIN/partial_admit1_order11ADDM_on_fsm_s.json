@@ -1,0 +1,2545 @@
+{
+ "partial": true,
+ "solved": {
+  "ind_bin5": {
+   "expr": "bin_mul(X2, bin_cube(X1))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.8611,
+   "round": 1,
+   "how": "disc:search",
+   "calls": [
+    "bin_cube",
+    "bin_mul"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "X",
+     1
+    ],
+    [
+     "call",
+     "bin_cube",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 0.8612,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "8dcef3f8a15802b2",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_cube",
+     "bin_mul"
+    ]
+   }
+  },
+  "ind_str3": {
+   "expr": "concat(x, x)",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.1493,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [],
+   "expr_json": [
+    "concat",
+    [
+     "x"
+    ],
+    [
+     "x"
+    ]
+   ],
+   "cpu_loop": 0.1493,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "88ff65922cac4a47",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": []
+   }
+  },
+  "ind_str4": {
+   "expr": "concat(reverse(X2), concat(reverse(X2), X1))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.036,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "reverse",
+     [
+      "X",
+      1
+     ]
+    ],
+    [
+     "concat",
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       1
+      ]
+     ],
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 0.036,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "740e1f95eb3f36a9",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "reverse"
+    ]
+   }
+  },
+  "ind_dec3": {
+   "expr": "dec_mul(X1, X2)",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.1225,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "dec_mul"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mul",
+    [
+     "X",
+     0
+    ],
+    [
+     "X",
+     1
+    ]
+   ],
+   "cpu_loop": 0.1225,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "60f172019235673c",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "dec_mul"
+    ]
+   }
+  },
+  "ind_str6": {
+   "expr": "concat(reverse(X1), concat(X1, concat(X2, reverse(X1))))",
+   "size": 9,
+   "select": 1.0,
+   "cpu": 0.013,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "reverse",
+     [
+      "X",
+      0
+     ]
+    ],
+    [
+     "concat",
+     [
+      "X",
+      0
+     ],
+     [
+      "concat",
+      [
+       "X",
+       1
+      ],
+      [
+       "call",
+       "reverse",
+       [
+        "X",
+        0
+       ]
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.013,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "5b2946a180e9bae7",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "reverse"
+    ]
+   }
+  },
+  "ind_bin0": {
+   "expr": "bin_mul(binary_addition(X1, X3), bin_mul(X2, X3))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.1244,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "bin_mul",
+    "binary_addition"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "call",
+     "binary_addition",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      2
+     ]
+    ],
+    [
+     "call",
+     "bin_mul",
+     [
+      "X",
+      1
+     ],
+     [
+      "X",
+      2
+     ]
+    ]
+   ],
+   "cpu_loop": 0.1245,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "3162d323948c2fb0",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mul",
+     "binary_addition"
+    ]
+   }
+  },
+  "ind_dec0": {
+   "expr": "ind_dec3(ind_dec3(X1, X2), add(X3, X3))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.043,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "add",
+    "ind_dec3"
+   ],
+   "expr_json": [
+    "call",
+    "ind_dec3",
+    [
+     "call",
+     "ind_dec3",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ]
+    ],
+    [
+     "call",
+     "add",
+     [
+      "X",
+      2
+     ],
+     [
+      "X",
+      2
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0431,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "d546de56e41d729c",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "add",
+     "ind_dec3"
+    ]
+   }
+  },
+  "ind_bin3": {
+   "expr": "bin_mul(x, bin_mul(x, x))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.008,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "bin_mul"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "x"
+    ],
+    [
+     "call",
+     "bin_mul",
+     [
+      "x"
+     ],
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 0.008,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "98431fac061c18cd",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mul"
+    ]
+   }
+  },
+  "ind_dec4": {
+   "expr": "ind_dec3(X2, ind_dec3(add(X1, X2), add(X1, X3)))",
+   "size": 9,
+   "select": 1.0,
+   "cpu": 0.1416,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "add",
+    "ind_dec3"
+   ],
+   "expr_json": [
+    "call",
+    "ind_dec3",
+    [
+     "X",
+     1
+    ],
+    [
+     "call",
+     "ind_dec3",
+     [
+      "call",
+      "add",
+      [
+       "X",
+       0
+      ],
+      [
+       "X",
+       1
+      ]
+     ],
+     [
+      "call",
+      "add",
+      [
+       "X",
+       0
+      ],
+      [
+       "X",
+       2
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.1417,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "ca15bf0c36b9022e",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "add",
+     "ind_dec3"
+    ]
+   }
+  },
+  "ind_dec7": {
+   "expr": "add(X3, dec_mul3(X1, X1, X2))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 5.0937,
+   "round": 1,
+   "how": "disc:search",
+   "calls": [
+    "add",
+    "dec_mul3"
+   ],
+   "expr_json": [
+    "call",
+    "add",
+    [
+     "X",
+     2
+    ],
+    [
+     "call",
+     "dec_mul3",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "cpu_loop": 5.0939,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "c343ce642c81f0fb",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "add",
+     "dec_mul3"
+    ]
+   }
+  },
+  "ind_dec1": {
+   "expr": "ind_dec3(x, dec_sq(x))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0109,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "dec_sq",
+    "ind_dec3"
+   ],
+   "expr_json": [
+    "call",
+    "ind_dec3",
+    [
+     "x"
+    ],
+    [
+     "call",
+     "dec_sq",
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0109,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "a6f3510afc188800",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "dec_sq",
+     "ind_dec3"
+    ]
+   }
+  },
+  "ind_dec2": {
+   "expr": "ind_dec3(dec_sq(X1), add(X2, X2))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 0.0258,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "add",
+    "dec_sq",
+    "ind_dec3"
+   ],
+   "expr_json": [
+    "call",
+    "ind_dec3",
+    [
+     "call",
+     "dec_sq",
+     [
+      "X",
+      0
+     ]
+    ],
+    [
+     "call",
+     "add",
+     [
+      "X",
+      1
+     ],
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0259,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "063343ab4c7bf7ab",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "add",
+     "dec_sq",
+     "ind_dec3"
+    ]
+   }
+  },
+  "ind_bin4": {
+   "expr": "bin_mul(x, x)",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.0725,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "bin_mul"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "x"
+    ],
+    [
+     "x"
+    ]
+   ],
+   "cpu_loop": 0.0725,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "c1aeb80538db9ef6",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mul"
+    ]
+   }
+  },
+  "ind_bin1": {
+   "expr": "bin_mul(ind_bin4(X2), bin_mul(X1, X3))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 0.0365,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "bin_mul",
+    "ind_bin4"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "call",
+     "ind_bin4",
+     [
+      "X",
+      1
+     ]
+    ],
+    [
+     "call",
+     "bin_mul",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      2
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0367,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "5dae29a6ab29bfe3",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mul",
+     "ind_bin4"
+    ]
+   }
+  },
+  "ind_bin2": {
+   "expr": "binary_addition(bin_cube(x), binary_addition(bin_cube(x), bin_cube(x)))",
+   "size": 8,
+   "select": 1.0,
+   "cpu": 0.0771,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "bin_cube",
+    "binary_addition"
+   ],
+   "expr_json": [
+    "call",
+    "binary_addition",
+    [
+     "call",
+     "bin_cube",
+     [
+      "x"
+     ]
+    ],
+    [
+     "call",
+     "binary_addition",
+     [
+      "call",
+      "bin_cube",
+      [
+       "x"
+      ]
+     ],
+     [
+      "call",
+      "bin_cube",
+      [
+       "x"
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0772,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "6fee4b3fc8b66d7c",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_cube",
+     "binary_addition"
+    ]
+   }
+  },
+  "ind_bin7": {
+   "expr": "binary_addition(X3, bin_mul(X1, bin_mul(X2, bin_mul(X2, X3))))",
+   "size": 9,
+   "select": 1.0,
+   "cpu": 0.2074,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "bin_mul",
+    "binary_addition"
+   ],
+   "expr_json": [
+    "call",
+    "binary_addition",
+    [
+     "X",
+     2
+    ],
+    [
+     "call",
+     "bin_mul",
+     [
+      "X",
+      0
+     ],
+     [
+      "call",
+      "bin_mul",
+      [
+       "X",
+       1
+      ],
+      [
+       "call",
+       "bin_mul",
+       [
+        "X",
+        1
+       ],
+       [
+        "X",
+        2
+       ]
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.2075,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "7b2e79864e5ecf2e",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mul",
+     "binary_addition"
+    ]
+   }
+  },
+  "ind_dec5": {
+   "expr": "add(X1, dec_sqplus(X2, X3))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0428,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "add",
+    "dec_sqplus"
+   ],
+   "expr_json": [
+    "call",
+    "add",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "dec_sqplus",
+     [
+      "X",
+      1
+     ],
+     [
+      "X",
+      2
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0429,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "f97cdd770ff6d266",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "add",
+     "dec_sqplus"
+    ]
+   }
+  },
+  "ind_dec6": {
+   "expr": "dec_quad(x)",
+   "size": 2,
+   "select": 1.0,
+   "cpu": 0.0107,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "dec_quad"
+   ],
+   "expr_json": [
+    "call",
+    "dec_quad",
+    [
+     "x"
+    ]
+   ],
+   "cpu_loop": 0.0107,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "0348d4d9f0fb56b0",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "dec_quad"
+    ]
+   }
+  },
+  "ind_str2": {
+   "expr": "concat(reverse(x), concat(reverse(x), concat(reverse(x), reverse(x))))",
+   "size": 11,
+   "select": 1.0,
+   "cpu": 0.0179,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "reverse",
+     [
+      "x"
+     ]
+    ],
+    [
+     "concat",
+     [
+      "call",
+      "reverse",
+      [
+       "x"
+      ]
+     ],
+     [
+      "concat",
+      [
+       "call",
+       "reverse",
+       [
+        "x"
+       ]
+      ],
+      [
+       "call",
+       "reverse",
+       [
+        "x"
+       ]
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0179,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "c74b2b6f1991c48b",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "reverse"
+    ]
+   }
+  },
+  "ind_str0": {
+   "expr": "pal1(x)",
+   "size": 2,
+   "select": 1.0,
+   "cpu": 0.0086,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "pal1"
+   ],
+   "expr_json": [
+    "call",
+    "pal1",
+    [
+     "x"
+    ]
+   ],
+   "cpu_loop": 0.0086,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "6eee29dd261a0556",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "pal1"
+    ]
+   }
+  },
+  "ind_str5": {
+   "expr": "str_rev_trip(x)",
+   "size": 2,
+   "select": 1.0,
+   "cpu": 0.0059,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "str_rev_trip"
+   ],
+   "expr_json": [
+    "call",
+    "str_rev_trip",
+    [
+     "x"
+    ]
+   ],
+   "cpu_loop": 0.006,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "c4e7cfa904471eea",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "str_rev_trip"
+    ]
+   }
+  },
+  "ind_str7": {
+   "expr": "concat(reverse(x), reverse(x))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0079,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "reverse",
+     [
+      "x"
+     ]
+    ],
+    [
+     "call",
+     "reverse",
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0079,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "1527dae6b7077c4a",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "reverse"
+    ]
+   }
+  },
+  "ind_str1": {
+   "expr": "concat(reverse(X3), concat(X2, concat(X1, X3)))",
+   "size": 8,
+   "select": 1.0,
+   "cpu": 0.0173,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "reverse",
+     [
+      "X",
+      2
+     ]
+    ],
+    [
+     "concat",
+     [
+      "X",
+      1
+     ],
+     [
+      "concat",
+      [
+       "X",
+       0
+      ],
+      [
+       "X",
+       2
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0173,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "da7d58516bd24aae",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "reverse"
+    ]
+   }
+  },
+  "ind_bin6": {
+   "expr": "bin_mul(X1, bin_sumsq(X2, X2))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0439,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "bin_mul",
+    "bin_sumsq"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "bin_sumsq",
+     [
+      "X",
+      1
+     ],
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0439,
+   "phase": "ind:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "4560c27feacce604",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mul",
+     "bin_sumsq"
+    ]
+   }
+  },
+  "rind_A4": {
+   "expr": "reverse(bin_mul(binary_addition(X1, X2), binary_addition(X2, X2)))",
+   "size": 8,
+   "select": 1.0,
+   "cpu": 0.5531,
+   "round": 1,
+   "how": "disc:search",
+   "calls": [
+    "bin_mul",
+    "binary_addition",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "call",
+     "bin_mul",
+     [
+      "call",
+      "binary_addition",
+      [
+       "X",
+       0
+      ],
+      [
+       "X",
+       1
+      ]
+     ],
+     [
+      "call",
+      "binary_addition",
+      [
+       "X",
+       1
+      ],
+      [
+       "X",
+       1
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.5532,
+   "phase": "rep:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "82e5b159daa1903f",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mul",
+     "binary_addition",
+     "reverse"
+    ]
+   }
+  },
+  "rind_C1": {
+   "expr": "fold(\u03bbacc,e. binary_addition(acc, ind_bin6(e, e)), const(\"0\"), tokens(X1))",
+   "size": 9,
+   "select": 1.0,
+   "cpu": 0.0447,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "binary_addition",
+    "ind_bin6"
+   ],
+   "expr_json": [
+    "fold",
+    [
+     "call",
+     "binary_addition",
+     [
+      "acc"
+     ],
+     [
+      "call",
+      "ind_bin6",
+      [
+       "e"
+      ],
+      [
+       "e"
+      ]
+     ]
+    ],
+    [
+     "const",
+     "0"
+    ],
+    [
+     "tokens",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0447,
+   "phase": "rep:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "18798d4238d0db8d",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "binary_addition",
+     "ind_bin6"
+    ]
+   }
+  },
+  "rind_A3": {
+   "expr": "ind_dec1(reverse(x))",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.4375,
+   "round": 1,
+   "how": "disc:search",
+   "calls": [
+    "ind_dec1",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "ind_dec1",
+    [
+     "call",
+     "reverse",
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 0.4375,
+   "phase": "rep:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "4501cbe5b50fd07b",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "ind_dec1",
+     "reverse"
+    ]
+   }
+  },
+  "rind_C2": {
+   "expr": "fold(\u03bbacc,e. binary_addition(acc, e), const(\"0\"), tokens(X1))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.0356,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "binary_addition"
+   ],
+   "expr_json": [
+    "fold",
+    [
+     "call",
+     "binary_addition",
+     [
+      "acc"
+     ],
+     [
+      "e"
+     ]
+    ],
+    [
+     "const",
+     "0"
+    ],
+    [
+     "tokens",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0356,
+   "phase": "rep:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "ed124d6b3ee32b27",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "binary_addition"
+    ]
+   }
+  },
+  "rind_A0": {
+   "expr": "reverse(ind_dec3(x, x))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0344,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "ind_dec3",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "call",
+     "ind_dec3",
+     [
+      "x"
+     ],
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0344,
+   "phase": "rep:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "3bbc7cf4f78c1a98",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "ind_dec3",
+     "reverse"
+    ]
+   }
+  },
+  "rind_A2": {
+   "expr": "reverse(bin_mul(X1, ind_bin3(X2)))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0213,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "bin_mul",
+    "ind_bin3",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "call",
+     "bin_mul",
+     [
+      "X",
+      0
+     ],
+     [
+      "call",
+      "ind_bin3",
+      [
+       "X",
+       1
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0213,
+   "phase": "rep:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "cc89d1cbc4e61212",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mul",
+     "ind_bin3",
+     "reverse"
+    ]
+   }
+  },
+  "rind_C0": {
+   "expr": "fold(\u03bbacc,e. add(acc, e), const(\"0\"), tokens(X1))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.0153,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "add"
+   ],
+   "expr_json": [
+    "fold",
+    [
+     "call",
+     "add",
+     [
+      "acc"
+     ],
+     [
+      "e"
+     ]
+    ],
+    [
+     "const",
+     "0"
+    ],
+    [
+     "tokens",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0153,
+   "phase": "rep:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "5e7baa8818466a05",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "add"
+    ]
+   }
+  },
+  "rind_A6": {
+   "expr": "binary_addition(ind_bin4(reverse(x)), ind_bin4(reverse(x)))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.0554,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "binary_addition",
+    "ind_bin4",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "binary_addition",
+    [
+     "call",
+     "ind_bin4",
+     [
+      "call",
+      "reverse",
+      [
+       "x"
+      ]
+     ]
+    ],
+    [
+     "call",
+     "ind_bin4",
+     [
+      "call",
+      "reverse",
+      [
+       "x"
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0554,
+   "phase": "rep:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "a07edc47f499099e",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "binary_addition",
+     "ind_bin4",
+     "reverse"
+    ]
+   }
+  },
+  "rind_A1": {
+   "expr": "bin_quad(reverse(x))",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.02,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "bin_quad",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "bin_quad",
+    [
+     "call",
+     "reverse",
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 0.02,
+   "phase": "rep:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "cc30f0bfa920e353",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_quad",
+     "reverse"
+    ]
+   }
+  },
+  "rind_A7": {
+   "expr": "reverse(bin_quad(x))",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.0702,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "bin_quad",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "call",
+     "bin_quad",
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0702,
+   "phase": "rep:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "15f3686649daf2e2",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_quad",
+     "reverse"
+    ]
+   }
+  },
+  "rind_C5": {
+   "expr": "fold(\u03bbacc,e. add(acc, add(e, e)), const(\"0\"), tokens(X1))",
+   "size": 9,
+   "select": 1.0,
+   "cpu": 0.0242,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "add"
+   ],
+   "expr_json": [
+    "fold",
+    [
+     "call",
+     "add",
+     [
+      "acc"
+     ],
+     [
+      "call",
+      "add",
+      [
+       "e"
+      ],
+      [
+       "e"
+      ]
+     ]
+    ],
+    [
+     "const",
+     "0"
+    ],
+    [
+     "tokens",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0243,
+   "phase": "rep:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "aa63f14b27a8079a",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "add"
+    ]
+   }
+  },
+  "rind_A5": {
+   "expr": "add(ind_dec1(reverse(x)), dec_sq(reverse(x)))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.0171,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "add",
+    "dec_sq",
+    "ind_dec1",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "add",
+    [
+     "call",
+     "ind_dec1",
+     [
+      "call",
+      "reverse",
+      [
+       "x"
+      ]
+     ]
+    ],
+    [
+     "call",
+     "dec_sq",
+     [
+      "call",
+      "reverse",
+      [
+       "x"
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0171,
+   "phase": "rep:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "ae1352cc5c7a574a",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "add",
+     "dec_sq",
+     "ind_dec1",
+     "reverse"
+    ]
+   }
+  },
+  "rind_C4": {
+   "expr": "binary_addition(rind_C2(x), ind_bin4(rind_C2(x)))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 0.7742,
+   "round": 2,
+   "how": "disc:search",
+   "calls": [
+    "binary_addition",
+    "ind_bin4",
+    "rind_C2"
+   ],
+   "expr_json": [
+    "call",
+    "binary_addition",
+    [
+     "call",
+     "rind_C2",
+     [
+      "x"
+     ]
+    ],
+    [
+     "call",
+     "ind_bin4",
+     [
+      "call",
+      "rind_C2",
+      [
+       "x"
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 1.7796,
+   "phase": "rep:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "3d192fa1654287c7",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "binary_addition",
+     "ind_bin4",
+     "rind_C2"
+    ]
+   }
+  },
+  "rind_C6": {
+   "expr": "dec_mul(rind_C0(x), rind_C0(x))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.1128,
+   "round": 2,
+   "how": "disc:learned",
+   "calls": [
+    "dec_mul",
+    "rind_C0"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mul",
+    [
+     "call",
+     "rind_C0",
+     [
+      "x"
+     ]
+    ],
+    [
+     "call",
+     "rind_C0",
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 1.1336,
+   "phase": "rep:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "686b5967c893020c",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "dec_mul",
+     "rind_C0"
+    ]
+   }
+  },
+  "rind_C3": {
+   "expr": "add(rind_C0(x), dec_sq(rind_C0(x)))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 0.0116,
+   "round": 2,
+   "how": "disc:learned",
+   "calls": [
+    "add",
+    "dec_sq",
+    "rind_C0"
+   ],
+   "expr_json": [
+    "call",
+    "add",
+    [
+     "call",
+     "rind_C0",
+     [
+      "x"
+     ]
+    ],
+    [
+     "call",
+     "dec_sq",
+     [
+      "call",
+      "rind_C0",
+      [
+       "x"
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 1.0223,
+   "phase": "rep:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "eae5647565bac46e",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "add",
+     "dec_sq",
+     "rind_C0"
+    ]
+   }
+  },
+  "rind_C7": {
+   "expr": "bin_mul(rind_C2(x), rind_C2(x))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.016,
+   "round": 2,
+   "how": "disc:learned",
+   "calls": [
+    "bin_mul",
+    "rind_C2"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "call",
+     "rind_C2",
+     [
+      "x"
+     ]
+    ],
+    [
+     "call",
+     "rind_C2",
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 1.0768,
+   "phase": "rep:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "fb2be5db519f1d87",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mul",
+     "rind_C2"
+    ]
+   }
+  },
+  "fsm_CA1": {
+   "expr": "concat(concept_fsm_CA1#SUFid0STATE(X1), X1)",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 4.6496,
+   "round": 1,
+   "how": "disc:search",
+   "calls": [
+    "concept_fsm_CA1#SUFid0STATE"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "concept_fsm_CA1#SUFid0STATE",
+     [
+      "X",
+      0
+     ]
+    ],
+    [
+     "X",
+     0
+    ]
+   ],
+   "cpu_loop": 4.6496,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "ea4203943263ca8e",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_CA1#SUFid0STATE"
+    ]
+   }
+  },
+  "fsm_CB1": {
+   "expr": "concat(X1, reverse(concept_fsm_CB1#PREid0OUTreverseSTATE(X1)))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 11.388,
+   "round": 1,
+   "how": "disc:search",
+   "calls": [
+    "concept_fsm_CB1#PREid0OUTreverseSTATE",
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "reverse",
+     [
+      "call",
+      "concept_fsm_CB1#PREid0OUTreverseSTATE",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 11.3881,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "8dbf468c703163fa",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_CB1#PREid0OUTreverseSTATE",
+     "reverse"
+    ]
+   }
+  },
+  "fsm_CB4": {
+   "expr": "concat(X1, reverse(concept_fsm_CB4#PREid0OUTreverseSTATE(X1)))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0072,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_CB4#PREid0OUTreverseSTATE",
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "reverse",
+     [
+      "call",
+      "concept_fsm_CB4#PREid0OUTreverseSTATE",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0072,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "307dcf0537150e3c",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_CB4#PREid0OUTreverseSTATE",
+     "reverse"
+    ]
+   }
+  },
+  "fsm_RI2": {
+   "expr": "reverse(concept_fsm_RI2#OUTreverseINreverseSTATE(reverse(X1)))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 11.6548,
+   "round": 1,
+   "how": "disc:search",
+   "calls": [
+    "concept_fsm_RI2#OUTreverseINreverseSTATE",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "call",
+     "concept_fsm_RI2#OUTreverseINreverseSTATE",
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 11.6589,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "7bab749f73a5659a",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_RI2#OUTreverseINreverseSTATE",
+     "reverse"
+    ]
+   }
+  },
+  "fsm_P0": {
+   "expr": "concept_fsm_P0#STATE(X1)",
+   "size": 2,
+   "select": 1.0,
+   "cpu": 0.3407,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_P0#STATE"
+   ],
+   "expr_json": [
+    "call",
+    "concept_fsm_P0#STATE",
+    [
+     "X",
+     0
+    ]
+   ],
+   "cpu_loop": 0.3407,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "b9ee1a4f6e4103c8",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_P0#STATE"
+    ]
+   }
+  },
+  "fsm_P4": {
+   "expr": "concept_fsm_P4#STATE(X1)",
+   "size": 2,
+   "select": 1.0,
+   "cpu": 0.0513,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_P4#STATE"
+   ],
+   "expr_json": [
+    "call",
+    "concept_fsm_P4#STATE",
+    [
+     "X",
+     0
+    ]
+   ],
+   "cpu_loop": 0.0513,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "57e04a301c0448e4",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_P4#STATE"
+    ]
+   }
+  },
+  "fsm_RI1": {
+   "expr": "reverse(concept_fsm_RI1#OUTreverseINreverseSTATE(reverse(X1)))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0281,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_RI1#OUTreverseINreverseSTATE",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "call",
+     "concept_fsm_RI1#OUTreverseINreverseSTATE",
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0282,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "d0d808fc614c56cc",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_RI1#OUTreverseINreverseSTATE",
+     "reverse"
+    ]
+   }
+  },
+  "fsm_P1": {
+   "expr": "concept_fsm_P1#STATE(X1)",
+   "size": 2,
+   "select": 1.0,
+   "cpu": 0.0053,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_P1#STATE"
+   ],
+   "expr_json": [
+    "call",
+    "concept_fsm_P1#STATE",
+    [
+     "X",
+     0
+    ]
+   ],
+   "cpu_loop": 0.0053,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "1a82106eea422f43",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_P1#STATE"
+    ]
+   }
+  },
+  "fsm_P2": {
+   "expr": "concept_fsm_P2#STATE(X1)",
+   "size": 2,
+   "select": 1.0,
+   "cpu": 0.0063,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_P2#STATE"
+   ],
+   "expr_json": [
+    "call",
+    "concept_fsm_P2#STATE",
+    [
+     "X",
+     0
+    ]
+   ],
+   "cpu_loop": 0.0063,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "6c1fe540c1c423d4",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_P2#STATE"
+    ]
+   }
+  },
+  "fsm_CA0": {
+   "expr": "concat(concept_fsm_CA0#SUFid0STATE(X1), X1)",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0065,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_CA0#SUFid0STATE"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "concept_fsm_CA0#SUFid0STATE",
+     [
+      "X",
+      0
+     ]
+    ],
+    [
+     "X",
+     0
+    ]
+   ],
+   "cpu_loop": 0.0065,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "edd74c6c30961a03",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_CA0#SUFid0STATE"
+    ]
+   }
+  },
+  "fsm_RI4": {
+   "expr": "reverse(concept_fsm_RI4#OUTreverseINreverseSTATE(reverse(X1)))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0074,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_RI4#OUTreverseINreverseSTATE",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "call",
+     "concept_fsm_RI4#OUTreverseINreverseSTATE",
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0074,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "870c14198259ca45",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_RI4#OUTreverseINreverseSTATE",
+     "reverse"
+    ]
+   }
+  },
+  "fsm_CA3": {
+   "expr": "concat(concept_fsm_CA3#SUFid0STATE(X1), X1)",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0031,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_CA3#SUFid0STATE"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "concept_fsm_CA3#SUFid0STATE",
+     [
+      "X",
+      0
+     ]
+    ],
+    [
+     "X",
+     0
+    ]
+   ],
+   "cpu_loop": 0.0031,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "44abd3b178e7cf8b",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_CA3#SUFid0STATE"
+    ]
+   }
+  },
+  "fsm_P5": {
+   "expr": "concept_fsm_P5#STATE(X1)",
+   "size": 2,
+   "select": 1.0,
+   "cpu": 0.0057,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_P5#STATE"
+   ],
+   "expr_json": [
+    "call",
+    "concept_fsm_P5#STATE",
+    [
+     "X",
+     0
+    ]
+   ],
+   "cpu_loop": 0.0057,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "009a8aa0dae66946",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_P5#STATE"
+    ]
+   }
+  },
+  "fsm_RI0": {
+   "expr": "reverse(concept_fsm_RI0#OUTreverseINreverseSTATE(reverse(X1)))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0149,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_RI0#OUTreverseINreverseSTATE",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "call",
+     "concept_fsm_RI0#OUTreverseINreverseSTATE",
+     [
+      "call",
+      "reverse",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0149,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "7742ce3f7459e840",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_RI0#OUTreverseINreverseSTATE",
+     "reverse"
+    ]
+   }
+  },
+  "fsm_CB0": {
+   "expr": "concat(X1, reverse(concept_fsm_CB0#PREid0OUTreverseSTATE(X1)))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0105,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_CB0#PREid0OUTreverseSTATE",
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "reverse",
+     [
+      "call",
+      "concept_fsm_CB0#PREid0OUTreverseSTATE",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0105,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "04348a0d85e5974a",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_CB0#PREid0OUTreverseSTATE",
+     "reverse"
+    ]
+   }
+  },
+  "fsm_CA4": {
+   "expr": "concat(concept_fsm_CA4#SUFid0STATE(X1), X1)",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0079,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_CA4#SUFid0STATE"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "concept_fsm_CA4#SUFid0STATE",
+     [
+      "X",
+      0
+     ]
+    ],
+    [
+     "X",
+     0
+    ]
+   ],
+   "cpu_loop": 0.0079,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "900eb9742da9e9e5",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_CA4#SUFid0STATE"
+    ]
+   }
+  },
+  "fsm_CB3": {
+   "expr": "concat(X1, reverse(concept_fsm_CB3#PREid0OUTreverseSTATE(X1)))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0107,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_CB3#PREid0OUTreverseSTATE",
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "reverse",
+     [
+      "call",
+      "concept_fsm_CB3#PREid0OUTreverseSTATE",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0107,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "ce89a16571cc94a2",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_CB3#PREid0OUTreverseSTATE",
+     "reverse"
+    ]
+   }
+  },
+  "fsm_CB5": {
+   "expr": "concat(X1, reverse(concept_fsm_CB5#PREid0OUTreverseSTATE(X1)))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0107,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_CB5#PREid0OUTreverseSTATE",
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "reverse",
+     [
+      "call",
+      "concept_fsm_CB5#PREid0OUTreverseSTATE",
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0107,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "0d34625fe8c53a5d",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_CB5#PREid0OUTreverseSTATE",
+     "reverse"
+    ]
+   }
+  },
+  "fsm_CA5": {
+   "expr": "concat(concept_fsm_CA5#SUFid0STATE(X1), X1)",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.023,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_CA5#SUFid0STATE"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "concept_fsm_CA5#SUFid0STATE",
+     [
+      "X",
+      0
+     ]
+    ],
+    [
+     "X",
+     0
+    ]
+   ],
+   "cpu_loop": 0.023,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "9dd92cdee721c056",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_CA5#SUFid0STATE"
+    ]
+   }
+  },
+  "fsm_CA2": {
+   "expr": "concat(concept_fsm_CA2#SUFid0STATE(X1), X1)",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0075,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "concept_fsm_CA2#SUFid0STATE"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "concept_fsm_CA2#SUFid0STATE",
+     [
+      "X",
+      0
+     ]
+    ],
+    [
+     "X",
+     0
+    ]
+   ],
+   "cpu_loop": 0.0075,
+   "phase": "fsm:a39f6b63376c6369825b7290941c69305b02b0ef:s",
+   "module_id": "0d2fb88294f2b91e",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_fsm_CA2#SUFid0STATE"
+    ]
+   }
+  }
+ }
+}

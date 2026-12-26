@@ -1,0 +1,92 @@
+  + 0 direct at 23.5 ('rev', ('cat', ('rev', ('sort', 'x')), ('odds', 'x')))
+  + 1 direct at 23.5 ('rotr', ('evens', ('evens', ('rotl', 'x'))))
+  + 2 direct at 23.5 ('inc', ('rotl', ('rev', 'x')))
+  + 3 direct at 23.5 ('il', 'x', ('inc', ('dedup', 'x')))
+  + 4 direct at 23.5 ('sort', ('evens', ('rev', 'x')))
+  + 5 direct at 23.5 ('inc', ('rotl', ('rev', ('evens', ('sort', 'x')))))
+  + 7 direct at 23.5 ('inc', ('tail', ('rev', ('il', 'x', ('head', 'x')))))
+  + 9 direct at 23.6 ('rotr', ('rotr', ('il', ('inc', ('rotl', ('rev', ('evens', ('rotl', 'x'))))), ('rotl', 'x'))))
+  + 10 direct at 23.6 ('cat', 'x', ('last', ('rotr', 'x')))
+  + 11 direct at 23.6 ('rotr', ('init', ('il', 'x', ('inc', ('tail', ('rev', ('cat', ('head', 'x'), ('dedup', 'x'))))))))
+  + 12 direct at 23.6 ('inc', ('il', ('rotl', ('rev', 'x')), ('head', ('rotl', ('tail', ('dedup', ('rotl', ('rev', 'x'))))))))
+  + 13 direct at 23.6 ('rev', ('rev', ('cat', 'x', ('inc', ('tail', ('rev', ('cat', ('head', 'x'), ('dedup', 'x'))))))))
+  + 15 direct at 23.6 ('inc', ('inc', ('tail', ('rev', ('il', ('dedup', 'x'), ('head', ('dedup', 'x')))))))
+  + 16 direct at 23.6 ('il', ('rotl', ('cat', 'x', ('evens', 'x'))), ('head', ('rotl', ('tail', ('dedup', ('rotl', ('cat', 'x', ('evens', 'x'))))))))
+  + 14 direct at 34.8 ('I', 10, ('I', 2, ('inc', ('evens', ('inc', ('evens', ('rev', 'x')))))))
+  + 0 direct at 23.3 ('dedup', ('tail', ('rev', 'x')))
+  + 1 direct at 23.3 ('inc', ('cat', 'x', ('last', ('dedup', 'x'))))
+  + 2 direct at 23.3 ('sort', 'x')
+  + 3 direct at 23.3 ('cat', ('odds', ('rev', 'x')), ('sort', 'x'))
+  + 4 direct at 23.3 ('dedup', ('rotr', 'x'))
+  + 5 direct at 23.3 ('rev', ('rev', ('cat', 'x', ('tail', ('odds', ('init', ('il', ('dedup', 'x'), 'x')))))))
+  + 6 direct at 23.3 ('il', ('evens', ('rotr', ('dedup', ('tail', 'x')))), ('tail', 'x'))
+  + 7 direct at 23.3 ('init', ('il', ('tail', ('rev', ('dedup', 'x'))), ('dedup', 'x')))
+  + 8 direct at 23.3 ('rotr', ('dedup', ('il', ('dedup', ('init', ('cat', 'x', 'x'))), ('rev', ('init', ('cat', 'x', 'x'))))))
+  + 9 direct at 23.3 ('inc', ('inc', ('init', ('tail', ('il', ('rev', ('dedup', 'x')), ('dedup', 'x'))))))
+  + 10 direct at 23.3 ('inc', ('rotr', ('dedup', 'x')))
+  + 11 direct at 32.4 ('il', ('dup', ('rotl', ('dedup', 'x'))), ('I', 9, ('I', 9, ('rotl', ('dedup', 'x')))))
+  + 12 direct at 32.4 ('I', 9, ('I', 0, ('I', 4, ('rev', 'x'))))
+  + 14 direct at 32.4 ('inc', ('tail', ('rev', ('I', 4, ('cat', 'x', ('last', 'x'))))))
+  + 16 direct at 32.4 ('rotr', ('tail', ('rev', ('I', 4, ('inc', ('rotr', ('sort', 'x')))))))
+  + 0 direct at 26.8 ('cat', 'x', ('evens', ('il', 'x', ('last', 'x'))))
+  + 1 direct at 26.8 ('odds', 'x')
+  + 2 direct at 26.8 ('inc', ('evens', ('rotr', 'x')))
+  + 3 direct at 26.8 ('sort', ('init', 'x'))
+  + 6 direct at 26.8 ('inc', ('inc', ('evens', ('sort', 'x'))))
+  + 8 direct at 26.8 ('inc', ('inc', ('dup', ('evens', ('evens', ('rev', ('tail', 'x')))))))
+Traceback (most recent call last):
+  File "/home/claude/neumann/stage3/neural/lang/cell.py", line 11, in <module>
+    s=Loop(W_,Plain(),T,M=500000,former=F,log=lambda *a:print(*a,flush=True)); s.t0-=max(0,s.v.t1-t0-0.) if False else 0; s.run(); s.stat["memory MB"]=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss//1024; os.makedirs(out,exist_ok=True)
+                                                                                                                          ~~~~~^^
+  File "/home/claude/neumann/stage3/neural/lang/engine.py", line 128, in run
+    s.round()
+    ~~~~~~~^^
+  File "/home/claude/neumann/stage3/neural/lang/engine.py", line 116, in round
+    ro=L.rootof(r); cxs=I32([z for z in roots[ro][1] if op[v.cx.c[z][0]]])
+                                        ~~~~~^^^^
+IndexError: list index out of range
+  + 0 direct at 20.5 ('cat', ('evens', 'x'), ('odds', 'x'))
+  + 8 direct at 20.5 ('cat', ('dedup', 'x'), ('dedup', ('rotr', ('odds', ('odds', ('cat', ('rotl', ('rotr', 'x')), ('rotr', 'x')))))))
+  + 10 direct at 20.5 ('dup', ('rotr', ('odds', ('odds', ('cat', ('init', 'x'), ('rotr', ('init', 'x')))))))
+Traceback (most recent call last):
+  File "/home/claude/neumann/stage3/neural/lang/cell.py", line 11, in <module>
+    s=Loop(W_,Plain(),T,M=500000,former=F,log=lambda *a:print(*a,flush=True)); s.t0-=max(0,s.v.t1-t0-0.) if False else 0; s.run(); s.stat["memory MB"]=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss//1024; os.makedirs(out,exist_ok=True)
+                                                                                                                          ~~~~~^^
+  File "/home/claude/neumann/stage3/neural/lang/engine.py", line 128, in run
+    s.round()
+    ~~~~~~~^^
+  File "/home/claude/neumann/stage3/neural/lang/engine.py", line 116, in round
+    ro=L.rootof(r); cxs=I32([z for z in roots[ro][1] if op[v.cx.c[z][0]]])
+                                        ~~~~~^^^^
+IndexError: list index out of range
+  + 0 direct at 19.1 ('dedup', ('tail', ('rev', 'x')))
+  + 1 direct at 19.1 ('inc', ('cat', 'x', ('last', ('dedup', 'x'))))
+  + 4 direct at 19.1 ('dedup', ('rotr', 'x'))
+  + 5 direct at 19.1 ('rev', ('rev', ('cat', 'x', ('tail', ('odds', ('init', ('il', ('dedup', 'x'), 'x')))))))
+  + 6 direct at 19.1 ('il', ('evens', ('rotr', ('dedup', ('tail', 'x')))), ('tail', 'x'))
+  + 7 direct at 19.1 ('init', ('il', ('tail', ('rev', ('dedup', 'x'))), ('dedup', 'x')))
+  + 8 direct at 19.1 ('rotr', ('dedup', ('il', ('dedup', ('init', ('cat', 'x', 'x'))), ('rev', ('init', ('cat', 'x', 'x'))))))
+  + 9 direct at 19.1 ('inc', ('inc', ('init', ('tail', ('il', ('rev', ('dedup', 'x')), ('dedup', 'x'))))))
+  + 10 direct at 19.1 ('inc', ('rotr', ('dedup', 'x')))
+  + 11 direct at 32.5 ('il', ('dup', ('rotl', ('dedup', 'x'))), ('I', 8, ('I', 8, ('rotl', ('dedup', 'x')))))
+  + 12 direct at 32.5 ('I', 8, ('I', 0, ('I', 3, ('rev', 'x'))))
+  + 14 direct at 32.5 ('inc', ('tail', ('rev', ('I', 3, ('cat', 'x', ('last', 'x'))))))
+  + 13 alone at 52.9 ('il', ('rotr', ('evens', ('init', 'x'))), ('I', 8, ('I', 2, ('inc', ('rotr', ('evens', ('init', 'x')))))))
+  + 15 direct at 61.2 ('I', 12, ('dup', ('rotl', ('I', 0, ('rev', ('evens', ('cat', 'x', ('evens', 'x'))))))))
+0 4 sort solved 14 of 17 made [] {'rounds': 5, 'groups': 526, 'left': 0, 'expansions': 46103, 'shelf': 500000, 'direct': 13, 'cpu peel': 8.7, 'cpu': 120.1, 'steps': 3503828, 'wholes checked': 8046919, 'memory MB': 2698}
+  + 0 direct at 20.2 ('cat', 'x', ('evens', ('il', 'x', ('last', 'x'))))
+  + 1 direct at 20.2 ('odds', 'x')
+  + 3 direct at 20.2 ('sort', ('init', 'x'))
+  + 4 direct at 20.2 ('rotl', ('cat', 'x', ('dedup', 'x')))
+  + 1 direct at 28.8 ('evens', ('evens', ('rev', 'x')))
+  + 2 direct at 28.8 ('evens', ('rotl', ('evens', ('rotl', 'x'))))
+  + 3 direct at 28.8 ('cat', ('dedup', ('rotr', 'x')), ('rotl', 'x'))
+  + 4 direct at 28.8 ('rotl', ('rotl', ('dedup', 'x')))
+  + 7 direct at 28.8 ('init', ('sort', ('cat', ('cat', 'x', ('dedup', 'x')), ('head', ('cat', 'x', ('dedup', 'x'))))))
+  + 9 direct at 28.8 ('rev', ('rotl', ('rotl', ('cat', ('dedup', ('il', ('sort', 'x'), ('last', ('sort', 'x')))), ('sort', 'x')))))
+  + 11 direct at 40.9 ('rev', ('rotr', ('I', 3, ('il', ('rev', ('evens', 'x')), ('I', 1, ('rotl', ('rev', ('evens', 'x'))))))))
+  + 13 direct at 40.9 ('rotr', ('I', 3, ('il', ('rev', ('evens', ('rev', 'x'))), ('I', 1, ('rotl', ('rev', ('evens', ('rev', 'x'))))))))
+  + 14 direct at 40.9 ('cat', ('rotr', ('I', 3, ('il', ('rotl', 'x'), ('I', 1, ('tail', ('rotl', 'x')))))), ('last', 'x'))
+  + 6 alone at 96.8 ('cat', ('il', 'x', ('dup', ('I', 1, ('rotl', ('evens', ('rotr', 'x')))))), ('last', 'x'))
+0 1 inc solved 10 of 17 made [] {'rounds': 4, 'groups': 1702, 'left': 0, 'expansions': 9030, 'shelf': 500000, 'direct': 9, 'cpu peel': 15.8, 'cpu': 120.2, 'steps': 686280, 'wholes checked': 6177418, 'memory MB': 3242}
+done b

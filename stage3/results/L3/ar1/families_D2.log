@@ -1,0 +1,7 @@
+D2 scope ('max', ('mul', ('half', 'x'), 'x'), 'x') | S1 'x' | t2 ('half', ('half', 'r')) | t3 ('add', 'r', ('half', 'u'))
+D2 scope ('sq', ('half', ('dec', 'x'))) | S1 ('dec', ('dec', 'x')) | t2 ('inc', ('half', 'r')) | t3 ('add', ('dbl', 'r'), 'u')
+D2 scope ('sq', ('half', ('dec', 'x'))) | S1 ('dec', ('dec', 'x')) | t2 ('mul', ('inc', 'u'), 'r') | t3 ('add', ('dbl', 'r'), 'u')
+D2 scope ('inc', ('sq', ('half', 'x'))) | S1 ('inc', ('half', 'x')) | t2 ('sq', ('inc', 'r')) | t3 ('add', ('dbl', 'r'), 'u')
+D2 scope ('sub', ('sq', ('dec', 'x')), 'x') | S1 ('dec', ('dec', 'x')) | t2 ('add', ('dec', 'r'), 'r') | t3 ('dec', ('dbl', 'r'))
+D2 scope ('add', ('sq', ('half', 'x')), 'x') | S1 ('add', 'x', ('half', 'x')) | t2 ('inc', ('inc', 'r')) | t3 ('dec', ('sq', 'r'))
+D2 tries 30000 {'scope': 6, 'error': 0}

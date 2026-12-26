@@ -1,0 +1,352 @@
+import ast, itertools, json, sys, time
+import loop2, loop3, loop3_suite as S, l3_learn as L, l3s4_axiom as A
+SEEDS = ['dev1', 'dev2', 'dev3', 'dev4']
+COMMIT = ''
+
+def dev_families(dom):
+    return [f for f in sorted(S.FAMILIES[dom]) if S.split(dom, f, COMMIT) == 'dev']
+
+def enum_terms(leaves, ev, k, cap=150000):
+    by = {0: list(leaves)}
+    seen = {v for _, v in leaves}
+    n = 0
+    for name, v in leaves:
+        yield (name, 0, v)
+    for s in range(1, k + 1):
+        cur = []
+        cands = [(op, p) for op in loop2.UNARY for p, _ in by[s - 1]]
+        cands += [(op, p, q) for op in loop2.BINARY for s1 in range(s) for p, _ in by[s1] for q, _ in by[s - 1 - s1]]
+        for t in cands:
+            n += 1
+            if n > cap:
+                return
+            v = tuple((ev(t, i) for i in range(len(leaves[0][1]))))
+            if all((x is None for x in v)) or v in seen:
+                continue
+            seen.add(v)
+            cur.append((t, v))
+            yield (t, s, v)
+        by[s] = cur
+
+def ev_x(t, x):
+    return loop2.safe(t, x, []) if t != 'x' else x
+
+def ev_xr(t, x, r):
+    return L.ev2(t, x, r)
+
+def predictor(spec, concepts=None):
+    f = spec['form']
+    if f == 'L1':
+        return A.model_fn({'kind': spec['kind'], 'axioms': spec['axioms']})
+    if f == 'L2':
+        t = ast.literal_eval(spec['t']) if spec['t'] != 'x' else 'x'
+        return lambda x: ev_x(t, x)
+    if f in ('L3', 'L4r'):
+        h = loop2.UNARY[spec['h']]
+        base = {ast.literal_eval(k): v for k, v in spec['base']}
+
+        def rec(x, depth=0):
+            if depth > 400:
+                return None
+            w = h(x)
+            if w is None:
+                return None
+            if w == x:
+                return base.get(x)
+            r = rec(w, depth + 1)
+            if r is None:
+                return None
+            return step(spec, x, r)
+        return rec
+    if f == 'L4x':
+        a, b, p, q = (_lit(spec[k]) for k in ('a', 'b', 'p', 'q'))
+        return lambda x: (lambda pv, qv: None if pv is None or qv is None else ev_x(a if pv == qv else b, x))(ev_x(p, x), ev_x(q, x))
+    if f in ('C1', 'C2'):
+        z = predictor(spec['concept']) if f == 'C1' else invented(spec['laws'])
+        t = _lit(spec['t'])
+        return lambda x: (lambda zv: None if zv is None else ev_xr(t, x, zv))(z(x))
+    raise ValueError(f)
+
+def _lit(s):
+    return s if s in ('x', 'u', 'r') else ast.literal_eval(s)
+
+def step(spec, x, r):
+    if spec['form'] == 'L3':
+        return ev_xr(_lit(spec['t']), x, r)
+    a, b, p, q = (_lit(spec[k]) for k in ('a', 'b', 'p', 'q'))
+    pv, qv = (ev_xr(p, x, r), ev_xr(q, x, r))
+    if pv is None or qv is None:
+        return None
+    return ev_xr(a if pv == qv else b, x, r)
+
+def invented(laws):
+    lows = [_lit(l) for l in laws]
+    return lambda x: A.least_model(lows, x)
+
+class Obs:
+
+    def __init__(self, dom, fam, seed):
+        self.ref = S.FAMILIES[dom][fam]
+        task = S.make_task(loop2.DOM, self.ref, f'{seed}:{fam}')
+        self.fit = [(x, y) for p in ('train', 'test', 'valid') for x, y in task[p]]
+        self.known = dict(self.fit)
+        self.queries = 0
+        self.all = list(self.fit)
+        for x in L.af_inputs(dom):
+            self.all.append((x, self.y(x)))
+
+    def y(self, v):
+        if v not in self.known:
+            self.queries += 1
+            try:
+                self.known[v] = self.ref(v)
+            except Exception:
+                self.known[v] = None
+        return self.known[v]
+
+def holds(pred, obs):
+    for x, y in obs.all:
+        try:
+            if pred(x) != y:
+                return False
+        except Exception:
+            return False
+    return True
+
+def fit_L2(obs):
+    xs = [x for x, _ in obs.fit]
+    ys = tuple((y for _, y in obs.fit))
+    for t, s, v in enum_terms([('x', tuple(xs))], lambda t, i: ev_x(t, xs[i]), 4):
+        if v == ys:
+            spec = {'form': 'L2', 't': repr(t) if t != 'x' else 'x', 'size': s}
+            if holds(predictor(spec), obs):
+                return spec
+    return None
+
+def fit_L1(obs):
+    T = A.terms()
+    sysd = A.axiomatize(obs.all, T)
+    if sysd['kind'] is None:
+        return None
+    return {'form': 'L1', 'kind': sysd['kind'], 'axioms': sysd['axioms'], 'necessary': sysd['necessary']}
+
+def converging(h, xs):
+    for x in xs:
+        u = x
+        for _ in range(200):
+            w = h(u)
+            if w is None or loop2.DOM['big'](w):
+                return False
+            if w == u:
+                break
+            u = w
+        else:
+            return False
+    return True
+
+def chain_points(h, xs):
+    pts, base = ([], set())
+    seen = set()
+    for x in xs:
+        u = x
+        while u not in seen:
+            seen.add(u)
+            w = h(u)
+            if w == u:
+                base.add(u)
+                break
+            pts.append(u)
+            u = w
+    return (pts, base)
+
+def fit_L3(obs):
+    xs = [x for x, _ in obs.fit]
+    for hname, h in loop2.UNARY.items():
+        if not converging(h, [x for x, _ in obs.all]) or all((h(x) == x for x in xs)):
+            continue
+        pts, base = chain_points(h, xs)
+        if not pts:
+            continue
+        ys = tuple((obs.y(u) for u in pts))
+        rs = [obs.y(h(u)) for u in pts]
+        if any((v is None for v in ys)) or any((v is None for v in rs)):
+            continue
+        leaves = [('u', tuple(pts)), ('r', tuple(rs))]
+        for t, s, v in enum_terms(leaves, lambda t, i: ev_xr(t, pts[i], rs[i]), 4):
+            if v == ys and t not in ('u',):
+                spec = {'form': 'L3', 'h': hname, 't': repr(t) if t not in ('u', 'r') else t, 'size': s, 'base': [[repr(b), obs.y(b)] for b in sorted(_all_bases(h, obs), key=repr)]}
+                if holds(predictor(spec), obs):
+                    return spec
+    return None
+
+def _all_bases(h, obs):
+    _, base = chain_points(h, [x for x, _ in obs.all])
+    return base
+
+def guarded(leaves, ev, ys, kb=3, kg=2):
+    N = len(ys)
+    ALL = (1 << N) - 1
+    terms_ = list(enum_terms(leaves, ev, kb, cap=40000))
+    match = []
+    for t, s, v in terms_:
+        m = 0
+        for i in range(N):
+            if v[i] == ys[i]:
+                m |= 1 << i
+        if m:
+            match.append((t, s, m))
+    gl = [(t, v) for t, s, v in terms_ if s <= kg]
+    eqs = {}
+    for (t1, v1), (t2, v2) in itertools.combinations(gl, 2):
+        e = 0
+        for i in range(N):
+            if v1[i] is not None and v1[i] == v2[i]:
+                e |= 1 << i
+        if e not in eqs and e not in (0, ALL):
+            eqs[e] = (t1, t2)
+    match.sort(key=lambda z: z[1])
+    for a, sa, ma in match:
+        for b, sb, mb in match:
+            if a == b or ma | mb != ALL:
+                continue
+            need1, need0 = (ma & ~mb, mb & ~ma)
+            for e, (p, q) in eqs.items():
+                if need1 & ~e or need0 & e:
+                    continue
+                if ma & e | mb & ~e & ALL == ALL:
+                    yield (a, b, p, q)
+
+def _r(t):
+    return t if t in ('x', 'u', 'r') else repr(t)
+
+def fit_L4x(obs):
+    xs = [x for x, _ in obs.fit]
+    ys = [y for _, y in obs.fit]
+    for k, (a, b, p, q) in enumerate(guarded([('x', tuple(xs))], lambda t, i: ev_x(t, xs[i]), ys)):
+        if k > 300:
+            break
+        spec = {'form': 'L4x', 'a': _r(a), 'b': _r(b), 'p': _r(p), 'q': _r(q)}
+        if holds(predictor(spec), obs):
+            return spec
+    return None
+
+def fit_L4r(obs):
+    xs = [x for x, _ in obs.fit]
+    for hname, h in loop2.UNARY.items():
+        if not converging(h, [x for x, _ in obs.all]) or all((h(x) == x for x in xs)):
+            continue
+        pts, base = chain_points(h, xs)
+        if not pts:
+            continue
+        ys = [obs.y(u) for u in pts]
+        rs = [obs.y(h(u)) for u in pts]
+        if any((v is None for v in ys + rs)):
+            continue
+        leaves = [('u', tuple(pts)), ('r', tuple(rs))]
+        for k, (a, b, p, q) in enumerate(guarded(leaves, lambda t, i: ev_xr(t, pts[i], rs[i]), ys)):
+            if k > 300:
+                break
+            spec = {'form': 'L4r', 'h': hname, 'a': _r(a), 'b': _r(b), 'p': _r(p), 'q': _r(q), 'base': [[repr(bb), obs.y(bb)] for bb in sorted(_all_bases(h, obs), key=repr)]}
+            if holds(predictor(spec), obs):
+                return spec
+    return None
+
+def fit_concept(obs, concept_specs, invented_laws=None):
+    xs = [x for x, _ in obs.fit]
+    ys = tuple((y for _, y in obs.fit))
+    for name, cs in concept_specs:
+        z = predictor(cs) if invented_laws is None else invented(cs)
+        zs = [z(x) for x in xs]
+        if any((v is None for v in zs)):
+            continue
+        leaves = [('u', tuple(xs)), ('r', tuple(zs))]
+        for t, s, v in enum_terms(leaves, lambda t, i: ev_xr(t, xs[i], zs[i]), 3, cap=60000):
+            if v == ys:
+                spec = ({'form': 'C1', 'concept_family': name, 'concept': cs} if invented_laws is None else {'form': 'C2', 'laws': cs}) | {'t': _r(t), 'size': s}
+                if holds(predictor(spec), obs):
+                    return spec
+    return None
+
+def invent_concepts(obs, max_pairs=40000):
+    T = [(t, s) for t, s in A.terms(2) if -1 not in A.polarity(t)]
+    base = [(t, s) for t, s in T if 'y' not in repr(t)]
+    rest = [(t, s) for t, s in T]
+    xs = [x for x, _ in obs.fit]
+    cands = [((b,), sb) for b, sb in base] + [((b, r), sb + sr) for b, sb in base for r, sr in rest if r != b]
+    cands.sort(key=lambda z: z[1])
+    seen = set()
+    out = []
+    for laws, s in cands[:max_pairs]:
+        lows = list(laws)
+        beh = tuple((A.least_model(lows, x) for x in xs))
+        if any((v is None for v in beh)) or beh in seen:
+            continue
+        seen.add(beh)
+        out.append((f'inv{len(out)}', [repr(t) for t in laws]))
+    return out
+
+def run(dom, out):
+    import resource
+    resource.setrlimit(resource.RLIMIT_AS, (2 * 2 ** 30, 2 * 2 ** 30))
+    loop3.set_dom(dom)
+    fams = dev_families(dom)
+    res = {}
+    for seed in SEEDS:
+        solved = {}
+        for fam in fams:
+            t0 = time.process_time()
+            obs = Obs(dom, fam, seed)
+            spec, status = (None, None)
+            try:
+                spec = fit_L2(obs)
+                if spec is None and dom == 'rel':
+                    spec = fit_L1(obs)
+                for f in (fit_L3, fit_L4x, fit_L4r):
+                    if spec is None:
+                        spec = f(obs)
+            except MemoryError:
+                spec, status = (None, 'UNKNOWN (memory 2 GiB)')
+            res[f'{fam}|{seed}'] = {'spec': spec, 'queries': obs.queries, 'cpu': round(time.process_time() - t0, 2), 'n_obs': len(obs.all), 'status': status}
+            if spec is not None:
+                solved[fam] = spec
+            print(seed, fam.ljust(26), spec['form'] if spec else None, res[f'{fam}|{seed}']['cpu'], flush=True)
+        changed = True
+        while changed:
+            changed = False
+            for fam in fams:
+                if fam in solved:
+                    continue
+                t0 = time.process_time()
+                obs = Obs(dom, fam, seed)
+                try:
+                    spec = fit_concept(obs, [(f2, s2) for f2, s2 in solved.items()])
+                except MemoryError:
+                    spec = None
+                r = res[f'{fam}|{seed}']
+                r['cpu'] = round(r['cpu'] + time.process_time() - t0, 2)
+                r['queries'] += obs.queries
+                if spec is not None:
+                    solved[fam] = spec
+                    r['spec'] = spec
+                    changed = True
+                    print(seed, fam.ljust(26), 'C1 via', spec['concept_family'], flush=True)
+        if dom == 'rel':
+            for fam in fams:
+                if fam in solved:
+                    continue
+                t0 = time.process_time()
+                obs = Obs(dom, fam, seed)
+                try:
+                    inv = invent_concepts(obs)
+                    spec = fit_concept(obs, inv, invented_laws=True)
+                except MemoryError:
+                    inv, spec = ([], None)
+                r = res[f'{fam}|{seed}']
+                r['cpu'] = round(r['cpu'] + time.process_time() - t0, 2)
+                r['queries'] += obs.queries
+                r['n_invented_concepts'] = len(inv)
+                if spec is not None:
+                    solved[fam] = spec
+                    r['spec'] = spec
+                print(seed, fam.ljust(26), 'C2', spec and spec['laws'], spec and spec['t'], flush=True)
+    json.dump(res, open(out, 'w'), indent=1, default=str)

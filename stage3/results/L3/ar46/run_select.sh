@@ -1,0 +1,7 @@
+#!/bin/bash
+# AR46 selection: C29R alone on the S12 candidate pool (frozen deployment ar43a), then the frozen rule.
+cd /home/claude/neumann/stage3
+export AR3_DEV=/home/claude/neumann/deploy/neumann_worker_ar43a
+O=results/L3/ar46/select; mkdir -p $O; S=results/L3/ar46/store_select; rm -rf $S; cp -r results/L3/ar30/store_warm $S
+[ -f $O/S12_C29R.json ] || AR29_STORE=$S python3 l3ar_harness.py S12 C29R $O > $O/S12_C29R.log 2>&1
+python3 l3ar46_lineages.py select

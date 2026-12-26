@@ -1,0 +1,116 @@
+[
+ {
+  "id": "C01",
+  "contract": "views with different operators never get the same observation signature",
+  "holds": false,
+  "detail": "same segments and output, '+' vs '*'"
+ },
+ {
+  "id": "C02",
+  "contract": "a view is dropped as a duplicate only if it equals the kept view on every row",
+  "holds": false,
+  "detail": "duplicates are decided on the first 60 rows only (probe signature); no full-row check exists"
+ },
+ {
+  "id": "C08",
+  "contract": "exact-match verification fails when outputs are missing or there is nothing to check",
+  "holds": false,
+  "detail": "3 expected/1 evaluated -> True; empty -> True"
+ },
+ {
+  "id": "C06",
+  "contract": "a state machine agrees with partial labels only if it produces one output per label",
+  "holds": false,
+  "detail": "label longer than the input"
+ },
+ {
+  "id": "C05",
+  "contract": "LASTOF never pairs an empty input with a non-empty target",
+  "holds": false,
+  "detail": "result [(((),), (), ('1',)), ((('0',),), (), ('0',))]"
+ },
+ {
+  "id": "C19",
+  "contract": "prefix_closed is recorded only from comparisons where both labels are known",
+  "holds": false,
+  "detail": "recorded [1, 0] with no comparable pair"
+ },
+ {
+  "id": "C17",
+  "contract": "making a rule with rules allowed from the start does not depend on observations existing",
+  "holds": false,
+  "detail": "exception: KeyError('STATE')                       ~~~~~~~~~~~~~^^^^^^^^^"
+ },
+ {
+  "id": "C23",
+  "contract": "a search that finds nothing never reads a real input position",
+  "holds": false,
+  "detail": "x[FIRST('z')] on ('a','b') -> ('b',)"
+ },
+ {
+  "id": "C24",
+  "contract": "two structure modules that compute differently never share a specification",
+  "holds": false,
+  "detail": "outputs ('a', 'b') vs ('b', 'a'); specs equal: True"
+ },
+ {
+  "id": "C26",
+  "contract": "a library module gives the same output for an input alone and inside any batch",
+  "holds": true,
+  "detail": "0 differences over 4 modules x 30 inputs"
+ },
+ {
+  "id": "C26b",
+  "contract": "the decode output limit depends only on the prompt itself (not on other prompts in the batch)",
+  "holds": false,
+  "detail": "the limit is 2 * (longest prompt in the batch) + 8"
+ },
+ {
+  "id": "C30",
+  "contract": "a structural search that exits on 'output token not in input' cannot miss a library program",
+  "holds": false,
+  "detail": "the exit fires on y = x ++ sq(x) for x = 3 (output token 9 not in the input)"
+ },
+ {
+  "id": "C14",
+  "contract": "the per-task CPU ledger never decreases",
+  "holds": false,
+  "detail": "1 place(s) reset TASK_CPU (a new rule grants a fresh budget)"
+ },
+ {
+  "id": "C16",
+  "contract": "a concluded attempt is retried after the library or the rules change",
+  "holds": false,
+  "detail": "attempts are keyed by (transforms, inducer) only"
+ },
+ {
+  "id": "C09",
+  "contract": "every accepted solution says whether held-out longer inputs existed to check it",
+  "holds": false,
+  "detail": "no record distinguishes 'checked on held-out' from 'no held-out rows'"
+ },
+ {
+  "id": "C28",
+  "contract": "the OOD judge counts a program as solved only if every judged example is exact",
+  "holds": false,
+  "detail": "solved means >= 0.99 per bin (2 errors in 200 allowed)"
+ },
+ {
+  "id": "P01",
+  "contract": "IMPOSSIBLE is issued only when one input has two outputs (no deterministic function) [PROVED]",
+  "holds": true,
+  "detail": "the only IMPOSSIBLE path is the conflicting-pair check"
+ },
+ {
+  "id": "P03",
+  "contract": "last(prefix outputs of f) = f(x) for non-empty x [PROVED; checked on all binary strings up to 9]",
+  "holds": true,
+  "detail": "1022 strings"
+ },
+ {
+  "id": "P04",
+  "contract": "the ranking program found for bucket_sort is a stable sort [PROVED; checked on all 5-ary strings up to 6]",
+  "holds": true,
+  "detail": "19530 strings"
+ }
+]
