@@ -44,7 +44,7 @@ def lessons(sec,seed,B=None):
     B=B or Bench(questions("lessons")); r=random.Random(seed); D=[]; t=time.process_time(); n=0; mark=L.nvals()
     while time.process_time()-t<sec:
         z=lesson(B,r); n+=1
-        if z: D+=[(h,facts_(T),T.off.copy(),ylen(T)[0],extra(T,c,u,h)) for h,T,c,u in z]
+        if z: D+=[(h,facts_(T).astype(np.float16),T.off.copy(),ylen(T)[0],extra(T,c,u,h)) for h,T,c,u in z]
         if L.nvals()>mark+3000000: L.trimv(mark); [Sp._c.pop(k) for k in [k for k,v in Sp._c.items() if v>=mark]]
     return D,n
 import jax,jax.numpy as jnp,optax
