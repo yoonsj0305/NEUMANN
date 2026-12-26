@@ -32,7 +32,8 @@ int ruleraw(const Rule*q,const uint8_t*x,int n,uint8_t*out,int cap){ int c[2048]
   for(int i=0;i<n;i++) c[i]=b[i]; for(int t=0;t<q->nb1;t++) for(int i=0;i<n;i++){ int y=0; if(q->side[t]==0){ for(int j=0;j<i&&!y;j++) y=q->rel1[t][b[i]*16+b[j]]; } else for(int j=i+1;j<n&&!y;j++) y=q->rel1[t][b[i]*16+b[j]]; c[i]|=y<<(4+t); }
   if(q->nb2){ int d[2048]; memcpy(d,c,4*n); for(int t=0;t<q->nb2;t++){ int u=q->nb1+t; for(int i=0;i<n;i++){ int y=0; if(q->side[u]==0){ for(int j=0;j<i&&!y;j++) y=q->rel2[t][d[i]*256+d[j]]; } else for(int j=i+1;j<n&&!y;j++) y=q->rel2[t][d[i]*256+d[j]]; c[i]|=y<<(4+u); } } }
   int tot=0; for(int i=0;i<n;i++){ k[i]=q->cnt[c[i]]; tot+=k[i]; } if(tot>cap) return -1; memset(out,255,tot); for(int i=0;i<n;i++) if(k[i]){ int p=0,a=q->cls[c[i]]; for(int j=0;j<n;j++) if(j!=i&&k[j]){ int z=q->cls[c[j]]; int before=j<i?q->ord[z*256+a]:!q->ord[a*256+z]; if(before) p+=k[j]; } for(int t=0;t<k[i];t++){ if(p+t>=tot||out[p+t]!=255) return -1; out[p+t]=q->map[x[i]]; } } return tot; }      // two in one place: no order at all
-static int raw(int o,const uint8_t*a,int l,uint8_t*r){ int n=0; if(o>=13) return isM[o-13]?machrun(MU+o-13,a,l,r,ML):ruleraw(RU[o-13],a,l,r,ML); switch(o){
+static int wordrun(int,const uint8_t*,int,uint8_t*);
+static int raw(int o,const uint8_t*a,int l,uint8_t*r){ int n=0; if(o>=13&&isM[o-13]==2) return wordrun(o-13,a,l,r); if(o>=13) return isM[o-13]?machrun(MU+o-13,a,l,r,ML):ruleraw(RU[o-13],a,l,r,ML); switch(o){
   case 0: for(int i=0;i<l;i++) r[i]=a[l-1-i]; return l;
   case 1: for(int s=0;s<4;s++) for(int i=0;i<l;i++) if(a[i]==s) r[n++]=s; return n;
   case 2: if(!l) return 0; memcpy(r,a+1,l-1); return l-1;
@@ -66,6 +67,8 @@ static void invert(int o){ free(ps[o]); free(pl[o]); I*y=malloc(4*DOM); int d=99
 void clearrules(){ for(int k=0;k<nru;k++){ free(memo[13+k]); memo[13+k]=0; mcap[13+k]=0; } nru=0; }
 int addrule(const Rule*q){ if(!RU[nru]) RU[nru]=malloc(sizeof(Rule)); memcpy(RU[nru],q,sizeof(Rule)); isM[nru]=0; mcap[13+nru]=0; memo[13+nru]=0; nru++; invert(13+nru-1); return nru-1; }
 int addmach(const Mach*q){ MU[nru]=*q; isM[nru]=1; mcap[13+nru]=0; memo[13+nru]=0; nru++; invert(13+nru-1); return nru-1; }
+static I wcode[NR][400]; static int wlen_[NR]; static int wordrun(int k,const uint8_t*a,int l,uint8_t*r){ I v=evalc(wcode[k],wlen_[k],intern(a,l)); if(v<0) return -1; memcpy(r,ar+of[v],ln[v]); return ln[v]; }
+int addword(const I*c,int n){ if(n>400) return -1; memcpy(wcode[nru],c,4*n); wlen_[nru]=n; isM[nru]=2; mcap[13+nru]=0; memo[13+nru]=0; nru++; invert(13+nru-1); return nru-1; }
 void setban(const uint8_t*b){ memcpy(ban,b,13); } void setdead(const uint8_t*b){ memcpy(ban+13,b,NR); }
 void init(){ uint8_t t[8]; intern(t,0); I a=0,b=1; for(int l=1;l<=7;l++){ for(I i=a;i<b;i++) for(int s=0;s<4;s++){ memcpy(t,ar+of[i],l-1); t[l-1]=s; intern(t,l); } a=b; b=nv; }
   for(int o=0;o<13;o++) invert(o); }
