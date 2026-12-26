@@ -36,6 +36,13 @@ class Levels:
             if z.sum()<4: return None
             d=np.log(np.maximum(s.t[b[z]]-s.t[a[z]],1)); w=np.log(np.maximum(np.diff(s.t[a[z]]),1)); o.append(Cause(2,np.median(np.r_[s.D[a[z]],-s.D[b[z]]],0),[np.median(d),np.median(w)],[max(np.std(d),.15),max(np.std(w),.5)]))
         return o
+    def bind(s,a,b,rest):
+        """b goes on and off with a: one cause that does more"""
+        (p,q),(u,v)=s.spans(a),s.spans(b)
+        if min(len(p),len(u))<6: return None
+        k=np.abs(u[None]-p[:,None]).argmin(1); ok=(np.abs(u[k]-p)<=1)&(np.abs(v[k]-q)<=1)
+        if ok.mean()<.6: return None
+        c=a.copy(); c.make=a.make+b.make; c.ls=np.maximum(a.ls,.2); return c
     def join(s,p,q,r):
         if np.abs(p.make-q.make).max()>.25*np.abs(p.make).max()+15: return None
         n,m=p.n,q.n; return Cause(2,(n*p.make+m*q.make)/(n+m),[(n*p.lm[0]+m*q.lm[0])/(n+m),min(p.lm[1],q.lm[1])],[max(p.ls[0],q.ls[0])+.3,1.5])
@@ -48,13 +55,6 @@ def from_rest(Sc,r,q):
     j=int(j[min(int(q.geometric(.5))-1,len(j)-1)]); a=(d[i]-d[j])/2; U=np.flatnonzero((np.abs(d-a)<=tol).all(1)); V=np.flatnonzero((np.abs(d+a)<=tol).all(1))
     if len(U)<4 or len(V)<4: return None
     k=np.searchsorted(V,U,"right"); ok=k<len(V); w=np.log(np.maximum(Sc.t[V[k[ok]]]-Sc.t[U[ok]],1)); g=np.log(np.maximum(np.diff(Sc.t[U]),1)); return Cause(2,a,[np.log(max(Sc.t[j]-Sc.t[i],2)) if q.random()<.5 else np.median(w),np.median(g)],[.7,1.5])
-def says(Sc,C,sweeps=2,seed=0):
-    """learned causes, as they are, told a new stretch: each is dealt out in turn, nothing is learned"""
-    r=np.random.default_rng(seed); s=State(Sc); s.C=[]; rest=s.rest; D=[c.copy() for c in C]
-    for c in D: c.kind=np.full(Sc.n,-1,np.int8)
-    for q in range(sweeps+1):
-        for k in (np.argsort([-float(np.sum(c.make)) for c in D]) if q==0 else r.permutation(len(D))): Sc.take(rest,D[k],-1); solve(Sc,D[k],rest); Sc.take(rest,D[k],1)
-    return D,rest
 def traces(ev,Sc,a,D):
     M=[];X=[]
     for c in D:
