@@ -1,0 +1,282 @@
+  ** R0 stay by search for 0 through [] at 10.4 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R1 rewrite by search for 0 through [] at 10.4 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  + 0 half and known 10.4 ('cat', ('R1', 'x'), ('R0', 'x'))
+  ** R2 order by strike for 3 through [] at 12.6 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  ** R3 order by strike for 3 through [] at 12.6 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  ** R4 stay by strike for 3 through [] at 12.6 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 3 two halves 12.6 ('cat', ('R4', ('R3', 'x')), ('R2', 'x'))
+  + 4 said 37.5 ('R2', ('R2', ('R4', 'x')))
+EN 1 solved 3 of 17 made [('R0', 'stay', 's', 3, 10.4), ('R1', 'rewrite', 's', 1, 10.4), ('R2', 'order', 's', 5, 12.6), ('R3', 'order', 's', 5, 12.6), ('R4', 'stay', 's', 3, 12.6)] {'rounds': 3, 'states': 6955, 'formed on': 159, 'tables': 125, 'quick': 55, 'full': 113, 'struck': 113, 'halves': 289, 'learned': 32, 'learned_fit': 10, 'refuted': 334, 'shelf': 200000, 'cpu': 110.2, 'learner_cpu': 50.0, 'forming_cpu': 31.0, 'steps': 993468, 'wholes': 630154, 'hard_left': 98, 'memory MB': 1696}
+  ** R0 stay by search for 0 through [] at 11.3 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R1 rewrite by search for 0 through [] at 11.3 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  + 0 half and known 11.3 ('cat', ('R1', 'x'), ('R0', 'x'))
+S 1 solved 1 of 17 made [('R0', 'stay', 's', 3, 11.3), ('R1', 'rewrite', 's', 1, 11.3)] {'rounds': 2, 'states': 764, 'formed on': 764, 'tables': 283, 'quick': 76, 'full': 220, 'struck': 0, 'halves': 635, 'learned': 0, 'learned_fit': 0, 'refuted': 141, 'shelf': 200000, 'cpu': 55.0, 'learner_cpu': 0.0, 'forming_cpu': 27.4, 'steps': 120864, 'wholes': 60626, 'hard_left': 0, 'memory MB': 1468}
+  + 0 said 2.8 ('cat', ('inc', 'x'), ('odds', 'x'))
+  + 1 said 2.8 ('evens', ('evens', ('rev', 'x')))
+  + 2 said 2.8 ('evens', ('rotl', ('evens', ('rotl', 'x'))))
+  + 3 said 2.8 ('cat', ('dedup', ('rotr', 'x')), ('rotl', 'x'))
+  + 4 said 2.8 ('rotl', ('rotl', ('dedup', 'x')))
+  + 7 steps and known 2.8 ('init', ('sort', ('cat', 'x', ('cat', ('head', 'x'), ('dedup', 'x')))))
+  + 5 steps and known 5.4 ('rev', ('I', 3, ('inc', ('rev', ('cat', ('sort', 'x'), ('last', ('sort', 'x')))))))
+  + 16 steps and known 8.8 ('rotr', ('dedup', ('il', ('inc', ('rotl', 'x')), ('I', 2, ('tail', ('inc', ('rotl', 'x')))))))
+  + 14 steps and known 12.6 ('cat', ('I', 7, ('I', 7, ('I', 4, ('I', 7, ('inc', 'x'))))), ('last', 'x'))
+  + 13 steps and known 15.7 ('init', ('I', 8, ('rev', ('cat', ('evens', ('rev', 'x')), ('last', ('evens', ('rev', 'x')))))))
+  + 11 steps and known 15.7 ('rev', ('dedup', ('I', 8, ('rotr', ('cat', ('rev', ('evens', 'x')), ('rev', ('evens', 'x')))))))
+  + 9 steps and known 15.7 ('init', ('rotr', ('rev', ('I', 3, ('il', ('sort', 'x'), ('head', ('sort', 'x')))))))
+  + 15 steps and known 18.0 ('cat', ('rotl', ('I', 9, ('rev', 'x'))), ('inc', 'x'))
+  + 6 steps and known 21.1 ('cat', ('il', ('rotl', ('rotr', 'x')), ('dup', ('I', 2, ('rotl', ('evens', ('rotr', 'x')))))), ('head', ('rotr', 'x')))
+  + 10 steps and known 26.3 ('cat', ('cat', ('il', 'x', ('dup', ('I', 2, ('odds', 'x')))), ('last', 'x')), ('last', 'x'))
+  + 8 steps and known 29.9 ('rotl', ('dedup', ('I', 14, ('rotl', 'x'))))
+T 1 solved 16 of 17 made [] {'rounds': 10, 'states': 65926, 'formed on': 0, 'tables': 0, 'quick': 0, 'full': 0, 'struck': 0, 'halves': 0, 'learned': 0, 'learned_fit': 0, 'refuted': 0, 'shelf': 200000, 'cpu': 53.0, 'learner_cpu': 0.0, 'forming_cpu': 0.0, 'steps': 4504970, 'wholes': 4319079, 'hard_left': 0, 'memory MB': 783}
+N 1 solved 0 of 17 made [] {'rounds': 1, 'states': 17, 'formed on': 17, 'tables': 17, 'quick': 0, 'full': 0, 'struck': 0, 'halves': 0, 'learned': 35, 'learned_fit': 4, 'refuted': 4, 'shelf': 200000, 'cpu': 118.8, 'learner_cpu': 106.3, 'forming_cpu': 0.0, 'steps': 3264, 'wholes': 0, 'hard_left': 2, 'memory MB': 1705}
+  ** R0 order by strike for 0 through [] at 9.9 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': ['front'], 'rewrite': False}
+  + 0 whole 9.9 ('R0', 'x')
+  ** R1 stay by search for 2 through [] at 10.2 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R2 order by search for 2 through [] at 10.2 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 2 two halves 10.2 ('cat', 'x', ('R2', ('R1', 'x')))
+  ** R3 rewrite by search for 4 through [] at 10.4 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  ** R4 stay by search for 4 through [] at 10.4 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R5 order by search for 4 through [] at 10.4 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 4 whole 10.4 ('R3', ('R5', ('R4', 'x')))
+  + 6 whole 10.6 ('R2', 'x')
+EN 3 solved 4 of 17 made [('R0', 'order', 's', 3, 9.9), ('R1', 'stay', 's', 3, 10.2), ('R2', 'order', 's', 2, 10.2), ('R3', 'rewrite', 's', 1, 10.4), ('R4', 'stay', 's', 3, 10.4), ('R5', 'order', 's', 2, 10.4)] {'rounds': 2, 'states': 7668, 'formed on': 417, 'tables': 131, 'quick': 53, 'full': 102, 'struck': 102, 'halves': 128, 'learned': 32, 'learned_fit': 11, 'refuted': 389, 'shelf': 200000, 'cpu': 110.0, 'learner_cpu': 49.6, 'forming_cpu': 24.2, 'steps': 1540596, 'wholes': 6706233, 'hard_left': 88, 'memory MB': 1441}
+  ** R0 stay by search for 0 through [] at 9.7 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R1 stay by search for 0 through [] at 9.8 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 0 two halves 9.8 ('cat', ('R0', 'x'), ('R1', 'x'))
+  ** R2 stay by search for 2 through [] at 10.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R3 order by search for 2 through [] at 10.0 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 2 two halves 10.0 ('cat', 'x', ('R3', ('R2', 'x')))
+  ** R4 rewrite by search for 4 through [] at 10.1 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  ** R5 stay by search for 4 through [] at 10.1 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R6 order by search for 4 through [] at 10.1 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 4 whole 10.1 ('R4', ('R6', ('R5', 'x')))
+  + 6 whole 10.1 ('R3', 'x')
+  + 9 steps and known 30.1 ('R0', ('il', ('I', 2, ('R1', ('R0', ('R5', 'x')))), ('R2', ('R0', ('R5', 'x')))))
+S 3 solved 5 of 17 made [('R0', 'stay', 's', 3, 9.7), ('R1', 'stay', 's', 3, 9.8), ('R2', 'stay', 's', 3, 10.0), ('R3', 'order', 's', 2, 10.0), ('R4', 'rewrite', 's', 1, 10.1), ('R5', 'stay', 's', 3, 10.1), ('R6', 'order', 's', 2, 10.1)] {'rounds': 3, 'states': 11898, 'formed on': 11833, 'tables': 996, 'quick': 627, 'full': 914, 'struck': 0, 'halves': 1179, 'learned': 0, 'learned_fit': 0, 'refuted': 2096, 'shelf': 200000, 'cpu': 112.3, 'learner_cpu': 0.0, 'forming_cpu': 52.6, 'steps': 2441260, 'wholes': 71020696, 'hard_left': 0, 'memory MB': 1128}
+  + 0 said 3.0 ('cat', ('evens', 'x'), ('odds', 'x'))
+  + 2 said 3.0 ('cat', 'x', ('dedup', ('sort', 'x')))
+  + 3 said 3.0 ('odds', ('evens', ('rotl', ('sort', 'x'))))
+  + 4 said 3.0 ('inc', ('sort', ('inc', ('init', 'x'))))
+  + 6 said 3.0 ('sort', 'x')
+  + 1 steps and known 3.0 ('rotr', ('odds', ('odds', 'x')))
+  + 7 steps and known 5.4 ('il', ('I', 3, ('odds', ('cat', 'x', ('rotl', ('rotl', 'x'))))), ('dedup', 'x'))
+  + 8 steps and known 5.4 ('cat', ('dedup', 'x'), ('dedup', ('I', 5, ('cat', 'x', ('rotr', 'x')))))
+  + 10 steps and known 5.4 ('dup', ('I', 5, ('cat', ('init', 'x'), ('rotr', ('init', 'x')))))
+  + 13 steps and known 8.1 ('sort', ('I', 8, ('rotr', ('I', 1, ('init', ('I', 4, 'x'))))))
+  + 15 steps and known 8.1 ('rotl', ('I', 4, ('I', 8, ('I', 1, ('I', 4, 'x')))))
+  + 16 steps and known 10.4 ('inc', ('init', ('evens', ('cat', ('evens', ('sort', 'x')), ('evens', ('sort', 'x'))))))
+  + 5 steps and known 32.7 ('evens', ('tail', ('il', ('I', 3, ('odds', ('rotl', ('tail', 'x')))), ('dedup', ('rotl', ('tail', 'x'))))))
+T 3 solved 13 of 17 made [] {'rounds': 6, 'states': 50371, 'formed on': 0, 'tables': 0, 'quick': 0, 'full': 0, 'struck': 0, 'halves': 0, 'learned': 0, 'learned_fit': 0, 'refuted': 0, 'shelf': 200000, 'cpu': 110.1, 'learner_cpu': 0.0, 'forming_cpu': 0.0, 'steps': 10976736, 'wholes': 30708477, 'hard_left': 0, 'memory MB': 862}
+  ** R0 rewrite by learner for 4 through [] at 24.9 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  ** R1 stay and order by learner for 4 through [] at 24.9 {'relations': [1, 2, 3], 'stay': 'some', 'stay_parity': [], 'order': 'by', 'order_uses': [1, 2, 3], 'rewrite': False}
+  + 4 whole 24.9 ('R0', ('R1', 'x'))
+  ** R2 order by learner for 6 through [] at 51.6 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 6 whole 51.6 ('R2', 'x')
+  ** R3 stay by learner for 2 through [] at 99.0 {'relations': [3, 7], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 2 whole 99.0 ('cat', 'x', ('I', 1, ('R3', 'x')))
+N 3 solved 3 of 17 made [('R0', 'rewrite', 'l', 1, 24.9), ('R1', 'stay and order', 'l', 12, 24.9), ('R2', 'order', 'l', 2, 51.6), ('R3', 'stay', 'l', 5, 99.0)] {'rounds': 4, 'states': 157, 'formed on': 157, 'tables': 45, 'quick': 0, 'full': 0, 'struck': 0, 'halves': 0, 'learned': 32, 'learned_fit': 12, 'refuted': 17, 'shelf': 200000, 'cpu': 120.9, 'learner_cpu': 51.4, 'forming_cpu': 0.0, 'steps': 31050, 'wholes': 4443, 'hard_left': 6, 'memory MB': 1561}
+  ** R0 stay by search for 0 through [] at 10.1 {'relations': [0], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 0 two halves 10.1 ('cat', 'x', ('R0', 'x'))
+  ** R1 stay by search for 1 through [] at 10.2 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 1 whole 10.2 ('R1', 'x')
+  ** R2 rewrite by search for 2 through [] at 10.2 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  ** R3 order by search for 2 through [] at 10.2 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  ** R4 stay by search for 2 through [] at 10.2 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 2 whole 10.2 ('R2', ('R4', ('R3', 'x')))
+  ** R5 stay by search for 3 through [] at 10.3 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R6 order by search for 3 through [] at 10.3 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 3 whole 10.3 ('R6', ('R5', 'x'))
+  ** R7 order by search for 4 through [] at 10.3 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  ** R8 stay by search for 4 through [] at 10.3 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 4 two halves 10.3 ('cat', ('R7', 'x'), ('R7', ('R8', 'x')))
+  + 6 said 15.3 ('I', 2, ('R7', ('R2', ('R6', 'x'))))
+  + 5 steps and known 15.3 ('R2', ('I', 4, ('R0', ('il', ('R8', 'x'), ('R8', 'x')))))
+  + 7 steps and known 15.3 ('I', 4, ('R2', ('R6', ('cat', ('R1', 'x'), ('R1', 'x')))))
+  + 10 half and known 22.0 ('R2', ('il', ('R2', ('I', 1, ('R0', 'x'))), ('R3', 'x')))
+  ** R9 order by strike for 9 through ['R7'] at 24.5 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  ** R10 stay by strike for 9 through ['R7'] at 24.5 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 9 two halves 24.5 ('R7', ('R2', ('R2', ('cat', ('R9', ('R4', 'x')), ('R9', ('R10', ('R4', 'x')))))))
+  + 16 said 43.9 ('I', 1, ('I', 9, ('R2', ('il', 'x', 'x'))))
+  + 11 steps and known 44.0 ('R2', ('cat', ('I', 8, ('R8', 'x')), ('R8', 'x')))
+  + 12 steps and known 44.0 ('R2', ('I', 9, ('il', ('R8', 'x'), ('R10', 'x'))))
+  + 14 steps and known 59.9 ('R2', ('R3', ('R9', ('R4', ('I', 9, ('il', 'x', 'x'))))))
+  + 13 steps and known 91.0 ('R2', ('cat', ('I', 8, ('R7', ('R7', ('R7', 'x')))), ('R8', ('R7', ('R7', ('R7', 'x'))))))
+EN 5 solved 15 of 17 made [('R0', 'stay', 's', 5, 10.1), ('R1', 'stay', 's', 3, 10.2), ('R2', 'rewrite', 's', 1, 10.2), ('R3', 'order', 's', 5, 10.2), ('R4', 'stay', 's', 3, 10.2), ('R5', 'stay', 's', 3, 10.3), ('R6', 'order', 's', 2, 10.3), ('R7', 'order', 's', 5, 10.3), ('R8', 'stay', 's', 3, 10.3), ('R9', 'order', 's', 1, 24.5), ('R10', 'stay', 's', 3, 24.5)] {'rounds': 7, 'states': 1107, 'formed on': 439, 'tables': 120, 'quick': 20, 'full': 31, 'struck': 29, 'halves': 62, 'learned': 30, 'learned_fit': 19, 'refuted': 528, 'shelf': 200000, 'cpu': 116.5, 'learner_cpu': 53.9, 'forming_cpu': 25.1, 'steps': 236316, 'wholes': 2518374, 'hard_left': 0, 'memory MB': 1490}
+  ** R0 stay by search for 0 through [] at 10.9 {'relations': [0], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 0 two halves 10.9 ('cat', 'x', ('R0', 'x'))
+  ** R1 stay by search for 1 through [] at 11.1 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 1 whole 11.1 ('R1', 'x')
+  ** R2 rewrite by search for 2 through [] at 11.1 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  ** R3 order by search for 2 through [] at 11.1 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  ** R4 stay by search for 2 through [] at 11.1 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 2 whole 11.1 ('R2', ('R4', ('R3', 'x')))
+  ** R5 stay by search for 3 through [] at 11.2 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R6 order by search for 3 through [] at 11.2 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 3 whole 11.2 ('R6', ('R5', 'x'))
+  ** R7 order by search for 4 through [] at 11.2 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  ** R8 stay by search for 4 through [] at 11.2 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 4 two halves 11.2 ('cat', ('R7', 'x'), ('R7', ('R8', 'x')))
+  + 6 said 16.1 ('I', 2, ('R7', ('R2', ('R6', 'x'))))
+  + 5 steps and known 16.1 ('R2', ('I', 4, ('R0', ('il', ('R8', 'x'), ('R8', 'x')))))
+  + 7 steps and known 16.1 ('I', 4, ('R2', ('R6', ('cat', ('R1', 'x'), ('R1', 'x')))))
+  + 10 half and known 21.0 ('R2', ('il', ('R2', ('I', 1, ('R0', 'x'))), ('R3', 'x')))
+  + 11 steps and known 25.3 ('R2', ('cat', ('I', 8, ('R8', 'x')), ('R8', 'x')))
+  ** R9 order by search for 12 through ['R7'] at 28.5 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  + 12 two halves 28.6 ('R7', ('R2', ('R2', ('R2', ('cat', ('R9', ('R8', ('R8', 'x'))), ('R9', ('R8', ('R8', 'x'))))))))
+  + 13 steps and known 28.6 ('R2', ('cat', ('I', 8, ('R7', ('R7', ('R7', 'x')))), ('R8', ('R7', ('R7', ('R7', 'x'))))))
+  + 9 steps and known 33.2 ('R2', ('I', 4, ('R9', ('I', 2, ('R7', 'x')))))
+  + 14 written differently 33.7 ('R9', ('R2', ('R2', ('R2', ('R7', ('R4', ('I', 4, ('R9', 'x'))))))))
+  + 16 said 37.6 ('I', 1, ('I', 12, ('R2', ('il', 'x', 'x'))))
+  + 15 steps and known 64.7 ('I', 1, ('R5', ('R7', ('I', 11, ('R3', ('R3', ('R3', ('R3', 'x'))))))))
+S 5 solved 16 of 17 made [('R0', 'stay', 's', 5, 10.9), ('R1', 'stay', 's', 3, 11.1), ('R2', 'rewrite', 's', 1, 11.1), ('R3', 'order', 's', 5, 11.1), ('R4', 'stay', 's', 3, 11.1), ('R5', 'stay', 's', 3, 11.2), ('R6', 'order', 's', 2, 11.2), ('R7', 'order', 's', 5, 11.2), ('R8', 'stay', 's', 3, 11.2), ('R9', 'order', 's', 1, 28.5)] {'rounds': 9, 'states': 1391, 'formed on': 1368, 'tables': 228, 'quick': 88, 'full': 148, 'struck': 0, 'halves': 420, 'learned': 0, 'learned_fit': 0, 'refuted': 3154, 'shelf': 200000, 'cpu': 110.4, 'learner_cpu': 0.0, 'forming_cpu': 54.3, 'steps': 294258, 'wholes': 3784598, 'hard_left': 0, 'memory MB': 1177}
+  + 0 said 2.9 ('cat', 'x', ('evens', ('il', 'x', ('last', 'x'))))
+  + 1 said 2.9 ('odds', 'x')
+  + 2 said 2.9 ('inc', ('evens', ('rotr', 'x')))
+  + 3 said 2.9 ('sort', ('init', 'x'))
+  + 4 said 2.9 ('rotl', ('cat', 'x', ('dedup', 'x')))
+  + 6 said 2.9 ('inc', ('inc', ('evens', ('sort', 'x'))))
+  + 5 steps and known 2.9 ('inc', ('cat', ('dedup', 'x'), ('cat', ('dedup', 'x'), ('head', ('dedup', 'x')))))
+  + 7 said 5.5 ('I', 4, ('inc', ('dup', ('sort', ('I', 1, 'x')))))
+  + 9 said 5.5 ('I', 4, ('inc', ('inc', ('rev', ('evens', 'x')))))
+  + 12 steps and known 5.5 ('tail', ('I', 6, ('I', 6, ('I', 6, ('rev', ('dedup', 'x'))))))
+  + 16 said 7.8 ('I', 1, ('I', 8, ('inc', ('dup', 'x'))))
+  + 14 steps and known 10.3 ('rev', ('rotl', ('I', 10, ('cat', 'x', ('last', 'x')))))
+  + 8 steps and known 12.4 ('dup', ('I', 2, ('rotl', ('evens', ('rev', ('tail', ('inc', 'x')))))))
+  + 11 steps and known 15.7 ('cat', ('inc', ('inc', ('cat', ('I', 10, ('I', 8, ('I', 1, ('dedup', 'x')))), ('rotr', ('dedup', 'x'))))), ('inc', ('dedup', 'x')))
+T 5 solved 14 of 17 made [] {'rounds': 7, 'states': 92869, 'formed on': 0, 'tables': 0, 'quick': 0, 'full': 0, 'struck': 0, 'halves': 0, 'learned': 0, 'learned_fit': 0, 'refuted': 0, 'shelf': 200000, 'cpu': 110.1, 'learner_cpu': 0.0, 'forming_cpu': 0.0, 'steps': 13141258, 'wholes': 43860307, 'hard_left': 0, 'memory MB': 877}
+  ** R0 stay by learner for 1 through [] at 25.1 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 1 whole 25.1 ('R0', 'x')
+  ** R1 rewrite by learner for 2 through [] at 25.2 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  ** R2 stay and order by learner for 2 through [] at 25.2 {'relations': [2, 3], 'stay': 'some', 'stay_parity': ['front'], 'order': 'by', 'order_uses': [2, 3, 'front'], 'rewrite': False}
+  + 2 whole 25.2 ('R1', ('R2', 'x'))
+  ** R3 stay by learner for 0 through [] at 25.2 {'relations': [0], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 0 whole 25.2 ('cat', 'x', ('R3', 'x'))
+  ** R4 stay and order by learner for 3 through [] at 44.2 {'relations': [2], 'stay': 'some', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 3 whole 44.2 ('R4', 'x')
+  + 10 steps and known 87.1 ('R1', ('R1', ('il', ('I', 0, ('R3', 'x')), ('I', 1, ('R1', ('R1', ('il', 'x', 'x')))))))
+N 5 solved 5 of 17 made [('R0', 'stay', 'l', 3, 25.1), ('R1', 'rewrite', 'l', 1, 25.2), ('R2', 'stay and order', 'l', 12, 25.2), ('R3', 'stay', 'l', 5, 25.2), ('R4', 'stay and order', 'l', 5, 44.2)] {'rounds': 4, 'states': 280, 'formed on': 279, 'tables': 106, 'quick': 0, 'full': 0, 'struck': 0, 'halves': 0, 'learned': 54, 'learned_fit': 15, 'refuted': 24, 'shelf': 200000, 'cpu': 118.0, 'learner_cpu': 87.0, 'forming_cpu': 0.0, 'steps': 56256, 'wholes': 379303, 'hard_left': 6, 'memory MB': 1559}
+  ** R0 order by search for 0 through [] at 9.4 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  ** R1 stay by search for 0 through [] at 9.5 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R2 order by search for 0 through [] at 9.5 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  + 0 two halves 9.5 ('cat', ('R2', ('R1', 'x')), ('R0', 'x'))
+  ** R3 rewrite by strike for 2 through [] at 9.7 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  ** R4 order by strike for 2 through [] at 9.7 {'relations': [1], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [1], 'rewrite': False}
+  + 2 whole 9.7 ('R3', ('R4', 'x'))
+  ** R5 stay by search for 3 through [] at 9.8 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 3 two halves 9.8 ('il', 'x', ('R3', ('R5', ('R5', 'x'))))
+  ** R6 stay by search for 4 through [] at 9.8 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 4 whole 9.8 ('R0', ('R6', 'x'))
+  ** R7 stay by strike for 7 through [] at 10.3 {'relations': [1, 4, 5], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 7 whole 10.3 ('R3', ('R2', ('R7', 'x')))
+  ** R8 order by strike for 10 through [] at 10.8 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  ** R9 stay by strike for 10 through [] at 10.8 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 10 two halves 10.8 ('cat', 'x', ('R9', ('R8', 'x')))
+  ** R10 stay by strike for 13 through [] at 11.2 {'relations': [0, 2, 4, 5], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 13 two halves 11.2 ('cat', 'x', ('R3', ('R2', ('R10', 'x'))))
+  ** R11 rewrite by strike for 15 through [] at 13.2 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  + 15 whole 13.2 ('R11', ('R2', ('R10', 'x')))
+  + 5 said 29.8 ('I', 1, ('I', 3, ('R2', ('R0', 'x'))))
+  + 1 steps and known 52.5 ('R8', ('R2', ('R6', ('R6', ('R8', ('R2', 'x'))))))
+  + 9 steps and known 58.4 ('R8', ('il', ('R2', ('R2', 'x')), ('I', 1, ('R2', ('R6', ('R8', ('R2', 'x')))))))
+  + 12 steps and known 78.1 ('il', ('R3', ('R4', 'x')), ('R3', ('R1', ('R6', ('cat', ('R5', ('R4', 'x')), ('R9', ('R5', ('R4', 'x'))))))))
+  + 16 steps and known 81.2 ('R3', ('I', 11, ('R11', ('cat', ('R6', ('R2', 'x')), ('R2', 'x')))))
+  + 14 steps and known 81.3 ('R11', ('I', 11, ('I', 1, ('R2', ('R6', ('R6', 'x'))))))
+EN 2 solved 14 of 17 made [('R0', 'order', 's', 2, 9.4), ('R1', 'stay', 's', 3, 9.5), ('R2', 'order', 's', 1, 9.5), ('R3', 'rewrite', 's', 1, 9.7), ('R4', 'order', 's', 5, 9.7), ('R5', 'stay', 's', 3, 9.8), ('R6', 'stay', 's', 3, 9.8), ('R7', 'stay', 's', 7, 10.3), ('R8', 'order', 's', 5, 10.8), ('R9', 'stay', 's', 3, 10.8), ('R10', 'stay', 's', 9, 11.2), ('R11', 'rewrite', 's', 1, 13.2)] {'rounds': 7, 'states': 3501, 'formed on': 278, 'tables': 90, 'quick': 39, 'full': 93, 'struck': 93, 'halves': 153, 'learned': 32, 'learned_fit': 14, 'refuted': 524, 'shelf': 200000, 'cpu': 110.0, 'learner_cpu': 49.8, 'forming_cpu': 24.3, 'steps': 755736, 'wholes': 4459337, 'hard_left': 70, 'memory MB': 1552}
+  ** R0 order by search for 0 through [] at 9.5 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  ** R1 stay by search for 0 through [] at 9.6 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R2 order by search for 0 through [] at 9.6 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  + 0 two halves 9.6 ('cat', ('R2', ('R1', 'x')), ('R0', 'x'))
+  ** R3 rewrite by search for 2 through [] at 9.6 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  ** R4 stay by search for 2 through [] at 9.6 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R5 stay by search for 2 through [] at 10.4 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 2 two halves 10.4 ('R3', ('cat', ('R2', ('R4', 'x')), ('R5', ('R5', 'x'))))
+  ** R6 stay by search for 3 through [] at 10.4 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 3 two halves 10.4 ('il', 'x', ('R3', ('R6', ('R6', 'x'))))
+  ** R7 stay by search for 4 through [] at 10.5 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 4 whole 10.5 ('R0', ('R7', 'x'))
+  ** R8 stay by search for 7 through [] at 11.2 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 7 two halves 11.2 ('R3', ('cat', ('R2', ('R4', 'x')), ('R8', ('R8', 'x'))))
+  + 5 said 15.3 ('I', 1, ('I', 3, ('R2', ('R0', 'x'))))
+  + 10 said 15.3 ('cat', 'x', ('R5', ('R4', ('cat', 'x', 'x'))))
+  + 13 said 15.3 ('cat', 'x', ('I', 4, ('R6', 'x')))
+  + 15 said 15.3 ('I', 4, ('R6', ('R3', 'x')))
+  + 9 half and known 19.2 ('il', ('il', ('R4', ('cat', ('R5', ('R2', ('R4', ('R2', 'x')))), ('R2', ('R4', ('R2', 'x'))))), ('I', 1, ('R1', ('cat', 'x', ('R8', 'x'))))), ('R8', 'x'))
+S 2 solved 10 of 17 made [('R0', 'order', 's', 2, 9.5), ('R1', 'stay', 's', 3, 9.6), ('R2', 'order', 's', 1, 9.6), ('R3', 'rewrite', 's', 1, 9.6), ('R4', 'stay', 's', 3, 9.6), ('R5', 'stay', 's', 3, 10.4), ('R6', 'stay', 's', 3, 10.4), ('R7', 'stay', 's', 3, 10.5), ('R8', 'stay', 's', 3, 11.2)] {'rounds': 4, 'states': 9722, 'formed on': 496, 'tables': 179, 'quick': 79, 'full': 221, 'struck': 0, 'halves': 456, 'learned': 0, 'learned_fit': 0, 'refuted': 545, 'shelf': 200000, 'cpu': 110.0, 'learner_cpu': 0.0, 'forming_cpu': 59.5, 'steps': 2014800, 'wholes': 22360767, 'hard_left': 0, 'memory MB': 1395}
+  + 1 said 2.6 ('rotr', ('evens', ('evens', ('rotl', 'x'))))
+  + 2 said 2.7 ('inc', ('rotl', ('rev', 'x')))
+  + 3 said 2.7 ('il', 'x', ('inc', ('dedup', 'x')))
+  + 4 said 2.7 ('sort', ('evens', ('rev', 'x')))
+  + 5 said 2.7 ('inc', ('rotl', ('rev', ('evens', ('sort', 'x')))))
+  + 7 said 2.7 ('inc', ('tail', ('rev', ('il', 'x', ('head', 'x')))))
+  + 10 said 2.7 ('cat', 'x', ('last', ('rotr', 'x')))
+  + 0 steps and known 2.7 ('rev', ('cat', ('rev', ('sort', 'x')), ('odds', 'x')))
+  + 13 steps and known 2.7 ('cat', ('cat', 'x', ('inc', ('tail', ('rev', ('dedup', 'x'))))), ('inc', ('head', 'x')))
+  + 15 said 5.4 ('I', 5, ('inc', ('dedup', 'x')))
+  + 6 steps and known 5.4 ('sort', ('cat', ('I', 0, 'x'), ('init', ('odds', 'x'))))
+  + 9 steps and known 5.4 ('rotr', ('il', 'x', ('I', 1, ('evens', ('rotl', 'x')))))
+  + 11 steps and known 5.4 ('rotr', ('init', ('il', 'x', ('I', 5, ('dedup', 'x')))))
+  + 12 steps and known 5.4 ('il', ('I', 1, 'x'), ('I', 0, ('tail', ('dedup', ('I', 1, 'x')))))
+  + 14 steps and known 8.3 ('I', 13, ('I', 1, ('evens', ('evens', ('rev', ('inc', ('inc', 'x')))))))
+  + 16 steps and known 8.3 ('inc', ('I', 13, ('rev', ('cat', ('inc', ('inc', 'x')), ('evens', ('inc', ('inc', 'x')))))))
+T 2 solved 16 of 17 made [] {'rounds': 4, 'states': 43531, 'formed on': 0, 'tables': 0, 'quick': 0, 'full': 0, 'struck': 0, 'halves': 0, 'learned': 0, 'learned_fit': 0, 'refuted': 0, 'shelf': 200000, 'cpu': 110.0, 'learner_cpu': 0.0, 'forming_cpu': 0.0, 'steps': 6362330, 'wholes': 48242621, 'hard_left': 0, 'memory MB': 1079}
+  ** R0 rewrite by learner for 2 through [] at 23.3 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  ** R1 order by learner for 2 through [] at 23.3 {'relations': [2], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [2], 'rewrite': False}
+  + 2 whole 23.3 ('R0', ('R1', 'x'))
+  ** R2 stay and order by learner for 4 through [] at 23.4 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 4 whole 23.4 ('R2', 'x')
+  ** R3 stay by learner for 7 through [] at 23.4 {'relations': [0, 1, 2, 3], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R4 order by learner for 7 through [] at 23.4 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  + 7 whole 23.4 ('R0', ('R4', ('R3', 'x')))
+  + 5 said 33.3 ('I', 0, ('I', 1, ('R4', ('I', 1, ('il', 'x', 'x')))))
+  ** R5 stay by learner for 0 through ['R2'] at 86.3 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 0 whole 86.3 ('cat', ('R4', ('R5', 'x')), ('I', 1, ('il', 'x', 'x')))
+N 2 solved 5 of 17 made [('R0', 'rewrite', 'l', 1, 23.3), ('R1', 'order', 'l', 5, 23.3), ('R2', 'stay and order', 'l', 5, 23.4), ('R3', 'stay', 'l', 9, 23.4), ('R4', 'order', 'l', 1, 23.4), ('R5', 'stay', 'l', 3, 86.3)] {'rounds': 4, 'states': 118, 'formed on': 118, 'tables': 60, 'quick': 0, 'full': 0, 'struck': 0, 'halves': 0, 'learned': 48, 'learned_fit': 15, 'refuted': 26, 'shelf': 200000, 'cpu': 115.6, 'learner_cpu': 74.3, 'forming_cpu': 0.0, 'steps': 23732, 'wholes': 1369, 'hard_left': 12, 'memory MB': 1511}
+  ** R0 stay by strike for 0 through [] at 10.1 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R1 stay by strike for 0 through [] at 10.1 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R2 order by strike for 0 through [] at 10.1 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  + 0 whole 10.1 ('R2', ('R1', ('R0', 'x')))
+  ** R3 rewrite by strike for 1 through [] at 10.4 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  ** R4 stay by strike for 1 through [] at 10.4 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R5 stay by strike for 1 through [] at 10.4 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 1 two halves 10.4 ('R3', ('cat', 'x', ('R5', ('R4', 'x'))))
+  ** R6 order by search for 2 through [] at 10.4 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 2 whole 10.4 ('R6', 'x')
+  ** R7 stay by search for 3 through [] at 10.6 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 3 two halves 10.6 ('cat', ('R2', ('R7', 'x')), ('R6', 'x'))
+  ** R8 order by strike for 4 through [] at 10.8 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  + 4 whole 10.8 ('R4', ('R8', 'x'))
+  + 10 said 30.4 ('I', 4, ('I', 1, 'x'))
+  + 7 steps and known 30.4 ('R0', ('il', ('I', 0, ('R4', 'x')), ('R4', 'x')))
+  + 9 said 34.2 ('I', 6, ('I', 1, ('R2', ('I', 5, 'x'))))
+  + 8 steps and known 49.4 ('I', 4, ('R4', ('il', ('I', 0, ('R2', ('R8', 'x'))), ('R2', ('R8', 'x')))))
+  + 11 two halves 75.9 ('il', ('il', ('R2', ('R8', ('R2', ('R4', 'x')))), ('R2', ('R8', ('R2', ('R4', 'x'))))), ('R3', ('R3', ('R8', ('R4', 'x')))))
+  + 6 steps and known 108.1 ('R3', ('il', ('R7', ('R2', ('I', 1, ('R4', ('R2', ('R0', ('R2', ('R3', ('R3', 'x'))))))))), ('R3', ('R2', ('R0', ('R2', ('R3', ('R3', 'x'))))))))
+EN 4 solved 11 of 17 made [('R0', 'stay', 's', 3, 10.1), ('R1', 'stay', 's', 3, 10.1), ('R2', 'order', 's', 1, 10.1), ('R3', 'rewrite', 's', 1, 10.4), ('R4', 'stay', 's', 3, 10.4), ('R5', 'stay', 's', 3, 10.4), ('R6', 'order', 's', 2, 10.4), ('R7', 'stay', 's', 3, 10.6), ('R8', 'order', 's', 5, 10.8)] {'rounds': 7, 'states': 9726, 'formed on': 195, 'tables': 74, 'quick': 18, 'full': 102, 'struck': 102, 'halves': 183, 'learned': 32, 'learned_fit': 2, 'refuted': 251, 'shelf': 200000, 'cpu': 114.0, 'learner_cpu': 48.8, 'forming_cpu': 24.5, 'steps': 2040456, 'wholes': 1492360, 'hard_left': 91, 'memory MB': 1444}
+  ** R0 order by search for 2 through [] at 9.6 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 2 whole 9.6 ('R0', 'x')
+  ** R1 stay by search for 3 through [] at 9.8 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R2 order by search for 3 through [] at 9.8 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  + 3 two halves 9.8 ('cat', ('R2', ('R1', 'x')), ('R0', 'x'))
+S 4 solved 2 of 17 made [('R0', 'order', 's', 2, 9.6), ('R1', 'stay', 's', 3, 9.8), ('R2', 'order', 's', 1, 9.8)] {'rounds': 2, 'states': 148, 'formed on': 148, 'tables': 97, 'quick': 48, 'full': 233, 'struck': 0, 'halves': 262, 'learned': 0, 'learned_fit': 0, 'refuted': 12, 'shelf': 200000, 'cpu': 16.7, 'learner_cpu': 0.0, 'forming_cpu': 1.1, 'steps': 29196, 'wholes': 40852, 'hard_left': 0, 'memory MB': 1160}
+  + 0 said 2.7 ('dedup', ('tail', ('rev', 'x')))
+  + 1 said 2.7 ('inc', ('cat', 'x', ('last', ('dedup', 'x'))))
+  + 2 said 2.7 ('sort', 'x')
+  + 3 said 2.7 ('cat', ('odds', ('rev', 'x')), ('sort', 'x'))
+  + 4 said 2.7 ('dedup', ('rotr', 'x'))
+  + 10 said 2.7 ('inc', ('rotr', ('dedup', 'x')))
+  + 5 steps and known 2.7 ('cat', 'x', ('tail', ('odds', ('init', ('il', ('dedup', 'x'), 'x')))))
+  + 6 steps and known 2.7 ('tail', ('il', 'x', ('evens', ('rotr', ('dedup', ('tail', 'x'))))))
+  + 7 steps and known 2.7 ('init', ('il', ('tail', ('rev', ('dedup', 'x'))), ('dedup', 'x')))
+  + 9 said 5.1 ('I', 8, ('I', 1, ('rev', ('I', 5, 'x'))))
+  + 12 said 5.1 ('I', 5, ('I', 0, ('I', 6, ('rev', 'x'))))
+  + 14 steps and known 7.4 ('rev', ('init', ('I', 6, ('inc', ('cat', 'x', ('last', 'x'))))))
+  + 8 steps and known 9.9 ('I', 4, ('dedup', ('il', ('I', 0, ('rotl', ('rev', 'x'))), ('rotl', ('rev', 'x')))))
+  + 11 steps and known 12.1 ('il', ('dup', ('I', 10, ('I', 1, ('inc', ('dedup', ('inc', 'x')))))), ('I', 5, ('inc', 'x')))
+  + 16 steps and known 12.1 ('rev', ('inc', ('rotl', ('init', ('I', 6, ('rotr', ('sort', 'x')))))))
+  + 13 steps and known 14.6 ('il', ('rotr', ('evens', ('init', 'x'))), ('I', 5, ('I', 4, ('inc', ('rotr', ('evens', ('init', 'x')))))))
+T 4 solved 16 of 17 made [] {'rounds': 7, 'states': 70248, 'formed on': 0, 'tables': 0, 'quick': 0, 'full': 0, 'struck': 0, 'halves': 0, 'learned': 0, 'learned_fit': 0, 'refuted': 0, 'shelf': 200000, 'cpu': 62.3, 'learner_cpu': 0.0, 'forming_cpu': 0.0, 'steps': 3844430, 'wholes': 14825009, 'hard_left': 0, 'memory MB': 804}
+  ** R0 stay by learner for 0 through [] at 106.3 {'relations': [2, 3, 6], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R1 order by learner for 0 through [] at 106.3 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  + 0 whole 106.3 ('R1', ('R0', 'x'))
+N 4 solved 1 of 17 made [('R0', 'stay', 'l', 7, 106.3), ('R1', 'order', 'l', 1, 106.3)] {'rounds': 2, 'states': 18, 'formed on': 18, 'tables': 18, 'quick': 0, 'full': 0, 'struck': 0, 'halves': 0, 'learned': 49, 'learned_fit': 2, 'refuted': 1, 'shelf': 200000, 'cpu': 112.0, 'learner_cpu': 96.8, 'forming_cpu': 0.0, 'steps': 3456, 'wholes': 2, 'hard_left': 4, 'memory MB': 1417}
+done a

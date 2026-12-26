@@ -9,7 +9,7 @@ def dump(r): return dict(nb1=r.nb1,nb2=r.nb2,side=r.side,rel1=r.rel1.tobytes().h
 def undump(d):
     u=lambda h:np.frombuffer(h,np.uint8).copy(); f=bytes.fromhex; q=Rule(0,0,[],0,0,np.zeros(4096),np.zeros(4096),np.zeros(65536),np.zeros(4)); q.nb1,q.nb2,q.side=d["nb1"],d["nb2"],d["side"]; q.rel1=u(f(d["rel1"])).reshape(8,256); q.rel2=u(zlib.decompress(f(d["rel2"]))).reshape(4,65536); q.cnt=u(f(d["cnt"])); q.cls=u(f(d["cls"])); q.ord=u(zlib.decompress(f(d["ord"]))); q.map=np.array(d["map"],np.uint8); q._c=None; return q
 if __name__=="__main__":
-    name,w,T,out=sys.argv[1],int(sys.argv[2]),float(sys.argv[3]),sys.argv[4]; base,*no=name.split("-"); W_=used(w); give(UN if base=="T" else []); S_e=N_e=None
+    name,w,T,out=sys.argv[1],int(sys.argv[2]),float(sys.argv[3]),sys.argv[4]; base,*no=name.split("-"); W_=used(w); give(UN if base[0]=="T" else []); S_e=N_e=None
     E_e=None
     if "E" in base: from strike import Former as FE; E_e=FE()
     if "S" in base or "E" in base: from symb import Former as FS; S_e=FS()
