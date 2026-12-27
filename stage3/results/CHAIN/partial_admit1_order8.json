@@ -1,0 +1,135 @@
+{
+ "partial": true,
+ "solved": {
+  "bin_x3y": {
+   "expr": "bin_mul(X1, bin_mul(X1, bin_mul(X1, X2)))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 3.9,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "bin_mul"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "bin_mul",
+     [
+      "X",
+      0
+     ],
+     [
+      "call",
+      "bin_mul",
+      [
+       "X",
+       0
+      ],
+      [
+       "X",
+       1
+      ]
+     ]
+    ]
+   ]
+  },
+  "str_rev4": {
+   "expr": "reverse(str_dup(str_dup(x)))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 23.2,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "reverse",
+    "str_dup"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "call",
+     "str_dup",
+     [
+      "call",
+      "str_dup",
+      [
+       "x"
+      ]
+     ]
+    ]
+   ]
+  },
+  "str_pal_cat": {
+   "expr": "concat(pal1(X1), pal1(X2))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.1,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "pal1"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "pal1",
+     [
+      "X",
+      0
+     ]
+    ],
+    [
+     "call",
+     "pal1",
+     [
+      "X",
+      1
+     ]
+    ]
+   ]
+  },
+  "str_xyyx": {
+   "expr": "concat(X1, concat(X2, concat(X2, X1)))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.1,
+   "round": 1,
+   "how": "top",
+   "calls": [],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     0
+    ],
+    [
+     "concat",
+     [
+      "X",
+      1
+     ],
+     [
+      "concat",
+      [
+       "X",
+       1
+      ],
+      [
+       "X",
+       0
+      ]
+     ]
+    ]
+   ]
+  }
+ }
+}

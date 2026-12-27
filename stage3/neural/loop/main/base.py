@@ -1,0 +1,3 @@
+"""The frozen base (loop2.py, condition B, unchanged) on one new world.  python3 base.py <k> <folder>.  The seed is the hash of the commit that froze the contract, and k: nobody could look before."""
+import sys,os,json; H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H+"/../../.."); import loop2 as G
+k,D=sys.argv[1],sys.argv[2]; seed=f"{open(H+'/SEED').read().strip()}:{k}"; G.set_domain("list"); r=G.run_condition("B",seed,"latent",log=lambda s:None); os.makedirs(D,exist_ok=True); json.dump(r,open(f"{D}/B_w{k}.json","w"),default=str); print("base",k,"solved",len(r["solved"]),"of",len(r["posed"]),"CPU",r["cpu"],"MB",r["maxrss_mb"],flush=True)

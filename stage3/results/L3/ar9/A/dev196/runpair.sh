@@ -1,0 +1,6 @@
+#!/bin/bash
+# AR9 A: dev196 with A9 and, in the same time window, BASE8 (I5 options) on ar9a (BASE8 not judged)
+cd /home/claude/neumann/stage3
+export W=/home/claude/neumann/deploy/neumann_worker_ar9a O=results/L3/ar9/A/dev196
+for d in list rel nat; do for a in A9 BASE8; do echo "$a $d"; done; done | xargs -P 2 -L 1 bash -c 'python3 l3w_host.py LQYU $1 $O/dev196_${0}_${1}.json --worker $W --task-cpu 24 --ar3 results/L3/ar9/A/${0}_OPTS.json > $O/dev196_${0}_${1}.log 2>&1'
+python3 l3ar4_dev196.py $O A9 > $O/judge_A9.out 2>&1

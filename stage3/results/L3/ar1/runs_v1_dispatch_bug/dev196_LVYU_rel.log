@@ -1,0 +1,25 @@
+dev1 {'observe_answered': 4117, 'rc': 0, 'denied_access': 0, 'worker_cpu': 269.03, 'wall': 270.2, 'library_in': 0, 'library_out': 19, 'child_maxrss_mb': 1966, 'budget': {'price': 0.0, 'hist': {}, 'c_cost': [0.0, 0.0, 0]}, 'query_cap_violations': 0, 'worker_defect': False}
+Traceback (most recent call last):
+  File "/home/claude/neumann/deploy/neumann_worker_ar1/l3w_worker.py", line 483, in <module>
+    main()
+    ~~~~^^
+  File "/home/claude/neumann/deploy/neumann_worker_ar1/l3w_worker.py", line 478, in main
+    res, lib, inv = session(pub['domain'], pub['tasks'], pub.get('library', []), ask)
+                    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/neumann/deploy/neumann_worker_ar1/l3w_worker.py", line 254, in session
+    obs = O(tid)
+  File "/home/claude/neumann/deploy/neumann_worker_ar1/l3w_worker.py", line 238, in O
+    cache[tid] = ObsW(dom, tid, fit[tid], ask)
+                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/neumann/deploy/neumann_worker_ar1/l3w_worker.py", line 91, in __init__
+    v = self._get(x)
+  File "/home/claude/neumann/deploy/neumann_worker_ar1/l3w_worker.py", line 132, in _get
+    self.known[v] = self.ask(self.tid, v)
+                    ~~~~~~~~^^^^^^^^^^^^^
+  File "/home/claude/neumann/deploy/neumann_worker_ar1/l3w_worker.py", line 475, in ask
+    send(['observe', tid, enc(v)])
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/neumann/deploy/neumann_worker_ar1/l3w_worker.py", line 78, in send
+    sys.stdout.write(json.dumps(msg, separators=(',', ':'), default=str) + '\n')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe

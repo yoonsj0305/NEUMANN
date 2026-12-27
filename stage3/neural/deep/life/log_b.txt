@@ -1,0 +1,64 @@
+  ~~ R0 on trial, explains 2.03 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R1 on trial, explains 1.33 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R2 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R3 on trial, explains 3.0 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  ~~ R4 on trial, explains 1.83 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R5 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 1 steps and known 21.1 ('R2', ('R2', ('il', ('R3', 'x'), ('cat', ('R5', ('R3', 'x')), ('R4', ('R3', 'x'))))))
+  ** R6 rewrite by search for 0 through [] at 21.4 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  + 0 half and known 21.4 ('cat', ('R6', 'x'), ('R2', 'x'))
+  + 2 a middle 21.6 ('R2', ('R2', ('cat', ('R4', ('R3', ('R2', ('il', 'x', ('R3', ('cat', 'x', ('R4', 'x'))))))), ('cat', ('R3', ('R2', ('il', 'x', ('R3', ('cat', 'x', ('R4', 'x')))))), ('R5', ('R3', ('R2', ('il', 'x', ('R3', ('cat', 'x', ('R4', 'x')))))))))))
+  ** R7 stay by strike for 3 through [] at 21.9 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 3 two halves 21.9 ('cat', ('R7', ('R2', ('il', 'x', ('cat', ('R0', 'x'), 'x')))), ('R3', ('R2', ('il', 'x', ('R3', ('cat', 'x', ('R4', 'x')))))))
+  + 4 a middle 21.9 ('R3', ('R2', ('il', ('R3', ('R2', ('il', ('R7', 'x'), ('R3', ('cat', ('R7', 'x'), ('R4', ('R7', 'x'))))))), ('R3', ('cat', ('R3', ('R2', ('il', ('R7', 'x'), ('R3', ('cat', ('R7', 'x'), ('R4', ('R7', 'x'))))))), ('R4', ('R3', ('R2', ('il', ('R7', 'x'), ('R3', ('cat', ('R7', 'x'), ('R4', ('R7', 'x')))))))))))))
+  ** R8 order by bridge for 5 through ['R0', 'R2', 'R3', 'R4', 'R7'] at 35.9 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 5 a middle 35.9 ('R6', ('R3', ('I', 3, ('il', ('R8', 'x'), ('R4', ('R8', 'x'))))))
+  + 10 steps and known 72.2 ('cat', ('il', 'x', ('il', ('I', 2, ('R2', 'x')), ('I', 2, ('R2', 'x')))), ('R1', 'x'))
+  + 7 steps and known 89.8 ('R3', ('R8', ('cat', ('cat', ('R2', ('R8', ('cat', ('R8', ('R7', 'x')), ('R2', ('R8', ('R7', 'x')))))), ('R4', ('R7', 'x'))), 'x')))
+D 1 solved 8 of 17 made [('R0', 'on trial', 'aga', 3, 10.2), ('R1', 'on trial', 'aga', 3, 10.2), ('R2', 'on trial', 'aga', 3, 10.2), ('R3', 'on trial', 'aga', 1, 14.7), ('R4', 'on trial', 'aga', 3, 14.7), ('R5', 'on trial', 'aga', 3, 14.7), ('R6', 'rewrite', 'sea', 1, 21.4), ('R7', 'stay', 'str', 3, 21.9), ('R8', 'order', 'bri', 2, 35.9)] {'rounds': 7, 'states': 5084, 'formed on': 307, 'tables': 92, 'quick': 41, 'full': 202, 'struck': 111, 'halves': 235, 'learned': 0, 'learned_fit': 0, 'refuted': 4990, 'carried': 92, 'unsure': 0, 'bridged': 252, 'shared': 0, 'again': 6, 'shelf': 100000, 'cpu': 110.1, 'learner_cpu': 0.0, 'forming_cpu': 55.7, 'again_cpu': 0.6, 'steps': 894562, 'wholes': 531011, 'hard_left': 0, 'memory MB': 937}
+  + 0 said 6.0 ('R3', ('cat', ('R8', 'x'), ('R2', 'x')))
+  + 2 said 6.0 ('R6', ('R3', ('R2', ('il', 'x', ('cat', ('R0', 'x'), 'x')))))
+  + 3 said 6.0 ('il', 'x', ('R7', ('R6', 'x')))
+  + 7 said 6.0 ('R6', ('R3', ('R2', ('il', 'x', ('il', 'x', ('R4', 'x'))))))
+  + 10 said 6.0 ('cat', 'x', ('R4', ('R2', ('R3', ('cat', 'x', 'x')))))
+  ~~ R9 on trial, explains 1.5 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  + 13 said 14.2 ('cat', 'x', ('I', 3, ('R7', 'x')))
+  + 15 said 14.2 ('I', 3, ('R7', ('R6', 'x')))
+  + 4 steps and known 19.1 ('R3', ('R8', ('R2', ('R3', ('I', 4, 'x')))))
+  + 5 steps and known 19.1 ('I', 1, ('R2', ('R3', ('I', 4, ('R8', 'x')))))
+D 2 solved 9 of 17 made [('R9', 'on trial', 'aga', 4, 6.4)] {'rounds': 4, 'states': 7522, 'formed on': 85, 'tables': 43, 'quick': 21, 'full': 80, 'struck': 61, 'halves': 122, 'learned': 0, 'learned_fit': 0, 'refuted': 2344, 'carried': 43, 'unsure': 0, 'bridged': 102, 'shared': 0, 'again': 1, 'shelf': 100000, 'cpu': 110.0, 'learner_cpu': 0.0, 'forming_cpu': 59.4, 'again_cpu': 0.6, 'steps': 1583428, 'wholes': 11424608, 'hard_left': 0, 'memory MB': 792}
+  + 0 said 4.0 ('cat', ('R2', ('il', 'x', ('R4', 'x'))), ('R2', 'x'))
+  + 2 said 4.0 ('cat', 'x', ('R7', ('R3', ('R8', 'x'))))
+  + 4 said 4.0 ('R6', ('R3', ('R8', ('R9', ('R6', 'x')))))
+  + 6 said 4.0 ('R3', ('R8', 'x'))
+  ~~ R10 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 3 a middle 8.6 ('R2', ('R2', ('cat', ('I', 3, 'x'), ('R4', ('I', 3, 'x')))))
+  + 1 steps and known 56.4 ('R9', ('R9', ('cat', ('R1', ('I', 0, ('R2', 'x'))), ('R2', ('R2', 'x')))))
+  + 7 steps and known 85.9 ('il', ('R6', ('R6', ('R10', ('cat', ('I', 5, ('R3', ('il', 'x', ('cat', 'x', ('R5', 'x'))))), ('R2', 'x'))))), ('R7', 'x'))
+D 3 solved 7 of 17 made [('R10', 'on trial', 'aga', 5, 4.5)] {'rounds': 5, 'states': 11064, 'formed on': 771, 'tables': 169, 'quick': 67, 'full': 145, 'struck': 122, 'halves': 121, 'learned': 0, 'learned_fit': 0, 'refuted': 6468, 'carried': 169, 'unsure': 0, 'bridged': 247, 'shared': 0, 'again': 1, 'shelf': 100000, 'cpu': 110.0, 'learner_cpu': 0.0, 'forming_cpu': 54.9, 'again_cpu': 0.8, 'steps': 2367696, 'wholes': 25252578, 'hard_left': 0, 'memory MB': 738}
+  + 0 said 3.4 ('R7', ('R9', 'x'))
+  + 1 said 3.4 ('R6', ('cat', 'x', ('R0', ('R7', 'x'))))
+  + 2 said 3.4 ('R3', ('R8', 'x'))
+  + 4 said 3.4 ('R7', ('cat', ('R1', 'x'), 'x'))
+  + 7 said 3.4 ('R9', ('il', ('R9', ('R7', 'x')), ('R7', 'x')))
+  + 10 said 3.4 ('R7', ('R6', ('cat', ('R1', ('R7', 'x')), 'x')))
+  + 3 said 6.5 ('cat', ('R2', ('R3', 'x')), ('I', 2, 'x'))
+  + 9 said 6.6 ('I', 4, ('I', 1, ('R3', ('I', 5, 'x'))))
+  + 6 half and a middle 11.6 ('il', ('R2', ('il', ('I', 3, ('I', 0, ('R3', 'x'))), ('R4', ('I', 3, ('I', 0, ('R3', 'x')))))), ('R9', ('R3', 'x')))
+  + 11 a middle 11.7 ('il', ('il', ('R9', ('R9', ('cat', ('R7', 'x'), ('R5', ('R7', 'x'))))), ('R9', ('R9', ('cat', ('R7', 'x'), ('R5', ('R7', 'x')))))), ('I', 5, ('I', 5, ('R9', ('R9', ('cat', ('R7', 'x'), ('R5', ('R7', 'x'))))))))
+  + 14 steps and known 27.3 ('R6', ('cat', ('R9', ('cat', ('R0', 'x'), ('R9', ('cat', ('R4', 'x'), ('R9', ('R2', ('il', ('I', 5, 'x'), 'x'))))))), ('R3', 'x')))
+D 4 solved 11 of 17 made [] {'rounds': 5, 'states': 47151, 'formed on': 235, 'tables': 99, 'quick': 36, 'full': 161, 'struck': 141, 'halves': 162, 'learned': 0, 'learned_fit': 0, 'refuted': 4756, 'carried': 99, 'unsure': 0, 'bridged': 224, 'shared': 0, 'again': 0, 'shelf': 100000, 'cpu': 110.3, 'learner_cpu': 0.0, 'forming_cpu': 63.6, 'again_cpu': 0.8, 'steps': 3684438, 'wholes': 7001702, 'hard_left': 0, 'memory MB': 880}
+  + 0 said 3.7 ('cat', 'x', ('R2', ('cat', ('R5', 'x'), 'x')))
+  + 1 said 3.7 ('R2', 'x')
+  + 3 said 3.7 ('R3', ('R8', ('R9', 'x')))
+  + 2 steps and known 7.6 ('R6', ('I', 1, ('R3', ('R9', ('cat', ('R1', 'x'), 'x')))))
+  + 4 steps and known 7.6 ('R9', ('R9', ('cat', 'x', ('cat', ('R7', 'x'), ('R5', 'x')))))
+  + 5 steps and known 7.6 ('R6', ('cat', ('R7', 'x'), ('cat', ('R7', 'x'), ('R4', ('R7', 'x')))))
+  + 6 written differently 7.6 ('R6', ('R6', ('I', 1, ('I', 2, ('cat', 'x', ('R1', ('R8', 'x')))))))
+  + 12 a middle 9.5 ('R6', ('R6', ('R6', ('R9', ('cat', ('R0', ('R7', ('R7', 'x'))), ('cat', ('R7', ('R7', 'x')), ('R7', ('R7', 'x'))))))))
+  + 16 steps and known 18.1 ('R6', ('R6', ('I', 1, ('I', 4, ('R6', ('R3', 'x'))))))
+  + 7 steps and known 18.1 ('R6', ('I', 4, ('R3', ('R8', ('cat', ('R2', 'x'), ('R2', 'x'))))))
+  + 11 inside 32.2 ('cat', ('R6', ('R6', ('cat', ('R4', ('I', 1, ('R6', ('R7', 'x')))), ('I', 1, ('il', ('R7', 'x'), ('cat', ('R0', ('R7', 'x')), ('R7', 'x'))))))), ('R6', ('R7', 'x')))
+  + 9 a middle 42.7 ('R9', ('cat', ('R6', ('R6', ('R3', ('I', 4, ('R3', ('I', 1, ('il', 'x', ('R4', 'x')))))))), ('R4', 'x')))
+D 5 solved 12 of 17 made [] {'rounds': 6, 'states': 18934, 'formed on': 471, 'tables': 146, 'quick': 27, 'full': 141, 'struck': 70, 'halves': 183, 'learned': 0, 'learned_fit': 0, 'refuted': 5840, 'carried': 145, 'unsure': 0, 'bridged': 259, 'shared': 0, 'again': 0, 'shelf': 100000, 'cpu': 110.5, 'learner_cpu': 0.0, 'forming_cpu': 55.8, 'again_cpu': 0.9, 'steps': 3273130, 'wholes': 6465270, 'hard_left': 0, 'memory MB': 833}
+done b

@@ -1,0 +1,35 @@
+  + 2 direct at 19.3 ('sort', 'x')
+  + 3 direct at 19.3 ('cat', ('odds', ('rev', 'x')), ('sort', 'x'))
+  ** new operation R0 stay {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False} at 39.9
+  + 0 formed at 39.9 ('rev', ('R0', ('init', 'x')))
+  + 4 formed at 39.9 ('rev', ('R0', ('rotl', ('rev', 'x'))))
+  + 5 direct at 46.5 ('rev', ('rev', ('cat', 'x', ('tail', ('odds', ('init', ('il', ('I', 3, 'x'), 'x')))))))
+  + 6 direct at 46.5 ('tail', ('il', 'x', ('evens', ('I', 3, ('I', 1, ('rev', 'x'))))))
+  + 7 direct at 46.5 ('init', ('il', ('I', 1, ('I', 2, ('rev', 'x'))), ('I', 2, ('rev', 'x'))))
+  + 8 direct at 46.5 ('I', 3, ('I', 3, ('rotl', ('il', ('I', 1, ('rotl', ('rev', 'x'))), ('rotl', ('rev', 'x'))))))
+  ** new operation R1 rewrite {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True} at 67.1
+  + 10 formed at 67.1 ('rotr', ('R1', ('rev', ('R0', ('rev', 'x')))))
+  + 1 direct at 86.7 ('cat', ('R1', 'x'), ('head', ('I', 8, 'x')))
+  + 9 direct at 86.7 ('I', 6, ('I', 9, ('I', 8, 'x')))
+  + 12 direct at 86.7 ('I', 8, ('I', 1, ('I', 4, ('rev', 'x'))))
+  + 14 direct at 86.7 ('R1', ('tail', ('rev', ('I', 4, ('cat', 'x', ('last', 'x'))))))
+  + 16 direct at 86.7 ('rev', ('R1', ('rotl', ('init', ('I', 4, ('rotr', ('sort', 'x')))))))
+  + 13 alone at 101.4 ('il', ('rotr', ('evens', ('init', 'x'))), ('I', 8, ('I', 10, ('I', 3, ('rotr', ('evens', ('init', 'x')))))))
+  + 15 group at 116.5 ('I', 15, ('dup', ('rotl', ('I', 1, ('rev', ('evens', ('cat', 'x', ('head', 'x'))))))))
+  + 11 alone at 117.1 ('rotl', ('rotr', ('I', 15, ('dup', ('rotl', ('dup', ('rotl', ('rev', ('R0', ('rev', 'x'))))))))))
+S-bdedup 4 dedup+inc solved 17 of 17 made [('R0', 'stay', 3), ('R1', 'rewrite', 1)] {'rounds': 7, 'groups': 661, 'left': 0, 'expansions': 2469, 'shelf': 500000, 'direct': 11, 'cpu peel': 8.0, 'tables': 144, 'fitted': 7, 'fitted but wrong': 4, 'refused on purpose': 1, 'cpu': 117.1, 'steps': 180146, 'wholes checked': 497382, 'memory MB': 1702}
+  + 1 direct at 22.0 ('rotr', ('evens', ('evens', ('rotl', 'x'))))
+  + 10 direct at 22.0 ('cat', 'x', ('last', ('rotr', 'x')))
+  + 6 direct at 36.6 ('sort', ('cat', ('I', 0, 'x'), ('init', ('odds', 'x'))))
+  ** new operation R0 stay and order {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'by', 'order_uses': [], 'rewrite': False} at 56.7
+  + 4 formed at 56.7 ('R0', 'x')
+  ** new operation R1 stay {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False} at 78.0
+  + 3 formed at 78.0 ('il', 'x', ('inc', ('R1', 'x')))
+  + 16 direct at 90.4 ('il', ('rotl', ('cat', 'x', ('evens', 'x'))), ('I', 2, ('tail', ('R1', ('rotl', ('cat', 'x', ('evens', 'x')))))))
+  + 13 group at 105.0 ('cat', 'x', ('rotl', ('rotl', ('inc', ('cat', ('head', 'x'), ('R1', ('I', 5, ('dup', ('init', ('R1', 'x'))))))))))
+  + 15 group at 105.0 ('rotl', ('rotl', ('inc', ('cat', ('head', ('inc', 'x')), ('R1', ('I', 5, ('dup', ('init', ('R1', ('inc', 'x'))))))))))
+  + 11 direct at 119.5 ('rotr', ('init', ('il', 'x', ('rotl', ('rotl', ('I', 7, 'x'))))))
+  ** new operation R2 stay and order {'relations': [0], 'stay': 'some', 'stay_parity': ['front'], 'order': 'by', 'order_uses': [], 'rewrite': False} at 144.4
+  + 5 formed at 144.4 ('rotl', ('inc', ('R2', ('rotl', ('sort', 'x')))))
+S-brev 2 rev+dedup solved 10 of 17 made [('R0', 'stay and order', 5), ('R1', 'stay', 3), ('R2', 'stay and order', 7)] {'rounds': 9, 'groups': 2307, 'left': 0, 'expansions': 5524, 'shelf': 500000, 'direct': 5, 'cpu peel': 9.8, 'tables': 288, 'fitted': 16, 'refused on purpose': 9, 'fitted but wrong': 4, 'cpu': 153.1, 'steps': 399816, 'wholes checked': 7811627, 'memory MB': 1736}
+done i

@@ -1,0 +1,449 @@
+{
+ "admit": 1,
+ "order": 10,
+ "order_names": [
+  "str_revcat",
+  "str_xrevy",
+  "bin_pow6",
+  "dec_sumsq4",
+  "bin_xy3",
+  "dec_mulsq2",
+  "dec_x3y2",
+  "str_yxy",
+  "bin_sum4",
+  "bin_sqsum",
+  "dec_pow10",
+  "str_xxrev"
+ ],
+ "rounds": 2,
+ "solved": {
+  "str_revcat": {
+   "expr": "concat(reverse(X2), reverse(X1))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.3,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "reverse",
+     [
+      "X",
+      1
+     ]
+    ],
+    [
+     "call",
+     "reverse",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "str_xrevy": {
+   "expr": "concat(X1, reverse(X2))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "reverse",
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "bin_pow6": {
+   "expr": "bin_cube(bin_mul(x, x))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.2,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "bin_cube",
+    "bin_mul"
+   ],
+   "expr_json": [
+    "call",
+    "bin_cube",
+    [
+     "call",
+     "bin_mul",
+     [
+      "x"
+     ],
+     [
+      "x"
+     ]
+    ]
+   ],
+   "judge": {
+    "8-12": 1.0,
+    "16-24": 1.0
+   }
+  },
+  "dec_sumsq4": {
+   "expr": "add(dec_sumsq(X1, X2), dec_sumsq(X3, X4))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.2,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "add",
+    "dec_sumsq"
+   ],
+   "expr_json": [
+    "call",
+    "add",
+    [
+     "call",
+     "dec_sumsq",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ]
+    ],
+    [
+     "call",
+     "dec_sumsq",
+     [
+      "X",
+      2
+     ],
+     [
+      "X",
+      3
+     ]
+    ]
+   ],
+   "judge": {
+    "8-12": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "bin_xy3": {
+   "expr": "bin_mul(X1, bin_cube(X2))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.1,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "bin_cube",
+    "bin_mul"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "bin_cube",
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "dec_mulsq2": {
+   "expr": "dec_mulsq(X1, X2)",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.0,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "dec_mulsq"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mulsq",
+    [
+     "X",
+     0
+    ],
+    [
+     "X",
+     1
+    ]
+   ],
+   "judge": {
+    "4-6": 1.0,
+    "8-10": 1.0
+   }
+  },
+  "dec_x3y2": {
+   "expr": "dec_mul(X1, dec_mulsq2(X1, X2))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.1,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "dec_mul",
+    "dec_mulsq2"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mul",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "dec_mulsq2",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "judge": {
+    "4-6": 1.0,
+    "8-10": 1.0
+   }
+  },
+  "str_yxy": {
+   "expr": "concat(X2, reverse(str_revcat(X1, X2)))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 0.2,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "reverse",
+    "str_revcat"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     1
+    ],
+    [
+     "call",
+     "reverse",
+     [
+      "call",
+      "str_revcat",
+      [
+       "X",
+       0
+      ],
+      [
+       "X",
+       1
+      ]
+     ]
+    ]
+   ],
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "bin_sum4": {
+   "expr": "binary_addition(binary_addition(X1, X2), binary_addition(X3, X4))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.1,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "binary_addition"
+   ],
+   "expr_json": [
+    "call",
+    "binary_addition",
+    [
+     "call",
+     "binary_addition",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ]
+    ],
+    [
+     "call",
+     "binary_addition",
+     [
+      "X",
+      2
+     ],
+     [
+      "X",
+      3
+     ]
+    ]
+   ],
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "bin_sqsum": {
+   "expr": "binary_addition(bin_sumsq(X1, X2), bin_mul(X1, binary_addition(X2, X2)))",
+   "size": 9,
+   "select": 1.0,
+   "cpu": 0.2,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "bin_mul",
+    "bin_sumsq",
+    "binary_addition"
+   ],
+   "expr_json": [
+    "call",
+    "binary_addition",
+    [
+     "call",
+     "bin_sumsq",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ]
+    ],
+    [
+     "call",
+     "bin_mul",
+     [
+      "X",
+      0
+     ],
+     [
+      "call",
+      "binary_addition",
+      [
+       "X",
+       1
+      ],
+      [
+       "X",
+       1
+      ]
+     ]
+    ]
+   ],
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "dec_pow10": {
+   "expr": "dec_mulsq2(x, dec_quad(x))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.1,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "dec_mulsq2",
+    "dec_quad"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mulsq2",
+    [
+     "x"
+    ],
+    [
+     "call",
+     "dec_quad",
+     [
+      "x"
+     ]
+    ]
+   ],
+   "judge": {
+    "4-5": 1.0,
+    "6-7": 1.0
+   }
+  },
+  "str_xxrev": {
+   "expr": "concat(x, pal1(x))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "pal1"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "x"
+    ],
+    [
+     "call",
+     "pal1",
+     [
+      "x"
+     ]
+    ]
+   ],
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  }
+ },
+ "unsolved": [],
+ "cpu_total": 11.8
+}

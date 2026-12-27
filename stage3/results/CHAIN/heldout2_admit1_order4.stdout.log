@@ -1,0 +1,87 @@
+contract add: trims trailing ['0']
+contract mul1: trims trailing ['0']
+preloaded 14 programs from results/CHAIN/chain_admit1_order3_n18_top7_contract1.json
+[round 1] bin_sqplus (library 19)
+  active modules: ['add', 'bin_mul', 'bin_sumsq', 'binary_addition', 'copy', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup'] (of 19)
+  knowledge prefix 1: ['binary_addition']
+  knowledge prefix 2: ['binary_addition', 'bin_mul']
+  top-level: binary_addition(X2, bin_mul(X1, x)) select 1.0000 {'rounds': 3, 'values': 241, 'peak': 219, 'active': 5}
+  SOLVED round 1 cpu 4.7s calls ['bin_mul', 'binary_addition']
+[round 1] bin_dpoly (library 20)
+  active modules: ['add', 'bin_mul', 'bin_sqplus', 'bin_sumsq', 'binary_addition', 'copy', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup'] (of 20)
+  knowledge prefix 1: ['binary_addition']
+  knowledge prefix 2: ['binary_addition', 'bin_mul']
+  top-level: binary_addition(bin_mul(X1, X2), bin_mul(X3, X4)) select 1.0000 {'rounds': 7, 'values': 29611, 'peak': 24279, 'active': 9}
+  SOLVED round 1 cpu 23.5s calls ['bin_mul', 'binary_addition']
+[round 1] str_trip (library 21)
+  active modules: ['add', 'copy', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup'] (of 21)
+  knowledge prefix 1: ['dec_mul']
+  top-level: concat(x, concat(x, x)) select 1.0000 {'rounds': 1, 'values': 184, 'peak': 184, 'active': 3}
+  SOLVED round 1 cpu 0.0s calls []
+[round 1] str_rev_dup (library 22)
+  active modules: ['add', 'copy', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_trip'] (of 22)
+  knowledge prefix 1: ['dec_mul']
+  knowledge prefix 2: ['dec_mul', 'str_dup_pal']
+  fold size 8: memory limit
+  knowledge prefix 3: ['dec_mul', 'str_dup_pal', 'str_dup']
+  knowledge prefix 4: ['dec_mul', 'str_dup_pal', 'str_dup', 'pal1']
+  unsolved (441.5s)
+[round 1] str_pal_rev (library 22)
+  active modules: ['add', 'copy', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_trip'] (of 22)
+  knowledge prefix 1: ['dec_mul']
+  knowledge prefix 2: ['dec_mul', 'str_dup_pal']
+  knowledge prefix 3: ['dec_mul', 'str_dup_pal', 'str_dup']
+  knowledge prefix 4: ['dec_mul', 'str_dup_pal', 'str_dup', 'pal1']
+  unsolved (277.0s)
+[round 1] dec_quad (library 22)
+  active modules: ['add', 'copy', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_trip'] (of 22)
+  knowledge prefix 1: ['dec_mul']
+  top-level: dec_mul(x, dec_mul(x, dec_mul(x, x))) select 1.0000 {'rounds': 2, 'values': 5207, 'peak': 5206, 'active': 4}
+  SOLVED round 1 cpu 0.6s calls ['dec_mul']
+[round 1] bin_cube (library 23)
+  active modules: ['add', 'bin_mul', 'bin_sqplus', 'bin_sumsq', 'binary_addition', 'copy', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_quad', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_trip'] (of 23)
+  knowledge prefix 1: ['binary_addition']
+  knowledge prefix 2: ['binary_addition', 'bin_mul']
+  top-level: bin_mul(x, bin_mul(x, x)) select 1.0000 {'rounds': 2, 'values': 49, 'peak': 48, 'active': 4}
+  SOLVED round 1 cpu 1.0s calls ['bin_mul']
+[round 1] dec_sq (library 24)
+  active modules: ['add', 'copy', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_quad', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_trip'] (of 24)
+  knowledge prefix 1: ['dec_mul']
+  top-level: dec_mul(x, x) select 1.0000 {'rounds': 1, 'values': 13, 'peak': 13, 'active': 3}
+  SOLVED round 1 cpu 0.1s calls ['dec_mul']
+[round 1] dec_poly (library 25)
+  active modules: ['add', 'copy', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_quad', 'dec_sq', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_trip'] (of 25)
+  knowledge prefix 1: ['dec_mul']
+  knowledge prefix 2: ['dec_mul', 'str_dup_pal']
+  knowledge prefix 3: ['dec_mul', 'str_dup_pal', 'str_dup']
+  knowledge prefix 4: ['dec_mul', 'str_dup_pal', 'str_dup', 'pal1']
+  unsolved (1046.0s)
+[round 2] str_rev_dup (library 25)
+  active modules: ['add', 'copy', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_quad', 'dec_sq', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_trip'] (of 25)
+  knowledge prefix 1: ['dec_mul']
+  knowledge prefix 2: ['dec_mul', 'str_dup_pal']
+  fold size 8: memory limit
+  knowledge prefix 3: ['dec_mul', 'str_dup_pal', 'str_dup']
+  knowledge prefix 4: ['dec_mul', 'str_dup_pal', 'str_dup', 'pal1']
+  unsolved (429.1s)
+[round 2] str_pal_rev (library 25)
+  active modules: ['add', 'copy', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_quad', 'dec_sq', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_trip'] (of 25)
+  knowledge prefix 1: ['dec_mul']
+  knowledge prefix 2: ['dec_mul', 'str_dup_pal']
+  knowledge prefix 3: ['dec_mul', 'str_dup_pal', 'str_dup']
+  knowledge prefix 4: ['dec_mul', 'str_dup_pal', 'str_dup', 'pal1']
+  unsolved (265.4s)
+[round 2] dec_poly (library 25)
+  active modules: ['add', 'copy', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_quad', 'dec_sq', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_trip'] (of 25)
+  knowledge prefix 1: ['dec_mul']
+  knowledge prefix 2: ['dec_mul', 'str_dup_pal']
+  knowledge prefix 3: ['dec_mul', 'str_dup_pal', 'str_dup']
+  knowledge prefix 4: ['dec_mul', 'str_dup_pal', 'str_dup', 'pal1']
+  unsolved (1005.1s)
+judge bin_sqplus: {'15-25': 1.0, '40-80': 1.0}
+judge bin_dpoly: {'10-16': 1.0, '25-40': 1.0}
+judge str_trip: {'20-40': 1.0, '80-120': 1.0}
+judge dec_quad: {'5-8': 1.0, '10-15': 1.0}
+judge bin_cube: {'10-16': 1.0, '25-40': 1.0}
+judge dec_sq: {'8-12': 1.0, '20-30': 1.0}
+{"admit": 1, "order": 4, "order_names": ["bin_sqplus", "bin_dpoly", "str_trip", "str_rev_dup", "str_pal_rev", "dec_quad", "bin_cube", "dec_sq", "dec_poly"], "rounds": 2, "unsolved": ["str_rev_dup", "str_pal_rev", "dec_poly"], "cpu_total": 3504.7}

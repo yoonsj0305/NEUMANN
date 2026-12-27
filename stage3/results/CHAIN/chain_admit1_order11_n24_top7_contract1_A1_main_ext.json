@@ -1,0 +1,7470 @@
+{
+ "admit": 1,
+ "order": 11,
+ "order_names": [
+  "del_duplicate_string",
+  "del_reverse_string",
+  "del_modular_arithmetic",
+  "del_parity_check",
+  "del_compute_sqrt",
+  "del_modular_arithmetic_brackets",
+  "del_stack_manipulation",
+  "del_even_pairs",
+  "del_cycle_navigation",
+  "del_binary_addition",
+  "del_odds_first",
+  "del_bucket_sort",
+  "del_missing_duplicate_string",
+  "del_binary_multiplication",
+  "del_solve_equation",
+  "rasp_w_double_hist",
+  "rasp_w_dyck2",
+  "rasp_w_reverse",
+  "rasp_w_hist",
+  "rasp_w_dyck1",
+  "rasp_w_most_freq",
+  "rasp_w_sort",
+  "rasp_z_copy",
+  "rasp_z_mode"
+ ],
+ "rounds": 2,
+ "solved": {
+  "del_duplicate_string": {
+   "expr": "concat(x, x)",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.3681,
+   "round": 1,
+   "how": "disc:search",
+   "calls": [],
+   "expr_json": [
+    "concat",
+    [
+     "x"
+    ],
+    [
+     "x"
+    ]
+   ],
+   "cpu_loop": 0.3681,
+   "phase": "del",
+   "module_id": "88ff65922cac4a47",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": []
+   },
+   "judge": {
+    "11-20": 1.0,
+    "21-30": 1.0,
+    "31-40": 1.0
+   }
+  },
+  "del_reverse_string": {
+   "expr": "reverse(x)",
+   "size": 2,
+   "select": 1.0,
+   "cpu": 0.0123,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "x"
+    ]
+   ],
+   "cpu_loop": 0.0123,
+   "phase": "del",
+   "module_id": "00ac528d13543491",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "reverse"
+    ]
+   },
+   "judge": {
+    "11-20": 1.0,
+    "21-30": 1.0,
+    "31-40": 1.0
+   }
+  },
+  "del_binary_addition": {
+   "expr": "binary_addition(X1, X2)",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.0139,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "binary_addition"
+   ],
+   "expr_json": [
+    "call",
+    "binary_addition",
+    [
+     "X",
+     0
+    ],
+    [
+     "X",
+     1
+    ]
+   ],
+   "cpu_loop": 0.0139,
+   "phase": "del",
+   "module_id": "1d320ba9254e1842",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "binary_addition"
+    ]
+   },
+   "judge": {
+    "11-20": 1.0,
+    "21-30": 1.0,
+    "31-40": 1.0
+   }
+  },
+  "del_odds_first": {
+   "expr": "struct_del_odds_first(x)",
+   "size": 2,
+   "select": 1.0,
+   "cpu": 3.3953,
+   "round": 1,
+   "how": "struct-synth",
+   "calls": [
+    "struct_del_odds_first"
+   ],
+   "expr_json": [
+    "call",
+    "struct_del_odds_first",
+    [
+     "x"
+    ]
+   ],
+   "cpu_loop": 3.3953,
+   "phase": "del",
+   "module_id": "df3ee74cc6ac8a13",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "struct_del_odds_first"
+    ]
+   },
+   "judge": {
+    "11-20": 1.0,
+    "21-30": 1.0,
+    "31-40": 1.0
+   }
+  },
+  "del_bucket_sort": {
+   "expr": "struct_del_bucket_sort(x)",
+   "size": 2,
+   "select": 1.0,
+   "cpu": 25.8013,
+   "round": 1,
+   "how": "struct-synth",
+   "calls": [
+    "struct_del_bucket_sort"
+   ],
+   "expr_json": [
+    "call",
+    "struct_del_bucket_sort",
+    [
+     "x"
+    ]
+   ],
+   "cpu_loop": 25.8013,
+   "phase": "del",
+   "module_id": "20650f47098911a6",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "struct_del_bucket_sort"
+    ]
+   },
+   "judge": {
+    "11-20": 1.0,
+    "21-30": 1.0,
+    "31-40": 1.0
+   }
+  },
+  "del_binary_multiplication": {
+   "expr": "bin_mul(X1, X2)",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.0887,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "bin_mul"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "X",
+     0
+    ],
+    [
+     "X",
+     1
+    ]
+   ],
+   "cpu_loop": 0.0887,
+   "phase": "del",
+   "module_id": "c2f81b093bea955d",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mul"
+    ]
+   },
+   "judge": {
+    "11-20": 1.0,
+    "21-30": 1.0,
+    "31-40": 1.0
+   }
+  },
+  "rasp_w_reverse": {
+   "expr": "del_reverse_string(x)",
+   "size": 2,
+   "select": 1.0,
+   "cpu": 0.0126,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "del_reverse_string"
+   ],
+   "expr_json": [
+    "call",
+    "del_reverse_string",
+    [
+     "x"
+    ]
+   ],
+   "cpu_loop": 0.0126,
+   "phase": "rasp",
+   "module_id": "70942597d7ff5b27",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "del_reverse_string"
+    ]
+   },
+   "judge": {
+    "11-20": 1.0,
+    "21-30": 1.0,
+    "31-40": 1.0
+   }
+  },
+  "rasp_w_sort": {
+   "expr": "del_bucket_sort(x)",
+   "size": 2,
+   "select": 1.0,
+   "cpu": 0.2043,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [
+    "del_bucket_sort"
+   ],
+   "expr_json": [
+    "call",
+    "del_bucket_sort",
+    [
+     "x"
+    ]
+   ],
+   "cpu_loop": 0.2043,
+   "phase": "rasp",
+   "module_id": "46031a2221903d3a",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "del_bucket_sort"
+    ]
+   },
+   "judge": {
+    "11-20": 1.0,
+    "21-30": 1.0,
+    "31-40": 1.0
+   }
+  },
+  "rasp_z_copy": {
+   "expr": "x",
+   "size": 1,
+   "select": 1.0,
+   "cpu": 0.0097,
+   "round": 1,
+   "how": "disc:learned",
+   "calls": [],
+   "expr_json": [
+    "x"
+   ],
+   "cpu_loop": 0.0097,
+   "phase": "rasp",
+   "module_id": "9ce23289f200e6d8",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": []
+   },
+   "judge": {
+    "11-20": 1.0,
+    "21-30": 1.0,
+    "31-40": 1.0
+   }
+  },
+  "del_parity_check": {
+   "expr": "last(concept_del_parity_check#LASTOFSTATE(X1))",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.6862,
+   "round": 90,
+   "how": "disc:goal",
+   "calls": [
+    "concept_del_parity_check#LASTOFSTATE",
+    "last"
+   ],
+   "expr_json": [
+    "call",
+    "last",
+    [
+     "call",
+     "concept_del_parity_check#LASTOFSTATE",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 10.6865,
+   "phase": "rasp",
+   "module_id": "28145961abda00fa",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_del_parity_check#LASTOFSTATE",
+     "last"
+    ]
+   },
+   "judge": {
+    "11-20": 1.0,
+    "21-30": 1.0,
+    "31-40": 1.0
+   }
+  },
+  "del_even_pairs": {
+   "expr": "last(concept_del_even_pairs#LASTOFSTATE(X1))",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.015,
+   "round": 90,
+   "how": "disc:learned",
+   "calls": [
+    "concept_del_even_pairs#LASTOFSTATE",
+    "last"
+   ],
+   "expr_json": [
+    "call",
+    "last",
+    [
+     "call",
+     "concept_del_even_pairs#LASTOFSTATE",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 10.0152,
+   "phase": "rasp",
+   "module_id": "66757be41e8bf5a5",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_del_even_pairs#LASTOFSTATE",
+     "last"
+    ]
+   },
+   "judge": {
+    "11-20": 1.0,
+    "21-30": 1.0,
+    "31-40": 1.0
+   }
+  },
+  "del_cycle_navigation": {
+   "expr": "last(concept_del_cycle_navigation#LASTOFSTATE(X1))",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.0163,
+   "round": 90,
+   "how": "disc:learned",
+   "calls": [
+    "concept_del_cycle_navigation#LASTOFSTATE",
+    "last"
+   ],
+   "expr_json": [
+    "call",
+    "last",
+    [
+     "call",
+     "concept_del_cycle_navigation#LASTOFSTATE",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 10.0165,
+   "phase": "rasp",
+   "module_id": "9f11788c2e52151d",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 48,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "concept_del_cycle_navigation#LASTOFSTATE",
+     "last"
+    ]
+   },
+   "judge": {
+    "11-20": 1.0,
+    "21-30": 1.0,
+    "31-40": 1.0
+   }
+  }
+ },
+ "unsolved": [
+  "del_modular_arithmetic",
+  "del_compute_sqrt",
+  "del_modular_arithmetic_brackets",
+  "del_stack_manipulation",
+  "del_missing_duplicate_string",
+  "del_solve_equation",
+  "rasp_w_double_hist",
+  "rasp_w_dyck2",
+  "rasp_w_hist",
+  "rasp_w_dyck1",
+  "rasp_w_most_freq",
+  "rasp_z_mode"
+ ],
+ "cpu_total": 735.9,
+ "task_cpu": {
+  "del_duplicate_string": 0.3681,
+  "del_reverse_string": 0.0123,
+  "del_modular_arithmetic": 55.5441,
+  "del_parity_check": 25.2281,
+  "del_compute_sqrt": 38.4765,
+  "del_modular_arithmetic_brackets": 55.9055,
+  "del_stack_manipulation": 32.6577,
+  "del_even_pairs": 22.4501,
+  "del_cycle_navigation": 22.0742,
+  "del_binary_addition": 0.0139,
+  "del_odds_first": 3.3953,
+  "del_bucket_sort": 25.8013,
+  "del_missing_duplicate_string": 36.9019,
+  "del_binary_multiplication": 0.0887,
+  "del_solve_equation": 67.9552,
+  "rasp_w_double_hist": 69.6101,
+  "rasp_w_dyck2": 69.5908,
+  "rasp_w_reverse": 0.0126,
+  "rasp_w_hist": 72.7358,
+  "rasp_w_dyck1": 43.2123,
+  "rasp_w_most_freq": 33.4959,
+  "rasp_w_sort": 0.2043,
+  "rasp_z_copy": 0.0097,
+  "rasp_z_mode": 45.7165
+ },
+ "task_cpu_sum": 721.461,
+ "schedule": [],
+ "akd": [
+  {
+   "phase": "end",
+   "mode": 4,
+   "tasks": {
+    "del_modular_arithmetic": {
+     "stop_cause": "budget",
+     "certs": [
+      "CERT:arity"
+     ],
+     "hypotheses": [
+      "repr:view (contract-guided)",
+      "repr:view (no contract)",
+      "limit:time",
+      "learner",
+      "data"
+     ],
+     "contract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 15.19,
+      "goal_views": {
+       "nodes": 3100,
+       "cpu": 4.825,
+       "acceptance": {
+        "STATE": [
+         1,
+         77
+        ],
+        "FOLD": [
+         62,
+         77
+        ]
+       },
+       "passing": [
+        [
+         "STATE",
+         [
+          "FLAT"
+         ],
+         [
+          "LASTOF"
+         ]
+        ]
+       ],
+       "learner": [
+        [
+         "STATE",
+         "EXHAUSTED"
+        ]
+       ]
+      },
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 15.216
+     },
+     "nocontract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 15.19,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 15.217
+     },
+     "time": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 15.282,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 15.307
+     },
+     "diagnosis": "learner:refused"
+    },
+    "del_parity_check": {
+     "stop_cause": "budget",
+     "certs": [
+      "CERT:mealy-length"
+     ],
+     "hypotheses": [
+      "repr:view (contract-guided)",
+      "repr:view (no contract)",
+      "limit:time",
+      "learner",
+      "data"
+     ],
+     "contract": {
+      "solved": true,
+      "strict": true,
+      "judge": {
+       "11-20": 1.0,
+       "21-30": 1.0,
+       "31-40": 1.0
+      },
+      "cpu": 0.687,
+      "goal_views": {
+       "nodes": 124,
+       "cpu": 0.369,
+       "acceptance": {
+        "STATE": [
+         1,
+         20
+        ],
+        "FOLD": [
+         18,
+         20
+        ]
+       },
+       "passing": [
+        [
+         "STATE",
+         [
+          "LASTOF"
+         ]
+        ]
+       ],
+       "learner": [
+        [
+         "STATE",
+         null
+        ]
+       ]
+      },
+      "strategy": [
+       [
+        "LASTOF"
+       ]
+      ],
+      "cause": "budget",
+      "child_cpu": 0.718
+     },
+     "nocontract": {
+      "solved": true,
+      "strict": true,
+      "judge": {
+       "11-20": 1.0,
+       "21-30": 1.0,
+       "31-40": 1.0
+      },
+      "cpu": 1.12,
+      "goal_views": null,
+      "strategy": [
+       [
+        "LASTOF"
+       ]
+      ],
+      "cause": "budget",
+      "child_cpu": 1.147
+     },
+     "time": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 14.518,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 14.54
+     },
+     "diagnosis": "repr:view found by contract"
+    },
+    "del_compute_sqrt": {
+     "stop_cause": "budget",
+     "certs": [
+      "CERT:mealy-length"
+     ],
+     "hypotheses": [
+      "repr:view (contract-guided)",
+      "repr:view (no contract)",
+      "limit:time",
+      "learner",
+      "data"
+     ],
+     "contract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 12.606,
+      "goal_views": {
+       "nodes": 744,
+       "cpu": 11.385,
+       "acceptance": {
+        "STATE": [
+         0,
+         101
+        ],
+        "FOLD": [
+         33,
+         101
+        ]
+       },
+       "passing": [
+        [
+         "FOLD",
+         [
+          "IN",
+          "reverse"
+         ]
+        ],
+        [
+         "FOLD",
+         [
+          "IN",
+          "struct_del_odds_first"
+         ]
+        ],
+        [
+         "FOLD",
+         [
+          "IN",
+          "del_duplicate_string"
+         ]
+        ],
+        [
+         "FOLD",
+         [
+          "IN",
+          "pal1"
+         ]
+        ],
+        [
+         "FOLD",
+         [
+          "IN",
+          "pal2"
+         ]
+        ],
+        [
+         "FOLD",
+         [
+          "IN",
+          "pal3"
+         ]
+        ],
+        [
+         "FOLD",
+         [
+          "IN",
+          "pal4"
+         ]
+        ],
+        [
+         "FOLD",
+         [
+          "IN",
+          "str_pal_dup"
+         ]
+        ]
+       ],
+       "learner": [
+        [
+         "FOLD",
+         null
+        ]
+       ]
+      },
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 12.628
+     },
+     "nocontract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 11.312,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 11.335
+     },
+     "time": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 11.52,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 11.552
+     },
+     "diagnosis": "learner:refused"
+    },
+    "del_modular_arithmetic_brackets": {
+     "stop_cause": "budget",
+     "certs": [
+      "CERT:arity"
+     ],
+     "hypotheses": [
+      "repr:view (contract-guided)",
+      "repr:view (no contract)",
+      "limit:time",
+      "learner",
+      "data"
+     ],
+     "contract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 15.303,
+      "goal_views": {
+       "nodes": 5890,
+       "cpu": 6.601,
+       "acceptance": {
+        "STATE": [
+         0,
+         163
+        ],
+        "FOLD": [
+         149,
+         163
+        ]
+       },
+       "passing": []
+      },
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 15.326
+     },
+     "nocontract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 15.309,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 15.336
+     },
+     "time": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 15.515,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 15.54
+     },
+     "diagnosis": "unexplained (no view meets a learner contract)"
+    },
+    "del_stack_manipulation": {
+     "stop_cause": "budget",
+     "certs": [
+      "CERT:arity"
+     ],
+     "hypotheses": [
+      "repr:view (contract-guided)",
+      "repr:view (no contract)",
+      "limit:time",
+      "learner",
+      "data"
+     ],
+     "contract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 12.647,
+      "goal_views": {
+       "nodes": 2232,
+       "cpu": 5.798,
+       "acceptance": {
+        "STATE": [
+         0,
+         169
+        ],
+        "FOLD": [
+         0,
+         169
+        ]
+       },
+       "passing": []
+      },
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 12.675
+     },
+     "nocontract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 11.498,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 11.527
+     },
+     "time": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 10.2,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 10.224
+     },
+     "diagnosis": "unexplained (no view meets a learner contract)"
+    },
+    "del_even_pairs": {
+     "stop_cause": "budget",
+     "certs": [
+      "CERT:mealy-length"
+     ],
+     "hypotheses": [
+      "repr:view (contract-guided)",
+      "repr:view (no contract)",
+      "limit:time",
+      "learner",
+      "data"
+     ],
+     "contract": {
+      "solved": true,
+      "strict": true,
+      "judge": {
+       "11-20": 1.0,
+       "21-30": 1.0,
+       "31-40": 1.0
+      },
+      "cpu": 0.398,
+      "goal_views": {
+       "nodes": 124,
+       "cpu": 0.359,
+       "acceptance": {
+        "STATE": [
+         1,
+         20
+        ],
+        "FOLD": [
+         13,
+         20
+        ]
+       },
+       "passing": [
+        [
+         "STATE",
+         [
+          "LASTOF"
+         ]
+        ]
+       ],
+       "learner": [
+        [
+         "STATE",
+         null
+        ]
+       ]
+      },
+      "strategy": [
+       [
+        "LASTOF"
+       ]
+      ],
+      "cause": "budget",
+      "child_cpu": 0.426
+     },
+     "nocontract": {
+      "solved": true,
+      "strict": true,
+      "judge": {
+       "11-20": 1.0,
+       "21-30": 1.0,
+       "31-40": 1.0
+      },
+      "cpu": 0.27,
+      "goal_views": null,
+      "strategy": [
+       [
+        "LASTOF"
+       ]
+      ],
+      "cause": "budget",
+      "child_cpu": 0.296
+     },
+     "time": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 10.998,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 11.019
+     },
+     "diagnosis": "repr:view found by contract"
+    },
+    "del_cycle_navigation": {
+     "stop_cause": "budget",
+     "certs": [
+      "CERT:mealy-length"
+     ],
+     "hypotheses": [
+      "repr:view (contract-guided)",
+      "repr:view (no contract)",
+      "limit:time",
+      "learner",
+      "data"
+     ],
+     "contract": {
+      "solved": true,
+      "strict": true,
+      "judge": {
+       "11-20": 1.0,
+       "21-30": 1.0,
+       "31-40": 1.0
+      },
+      "cpu": 0.662,
+      "goal_views": {
+       "nodes": 124,
+       "cpu": 0.327,
+       "acceptance": {
+        "STATE": [
+         1,
+         18
+        ],
+        "FOLD": [
+         14,
+         18
+        ]
+       },
+       "passing": [
+        [
+         "STATE",
+         [
+          "LASTOF"
+         ]
+        ]
+       ],
+       "learner": [
+        [
+         "STATE",
+         null
+        ]
+       ]
+      },
+      "strategy": [
+       [
+        "LASTOF"
+       ]
+      ],
+      "cause": "budget",
+      "child_cpu": 0.688
+     },
+     "nocontract": {
+      "solved": true,
+      "strict": true,
+      "judge": {
+       "11-20": 1.0,
+       "21-30": 1.0,
+       "31-40": 1.0
+      },
+      "cpu": 1.898,
+      "goal_views": null,
+      "strategy": [
+       [
+        "LASTOF"
+       ]
+      ],
+      "cause": "budget",
+      "child_cpu": 1.924
+     },
+     "time": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 11.01,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 11.034
+     },
+     "diagnosis": "repr:view found by contract"
+    },
+    "del_missing_duplicate_string": {
+     "stop_cause": "budget",
+     "certs": [
+      "CERT:mealy-length"
+     ],
+     "hypotheses": [
+      "repr:view (contract-guided)",
+      "repr:view (no contract)",
+      "limit:time",
+      "learner",
+      "data"
+     ],
+     "contract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 11.722,
+      "goal_views": {
+       "nodes": 1488,
+       "cpu": 5.75,
+       "acceptance": {
+        "STATE": [
+         6,
+         65
+        ],
+        "FOLD": [
+         0,
+         65
+        ]
+       },
+       "passing": [
+        [
+         "STATE",
+         [
+          "LASTOF"
+         ]
+        ],
+        [
+         "STATE",
+         [
+          "LASTOF"
+         ],
+         [
+          "IN",
+          "struct_del_odds_first"
+         ]
+        ],
+        [
+         "STATE",
+         [
+          "IN",
+          "struct_del_odds_first"
+         ],
+         [
+          "LASTOF"
+         ]
+        ],
+        [
+         "STATE",
+         [
+          "IN",
+          "del_duplicate_string"
+         ],
+         [
+          "LASTOF"
+         ]
+        ],
+        [
+         "STATE",
+         [
+          "IN",
+          "str_quad"
+         ],
+         [
+          "LASTOF"
+         ]
+        ],
+        [
+         "STATE",
+         [
+          "IN",
+          "str_trip"
+         ],
+         [
+          "LASTOF"
+         ]
+        ]
+       ],
+       "learner": [
+        [
+         "STATE",
+         "EXHAUSTED"
+        ],
+        [
+         "STATE",
+         "CERT:non-causal"
+        ],
+        [
+         "STATE",
+         "EXHAUSTED"
+        ],
+        [
+         "STATE",
+         "EXHAUSTED"
+        ],
+        [
+         "STATE",
+         null
+        ]
+       ]
+      },
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 11.745
+     },
+     "nocontract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 12.146,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 12.18
+     },
+     "time": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 12.21,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 12.234
+     },
+     "diagnosis": "learner:refused"
+    },
+    "del_solve_equation": {
+     "stop_cause": "budget",
+     "certs": [
+      "CERT:mealy-length"
+     ],
+     "hypotheses": [
+      "repr:view (contract-guided)",
+      "repr:view (no contract)",
+      "limit:time",
+      "learner",
+      "data"
+     ],
+     "contract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 15.197,
+      "goal_views": {
+       "nodes": 1488,
+       "cpu": 6.538,
+       "acceptance": {
+        "STATE": [
+         7,
+         59
+        ],
+        "FOLD": [
+         0,
+         59
+        ]
+       },
+       "passing": [
+        [
+         "STATE",
+         [
+          "LASTOF"
+         ]
+        ],
+        [
+         "STATE",
+         [
+          "LASTOF"
+         ],
+         [
+          "IN",
+          "struct_del_odds_first"
+         ]
+        ],
+        [
+         "STATE",
+         [
+          "IN",
+          "struct_del_odds_first"
+         ],
+         [
+          "LASTOF"
+         ]
+        ],
+        [
+         "STATE",
+         [
+          "IN",
+          "del_duplicate_string"
+         ],
+         [
+          "LASTOF"
+         ]
+        ],
+        [
+         "STATE",
+         [
+          "IN",
+          "str_quad"
+         ],
+         [
+          "LASTOF"
+         ]
+        ],
+        [
+         "STATE",
+         [
+          "IN",
+          "str_trip"
+         ],
+         [
+          "LASTOF"
+         ]
+        ],
+        [
+         "STATE",
+         [
+          "LASTOF"
+         ],
+         [
+          "IN",
+          "struct_del_odds_first"
+         ],
+         [
+          "IN",
+          "struct_del_odds_first"
+         ]
+        ]
+       ],
+       "learner": [
+        [
+         "STATE",
+         "EXHAUSTED"
+        ],
+        [
+         "STATE",
+         "EXHAUSTED"
+        ],
+        [
+         "STATE",
+         null
+        ]
+       ]
+      },
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 15.222
+     },
+     "nocontract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 15.248,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 15.285
+     },
+     "time": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 15.533,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 15.57
+     },
+     "diagnosis": "learner:refused"
+    },
+    "rasp_w_double_hist": {
+     "stop_cause": "budget",
+     "certs": [
+      "CERT:mealy-length",
+      "CERT:non-causal"
+     ],
+     "hypotheses": [
+      "repr:view (contract-guided)",
+      "repr:view (no contract)",
+      "limit:time",
+      "learner",
+      "data"
+     ],
+     "contract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 15.329,
+      "goal_views": {
+       "nodes": 372,
+       "cpu": 6.617,
+       "acceptance": {
+        "STATE": [
+         0,
+         45
+        ],
+        "FOLD": [
+         38,
+         45
+        ]
+       },
+       "passing": []
+      },
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 15.355
+     },
+     "nocontract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 15.231,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 15.271
+     },
+     "time": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 15.176,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 15.203
+     },
+     "diagnosis": "unexplained (no view meets a learner contract)"
+    },
+    "rasp_w_dyck2": {
+     "stop_cause": "budget",
+     "certs": [
+      "CERT:mealy-length",
+      "CERT:non-causal"
+     ],
+     "hypotheses": [
+      "repr:view (contract-guided)",
+      "repr:view (no contract)",
+      "limit:time",
+      "learner",
+      "data"
+     ],
+     "contract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 15.204,
+      "goal_views": {
+       "nodes": 744,
+       "cpu": 6.207,
+       "acceptance": {
+        "STATE": [
+         0,
+         86
+        ],
+        "FOLD": [
+         0,
+         86
+        ]
+       },
+       "passing": []
+      },
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 15.232
+     },
+     "nocontract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 15.604,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 15.65
+     },
+     "time": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 15.371,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 15.4
+     },
+     "diagnosis": "unexplained (no view meets a learner contract)"
+    },
+    "rasp_w_hist": {
+     "stop_cause": "budget",
+     "certs": [
+      "CERT:mealy-length",
+      "CERT:non-causal"
+     ],
+     "hypotheses": [
+      "repr:view (contract-guided)",
+      "repr:view (no contract)",
+      "limit:time",
+      "learner",
+      "data"
+     ],
+     "contract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 15.225,
+      "goal_views": {
+       "nodes": 372,
+       "cpu": 6.722,
+       "acceptance": {
+        "STATE": [
+         0,
+         45
+        ],
+        "FOLD": [
+         34,
+         45
+        ]
+       },
+       "passing": []
+      },
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 15.268
+     },
+     "nocontract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 15.266,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 15.294
+     },
+     "time": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 15.236,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 15.264
+     },
+     "diagnosis": "unexplained (no view meets a learner contract)"
+    },
+    "rasp_w_dyck1": {
+     "stop_cause": "budget",
+     "certs": [
+      "CERT:mealy-length",
+      "CERT:non-causal"
+     ],
+     "hypotheses": [
+      "repr:view (contract-guided)",
+      "repr:view (no contract)",
+      "limit:time",
+      "learner",
+      "data"
+     ],
+     "contract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 14.429,
+      "goal_views": {
+       "nodes": 744,
+       "cpu": 12.409,
+       "acceptance": {
+        "STATE": [
+         0,
+         101
+        ],
+        "FOLD": [
+         0,
+         101
+        ]
+       },
+       "passing": []
+      },
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 14.454
+     },
+     "nocontract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 12.97,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 12.993
+     },
+     "time": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 14.441,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 14.467
+     },
+     "diagnosis": "data"
+    },
+    "rasp_w_most_freq": {
+     "stop_cause": "budget",
+     "certs": [
+      "CERT:mealy-length"
+     ],
+     "hypotheses": [
+      "repr:view (contract-guided)",
+      "repr:view (no contract)",
+      "limit:time",
+      "learner",
+      "data"
+     ],
+     "contract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 10.26,
+      "goal_views": {
+       "nodes": 868,
+       "cpu": 6.741,
+       "acceptance": {
+        "STATE": [
+         0,
+         103
+        ],
+        "FOLD": [
+         50,
+         103
+        ]
+       },
+       "passing": [
+        [
+         "FOLD",
+         [
+          "IN",
+          "reverse"
+         ]
+        ],
+        [
+         "FOLD",
+         [
+          "UNDO",
+          "reverse"
+         ]
+        ],
+        [
+         "FOLD",
+         [
+          "IN",
+          "struct_del_odds_first"
+         ]
+        ],
+        [
+         "FOLD",
+         [
+          "IN",
+          "del_duplicate_string"
+         ]
+        ],
+        [
+         "FOLD",
+         [
+          "IN",
+          "pal1"
+         ]
+        ],
+        [
+         "FOLD",
+         [
+          "IN",
+          "pal2"
+         ]
+        ],
+        [
+         "FOLD",
+         [
+          "IN",
+          "pal3"
+         ]
+        ],
+        [
+         "FOLD",
+         [
+          "IN",
+          "pal4"
+         ]
+        ]
+       ],
+       "learner": [
+        [
+         "FOLD",
+         "EXHAUSTED"
+        ],
+        [
+         "FOLD",
+         "EXHAUSTED"
+        ],
+        [
+         "FOLD",
+         "EXHAUSTED"
+        ],
+        [
+         "FOLD",
+         "EXHAUSTED"
+        ],
+        [
+         "FOLD",
+         "EXHAUSTED"
+        ],
+        [
+         "FOLD",
+         "EXHAUSTED"
+        ],
+        [
+         "FOLD",
+         "EXHAUSTED"
+        ],
+        [
+         "FOLD",
+         "EXHAUSTED"
+        ],
+        [
+         "FOLD",
+         "EXHAUSTED"
+        ],
+        [
+         "FOLD",
+         "EXHAUSTED"
+        ],
+        [
+         "FOLD",
+         "EXHAUSTED"
+        ],
+        [
+         "FOLD",
+         "EXHAUSTED"
+        ],
+        [
+         "FOLD",
+         "EXHAUSTED"
+        ],
+        [
+         "FOLD",
+         "EXHAUSTED"
+        ],
+        [
+         "FOLD",
+         "EXHAUSTED"
+        ],
+        [
+         "FOLD",
+         "EXHAUSTED"
+        ],
+        [
+         "FOLD",
+         null
+        ]
+       ]
+      },
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 10.295
+     },
+     "nocontract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 10.353,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 10.374
+     },
+     "time": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 10.152,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 10.172
+     },
+     "diagnosis": "learner:refused"
+    },
+    "rasp_z_mode": {
+     "stop_cause": "budget",
+     "certs": [
+      "CERT:mealy-length"
+     ],
+     "hypotheses": [
+      "repr:view (contract-guided)",
+      "repr:view (no contract)",
+      "limit:time",
+      "learner",
+      "data"
+     ],
+     "contract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 14.114,
+      "goal_views": {
+       "nodes": 124,
+       "cpu": 0.336,
+       "acceptance": {
+        "STATE": [
+         1,
+         18
+        ],
+        "FOLD": [
+         14,
+         18
+        ]
+       },
+       "passing": [
+        [
+         "STATE",
+         [
+          "LASTOF"
+         ]
+        ]
+       ],
+       "learner": [
+        [
+         "STATE",
+         "EXHAUSTED"
+        ]
+       ]
+      },
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 14.138
+     },
+     "nocontract": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 14.437,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 14.465
+     },
+     "time": {
+      "solved": false,
+      "strict": false,
+      "judge": null,
+      "cpu": 13.988,
+      "goal_views": null,
+      "strategy": null,
+      "cause": "budget",
+      "child_cpu": 14.015
+     },
+     "diagnosis": "learner:refused"
+    }
+   },
+   "learning": {
+    "del_modular_arithmetic": {
+     "solved": false,
+     "strict": false,
+     "judge": null,
+     "cpu": 15.207,
+     "goal_views": {
+      "nodes": 3100,
+      "cpu": 4.963,
+      "acceptance": {
+       "STATE": [
+        1,
+        77
+       ],
+       "FOLD": [
+        62,
+        77
+       ]
+      },
+      "passing": [
+       [
+        "STATE",
+        [
+         "FLAT"
+        ],
+        [
+         "LASTOF"
+        ]
+       ]
+      ],
+      "learner": [
+       [
+        "STATE",
+        "EXHAUSTED"
+       ]
+      ]
+     },
+     "strategy": null,
+     "cause": "budget"
+    },
+    "del_parity_check": {
+     "solved": true,
+     "strict": true,
+     "judge": {
+      "11-20": 1.0,
+      "21-30": 1.0,
+      "31-40": 1.0
+     },
+     "cpu": 0.687,
+     "goal_views": {
+      "nodes": 124,
+      "cpu": 0.355,
+      "acceptance": {
+       "STATE": [
+        1,
+        20
+       ],
+       "FOLD": [
+        18,
+        20
+       ]
+      },
+      "passing": [
+       [
+        "STATE",
+        [
+         "LASTOF"
+        ]
+       ]
+      ],
+      "learner": [
+       [
+        "STATE",
+        null
+       ]
+      ]
+     },
+     "strategy": [
+      [
+       "LASTOF"
+      ]
+     ],
+     "cause": "budget"
+    },
+    "del_compute_sqrt": {
+     "solved": false,
+     "strict": false,
+     "judge": null,
+     "cpu": 12.803,
+     "goal_views": {
+      "nodes": 910,
+      "cpu": 11.571,
+      "acceptance": {
+       "STATE": [
+        0,
+        129
+       ],
+       "FOLD": [
+        49,
+        129
+       ]
+      },
+      "passing": [
+       [
+        "FOLD",
+        [
+         "IN",
+         "reverse"
+        ]
+       ],
+       [
+        "FOLD",
+        [
+         "IN",
+         "struct_del_odds_first"
+        ]
+       ],
+       [
+        "FOLD",
+        [
+         "IN",
+         "concept_del_parity_check#LASTOFSTATE"
+        ]
+       ],
+       [
+        "FOLD",
+        [
+         "IN",
+         "del_duplicate_string"
+        ]
+       ],
+       [
+        "FOLD",
+        [
+         "IN",
+         "pal1"
+        ]
+       ],
+       [
+        "FOLD",
+        [
+         "IN",
+         "pal2"
+        ]
+       ],
+       [
+        "FOLD",
+        [
+         "IN",
+         "pal3"
+        ]
+       ],
+       [
+        "FOLD",
+        [
+         "IN",
+         "pal4"
+        ]
+       ]
+      ],
+      "learner": [
+       [
+        "FOLD",
+        null
+       ]
+      ]
+     },
+     "strategy": null,
+     "cause": "budget"
+    },
+    "del_modular_arithmetic_brackets": {
+     "solved": false,
+     "strict": false,
+     "judge": null,
+     "cpu": 15.353,
+     "goal_views": {
+      "nodes": 8050,
+      "cpu": 6.086,
+      "acceptance": {
+       "STATE": [
+        0,
+        194
+       ],
+       "FOLD": [
+        179,
+        194
+       ]
+      },
+      "passing": []
+     },
+     "strategy": null,
+     "cause": "budget"
+    },
+    "del_stack_manipulation": {
+     "solved": false,
+     "strict": false,
+     "judge": null,
+     "cpu": 10.191,
+     "goal_views": {
+      "nodes": 2522,
+      "cpu": 5.316,
+      "acceptance": {
+       "STATE": [
+        0,
+        199
+       ],
+       "FOLD": [
+        0,
+        199
+       ]
+      },
+      "passing": []
+     },
+     "strategy": null,
+     "cause": "budget"
+    },
+    "del_even_pairs": {
+     "solved": true,
+     "strict": true,
+     "judge": {
+      "11-20": 1.0,
+      "21-30": 1.0,
+      "31-40": 1.0
+     },
+     "cpu": 0.015,
+     "goal_views": null,
+     "strategy": [
+      [
+       "LASTOF"
+      ]
+     ],
+     "cause": "budget"
+    },
+    "del_cycle_navigation": {
+     "solved": true,
+     "strict": true,
+     "judge": {
+      "11-20": 1.0,
+      "21-30": 1.0,
+      "31-40": 1.0
+     },
+     "cpu": 0.017,
+     "goal_views": null,
+     "strategy": [
+      [
+       "LASTOF"
+      ]
+     ],
+     "cause": "budget"
+    },
+    "del_missing_duplicate_string": {
+     "solved": false,
+     "strict": false,
+     "judge": null,
+     "cpu": 11.764,
+     "goal_views": {
+      "nodes": 1846,
+      "cpu": 5.869,
+      "acceptance": {
+       "STATE": [
+        6,
+        72
+       ],
+       "FOLD": [
+        0,
+        72
+       ]
+      },
+      "passing": [
+       [
+        "STATE",
+        [
+         "LASTOF"
+        ]
+       ],
+       [
+        "STATE",
+        [
+         "LASTOF"
+        ],
+        [
+         "IN",
+         "struct_del_odds_first"
+        ]
+       ],
+       [
+        "STATE",
+        [
+         "IN",
+         "struct_del_odds_first"
+        ],
+        [
+         "LASTOF"
+        ]
+       ],
+       [
+        "STATE",
+        [
+         "IN",
+         "del_duplicate_string"
+        ],
+        [
+         "LASTOF"
+        ]
+       ],
+       [
+        "STATE",
+        [
+         "IN",
+         "str_quad"
+        ],
+        [
+         "LASTOF"
+        ]
+       ],
+       [
+        "STATE",
+        [
+         "IN",
+         "str_trip"
+        ],
+        [
+         "LASTOF"
+        ]
+       ]
+      ],
+      "learner": [
+       [
+        "STATE",
+        "EXHAUSTED"
+       ],
+       [
+        "STATE",
+        "CERT:non-causal"
+       ],
+       [
+        "STATE",
+        "EXHAUSTED"
+       ],
+       [
+        "STATE",
+        "EXHAUSTED"
+       ],
+       [
+        "STATE",
+        null
+       ]
+      ]
+     },
+     "strategy": null,
+     "cause": "budget"
+    },
+    "del_solve_equation": {
+     "solved": false,
+     "strict": false,
+     "judge": null,
+     "cpu": 15.419,
+     "goal_views": {
+      "nodes": 1278,
+      "cpu": 4.866,
+      "acceptance": {
+       "STATE": [
+        7,
+        46
+       ],
+       "FOLD": [
+        0,
+        46
+       ]
+      },
+      "passing": [
+       [
+        "STATE",
+        [
+         "LASTOF"
+        ]
+       ],
+       [
+        "STATE",
+        [
+         "LASTOF"
+        ],
+        [
+         "IN",
+         "struct_del_odds_first"
+        ]
+       ],
+       [
+        "STATE",
+        [
+         "IN",
+         "struct_del_odds_first"
+        ],
+        [
+         "LASTOF"
+        ]
+       ],
+       [
+        "STATE",
+        [
+         "IN",
+         "del_duplicate_string"
+        ],
+        [
+         "LASTOF"
+        ]
+       ],
+       [
+        "STATE",
+        [
+         "IN",
+         "str_quad"
+        ],
+        [
+         "LASTOF"
+        ]
+       ],
+       [
+        "STATE",
+        [
+         "IN",
+         "str_trip"
+        ],
+        [
+         "LASTOF"
+        ]
+       ],
+       [
+        "STATE",
+        [
+         "LASTOF"
+        ],
+        [
+         "IN",
+         "struct_del_odds_first"
+        ],
+        [
+         "IN",
+         "struct_del_odds_first"
+        ]
+       ]
+      ],
+      "learner": [
+       [
+        "STATE",
+        "EXHAUSTED"
+       ],
+       [
+        "STATE",
+        "EXHAUSTED"
+       ],
+       [
+        "STATE",
+        "EXHAUSTED"
+       ],
+       [
+        "STATE",
+        null
+       ]
+      ]
+     },
+     "strategy": null,
+     "cause": "budget"
+    },
+    "rasp_w_double_hist": {
+     "solved": false,
+     "strict": false,
+     "judge": null,
+     "cpu": 15.403,
+     "goal_views": {
+      "nodes": 426,
+      "cpu": 6.628,
+      "acceptance": {
+       "STATE": [
+        0,
+        45
+       ],
+       "FOLD": [
+        38,
+        45
+       ]
+      },
+      "passing": []
+     },
+     "strategy": null,
+     "cause": "budget"
+    },
+    "rasp_w_dyck2": {
+     "solved": false,
+     "strict": false,
+     "judge": null,
+     "cpu": 15.531,
+     "goal_views": {
+      "nodes": 852,
+      "cpu": 5.555,
+      "acceptance": {
+       "STATE": [
+        0,
+        86
+       ],
+       "FOLD": [
+        0,
+        86
+       ]
+      },
+      "passing": []
+     },
+     "strategy": null,
+     "cause": "budget"
+    },
+    "rasp_w_hist": {
+     "solved": false,
+     "strict": false,
+     "judge": null,
+     "cpu": 15.354,
+     "goal_views": {
+      "nodes": 426,
+      "cpu": 6.544,
+      "acceptance": {
+       "STATE": [
+        0,
+        45
+       ],
+       "FOLD": [
+        34,
+        45
+       ]
+      },
+      "passing": []
+     },
+     "strategy": null,
+     "cause": "budget"
+    },
+    "rasp_w_dyck1": {
+     "solved": false,
+     "strict": false,
+     "judge": null,
+     "cpu": 13.688,
+     "goal_views": {
+      "nodes": 142,
+      "cpu": 0.403,
+      "acceptance": {
+       "STATE": [
+        2,
+        24
+       ],
+       "FOLD": [
+        0,
+        24
+       ]
+      },
+      "passing": [
+       [
+        "STATE",
+        [
+         "IN",
+         "concept_del_parity_check#LASTOFSTATE"
+        ]
+       ],
+       [
+        "STATE",
+        [
+         "IN",
+         "concept_del_cycle_navigation#LASTOFSTATE"
+        ]
+       ]
+      ],
+      "learner": [
+       [
+        "STATE",
+        "EXHAUSTED"
+       ],
+       [
+        "STATE",
+        "EXHAUSTED"
+       ]
+      ]
+     },
+     "strategy": null,
+     "cause": "budget"
+    },
+    "rasp_w_most_freq": {
+     "solved": false,
+     "strict": false,
+     "judge": null,
+     "cpu": 10.23,
+     "goal_views": {
+      "nodes": 852,
+      "cpu": 5.009,
+      "acceptance": {
+       "STATE": [
+        0,
+        90
+       ],
+       "FOLD": [
+        50,
+        90
+       ]
+      },
+      "passing": []
+     },
+     "strategy": null,
+     "cause": "budget"
+    },
+    "rasp_z_mode": {
+     "solved": false,
+     "strict": false,
+     "judge": null,
+     "cpu": 13.973,
+     "goal_views": {
+      "nodes": 142,
+      "cpu": 0.331,
+      "acceptance": {
+       "STATE": [
+        1,
+        18
+       ],
+       "FOLD": [
+        14,
+        18
+       ]
+      },
+      "passing": [
+       [
+        "STATE",
+        [
+         "LASTOF"
+        ]
+       ]
+      ],
+      "learner": [
+       [
+        "STATE",
+        "EXHAUSTED"
+       ]
+      ]
+     },
+     "strategy": null,
+     "cause": "budget"
+    }
+   },
+   "ablation": {
+    "del_parity_check": {
+     "uses_born": [
+      [
+       "LASTOF"
+      ]
+     ],
+     "solved": false,
+     "strict": false,
+     "judge": null,
+     "cpu": 10.062,
+     "goal_views": {
+      "nodes": 124,
+      "cpu": 0.355,
+      "acceptance": {
+       "STATE": [
+        1,
+        20
+       ],
+       "FOLD": [
+        18,
+        20
+       ]
+      },
+      "passing": [
+       [
+        "STATE",
+        [
+         "LASTOF"
+        ]
+       ]
+      ],
+      "learner": [
+       [
+        "STATE",
+        null
+       ]
+      ]
+     },
+     "strategy": [
+      [
+       "LASTOF"
+      ]
+     ],
+     "cause": "budget",
+     "child_cpu": 10.081
+    },
+    "del_even_pairs": {
+     "uses_born": [
+      [
+       "LASTOF"
+      ]
+     ],
+     "solved": false,
+     "strict": false,
+     "judge": null,
+     "cpu": 12.036,
+     "goal_views": null,
+     "strategy": [
+      [
+       "LASTOF"
+      ]
+     ],
+     "cause": "budget",
+     "child_cpu": 12.056
+    },
+    "del_cycle_navigation": {
+     "uses_born": [
+      [
+       "LASTOF"
+      ]
+     ],
+     "solved": false,
+     "strict": false,
+     "judge": null,
+     "cpu": 10.134,
+     "goal_views": null,
+     "strategy": [
+      [
+       "LASTOF"
+      ]
+     ],
+     "cause": "budget",
+     "child_cpu": 10.152
+    }
+   },
+   "learning_cpu": 205.756,
+   "diagnosis_cpu_children": 539.221,
+   "born": {
+    "methods": [
+     "('FLAT',)",
+     "('IN', 'concept_del_cycle_navigation#LASTOFSTATE')",
+     "('IN', 'concept_del_even_pairs#LASTOFSTATE')",
+     "('IN', 'concept_del_parity_check#LASTOFSTATE')",
+     "('LASTOF',)",
+     "('UNDO', 'concept_del_cycle_navigation#LASTOFSTATE')",
+     "('UNDO', 'concept_del_even_pairs#LASTOFSTATE')",
+     "('UNDO', 'concept_del_parity_check#LASTOFSTATE')",
+     "('UNDO', 'last')"
+    ],
+    "modules": [
+     "concept_del_cycle_navigation#LASTOFSTATE",
+     "concept_del_even_pairs#LASTOFSTATE",
+     "concept_del_parity_check#LASTOFSTATE",
+     "del_cycle_navigation",
+     "del_even_pairs",
+     "del_parity_check",
+     "last"
+    ]
+   },
+   "all_children_cpu": 571.51
+  }
+ ],
+ "attempts_total": 3149,
+ "task_cpu_budget_ledger": {
+  "del_duplicate_string": 0.3681,
+  "del_reverse_string": 0.0123,
+  "del_modular_arithmetic": 22.9891,
+  "del_parity_check": 10.6865,
+  "del_compute_sqrt": 21.1262,
+  "del_modular_arithmetic_brackets": 21.7782,
+  "del_stack_manipulation": 20.16,
+  "del_even_pairs": 10.0152,
+  "del_cycle_navigation": 10.0165,
+  "del_binary_addition": 0.0139,
+  "del_odds_first": 3.3953,
+  "del_bucket_sort": 25.8013,
+  "del_missing_duplicate_string": 21.207,
+  "del_binary_multiplication": 0.0887,
+  "del_solve_equation": 21.3073,
+  "rasp_w_double_hist": 21.642,
+  "rasp_w_dyck2": 21.441,
+  "rasp_w_reverse": 0.0126,
+  "rasp_w_hist": 21.7181,
+  "rasp_w_dyck1": 21.1718,
+  "rasp_w_most_freq": 20.2888,
+  "rasp_w_sort": 0.2043,
+  "rasp_z_copy": 0.0097,
+  "rasp_z_mode": 21.2155
+ },
+ "tasks_desc": {
+  "del_modular_arithmetic": "regular modular_arithmetic",
+  "del_parity_check": "regular parity_check",
+  "del_even_pairs": "regular even_pairs",
+  "del_cycle_navigation": "regular cycle_navigation",
+  "del_modular_arithmetic_brackets": "dcf modular_arithmetic_brackets",
+  "del_reverse_string": "dcf reverse_string",
+  "del_stack_manipulation": "dcf stack_manipulation",
+  "del_solve_equation": "dcf solve_equation",
+  "del_missing_duplicate_string": "cs missing_duplicate_string",
+  "del_compute_sqrt": "cs compute_sqrt",
+  "del_duplicate_string": "cs duplicate_string",
+  "del_odds_first": "cs odds_first",
+  "del_binary_addition": "cs binary_addition",
+  "del_binary_multiplication": "cs binary_multiplication",
+  "del_bucket_sort": "cs bucket_sort",
+  "rasp_w_reverse": "w_reverse",
+  "rasp_w_hist": "w_hist",
+  "rasp_w_double_hist": "w_double_hist",
+  "rasp_w_sort": "w_sort",
+  "rasp_w_most_freq": "w_most_freq",
+  "rasp_w_dyck1": "w_dyck1",
+  "rasp_w_dyck2": "w_dyck2",
+  "rasp_z_mode": "z_mode",
+  "rasp_z_copy": "z_copy"
+ },
+ "concept_units": {
+  "concept_del_parity_check#LASTOFSTATE": {
+   "name": "concept_del_parity_check#LASTOFSTATE",
+   "kind": "fsm",
+   "machine": {
+    "n_states": 2,
+    "delta": [
+     [
+      0,
+      "1",
+      1
+     ],
+     [
+      0,
+      "0",
+      0
+     ],
+     [
+      1,
+      "0",
+      1
+     ],
+     [
+      1,
+      "1",
+      0
+     ]
+    ],
+    "lam": [
+     [
+      0,
+      "1",
+      "1"
+     ],
+     [
+      0,
+      "0",
+      "0"
+     ],
+     [
+      1,
+      "0",
+      "1"
+     ],
+     [
+      1,
+      "1",
+      "0"
+     ]
+    ]
+   }
+  },
+  "concept_del_even_pairs#LASTOFSTATE": {
+   "name": "concept_del_even_pairs#LASTOFSTATE",
+   "kind": "fsm",
+   "machine": {
+    "n_states": 3,
+    "delta": [
+     [
+      0,
+      "1",
+      2
+     ],
+     [
+      0,
+      "0",
+      1
+     ],
+     [
+      1,
+      "0",
+      1
+     ],
+     [
+      1,
+      "1",
+      1
+     ],
+     [
+      2,
+      "1",
+      2
+     ],
+     [
+      2,
+      "0",
+      2
+     ]
+    ],
+    "lam": [
+     [
+      0,
+      "1",
+      "0"
+     ],
+     [
+      0,
+      "0",
+      "0"
+     ],
+     [
+      1,
+      "0",
+      "0"
+     ],
+     [
+      1,
+      "1",
+      "1"
+     ],
+     [
+      2,
+      "1",
+      "0"
+     ],
+     [
+      2,
+      "0",
+      "1"
+     ]
+    ]
+   }
+  },
+  "concept_del_cycle_navigation#LASTOFSTATE": {
+   "name": "concept_del_cycle_navigation#LASTOFSTATE",
+   "kind": "fsm",
+   "machine": {
+    "n_states": 5,
+    "delta": [
+     [
+      0,
+      "2",
+      2
+     ],
+     [
+      0,
+      "1",
+      0
+     ],
+     [
+      0,
+      "0",
+      1
+     ],
+     [
+      1,
+      "0",
+      3
+     ],
+     [
+      1,
+      "1",
+      1
+     ],
+     [
+      1,
+      "2",
+      0
+     ],
+     [
+      2,
+      "2",
+      4
+     ],
+     [
+      2,
+      "0",
+      0
+     ],
+     [
+      2,
+      "1",
+      2
+     ],
+     [
+      3,
+      "1",
+      3
+     ],
+     [
+      3,
+      "2",
+      1
+     ],
+     [
+      3,
+      "0",
+      4
+     ],
+     [
+      4,
+      "0",
+      2
+     ],
+     [
+      4,
+      "1",
+      4
+     ],
+     [
+      4,
+      "2",
+      3
+     ]
+    ],
+    "lam": [
+     [
+      0,
+      "2",
+      "1"
+     ],
+     [
+      0,
+      "1",
+      "0"
+     ],
+     [
+      0,
+      "0",
+      "4"
+     ],
+     [
+      1,
+      "0",
+      "3"
+     ],
+     [
+      1,
+      "1",
+      "4"
+     ],
+     [
+      1,
+      "2",
+      "0"
+     ],
+     [
+      2,
+      "2",
+      "2"
+     ],
+     [
+      2,
+      "0",
+      "0"
+     ],
+     [
+      2,
+      "1",
+      "1"
+     ],
+     [
+      3,
+      "1",
+      "3"
+     ],
+     [
+      3,
+      "2",
+      "4"
+     ],
+     [
+      3,
+      "0",
+      "2"
+     ],
+     [
+      4,
+      "0",
+      "1"
+     ],
+     [
+      4,
+      "1",
+      "2"
+     ],
+     [
+      4,
+      "2",
+      "3"
+     ]
+    ]
+   }
+  }
+ },
+ "phases": [
+  [
+   "del",
+   [
+    "del_duplicate_string",
+    "del_reverse_string",
+    "del_modular_arithmetic",
+    "del_parity_check",
+    "del_compute_sqrt",
+    "del_modular_arithmetic_brackets",
+    "del_stack_manipulation",
+    "del_even_pairs",
+    "del_cycle_navigation",
+    "del_binary_addition",
+    "del_odds_first",
+    "del_bucket_sort",
+    "del_missing_duplicate_string",
+    "del_binary_multiplication",
+    "del_solve_equation"
+   ]
+  ],
+  [
+   "rasp",
+   [
+    "rasp_w_double_hist",
+    "rasp_w_dyck2",
+    "rasp_w_reverse",
+    "rasp_w_hist",
+    "rasp_w_dyck1",
+    "rasp_w_most_freq",
+    "rasp_w_sort",
+    "rasp_z_copy",
+    "rasp_z_mode"
+   ]
+  ]
+ ],
+ "phase_cpu": {
+  "del": 285.153,
+  "rasp": 231.106,
+  "akd": 206.306
+ },
+ "methods": [
+  {
+   "method": [
+    "SUFX",
+    "X1"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_duplicate_string"
+   ]
+  },
+  {
+   "method": [
+    "PREX",
+    "X1"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_duplicate_string"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "reverse"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_reverse_string"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "reverse"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_reverse_string"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "struct_del_odds_first"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_odds_first"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "struct_del_odds_first"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_odds_first"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "?"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [],
+   "abstracted_from": [
+    "reverse",
+    "struct_del_odds_first"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "?"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [],
+   "abstracted_from": [
+    "reverse",
+    "struct_del_odds_first"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "struct_del_bucket_sort"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_bucket_sort"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "struct_del_bucket_sort"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_bucket_sort"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "del_reverse_string"
+   ],
+   "from": [
+    "rasp"
+   ],
+   "tasks": [
+    "rasp_w_reverse"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "del_reverse_string"
+   ],
+   "from": [
+    "rasp"
+   ],
+   "tasks": [
+    "rasp_w_reverse"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "del_bucket_sort"
+   ],
+   "from": [
+    "rasp"
+   ],
+   "tasks": [
+    "rasp_w_sort"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "del_bucket_sort"
+   ],
+   "from": [
+    "rasp"
+   ],
+   "tasks": [
+    "rasp_w_sort"
+   ]
+  },
+  {
+   "method": [
+    "LASTOF",
+    ""
+   ],
+   "from": [
+    "akd"
+   ],
+   "tasks": [],
+   "abstracted_from": [],
+   "rule": "joined from the vocabulary by a solution"
+  },
+  {
+   "method": [
+    "IN",
+    "concept_del_parity_check#LASTOFSTATE"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_parity_check"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "concept_del_parity_check#LASTOFSTATE"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_parity_check"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "last"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_parity_check",
+    "del_even_pairs",
+    "del_cycle_navigation"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "concept_del_even_pairs#LASTOFSTATE"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_even_pairs"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "concept_del_even_pairs#LASTOFSTATE"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_even_pairs"
+   ]
+  },
+  {
+   "method": [
+    "IN",
+    "concept_del_cycle_navigation#LASTOFSTATE"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_cycle_navigation"
+   ]
+  },
+  {
+   "method": [
+    "UNDO",
+    "concept_del_cycle_navigation#LASTOFSTATE"
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [
+    "del_cycle_navigation"
+   ]
+  },
+  {
+   "method": [
+    "FLAT",
+    ""
+   ],
+   "from": [
+    "del"
+   ],
+   "tasks": [],
+   "rule": "repair of CERT:arity: state-inducer solutions so far all had one_seq (3 solutions)"
+  }
+ ],
+ "fail_records": [
+  {
+   "fp": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "solved": true,
+   "t": 0.3681,
+   "task": "del_duplicate_string"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    2,
+    true,
+    true
+   ],
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "solved": true,
+   "t": 0.0123,
+   "task": "del_reverse_string"
+  },
+  {
+   "fp": [
+    4,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    4,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 15.2296,
+   "task": "del_modular_arithmetic"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 1.8477,
+   "task": "del_parity_check"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     1,
+     2
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 1.2621,
+   "task": "del_compute_sqrt"
+  },
+  {
+   "fp": [
+    4,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    4,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 15.2205,
+   "task": "del_modular_arithmetic_brackets"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.1376,
+   "task": "del_stack_manipulation"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.3609,
+   "task": "del_even_pairs"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    3,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    false
+   ],
+   "solved": false,
+   "t": 21.1528,
+   "task": "del_cycle_navigation"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": true,
+   "t": 0.0139,
+   "task": "del_binary_addition"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    2,
+    true,
+    true
+   ],
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "solved": true,
+   "t": 3.3953,
+   "task": "del_odds_first"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    true,
+    true
+   ],
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "solved": true,
+   "t": 25.8013,
+   "task": "del_bucket_sort"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    4,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 17.0921,
+   "task": "del_missing_duplicate_string"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": true,
+   "t": 0.0887,
+   "task": "del_binary_multiplication"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    11,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 31.8706,
+   "task": "del_solve_equation"
+  },
+  {
+   "fp": [
+    4,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    4,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 35.3477,
+   "task": "del_modular_arithmetic"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 24.5416,
+   "task": "del_parity_check"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     1,
+     2
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 22.5474,
+   "task": "del_compute_sqrt"
+  },
+  {
+   "fp": [
+    4,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    4,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 36.7742,
+   "task": "del_modular_arithmetic_brackets"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.3071,
+   "task": "del_stack_manipulation"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 22.4348,
+   "task": "del_even_pairs"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    3,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    false
+   ],
+   "solved": false,
+   "t": 22.0577,
+   "task": "del_cycle_navigation"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    4,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 21.9312,
+   "task": "del_missing_duplicate_string"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    11,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 49.2291,
+   "task": "del_solve_equation"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 35.3718,
+   "task": "rasp_w_double_hist"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    4,
+    3,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 35.4157,
+   "task": "rasp_w_dyck2"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    true,
+    true
+   ],
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "solved": true,
+   "t": 0.0126,
+   "task": "rasp_w_reverse"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 36.6673,
+   "task": "rasp_w_hist"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    3,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 24.5807,
+   "task": "rasp_w_dyck1"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.8517,
+   "task": "rasp_w_most_freq"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    true,
+    true
+   ],
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "solved": true,
+   "t": 0.2043,
+   "task": "rasp_w_sort"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    true,
+    true
+   ],
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "solved": true,
+   "t": 0.0097,
+   "task": "rasp_z_copy"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 24.5012,
+   "task": "rasp_z_mode"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 50.5651,
+   "task": "rasp_w_double_hist"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    4,
+    3,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 50.6183,
+   "task": "rasp_w_dyck2"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 53.6634,
+   "task": "rasp_w_hist"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    3,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 26.3521,
+   "task": "rasp_w_dyck1"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.9774,
+   "task": "rasp_w_most_freq"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 28.5277,
+   "task": "rasp_z_mode"
+  },
+  {
+   "fp": [
+    4,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    4,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 25.2073,
+   "task": "del_modular_arithmetic"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": true,
+   "t": 10.6865,
+   "task": "del_parity_check"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     1,
+     2
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 22.8029,
+   "task": "del_compute_sqrt"
+  },
+  {
+   "fp": [
+    4,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    4,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 25.3531,
+   "task": "del_modular_arithmetic_brackets"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.1906,
+   "task": "del_stack_manipulation"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": true,
+   "t": 10.0152,
+   "task": "del_even_pairs"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    3,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    false
+   ],
+   "solved": true,
+   "t": 10.0165,
+   "task": "del_cycle_navigation"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    4,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 21.7636,
+   "task": "del_missing_duplicate_string"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    11,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 25.4188,
+   "task": "del_solve_equation"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 25.403,
+   "task": "rasp_w_double_hist"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    4,
+    3,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 25.5314,
+   "task": "rasp_w_dyck2"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 25.3543,
+   "task": "rasp_w_hist"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    3,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 23.6884,
+   "task": "rasp_w_dyck1"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.2298,
+   "task": "rasp_w_most_freq"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 23.9733,
+   "task": "rasp_z_mode"
+  },
+  {
+   "fp": [
+    4,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    4,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 22.9891,
+   "task": "del_modular_arithmetic"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     1,
+     2
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 21.1262,
+   "task": "del_compute_sqrt"
+  },
+  {
+   "fp": [
+    4,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    4,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 21.7782,
+   "task": "del_modular_arithmetic_brackets"
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.16,
+   "task": "del_stack_manipulation"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    4,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 21.207,
+   "task": "del_missing_duplicate_string"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    11,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 21.3073,
+   "task": "del_solve_equation"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 21.642,
+   "task": "rasp_w_double_hist"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    4,
+    3,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 21.441,
+   "task": "rasp_w_dyck2"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 21.7181,
+   "task": "rasp_w_hist"
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    3,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 21.1718,
+   "task": "rasp_w_dyck1"
+  },
+  {
+   "fp": [
+    1,
+    null,
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 20.2888,
+   "task": "rasp_w_most_freq"
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 21.2155,
+   "task": "rasp_z_mode"
+  }
+ ],
+ "esc_records": [
+  {
+   "fp": [
+    4,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    4,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 15.218
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.348
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     1,
+     2
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 1.209
+  },
+  {
+   "fp": [
+    4,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    4,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 15.215
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.123
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.327
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    3,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    false
+   ],
+   "solved": false,
+   "t": 0.969
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    2,
+    true,
+    true
+   ],
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "solved": true,
+   "t": 1.642
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    true,
+    true
+   ],
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "solved": true,
+   "t": 5.521
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    4,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 2.231
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    11,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 16.978
+  },
+  {
+   "fp": [
+    4,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    4,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 15.29
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.587
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     1,
+     2
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 1.284
+  },
+  {
+   "fp": [
+    4,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    4,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 15.248
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.27
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.383
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    3,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    false
+   ],
+   "solved": false,
+   "t": 0.896
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    4,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 1.857
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    11,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 17.351
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 15.348
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    4,
+    3,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 15.357
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 16.611
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    3,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 1.983
+  },
+  {
+   "fp": [
+    1,
+    null,
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.229
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 3.949
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 15.184
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    4,
+    3,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 15.194
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 16.99
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    3,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 1.766
+  },
+  {
+   "fp": [
+    1,
+    null,
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.121
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 4.017
+  },
+  {
+   "fp": [
+    4,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    4,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 5.204
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     1,
+     2
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 1.209
+  },
+  {
+   "fp": [
+    4,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    4,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 5.253
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.142
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    4,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 1.709
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    11,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 5.362
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 5.264
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    4,
+    3,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 5.254
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 5.293
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    3,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 2.13
+  },
+  {
+   "fp": [
+    1,
+    null,
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.172
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 3.914
+  },
+  {
+   "fp": [
+    4,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    4,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 1.157
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     1,
+     2
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 1.123
+  },
+  {
+   "fp": [
+    4,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    4,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 1.163
+  },
+  {
+   "fp": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.149
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    4,
+    2,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 1.162
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    11,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 1.192
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 1.165
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    4,
+    3,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 1.195
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 1.243
+  },
+  {
+   "fp": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    3,
+    false,
+    false
+   ],
+   "sig": [
+    1,
+    "eq",
+    false
+   ],
+   "solved": false,
+   "t": 1.15
+  },
+  {
+   "fp": [
+    1,
+    null,
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 0.149
+  },
+  {
+   "fp": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "solved": false,
+   "t": 1.158
+  }
+ ],
+ "struct_memory": [
+  {
+   "program": "('IF', ('lt', ('I',), ('half', ('N',))), ('READ', ('sub', ('I',), ('CNT', ('kgt',)))), ('READ', ('dbl', ('sub', ('I',), ('half', ('N',))))))",
+   "law": [
+    1,
+    0,
+    1
+   ],
+   "order": {
+    "0": 0,
+    "1": 1
+   },
+   "task": "del_odds_first",
+   "dom": "del"
+  },
+  {
+   "program": "('READ', ('INV', ('or', ('toklt',), ('and', ('tokeq',), ('klt',))), ('I',)))",
+   "law": [
+    1,
+    0,
+    1
+   ],
+   "order": {
+    "0": 0,
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4
+   },
+   "task": "del_bucket_sort",
+   "dom": "del"
+  }
+ ],
+ "inducer_props": {
+  "STATE": {
+   "one_seq": [
+    3,
+    0
+   ],
+   "len_eq": [
+    3,
+    0
+   ],
+   "prefix_closed": [
+    3,
+    0
+   ]
+  }
+ },
+ "fail_certs": {
+  "CERT:mealy-length": 335,
+  "CERT:arity": 354,
+  "CERT:non-causal": 113
+ },
+ "amnesia": [],
+ "disc_status": {
+  "del_duplicate_string": {
+   "attempts": 4,
+   "concluded": {
+    "CERT": 1,
+    "EXHAUSTED": 1
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 281
+   },
+   "signature": [
+    1,
+    "x2",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     2,
+     0,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "search"
+   }
+  },
+  "del_reverse_string": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [
+    "del"
+   ],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "eq",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    2,
+    true,
+    true
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "del_modular_arithmetic": {
+   "attempts": 109,
+   "concluded": {
+    "EXHAUSTED": 68,
+    "CERT": 27
+   },
+   "transfer_from": [],
+   "holdout": null,
+   "signature": [
+    4,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    4,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "struct_cpu": 1.157,
+   "struct": "none",
+   "certs": [
+    "CERT:arity",
+    "CERT:mealy-length",
+    "CERT:non-causal"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget",
+   "goal_views": {
+    "nodes": 3100,
+    "cpu": 4.963,
+    "acceptance": {
+     "STATE": [
+      1,
+      77
+     ],
+     "FOLD": [
+      62,
+      77
+     ]
+    },
+    "passing": [
+     [
+      "STATE",
+      [
+       "FLAT"
+      ],
+      [
+       "LASTOF"
+      ]
+     ]
+    ],
+    "learner": [
+     [
+      "STATE",
+      "EXHAUSTED"
+     ]
+    ]
+   },
+   "rules_made": [
+    [
+     "FLAT"
+    ]
+   ]
+  },
+  "del_parity_check": {
+   "attempts": 87,
+   "concluded": {
+    "EXHAUSTED": 43,
+    "CERT": 23
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "struct_cpu": 0.587,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length"
+   ],
+   "status": "SOLVED",
+   "cause": "budget",
+   "goal_views": {
+    "nodes": 124,
+    "cpu": 0.355,
+    "acceptance": {
+     "STATE": [
+      1,
+      20
+     ],
+     "FOLD": [
+      18,
+      20
+     ]
+    },
+    "passing": [
+     [
+      "STATE",
+      [
+       "LASTOF"
+      ]
+     ]
+    ],
+    "learner": [
+     [
+      "STATE",
+      null
+     ]
+    ]
+   },
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [
+    [
+     "LASTOF",
+     "",
+     "",
+     "akd"
+    ]
+   ],
+   "strategy": {
+    "transforms": [
+     [
+      "LASTOF"
+     ]
+    ],
+    "inducer": "STATE",
+    "found_by": "goal"
+   }
+  },
+  "del_compute_sqrt": {
+   "attempts": 132,
+   "concluded": {
+    "EXHAUSTED": 85,
+    "CERT": 33
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     1,
+     1,
+     2
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "struct_cpu": 1.123,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget",
+   "goal_views": {
+    "nodes": 910,
+    "cpu": 11.571,
+    "acceptance": {
+     "STATE": [
+      0,
+      129
+     ],
+     "FOLD": [
+      49,
+      129
+     ]
+    },
+    "passing": [
+     [
+      "FOLD",
+      [
+       "IN",
+       "reverse"
+      ]
+     ],
+     [
+      "FOLD",
+      [
+       "IN",
+       "struct_del_odds_first"
+      ]
+     ],
+     [
+      "FOLD",
+      [
+       "IN",
+       "concept_del_parity_check#LASTOFSTATE"
+      ]
+     ],
+     [
+      "FOLD",
+      [
+       "IN",
+       "del_duplicate_string"
+      ]
+     ],
+     [
+      "FOLD",
+      [
+       "IN",
+       "pal1"
+      ]
+     ],
+     [
+      "FOLD",
+      [
+       "IN",
+       "pal2"
+      ]
+     ],
+     [
+      "FOLD",
+      [
+       "IN",
+       "pal3"
+      ]
+     ],
+     [
+      "FOLD",
+      [
+       "IN",
+       "pal4"
+      ]
+     ]
+    ],
+    "learner": [
+     [
+      "FOLD",
+      null
+     ]
+    ]
+   }
+  },
+  "del_modular_arithmetic_brackets": {
+   "attempts": 424,
+   "concluded": {
+    "EXHAUSTED": 354,
+    "CERT": 70
+   },
+   "transfer_from": [],
+   "holdout": null,
+   "signature": [
+    4,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    4,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "struct_cpu": 1.163,
+   "struct": "none",
+   "certs": [
+    "CERT:arity"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget",
+   "goal_views": {
+    "nodes": 8050,
+    "cpu": 6.086,
+    "acceptance": {
+     "STATE": [
+      0,
+      194
+     ],
+     "FOLD": [
+      179,
+      194
+     ]
+    },
+    "passing": []
+   }
+  },
+  "del_stack_manipulation": {
+   "attempts": 899,
+   "concluded": {
+    "EXHAUSTED": 633,
+    "CERT": 266
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 34
+   },
+   "signature": [
+    2,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "struct_cpu": 0.149,
+   "struct": "none",
+   "certs": [
+    "CERT:arity"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget",
+   "goal_views": {
+    "nodes": 2522,
+    "cpu": 5.316,
+    "acceptance": {
+     "STATE": [
+      0,
+      199
+     ],
+     "FOLD": [
+      0,
+      199
+     ]
+    },
+    "passing": []
+   }
+  },
+  "del_even_pairs": {
+   "attempts": 95,
+   "concluded": {
+    "EXHAUSTED": 50,
+    "CERT": 28
+   },
+   "transfer_from": [
+    "del"
+   ],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    2,
+    2,
+    true,
+    false
+   ],
+   "struct_cpu": 0.383,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length"
+   ],
+   "status": "SOLVED",
+   "cause": "budget",
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [
+    [
+     "LASTOF",
+     "",
+     "",
+     "akd"
+    ]
+   ],
+   "strategy": {
+    "transforms": [
+     [
+      "LASTOF"
+     ]
+    ],
+    "inducer": "STATE",
+    "found_by": "learned"
+   }
+  },
+  "del_cycle_navigation": {
+   "attempts": 12,
+   "concluded": {
+    "EXHAUSTED": 2,
+    "CERT": 2
+   },
+   "transfer_from": [
+    "del"
+   ],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "other",
+    false
+   ],
+   "fingerprint": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    3,
+    5,
+    false,
+    false
+   ],
+   "struct_cpu": 0.896,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length"
+   ],
+   "status": "SOLVED",
+   "cause": "budget",
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [
+    [
+     "LASTOF",
+     "",
+     "",
+     "akd"
+    ]
+   ],
+   "strategy": {
+    "transforms": [
+     [
+      "LASTOF"
+     ]
+    ],
+    "inducer": "STATE",
+    "found_by": "learned"
+   }
+  },
+  "del_binary_addition": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [
+    "del"
+   ],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 277
+   },
+   "signature": [
+    2,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "del_odds_first": {
+   "attempts": 14,
+   "concluded": {
+    "EXHAUSTED": 8,
+    "CERT": 4
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 278
+   },
+   "signature": [
+    1,
+    "eq",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    2,
+    true,
+    true
+   ],
+   "struct_cpu": 1.642,
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "STRUCT",
+    "found_by": "struct-synth",
+    "program": "('IF', ('lt', ('I',), ('half', ('N',))), ('READ', ('sub', ('I',), ('CNT', ('kgt',)))), ('READ', ('dbl', ('sub', ('I',), ('half', ('N',))))))"
+   }
+  },
+  "del_bucket_sort": {
+   "attempts": 93,
+   "concluded": {
+    "EXHAUSTED": 45,
+    "CERT": 29
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "eq",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    true,
+    true
+   ],
+   "struct_cpu": 5.521,
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "STRUCT",
+    "found_by": "struct-synth",
+    "program": "('READ', ('INV', ('or', ('toklt',), ('and', ('tokeq',), ('klt',))), ('I',)))"
+   }
+  },
+  "del_missing_duplicate_string": {
+   "attempts": 241,
+   "concluded": {
+    "EXHAUSTED": 176,
+    "CERT": 64
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 281
+   },
+   "signature": [
+    1,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    4,
+    2,
+    true,
+    false
+   ],
+   "struct_cpu": 1.162,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length",
+    "CERT:non-causal"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget",
+   "self_check_rejects": 1,
+   "goal_views": {
+    "nodes": 1846,
+    "cpu": 5.869,
+    "acceptance": {
+     "STATE": [
+      6,
+      72
+     ],
+     "FOLD": [
+      0,
+      72
+     ]
+    },
+    "passing": [
+     [
+      "STATE",
+      [
+       "LASTOF"
+      ]
+     ],
+     [
+      "STATE",
+      [
+       "LASTOF"
+      ],
+      [
+       "IN",
+       "struct_del_odds_first"
+      ]
+     ],
+     [
+      "STATE",
+      [
+       "IN",
+       "struct_del_odds_first"
+      ],
+      [
+       "LASTOF"
+      ]
+     ],
+     [
+      "STATE",
+      [
+       "IN",
+       "del_duplicate_string"
+      ],
+      [
+       "LASTOF"
+      ]
+     ],
+     [
+      "STATE",
+      [
+       "IN",
+       "str_quad"
+      ],
+      [
+       "LASTOF"
+      ]
+     ],
+     [
+      "STATE",
+      [
+       "IN",
+       "str_trip"
+      ],
+      [
+       "LASTOF"
+      ]
+     ]
+    ],
+    "learner": [
+     [
+      "STATE",
+      "EXHAUSTED"
+     ],
+     [
+      "STATE",
+      "CERT:non-causal"
+     ],
+     [
+      "STATE",
+      "EXHAUSTED"
+     ],
+     [
+      "STATE",
+      "EXHAUSTED"
+     ],
+     [
+      "STATE",
+      null
+     ]
+    ]
+   }
+  },
+  "del_binary_multiplication": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [
+    "del"
+   ],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 300
+   },
+   "signature": [
+    2,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    2,
+    null,
+    2,
+    2,
+    true,
+    false
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "del_solve_equation": {
+   "attempts": 186,
+   "concluded": {
+    "EXHAUSTED": 127,
+    "CERT": 56
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 290
+   },
+   "signature": [
+    1,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    11,
+    5,
+    true,
+    false
+   ],
+   "struct_cpu": 1.192,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length",
+    "CERT:non-causal"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget",
+   "goal_views": {
+    "nodes": 1278,
+    "cpu": 4.866,
+    "acceptance": {
+     "STATE": [
+      7,
+      46
+     ],
+     "FOLD": [
+      0,
+      46
+     ]
+    },
+    "passing": [
+     [
+      "STATE",
+      [
+       "LASTOF"
+      ]
+     ],
+     [
+      "STATE",
+      [
+       "LASTOF"
+      ],
+      [
+       "IN",
+       "struct_del_odds_first"
+      ]
+     ],
+     [
+      "STATE",
+      [
+       "IN",
+       "struct_del_odds_first"
+      ],
+      [
+       "LASTOF"
+      ]
+     ],
+     [
+      "STATE",
+      [
+       "IN",
+       "del_duplicate_string"
+      ],
+      [
+       "LASTOF"
+      ]
+     ],
+     [
+      "STATE",
+      [
+       "IN",
+       "str_quad"
+      ],
+      [
+       "LASTOF"
+      ]
+     ],
+     [
+      "STATE",
+      [
+       "IN",
+       "str_trip"
+      ],
+      [
+       "LASTOF"
+      ]
+     ],
+     [
+      "STATE",
+      [
+       "LASTOF"
+      ],
+      [
+       "IN",
+       "struct_del_odds_first"
+      ],
+      [
+       "IN",
+       "struct_del_odds_first"
+      ]
+     ]
+    ],
+    "learner": [
+     [
+      "STATE",
+      "EXHAUSTED"
+     ],
+     [
+      "STATE",
+      "EXHAUSTED"
+     ],
+     [
+      "STATE",
+      "EXHAUSTED"
+     ],
+     [
+      "STATE",
+      null
+     ]
+    ]
+   }
+  },
+  "rasp_w_double_hist": {
+   "attempts": 92,
+   "concluded": {
+    "EXHAUSTED": 53,
+    "CERT": 26
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "eq",
+    false
+   ],
+   "fingerprint": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    false,
+    false
+   ],
+   "struct_cpu": 1.165,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length",
+    "CERT:non-causal"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget",
+   "goal_views": {
+    "nodes": 426,
+    "cpu": 6.628,
+    "acceptance": {
+     "STATE": [
+      0,
+      45
+     ],
+     "FOLD": [
+      38,
+      45
+     ]
+    },
+    "passing": []
+   }
+  },
+  "rasp_w_dyck2": {
+   "attempts": 148,
+   "concluded": {
+    "EXHAUSTED": 119,
+    "CERT": 29
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "eq",
+    false
+   ],
+   "fingerprint": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    4,
+    3,
+    false,
+    false
+   ],
+   "struct_cpu": 1.195,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length",
+    "CERT:non-causal"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget",
+   "goal_views": {
+    "nodes": 852,
+    "cpu": 5.555,
+    "acceptance": {
+     "STATE": [
+      0,
+      86
+     ],
+     "FOLD": [
+      0,
+      86
+     ]
+    },
+    "passing": []
+   }
+  },
+  "rasp_w_reverse": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [
+    "del"
+   ],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 277
+   },
+   "signature": [
+    1,
+    "eq",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    true,
+    true
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "rasp_w_hist": {
+   "attempts": 94,
+   "concluded": {
+    "EXHAUSTED": 51,
+    "CERT": 26
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 284
+   },
+   "signature": [
+    1,
+    "eq",
+    false
+   ],
+   "fingerprint": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    false,
+    false
+   ],
+   "struct_cpu": 1.243,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length",
+    "CERT:non-causal"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget",
+   "goal_views": {
+    "nodes": 426,
+    "cpu": 6.544,
+    "acceptance": {
+     "STATE": [
+      0,
+      45
+     ],
+     "FOLD": [
+      34,
+      45
+     ]
+    },
+    "passing": []
+   }
+  },
+  "rasp_w_dyck1": {
+   "attempts": 229,
+   "concluded": {
+    "EXHAUSTED": 173,
+    "CERT": 56
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 284
+   },
+   "signature": [
+    1,
+    "eq",
+    false
+   ],
+   "fingerprint": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    2,
+    3,
+    false,
+    false
+   ],
+   "holdout_rejects": 1,
+   "struct_cpu": 1.15,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length",
+    "CERT:non-causal"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget",
+   "goal_views": {
+    "nodes": 142,
+    "cpu": 0.403,
+    "acceptance": {
+     "STATE": [
+      2,
+      24
+     ],
+     "FOLD": [
+      0,
+      24
+     ]
+    },
+    "passing": [
+     [
+      "STATE",
+      [
+       "IN",
+       "concept_del_parity_check#LASTOFSTATE"
+      ]
+     ],
+     [
+      "STATE",
+      [
+       "IN",
+       "concept_del_cycle_navigation#LASTOFSTATE"
+      ]
+     ]
+    ],
+    "learner": [
+     [
+      "STATE",
+      "EXHAUSTED"
+     ],
+     [
+      "STATE",
+      "EXHAUSTED"
+     ]
+    ]
+   }
+  },
+  "rasp_w_most_freq": {
+   "attempts": 140,
+   "concluded": {
+    "EXHAUSTED": 81,
+    "CERT": 30
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    1,
+    null,
+    5,
+    5,
+    true,
+    false
+   ],
+   "struct_cpu": 0.149,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget",
+   "goal_views": {
+    "nodes": 852,
+    "cpu": 5.009,
+    "acceptance": {
+     "STATE": [
+      0,
+      90
+     ],
+     "FOLD": [
+      50,
+      90
+     ]
+    },
+    "passing": []
+   }
+  },
+  "rasp_w_sort": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [
+    "del",
+    "rasp"
+   ],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 300
+   },
+   "signature": [
+    1,
+    "eq",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    true,
+    true
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "rasp_z_copy": {
+   "attempts": 1,
+   "concluded": {},
+   "transfer_from": [
+    "del",
+    "rasp"
+   ],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 296
+   },
+   "signature": [
+    1,
+    "eq",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     1,
+     0,
+     1
+    ],
+    5,
+    5,
+    true,
+    true
+   ],
+   "evidence_level": "OBSERVED: training rows + held-out longer inputs",
+   "methods_used": [],
+   "status": "SOLVED",
+   "strategy": {
+    "transforms": [],
+    "inducer": "PLAN",
+    "found_by": "learned"
+   }
+  },
+  "rasp_z_mode": {
+   "attempts": 144,
+   "concluded": {
+    "EXHAUSTED": 77,
+    "CERT": 32
+   },
+   "transfer_from": [],
+   "holdout": {
+    "cut_len": 11,
+    "rows": 268
+   },
+   "signature": [
+    1,
+    "other",
+    true
+   ],
+   "fingerprint": [
+    1,
+    [
+     0,
+     1,
+     1
+    ],
+    5,
+    5,
+    true,
+    false
+   ],
+   "struct_cpu": 1.158,
+   "struct": "none",
+   "certs": [
+    "CERT:mealy-length",
+    "CERT:non-causal"
+   ],
+   "status": "UNKNOWN",
+   "cause": "budget",
+   "goal_views": {
+    "nodes": 142,
+    "cpu": 0.331,
+    "acceptance": {
+     "STATE": [
+      1,
+      18
+     ],
+     "FOLD": [
+      14,
+      18
+     ]
+    },
+    "passing": [
+     [
+      "STATE",
+      [
+       "LASTOF"
+      ]
+     ]
+    ],
+    "learner": [
+     [
+      "STATE",
+      "EXHAUSTED"
+     ]
+    ]
+   }
+  }
+ },
+ "disc_memory": [
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    1,
+    "x2",
+    true
+   ],
+   "cpu": 0.048,
+   "task_cpu": 0.3681,
+   "task": "del_duplicate_string",
+   "dom": "del"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "cpu": 0.0033,
+   "task_cpu": 0.0123,
+   "task": "del_reverse_string",
+   "dom": "del"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "cpu": 0.0044,
+   "task_cpu": 0.0139,
+   "task": "del_binary_addition",
+   "dom": "del"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    2,
+    "other",
+    true
+   ],
+   "cpu": 0.0632,
+   "task_cpu": 0.0887,
+   "task": "del_binary_multiplication",
+   "dom": "del"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "cpu": 0.0027,
+   "task_cpu": 0.0126,
+   "task": "rasp_w_reverse",
+   "dom": "rasp"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "cpu": 0.0122,
+   "task_cpu": 0.2043,
+   "task": "rasp_w_sort",
+   "dom": "rasp"
+  },
+  {
+   "t": [],
+   "tpl": [],
+   "ind": "PLAN",
+   "sig": [
+    1,
+    "eq",
+    true
+   ],
+   "cpu": 0.0043,
+   "task_cpu": 0.0097,
+   "task": "rasp_z_copy",
+   "dom": "rasp"
+  },
+  {
+   "t": [
+    [
+     "LASTOF"
+    ]
+   ],
+   "tpl": [
+    [
+     "LASTOF"
+    ]
+   ],
+   "ind": "STATE",
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "cpu": 0.004,
+   "task_cpu": 0.6861,
+   "task": "del_parity_check",
+   "dom": "del"
+  },
+  {
+   "t": [
+    [
+     "LASTOF"
+    ]
+   ],
+   "tpl": [
+    [
+     "LASTOF"
+    ]
+   ],
+   "ind": "STATE",
+   "sig": [
+    1,
+    "other",
+    true
+   ],
+   "cpu": 0.0036,
+   "task_cpu": 0.0149,
+   "task": "del_even_pairs",
+   "dom": "del"
+  },
+  {
+   "t": [
+    [
+     "LASTOF"
+    ]
+   ],
+   "tpl": [
+    [
+     "LASTOF"
+    ]
+   ],
+   "ind": "STATE",
+   "sig": [
+    1,
+    "other",
+    false
+   ],
+   "cpu": 0.004,
+   "task_cpu": 0.0162,
+   "task": "del_cycle_navigation",
+   "dom": "del"
+  }
+ ]
+}

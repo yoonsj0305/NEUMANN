@@ -1,0 +1,374 @@
+{
+ "admit": 1,
+ "order": 11,
+ "order_names": [
+  "rind_A6",
+  "rind_B6",
+  "rind_B7",
+  "rind_A1",
+  "rind_C6",
+  "rind_C3",
+  "rind_B0",
+  "rind_A4",
+  "rind_A2",
+  "rind_B1",
+  "rind_A0",
+  "rind_C0",
+  "rind_A5",
+  "rind_A3",
+  "rind_B2",
+  "rind_B4",
+  "rind_C1",
+  "rind_C2",
+  "rind_B5",
+  "rind_A7",
+  "rind_C5",
+  "rind_C7",
+  "rind_C4",
+  "rind_B3"
+ ],
+ "rounds": 2,
+ "solved": {
+  "rind_C6": {
+   "expr": "fold(\u03bbacc,e. binary_addition(acc, e), const(\"0\"), tokens(X1))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 3.6511,
+   "round": 1,
+   "how": "search",
+   "calls": [
+    "binary_addition"
+   ],
+   "expr_json": [
+    "fold",
+    [
+     "call",
+     "binary_addition",
+     [
+      "acc"
+     ],
+     [
+      "e"
+     ]
+    ],
+    [
+     "const",
+     "0"
+    ],
+    [
+     "tokens",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 3.8796,
+   "module_id": "ed124d6b3ee32b27",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 2000,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "binary_addition"
+    ]
+   },
+   "judge": {
+    "12-20": 1.0,
+    "30-50": 1.0
+   }
+  },
+  "rind_C3": {
+   "expr": "bin_mul(rind_C6(x), rind_C6(x))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 24.4028,
+   "round": 1,
+   "how": "search",
+   "calls": [
+    "bin_mul",
+    "rind_C6"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "call",
+     "rind_C6",
+     [
+      "x"
+     ]
+    ],
+    [
+     "call",
+     "rind_C6",
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 24.4337,
+   "module_id": "be038870800f6d7b",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 2000,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mul",
+     "rind_C6"
+    ]
+   },
+   "judge": {
+    "12-20": 1.0,
+    "30-50": 1.0
+   }
+  },
+  "rind_A4": {
+   "expr": "reverse(dec_sq(reverse(x)))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 1.1864,
+   "round": 1,
+   "how": "plan",
+   "calls": [
+    "dec_sq",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "call",
+     "dec_sq",
+     [
+      "call",
+      "reverse",
+      [
+       "x"
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 1.211,
+   "module_id": "4bd47369963ef1d5",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 2000,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "dec_sq",
+     "reverse"
+    ]
+   },
+   "judge": {
+    "4-5": 1.0,
+    "6-8": 1.0
+   }
+  },
+  "rind_A5": {
+   "expr": "reverse(bin_mulsq(x, x))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 3.0808,
+   "round": 1,
+   "how": "plan",
+   "calls": [
+    "bin_mulsq",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "call",
+     "bin_mulsq",
+     [
+      "x"
+     ],
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 3.1086,
+   "module_id": "b5ec6e50208a1b5d",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 2000,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mulsq",
+     "reverse"
+    ]
+   },
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "rind_C5": {
+   "expr": "bin_mul(rind_C6(x), rind_C6(concat(x, const(\"1\"))))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 13.989,
+   "round": 1,
+   "how": "search",
+   "calls": [
+    "bin_mul",
+    "rind_C6"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "call",
+     "rind_C6",
+     [
+      "x"
+     ]
+    ],
+    [
+     "call",
+     "rind_C6",
+     [
+      "concat",
+      [
+       "x"
+      ],
+      [
+       "const",
+       "1"
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 14.1005,
+   "module_id": "0fd7593201cdf2d7",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 2000,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mul",
+     "rind_C6"
+    ]
+   },
+   "judge": {
+    "12-20": 1.0,
+    "30-50": 1.0
+   }
+  },
+  "rind_C7": {
+   "expr": "rind_C6(concat(x, x))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0197,
+   "round": 1,
+   "how": "search",
+   "calls": [
+    "rind_C6"
+   ],
+   "expr_json": [
+    "call",
+    "rind_C6",
+    [
+     "concat",
+     [
+      "x"
+     ],
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0554,
+   "module_id": "6fd2920691aa6fef",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 2000,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "rind_C6"
+    ]
+   },
+   "judge": {
+    "12-20": 1.0,
+    "30-50": 1.0
+   }
+  }
+ },
+ "unsolved": [
+  "rind_A6",
+  "rind_B6",
+  "rind_B7",
+  "rind_A1",
+  "rind_B0",
+  "rind_A2",
+  "rind_B1",
+  "rind_A0",
+  "rind_C0",
+  "rind_A3",
+  "rind_B2",
+  "rind_B4",
+  "rind_C1",
+  "rind_C2",
+  "rind_B5",
+  "rind_A7",
+  "rind_C4",
+  "rind_B3"
+ ],
+ "cpu_total": 3152.7,
+ "task_cpu": {
+  "rind_A6": 154.4489,
+  "rind_B6": 141.1329,
+  "rind_B7": 353.7379,
+  "rind_A1": 171.3048,
+  "rind_C6": 3.8796,
+  "rind_C3": 24.4337,
+  "rind_B0": 152.8396,
+  "rind_A4": 1.211,
+  "rind_A2": 135.4396,
+  "rind_B1": 360.104,
+  "rind_A0": 180.586,
+  "rind_C0": 145.9056,
+  "rind_A5": 3.1086,
+  "rind_A3": 135.2028,
+  "rind_B2": 134.8555,
+  "rind_B4": 148.042,
+  "rind_C1": 150.4073,
+  "rind_C2": 134.878,
+  "rind_B5": 178.7851,
+  "rind_A7": 134.0922,
+  "rind_C5": 14.1005,
+  "rind_C7": 0.0554,
+  "rind_C4": 137.2576,
+  "rind_B3": 143.5179
+ },
+ "task_cpu_sum": 3139.3268,
+ "tasks_desc": {
+  "rind_B0": "B 10->2 (a*(a*a))",
+  "rind_A0": "A b10 M->L ((a*a)+(a+b))",
+  "rind_C0": "C b10 s*s with s = digit sum",
+  "rind_A1": "A b2 M->M (a*(a*(b+b)))",
+  "rind_A2": "A b2 M->L (b*(a*b))",
+  "rind_C1": "C b10 s*s+s with s = digit sum",
+  "rind_C2": "C b10 s+s with s = digit sum",
+  "rind_B1": "B 2->10 ((a*a)*b)",
+  "rind_C3": "C b2 s*s with s = digit sum",
+  "rind_A3": "A b2 L->M (a*((b*a)*a))",
+  "rind_B2": "B 10->2 (b+(a*b))",
+  "rind_A4": "A b10 M->M (a*a)",
+  "rind_A5": "A b2 L->M (a*(a*(a*a)))",
+  "rind_A6": "A b2 L->M ((a+a)*(a+a))",
+  "rind_B3": "B 10->2 (a*b)",
+  "rind_B4": "B 10->2 ((a+a)*b)",
+  "rind_A7": "A b2 M->L ((b+(a*a))*a)",
+  "rind_C4": "C b10 s with s = digit sum",
+  "rind_B5": "B 10->2 ((a*a)*a)",
+  "rind_B6": "B 2->10 a",
+  "rind_B7": "B 2->10 ((a*b)*b)",
+  "rind_C5": "C b2 s*s+s with s = digit sum",
+  "rind_C6": "C b2 s with s = digit sum",
+  "rind_C7": "C b2 s+s with s = digit sum"
+ }
+}

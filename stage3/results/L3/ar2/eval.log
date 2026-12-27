@@ -1,0 +1,337 @@
+{
+ "tables": {
+  "eval1": {
+   "FULL2": {
+    "UNKNOWN": 7,
+    "VERIFIED": 5,
+    "UNSUPPORTED": 3
+   },
+   "AR1": {
+    "VERIFIED": 11,
+    "UNSUPPORTED": 3,
+    "WRONG": 1
+   },
+   "FROZEN": {
+    "VERIFIED": 10,
+    "UNSOLVED": 1,
+    "UNSUPPORTED": 3,
+    "UNKNOWN": 1
+   },
+   "STD": {
+    "WRONG": 4,
+    "VERIFIED": 5,
+    "UNSOLVED": 3,
+    "UNSUPPORTED": 3
+   }
+  },
+  "probe": {
+   "FULL2": {
+    "VERIFIED": 8,
+    "UNKNOWN": 2,
+    "UNSOLVED": 2
+   },
+   "AR1": {
+    "VERIFIED": 10,
+    "UNSOLVED": 1,
+    "WRONG": 1
+   },
+   "FROZEN": {
+    "VERIFIED": 4,
+    "UNKNOWN": 4,
+    "WRONG": 2,
+    "UNSOLVED": 2
+   },
+   "STD": {
+    "VERIFIED": 10,
+    "WRONG": 2
+   }
+  },
+  "attention": {
+   "FULL2": {
+    "UNKNOWN": 6,
+    "VERIFIED": 4,
+    "UNSUPPORTED": 2
+   },
+   "AR1": {
+    "VERIFIED": 10,
+    "UNSUPPORTED": 2
+   },
+   "FROZEN": {
+    "VERIFIED": 6,
+    "UNKNOWN": 4,
+    "UNSUPPORTED": 2
+   },
+   "STD": {
+    "VERIFIED": 10,
+    "UNSUPPORTED": 2
+   }
+  },
+  "memory": {
+   "FULL2": {
+    "UNKNOWN": 2,
+    "VERIFIED": 1,
+    "UNSOLVED": 3
+   },
+   "AR1": {
+    "VERIFIED": 3,
+    "UNSOLVED": 3
+   },
+   "FROZEN": {
+    "VERIFIED": 2,
+    "UNKNOWN": 2,
+    "UNSOLVED": 2
+   },
+   "STD": {
+    "VERIFIED": 3,
+    "UNSOLVED": 3
+   }
+  },
+  "E1": {
+   "FULL2": {
+    "UNKNOWN": 15,
+    "VERIFIED": 14,
+    "WRONG": 1
+   },
+   "NOREV2": {
+    "UNKNOWN": 12,
+    "VERIFIED": 14,
+    "UNSOLVED": 3,
+    "WRONG": 1
+   },
+   "MEMOFF2": {
+    "UNKNOWN": 12,
+    "VERIFIED": 11,
+    "UNSOLVED": 4,
+    "WRONG": 3
+   },
+   "FROZEN": {
+    "WRONG": 6,
+    "VERIFIED": 19,
+    "UNKNOWN": 5
+   },
+   "AR1": {
+    "UNKNOWN": 3,
+    "WRONG": 2,
+    "VERIFIED": 22,
+    "UNSOLVED": 3
+   },
+   "STD": {
+    "WRONG": 4,
+    "VERIFIED": 19,
+    "UNSOLVED": 7
+   }
+  },
+  "E2": {
+   "FULL2": {
+    "UNKNOWN": 18,
+    "VERIFIED": 2,
+    "DEFECT": 3,
+    "WRONG": 4
+   },
+   "NOREV2": {
+    "UNKNOWN": 18,
+    "VERIFIED": 2,
+    "UNSOLVED": 3,
+    "WRONG": 4
+   },
+   "MEMOFF2": {
+    "UNKNOWN": 18,
+    "VERIFIED": 1,
+    "UNSOLVED": 6,
+    "WRONG": 2
+   },
+   "FROZEN": {
+    "WRONG": 16,
+    "VERIFIED": 5,
+    "UNKNOWN": 6
+   },
+   "AR1": {
+    "UNKNOWN": 2,
+    "WRONG": 16,
+    "VERIFIED": 8,
+    "UNSOLVED": 1
+   },
+   "STD": {
+    "WRONG": 12,
+    "UNSOLVED": 7,
+    "VERIFIED": 8
+   }
+  }
+ },
+ "G1": {
+  "lost": [
+   "eval1:four_step",
+   "eval1:triple_plus_seven",
+   "eval1:drop_two_reverse",
+   "eval1:half_square_plus_three_n",
+   "eval1:distinct_reverse",
+   "eval1:square_plus_double_plus_four",
+   "eval1:first_twice_then_rest",
+   "probe:n1",
+   "probe:s1",
+   "attention:numeric_root",
+   "attention:sequence_root",
+   "attention:numeric_alternate",
+   "attention:sequence_alternate",
+   "attention:numeric_scale",
+   "attention:sequence_multiplicity",
+   "memory:nat1",
+   "memory:list1"
+  ],
+  "extra_wrong": [],
+  "dev196": {
+   "n": 0,
+   "verified": 0,
+   "base_kept": false,
+   "lost_base": 184,
+   "wrong": 0,
+   "outcomes": {}
+  },
+  "yes": false
+ },
+ "G2": {
+  "reuse_events": 5,
+  "tasks_with_reuse": [
+   [
+    "eval1",
+    "four_step_loops",
+    "VERIFIED"
+   ],
+   [
+    "eval1",
+    "four_or_six_steps",
+    "VERIFIED"
+   ],
+   [
+    "E1",
+    "D1-3-scope-g3",
+    "VERIFIED"
+   ]
+  ],
+  "reuse_then_verified": 3,
+  "note": "by construction the reused rival becomes the hypothesis without a pipeline call (session_ar2.verify)",
+  "yes": true
+ },
+ "G3": {
+  "E1": {
+   "revisions": [],
+   "yes": false
+  },
+  "E2": {
+   "revisions": [],
+   "yes": false
+  }
+ },
+ "G4": {
+  "E1": {
+   "full": 13,
+   "norev": 13,
+   "memoff": 10,
+   "wrong_full": 1,
+   "by_type": {
+    "wrong": {
+     "UNKNOWN": 6,
+     "VERIFIED": 2,
+     "WRONG": 1
+    },
+    "scope": {
+     "UNKNOWN": 1,
+     "VERIFIED": 2
+    },
+    "correct": {
+     "UNKNOWN": 4,
+     "VERIFIED": 5
+    },
+    "unneeded": {
+     "UNKNOWN": 4,
+     "VERIFIED": 5
+    }
+   },
+   "yes": false
+  },
+  "E2": {
+   "full": 1,
+   "norev": 1,
+   "memoff": 0,
+   "wrong_full": 4,
+   "by_type": {
+    "wrong": {
+     "UNKNOWN": 4,
+     "DEFECT": 3,
+     "VERIFIED": 1,
+     "WRONG": 1
+    },
+    "scope": {},
+    "correct": {
+     "UNKNOWN": 5,
+     "VERIFIED": 1,
+     "WRONG": 3
+    },
+    "unneeded": {
+     "UNKNOWN": 9
+    }
+   },
+   "yes": false
+  }
+ },
+ "G5": {
+  "violations": [],
+  "yes": true
+ },
+ "G6": {
+  "max_task_cpu": 24.0,
+  "max_process_cpu": 24.633,
+  "defects": 3,
+  "budget_hits": 7,
+  "yes": false
+ },
+ "G7": {
+  "calls": {
+   "rivals": 0,
+   "alternatives": 0,
+   "neighbours": 0
+  },
+  "decision_lines_session_ar2": 160,
+  "hook_lines": 9,
+  "yes": true
+ },
+ "G8": {
+  "eval1": {
+   "FULL2": 97.5,
+   "AR1": 17.3,
+   "FROZEN": 27.7,
+   "STD": 3.4
+  },
+  "probe": {
+   "FULL2": 57.5,
+   "AR1": 18.5,
+   "FROZEN": 24.4,
+   "STD": 3.6
+  },
+  "attention": {
+   "FULL2": 35.1,
+   "AR1": 24.2,
+   "FROZEN": 29.5,
+   "STD": 6.6
+  },
+  "memory": {
+   "FULL2": 25.8,
+   "AR1": 14.1,
+   "FROZEN": 16.6,
+   "STD": 2.5
+  },
+  "E1": {
+   "FULL2": 270.3,
+   "AR1": 52.4,
+   "FROZEN": 66.0,
+   "STD": 7.4
+  },
+  "E2": {
+   "FULL2": 105.3,
+   "AR1": 42.1,
+   "FROZEN": 49.3,
+   "STD": 6.2
+  }
+ },
+ "answer_yes": false
+}

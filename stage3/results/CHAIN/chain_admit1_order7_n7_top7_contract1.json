@@ -1,0 +1,154 @@
+{
+ "admit": 1,
+ "order": 7,
+ "order_names": [
+  "bin_pow8",
+  "bin_pow16",
+  "dec_pow8",
+  "str_cat4",
+  "str_yxxx",
+  "str_xxyy",
+  "str_xypz"
+ ],
+ "rounds": 2,
+ "solved": {
+  "bin_pow8": {
+   "expr": "bin_quad(bin_mul(x, x))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 3.0,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "bin_mul",
+    "bin_quad"
+   ],
+   "expr_json": [
+    "call",
+    "bin_quad",
+    [
+     "call",
+     "bin_mul",
+     [
+      "x"
+     ],
+     [
+      "x"
+     ]
+    ]
+   ],
+   "judge": {
+    "7-10": 1.0,
+    "12-16": 1.0
+   }
+  },
+  "str_cat4": {
+   "expr": "concat(X1, concat(X2, concat(X3, X4)))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.2,
+   "round": 1,
+   "how": "top",
+   "calls": [],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     0
+    ],
+    [
+     "concat",
+     [
+      "X",
+      1
+     ],
+     [
+      "concat",
+      [
+       "X",
+       2
+      ],
+      [
+       "X",
+       3
+      ]
+     ]
+    ]
+   ],
+   "judge": {
+    "10-20": 1.0,
+    "30-50": 1.0
+   }
+  },
+  "str_yxxx": {
+   "expr": "concat(X2, str_trip(X1))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "str_trip"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     1
+    ],
+    [
+     "call",
+     "str_trip",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "str_xxyy": {
+   "expr": "concat(str_dup(X1), str_dup(X2))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "str_dup"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "str_dup",
+     [
+      "X",
+      0
+     ]
+    ],
+    [
+     "call",
+     "str_dup",
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  }
+ },
+ "unsolved": [
+  "bin_pow16",
+  "dec_pow8",
+  "str_xypz"
+ ],
+ "cpu_total": 2462.5
+}

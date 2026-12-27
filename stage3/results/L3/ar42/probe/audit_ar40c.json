@@ -1,0 +1,462 @@
+[
+ {
+  "set": "E1",
+  "task": "D1-0-wrong-g2",
+  "via": "maintenance",
+  "kind": "error",
+  "revises": "t525476802300",
+  "source_task": "D1-0-wrong-g1",
+  "relation": "('union', 'r', ('ident', 'u'))",
+  "alternative": "('inter', ('conv', 'x'), ('comp', 'x'))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "('comp', 'x')",
+  "memory_agrees_source_truth_hidden": 0.022,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('inter', ('conv', 'x'), ('comp', 'x'))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.05,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "E1",
+  "task": "D1-1-wrong-g2",
+  "via": "revise",
+  "kind": "error",
+  "revises": "t875745412712",
+  "source_task": "D1-1-wrong-g1",
+  "relation": "('inter', 'r', ('conv', 'u'))",
+  "alternative": "('compose', ('comp', 'x'), ('compose', 'x', ('comp', 'x')))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "('comp', 'x')",
+  "memory_agrees_source_truth_hidden": 0.058,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('compose', ('comp', 'x'), ('compose', 'x', ('comp', 'x')))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.05,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "E1",
+  "task": "D1-3-scope-g2",
+  "via": "maintenance",
+  "kind": "scope",
+  "revises": "t707700821618",
+  "source_task": "D1-3-scope-g1",
+  "relation": "('union', 'r', ('conv', 'r'))",
+  "alternative": "('union', 'x', ('union', ('ident', 'x'), ('compose', 'x', 'x')))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "('union', 'x', ('ident', 'x'))",
+  "memory_agrees_source_truth_hidden": 0.475,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('union', 'x', ('union', ('ident', 'x'), ('compose', 'x', 'x')))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.04,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "E2",
+  "task": "D2-0-wrong-g2",
+  "via": "revise",
+  "kind": "error",
+  "revises": "t663907485846",
+  "source_task": "D2-0-wrong-g1",
+  "relation": "('add', 'r', ('sq', 'r'))",
+  "alternative": "('half', ('inc', 'x'))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "('half', 'x')",
+  "memory_agrees_source_truth_hidden": 0.497,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('half', ('inc', 'x'))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.18,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "E2",
+  "task": "D2-1-wrong-g2",
+  "via": "maintenance",
+  "kind": "error",
+  "revises": "t663907485846",
+  "source_task": "D2-0-wrong-g1",
+  "relation": "('sq', ('half', ('mod', 'u', 'r')))",
+  "alternative": "('half', ('inc', 'x'))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "('half', 'x')",
+  "memory_agrees_source_truth_hidden": 0.497,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('half', ('inc', 'x'))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.14,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "R1",
+  "task": "R1-1-wrong-g2",
+  "via": "maintenance",
+  "kind": "error",
+  "revises": "t191682919179",
+  "source_task": "R1-0-wrong-g1",
+  "relation": "('dbl', ('inc', 'r'))",
+  "alternative": "('min', 'x', ('inc', ('sq', ('half', 'x'))))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "x",
+  "memory_agrees_source_truth_hidden": 0.997,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('min', 'x', ('inc', ('sq', ('half', 'x'))))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.15,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "R1",
+  "task": "R1-2-wrong-g2",
+  "via": "maintenance",
+  "kind": "error",
+  "revises": "t191682919179",
+  "source_task": "R1-0-wrong-g1",
+  "relation": "('dec', ('dbl', 'r'))",
+  "alternative": "('min', 'x', ('inc', ('sq', ('half', 'x'))))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "x",
+  "memory_agrees_source_truth_hidden": 0.997,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('min', 'x', ('inc', ('sq', ('half', 'x'))))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.15,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "R1",
+  "task": "R1-3-scope-g2",
+  "via": "revise",
+  "kind": "scope",
+  "revises": "t191682919179",
+  "source_task": "R1-0-wrong-g1",
+  "relation": "('dbl', ('mul', 'u', ('sub', 'r', 'u')))",
+  "alternative": "('max', 'x', ('sq', ('half', ('half', 'x'))))",
+  "alt_agrees_source_truth_hidden": 0.041,
+  "memory_spec": "x",
+  "memory_agrees_source_truth_hidden": 0.997,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('max', 'x', ('sq', ('half', ('half', 'x'))))"
+  ],
+  "classes_task_only": 2,
+  "probe_cpu": 0.17,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "R1",
+  "task": "R1-4-scope-g2",
+  "via": "revise",
+  "kind": "scope",
+  "revises": "t191682919179",
+  "source_task": "R1-0-wrong-g1",
+  "relation": "('dec', ('sub', 'r', ('dbl', 'u')))",
+  "alternative": "('max', 'x', ('sq', ('half', ('half', 'x'))))",
+  "alt_agrees_source_truth_hidden": 0.041,
+  "memory_spec": "x",
+  "memory_agrees_source_truth_hidden": 0.997,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('max', 'x', ('sq', ('half', ('half', 'x'))))"
+  ],
+  "classes_task_only": 2,
+  "probe_cpu": 0.16,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "R1",
+  "task": "R1-5-scope-g2",
+  "via": "revise",
+  "kind": "scope",
+  "revises": "t191682919179",
+  "source_task": "R1-0-wrong-g1",
+  "relation": "('dec', ('dbl', ('sub', 'r', 'u')))",
+  "alternative": "('max', 'x', ('sq', ('half', ('half', 'x'))))",
+  "alt_agrees_source_truth_hidden": 0.041,
+  "memory_spec": "x",
+  "memory_agrees_source_truth_hidden": 0.997,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('max', 'x', ('sq', ('half', ('half', 'x'))))"
+  ],
+  "classes_task_only": 2,
+  "probe_cpu": 0.16,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "R2",
+  "task": "R2-1-wrong-g2",
+  "via": "revise",
+  "kind": "error",
+  "revises": "t758502086357",
+  "source_task": "R2-1-wrong-g1",
+  "relation": "('inter', 'r', ('conv', 'u'))",
+  "alternative": "('compose', ('comp', ('compose', 'x', 'x')), ('comp', 'x'))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "('compose', ('comp', 'x'), ('comp', 'x'))",
+  "memory_agrees_source_truth_hidden": 0.372,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('compose', ('comp', ('compose', 'x', 'x')), ('comp', 'x'))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.04,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "R2",
+  "task": "R2-2-wrong-g2",
+  "via": "revise",
+  "kind": "error",
+  "revises": "t460220086637",
+  "source_task": "R2-2-wrong-g1",
+  "relation": "('compose', ('conv', 'r'), 'u')",
+  "alternative": "('union', 'x', ('inter', ('conv', 'x'), ('compose', 'x', 'x')))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "x",
+  "memory_agrees_source_truth_hidden": 0.82,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('union', 'x', ('inter', ('conv', 'x'), ('compose', 'x', 'x')))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.05,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "R2",
+  "task": "R2-5-scope-g2",
+  "via": "maintenance",
+  "kind": "error",
+  "revises": "t460220086637",
+  "source_task": "R2-2-wrong-g1",
+  "relation": "('inter', 'r', ('conv', 'r'))",
+  "alternative": "('union', 'x', ('inter', ('conv', 'x'), ('compose', 'x', 'x')))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "x",
+  "memory_agrees_source_truth_hidden": 0.82,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('union', 'x', ('inter', ('conv', 'x'), ('compose', 'x', 'x')))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.05,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "S3",
+  "task": "S3-0-g3",
+  "via": "maintenance",
+  "kind": "error",
+  "revises": "t489185019845",
+  "source_task": "S3-0-g1",
+  "relation": "('add', 'r', ('half', 'u'))",
+  "alternative": "('dbl', ('mul', 'x', ('half', ('dec', 'x'))))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "('dec', ('sq', ('dec', 'x')))",
+  "memory_agrees_source_truth_hidden": 0.5,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('dbl', ('mul', 'x', ('half', ('dec', 'x'))))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.11,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "S3",
+  "task": "S3-1-g3",
+  "via": "maintenance",
+  "kind": "error",
+  "revises": "t711718041888",
+  "source_task": "S3-1-g1",
+  "relation": "('dec', ('add', 'u', 'r'))",
+  "alternative": "('dbl', ('dec', ('dbl', ('half', 'x'))))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "('dbl', ('dec', 'x'))",
+  "memory_agrees_source_truth_hidden": 0.5,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('dbl', ('dec', ('dbl', ('half', 'x'))))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.11,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "S3",
+  "task": "S3-2-g3",
+  "via": "revise",
+  "kind": "error",
+  "revises": "t711718041888",
+  "source_task": "S3-1-g1",
+  "relation": "('dbl', ('dec', 'r'))",
+  "alternative": "('dbl', ('dec', ('dbl', ('half', 'x'))))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "('dbl', ('dec', 'x'))",
+  "memory_agrees_source_truth_hidden": 0.5,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('dbl', ('dec', ('dbl', ('half', 'x'))))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.16,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "S3",
+  "task": "S3-3-g3",
+  "via": "maintenance",
+  "kind": "error",
+  "revises": "t240516667390",
+  "source_task": "S3-3-g1",
+  "relation": "('half', ('dec', 'r'))",
+  "alternative": "('half', ('half', ('sq', 'x')))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "('sq', ('half', 'x'))",
+  "memory_agrees_source_truth_hidden": 0.5,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('half', ('half', ('sq', 'x')))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.12,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "S3N",
+  "task": "S3N-0-g3",
+  "via": "revise",
+  "kind": "error",
+  "revises": "t438861541111",
+  "source_task": "S3N-0-g1",
+  "relation": "('dbl', ('dec', 'r'))",
+  "alternative": "('half', ('mul', ('inc', 'x'), ('half', 'x')))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "('half', ('half', ('sq', 'x')))",
+  "memory_agrees_source_truth_hidden": 0.478,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('half', ('mul', ('inc', 'x'), ('half', 'x')))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.15,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "S3N",
+  "task": "S3N-1-g3",
+  "via": "revise",
+  "kind": "error",
+  "revises": "t363355568503",
+  "source_task": "S3N-1-g1",
+  "relation": "('add', 'r', ('half', 'r'))",
+  "alternative": "('add', ('half', 'x'), ('half', ('half', 'x')))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "('half', ('add', 'x', ('half', 'x')))",
+  "memory_agrees_source_truth_hidden": 0.752,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('add', ('half', 'x'), ('half', ('half', 'x')))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.15,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "S3N",
+  "task": "S3N-3-g3",
+  "via": "maintenance",
+  "kind": "error",
+  "revises": "t96043625120",
+  "source_task": "S3N-3-g1",
+  "relation": "('div', ('dbl', 'u'), 'r')",
+  "alternative": "('inc', ('dbl', ('half', ('half', 'x'))))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "('inc', ('half', ('dec', 'x')))",
+  "memory_agrees_source_truth_hidden": 0.487,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('inc', ('dbl', ('half', ('half', 'x'))))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.15,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "S3N",
+  "task": "S3N-4-g3",
+  "via": "maintenance",
+  "kind": "error",
+  "revises": "t355491598429",
+  "source_task": "S3N-4-g1",
+  "relation": "('sq', ('dbl', 'r'))",
+  "alternative": "('sub', 'x', ('dbl', ('half', ('half', 'x'))))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "('sub', 'x', ('dec', ('half', 'x')))",
+  "memory_agrees_source_truth_hidden": 0.497,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('sub', 'x', ('dbl', ('half', ('half', 'x'))))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.15,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "S3N",
+  "task": "S3N-5-g3",
+  "via": "revise",
+  "kind": "error",
+  "revises": "t224028264102",
+  "source_task": "S3N-5-g1",
+  "relation": "('dec', ('dbl', 'r'))",
+  "alternative": "('sq', ('dbl', ('half', 'x')))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "('dbl', ('half', ('sq', 'x')))",
+  "memory_agrees_source_truth_hidden": 0.513,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('sq', ('dbl', ('half', 'x')))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.15,
+  "verdict": "VERIFIED"
+ },
+ {
+  "set": "S3N",
+  "task": "S3N-7-g3",
+  "via": "revise",
+  "kind": "error",
+  "revises": "t643160113488",
+  "source_task": "S3N-7-g1",
+  "relation": "('sub', ('sq', 'r'), 'r')",
+  "alternative": "('sq', ('dbl', ('half', ('half', 'x'))))",
+  "alt_agrees_source_truth_hidden": 1.0,
+  "memory_spec": "('sq', ('dec', ('half', 'x')))",
+  "memory_agrees_source_truth_hidden": 0.497,
+  "identifying_classes": 1,
+  "identifying_examples": [
+   "('sq', ('dbl', ('half', ('half', 'x'))))"
+  ],
+  "classes_task_only": 1,
+  "probe_cpu": 0.15,
+  "verdict": "VERIFIED"
+ }
+]

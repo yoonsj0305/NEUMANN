@@ -1,0 +1,78 @@
+B nat {'UNSOLVED': 8, 'VERIFIED': 17, 'WRONG': 7}
+E1 nat {'UNSOLVED': 8, 'VERIFIED': 24}
+E2 nat {'VERIFIED': 32}
+E4 nat {'VERIFIED': 32}
+B list {'UNKNOWN': 4, 'VERIFIED': 28}
+E1 list {'UNKNOWN': 4, 'VERIFIED': 28}
+E2 list {'UNKNOWN': 4, 'VERIFIED': 28}
+E4 list {'UNKNOWN': 4, 'VERIFIED': 28}
+B rel {'VERIFIED': 40}
+E1 rel {'VERIFIED': 40}
+E2 rel {'VERIFIED': 40}
+E4 rel {'VERIFIED': 40}
+{
+ "totals": {
+  "B": {
+   "UNSOLVED": 8,
+   "VERIFIED": 85,
+   "WRONG": 7,
+   "UNKNOWN": 4
+  },
+  "E1": {
+   "UNSOLVED": 8,
+   "VERIFIED": 92,
+   "UNKNOWN": 4
+  },
+  "E2": {
+   "VERIFIED": 100,
+   "UNKNOWN": 4
+  },
+  "E4": {
+   "VERIFIED": 100,
+   "UNKNOWN": 4
+  }
+ },
+ "gates": {
+  "G1 invention (nat constants >= 1)": true,
+  "G2 definability on kernel domain": true,
+  "G3 boundary recognition (E1 nat WRONG = 0)": true,
+  "G4 reuse (one constant in >= 2 families)": true,
+  "G5 causal effect (E2 - E1 nat VERIFIED >= 4)": true,
+  "G6 correctness (E2 nat WRONG = 0)": true,
+  "G7 no regression (B verified subset of E2 verified)": true,
+  "G8 no family names in decision code": false,
+  "G9 invariant concept beyond nat": true,
+  "H15 common cause (E2 >= 12 and E1 <= 3 of the B nat failures)": false
+ },
+ "h15": {
+  "b_nat_failures": 15,
+  "verified_E2": 15,
+  "verified_E1": 7
+ },
+ "reuse": {
+  "nat|dev1|('inc', ('inc', ('inc', ('sub', 'x', 'x'))))": [
+   "clamp_seven",
+   "digital_root"
+  ],
+  "nat|dev2|('inc', ('inc', ('inc', ('sub', 'x', 'x'))))": [
+   "clamp_seven",
+   "digital_root"
+  ],
+  "nat|dev3|('inc', ('inc', ('inc', ('sub', 'x', 'x'))))": [
+   "clamp_seven",
+   "digital_root"
+  ],
+  "nat|dev4|('inc', ('inc', ('inc', ('sub', 'x', 'x'))))": [
+   "clamp_seven",
+   "digital_root"
+  ]
+ },
+ "g8_hits": [
+  "common_descendant",
+  "equivalence_closure",
+  "redundant_edges_removed"
+ ],
+ "regressions_B_to_E2": [],
+ "E2_not_E4": [],
+ "E4_not_E2": []
+}

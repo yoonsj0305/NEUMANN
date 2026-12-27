@@ -1,0 +1,395 @@
+{
+ "diagnostic": {
+  "rel": {
+   "answers": 57,
+   "skeletons": 14,
+   "shared_with_other_domains": 4,
+   "answers_with_shared_skeleton": 30
+  },
+  "list": {
+   "answers": 52,
+   "skeletons": 6,
+   "shared_with_other_domains": 5,
+   "answers_with_shared_skeleton": 47
+  },
+  "nat": {
+   "answers": 36,
+   "skeletons": 10,
+   "shared_with_other_domains": 5,
+   "answers_with_shared_skeleton": 28
+  }
+ },
+ "transfer_test": [
+  {
+   "domain": "list",
+   "task": "eval1:drop_two_reverse",
+   "control_law": "('rev', ('tail', ('tail', 'x')))",
+   "control_candidates_checked": 180,
+   "transfer_law": "('rev', ('tail', ('tail', 'x')))",
+   "transfer_candidates_checked": 150,
+   "same_law": true,
+   "cpu_control": 0.003,
+   "cpu_transfer": 0.002
+  },
+  {
+   "domain": "list",
+   "task": "eval1:distinct_reverse",
+   "control_law": "('rev', ('dedup', 'x'))",
+   "control_candidates_checked": 24,
+   "transfer_law": "('rev', ('dedup', 'x'))",
+   "transfer_candidates_checked": 24,
+   "same_law": true,
+   "cpu_control": 0.0,
+   "cpu_transfer": 0.0
+  },
+  {
+   "domain": "list",
+   "task": "probe:s1",
+   "control_law": "('odds', ('sort', 'x'))",
+   "control_candidates_checked": 65,
+   "transfer_law": "('odds', ('sort', 'x'))",
+   "transfer_candidates_checked": 61,
+   "same_law": true,
+   "cpu_control": 0.001,
+   "cpu_transfer": 0.001
+  },
+  {
+   "domain": "list",
+   "task": "attention:sequence_root",
+   "control_law": "('odds', ('rev', ('inc', 'x')))",
+   "control_candidates_checked": 663,
+   "transfer_law": "('odds', ('rev', ('inc', 'x')))",
+   "transfer_candidates_checked": 602,
+   "same_law": true,
+   "cpu_control": 0.01,
+   "cpu_transfer": 0.01
+  },
+  {
+   "domain": "list",
+   "task": "attention:sequence_alternate",
+   "control_law": "('cat', ('last', 'x'), ('evens', 'x'))",
+   "control_candidates_checked": 1546,
+   "transfer_law": "('cat', ('last', 'x'), ('evens', 'x'))",
+   "transfer_candidates_checked": 1423,
+   "same_law": true,
+   "cpu_control": 0.03,
+   "cpu_transfer": 0.03
+  },
+  {
+   "domain": "list",
+   "task": "attention:sequence_multiplicity",
+   "control_law": "('sort', ('dup', ('tail', 'x')))",
+   "control_candidates_checked": 329,
+   "transfer_law": "('sort', ('dup', ('tail', 'x')))",
+   "transfer_candidates_checked": 288,
+   "same_law": true,
+   "cpu_control": 0.005,
+   "cpu_transfer": 0.006
+  },
+  {
+   "domain": "list",
+   "task": "memory:list1",
+   "control_law": "('rev', ('sort', ('odds', 'x')))",
+   "control_candidates_checked": 175,
+   "transfer_law": "('rev', ('sort', ('odds', 'x')))",
+   "transfer_candidates_checked": 145,
+   "same_law": true,
+   "cpu_control": 0.003,
+   "cpu_transfer": 0.003
+  },
+  {
+   "domain": "nat",
+   "task": "probe:n1",
+   "control_law": "('dbl', ('inc', ('dbl', 'x')))",
+   "control_candidates_checked": 122,
+   "transfer_law": "('dbl', ('inc', ('dbl', 'x')))",
+   "transfer_candidates_checked": 109,
+   "same_law": true,
+   "cpu_control": 0.001,
+   "cpu_transfer": 0.001
+  },
+  {
+   "domain": "nat",
+   "task": "attention:numeric_root",
+   "control_law": "('dec', ('sq', ('inc', 'x')))",
+   "control_candidates_checked": 104,
+   "transfer_law": "('dec', ('sq', ('inc', 'x')))",
+   "transfer_candidates_checked": 94,
+   "same_law": true,
+   "cpu_control": 0.001,
+   "cpu_transfer": 0.001
+  },
+  {
+   "domain": "nat",
+   "task": "attention:numeric_alternate",
+   "control_law": "('dbl', ('sq', ('inc', 'x')))",
+   "control_candidates_checked": 138,
+   "transfer_law": "('dbl', ('sq', ('inc', 'x')))",
+   "transfer_candidates_checked": 124,
+   "same_law": true,
+   "cpu_control": 0.001,
+   "cpu_transfer": 0.001
+  },
+  {
+   "domain": "nat",
+   "task": "attention:numeric_scale",
+   "control_law": "('dbl', ('sq', ('dbl', 'x')))",
+   "control_candidates_checked": 140,
+   "transfer_law": "('dbl', ('sq', ('dbl', 'x')))",
+   "transfer_candidates_checked": 126,
+   "same_law": true,
+   "cpu_control": 0.001,
+   "cpu_transfer": 0.001
+  },
+  {
+   "domain": "nat",
+   "task": "memory:nat1",
+   "control_law": "('inc', ('add', 'x', ('sq', 'x')))",
+   "control_candidates_checked": 80,
+   "transfer_law": "('inc', ('add', 'x', ('sq', 'x')))",
+   "transfer_candidates_checked": 75,
+   "same_law": true,
+   "cpu_control": 0.001,
+   "cpu_transfer": 0.001
+  },
+  {
+   "domain": "nat",
+   "task": "E2:D2-7-unneeded-g1",
+   "control_law": "('dbl', ('half', 'x'))",
+   "control_candidates_checked": 24,
+   "transfer_law": "('dbl', ('half', 'x'))",
+   "transfer_candidates_checked": 21,
+   "same_law": true,
+   "cpu_control": 0.0,
+   "cpu_transfer": 0.0
+  },
+  {
+   "domain": "nat",
+   "task": "E2:D2-7-unneeded-g3",
+   "control_law": "('sq', ('half', 'x'))",
+   "control_candidates_checked": 33,
+   "transfer_law": "('sq', ('half', 'x'))",
+   "transfer_candidates_checked": 30,
+   "same_law": true,
+   "cpu_control": 0.0,
+   "cpu_transfer": 0.0
+  },
+  {
+   "domain": "nat",
+   "task": "R1:R1-6-correct-g1",
+   "control_law": "('sq', ('dec', ('sq', 'x')))",
+   "control_candidates_checked": 168,
+   "transfer_law": "('sq', ('dec', ('sq', 'x')))",
+   "transfer_candidates_checked": 145,
+   "same_law": true,
+   "cpu_control": 0.001,
+   "cpu_transfer": 0.001
+  },
+  {
+   "domain": "nat",
+   "task": "R1:R1-7-correct-g1",
+   "control_law": "('dbl', ('dec', ('dec', 'x')))",
+   "control_candidates_checked": 126,
+   "transfer_law": "('dbl', ('dec', ('dec', 'x')))",
+   "transfer_candidates_checked": 112,
+   "same_law": true,
+   "cpu_control": 0.001,
+   "cpu_transfer": 0.001
+  },
+  {
+   "domain": "nat",
+   "task": "R1:R1-8-correct-g1",
+   "control_law": "('inc', ('half', ('inc', 'x')))",
+   "control_candidates_checked": 69,
+   "transfer_law": "('inc', ('half', ('inc', 'x')))",
+   "transfer_candidates_checked": 64,
+   "same_law": true,
+   "cpu_control": 0.0,
+   "cpu_transfer": 0.0
+  },
+  {
+   "domain": "nat",
+   "task": "R1:R1-9-unneeded-g1",
+   "control_law": "('inc', ('dec', ('sq', 'x')))",
+   "control_candidates_checked": 63,
+   "transfer_law": "('inc', ('dec', ('sq', 'x')))",
+   "transfer_candidates_checked": 58,
+   "same_law": true,
+   "cpu_control": 0.001,
+   "cpu_transfer": 0.001
+  },
+  {
+   "domain": "nat",
+   "task": "R1:R1-10-unneeded-g1",
+   "control_law": "('sq', ('dec', ('sq', 'x')))",
+   "control_candidates_checked": 186,
+   "transfer_law": "('sq', ('dec', ('sq', 'x')))",
+   "transfer_candidates_checked": 161,
+   "same_law": true,
+   "cpu_control": 0.001,
+   "cpu_transfer": 0.001
+  },
+  {
+   "domain": "nat",
+   "task": "R1:R1-9-unneeded-g2",
+   "control_law": "('half', ('mul', 'x', ('half', 'x')))",
+   "control_candidates_checked": 179,
+   "transfer_law": "('half', ('mul', 'x', ('half', 'x')))",
+   "transfer_candidates_checked": 155,
+   "same_law": true,
+   "cpu_control": 0.003,
+   "cpu_transfer": 0.003
+  },
+  {
+   "domain": "nat",
+   "task": "R1:R1-10-unneeded-g2",
+   "control_law": "('inc', ('dbl', ('dec', 'x')))",
+   "control_candidates_checked": 65,
+   "transfer_law": "('inc', ('dbl', ('dec', 'x')))",
+   "transfer_candidates_checked": 60,
+   "same_law": true,
+   "cpu_control": 0.001,
+   "cpu_transfer": 0.002
+  },
+  {
+   "domain": "nat",
+   "task": "R1:R1-9-unneeded-g3",
+   "control_law": "('max', ('dbl', 'x'), ('sq', 'x'))",
+   "control_candidates_checked": 358,
+   "transfer_law": "('max', ('dbl', 'x'), ('sq', 'x'))",
+   "transfer_candidates_checked": 292,
+   "same_law": true,
+   "cpu_control": 0.008,
+   "cpu_transfer": 0.009
+  },
+  {
+   "domain": "nat",
+   "task": "R1:R1-11-unneeded-g3",
+   "control_law": "('sq', 'x')",
+   "control_candidates_checked": 6,
+   "transfer_law": "('sq', 'x')",
+   "transfer_candidates_checked": 5,
+   "same_law": true,
+   "cpu_control": 0.0,
+   "cpu_transfer": 0.0
+  },
+  {
+   "domain": "rel",
+   "task": "E1:D1-8-unneeded-g1",
+   "control_law": "('comp', ('union', 'x', ('ident', 'x')))",
+   "control_candidates_checked": 31,
+   "transfer_law": "('comp', ('union', 'x', ('ident', 'x')))",
+   "transfer_candidates_checked": 21,
+   "same_law": true,
+   "cpu_control": 0.002,
+   "cpu_transfer": 0.002
+  },
+  {
+   "domain": "rel",
+   "task": "E1:D1-9-unneeded-g1",
+   "control_law": "('union', 'x', ('ident', 'x'))",
+   "control_candidates_checked": 12,
+   "transfer_law": "('union', 'x', ('ident', 'x'))",
+   "transfer_candidates_checked": 9,
+   "same_law": true,
+   "cpu_control": 0.001,
+   "cpu_transfer": 0.001
+  },
+  {
+   "domain": "rel",
+   "task": "E1:D1-9-unneeded-g2",
+   "control_law": "('ident', 'x')",
+   "control_candidates_checked": 4,
+   "transfer_law": "('ident', 'x')",
+   "transfer_candidates_checked": 4,
+   "same_law": true,
+   "cpu_control": 0.0,
+   "cpu_transfer": 0.0
+  },
+  {
+   "domain": "rel",
+   "task": "E1:D1-9-unneeded-g3",
+   "control_law": "('ident', 'x')",
+   "control_candidates_checked": 4,
+   "transfer_law": "('ident', 'x')",
+   "transfer_candidates_checked": 4,
+   "same_law": true,
+   "cpu_control": 0.0,
+   "cpu_transfer": 0.0
+  },
+  {
+   "domain": "rel",
+   "task": "R2:R2-6-correct-g1",
+   "control_law": "('comp', ('compose', 'x', ('conv', 'x')))",
+   "control_candidates_checked": 28,
+   "transfer_law": "('comp', ('compose', 'x', ('conv', 'x')))",
+   "transfer_candidates_checked": 24,
+   "same_law": true,
+   "cpu_control": 0.0,
+   "cpu_transfer": 0.0
+  },
+  {
+   "domain": "rel",
+   "task": "R2:R2-8-correct-g1",
+   "control_law": "('compose', ('comp', 'x'), ('comp', 'x'))",
+   "control_candidates_checked": 75,
+   "transfer_law": "('compose', ('comp', 'x'), ('comp', 'x'))",
+   "transfer_candidates_checked": 34,
+   "same_law": true,
+   "cpu_control": 0.002,
+   "cpu_transfer": 0.001
+  },
+  {
+   "domain": "rel",
+   "task": "R2:R2-9-unneeded-g1",
+   "control_law": "('comp', 'x')",
+   "control_candidates_checked": 3,
+   "transfer_law": "('comp', 'x')",
+   "transfer_candidates_checked": 3,
+   "same_law": true,
+   "cpu_control": 0.0,
+   "cpu_transfer": 0.0
+  },
+  {
+   "domain": "rel",
+   "task": "R2:R2-9-unneeded-g2",
+   "control_law": "('inter', 'x', ('ident', 'x'))",
+   "control_candidates_checked": 16,
+   "transfer_law": "('inter', 'x', ('ident', 'x'))",
+   "transfer_candidates_checked": 12,
+   "same_law": true,
+   "cpu_control": 0.001,
+   "cpu_transfer": 0.001
+  },
+  {
+   "domain": "rel",
+   "task": "R2:R2-10-unneeded-g2",
+   "control_law": "('comp', 'x')",
+   "control_candidates_checked": 3,
+   "transfer_law": "('comp', 'x')",
+   "transfer_candidates_checked": 3,
+   "same_law": true,
+   "cpu_control": 0.0,
+   "cpu_transfer": 0.0
+  },
+  {
+   "domain": "rel",
+   "task": "R2:R2-9-unneeded-g3",
+   "control_law": "('ident', 'x')",
+   "control_candidates_checked": 4,
+   "transfer_law": "('ident', 'x')",
+   "transfer_candidates_checked": 4,
+   "same_law": true,
+   "cpu_control": 0.0,
+   "cpu_transfer": 0.0
+  }
+ ],
+ "summary": {
+  "tasks": 33,
+  "same_law": 33,
+  "candidates_control": 5023,
+  "candidates_transfer": 4442,
+  "cpu_control": 0.08,
+  "cpu_transfer": 0.08
+ }
+}

@@ -1,0 +1,3048 @@
+{
+ "contract": "results/L3/L3_AR15_CONTRACT.md",
+ "sources": {
+  "nat": {
+   "laws": [
+    "('dbl', 'x')",
+    "('add', 'x', ('dbl', 'x'))",
+    "('dbl', ('dbl', 'x'))",
+    "('add', 'x', ('dbl', ('dbl', 'x')))",
+    "('dbl', ('add', 'x', ('dbl', 'x')))"
+   ],
+   "schemas": {
+    "('add', 'add', 0)": 5,
+    "('add', 'add', 1)": 5,
+    "('sub', 'sub', 0)": 5,
+    "('mod', 'mod', 0)": 5,
+    "('max', 'max', 0)": 5,
+    "('max', 'max', 1)": 5,
+    "('min', 'min', 0)": 5,
+    "('min', 'min', 1)": 5
+   },
+   "cpu": 0.03
+  },
+  "rel": {
+   "laws": [
+    "('comp', 'x')",
+    "('conv', 'x')",
+    "('ident', 'x')",
+    "'x'",
+    "('inter', 'x', ('conv', 'x'))",
+    "('union', 'x', ('conv', 'x'))",
+    "('conv', ('compose', 'x', 'x'))",
+    "('union', 'x', ('ident', 'x'))",
+    "('inter', 'x', ('comp', 'x'))",
+    "('comp', ('ident', 'x'))",
+    "('inter', 'x', ('ident', 'x'))",
+    "('union', 'x', ('comp', 'x'))",
+    "('comp', ('union', 'x', ('conv', 'x')))",
+    "('comp', ('inter', 'x', ('ident', 'x')))",
+    "('comp', ('union', 'x', ('ident', 'x')))",
+    "('compose', 'x', ('conv', 'x'))"
+   ],
+   "schemas": {
+    "('union', 'inter', 0)": 8,
+    "('union', 'inter', 1)": 8,
+    "('inter', 'union', 0)": 7,
+    "('inter', 'union', 1)": 7,
+    "('union', 'union', 0)": 9,
+    "('union', 'union', 1)": 9,
+    "('inter', 'inter', 0)": 9,
+    "('inter', 'inter', 1)": 9,
+    "('compose', 'compose', 1)": 4,
+    "('union', 'compose', 0)": 3,
+    "('union', 'compose', 1)": 3,
+    "('inter', 'compose', 0)": 4,
+    "('inter', 'compose', 1)": 4,
+    "('compose', 'union', 0)": 4,
+    "('compose', 'union', 1)": 4,
+    "('compose', 'inter', 0)": 4,
+    "('compose', 'inter', 1)": 4,
+    "('compose', 'compose', 0)": 4
+   },
+   "cpu": 0.04
+  }
+ },
+ "maps": {
+  "nat->nat": {
+   "add": "add",
+   "sub": "sub",
+   "mul": "mul",
+   "div": "div",
+   "mod": "mod",
+   "max": "max",
+   "min": "min"
+  },
+  "nat->list": {
+   "add": "cat",
+   "dec": "tail",
+   "dbl": "dup",
+   "half": "odds",
+   "sq": "rotr"
+  },
+  "rel->nat": {
+   "inter": "min",
+   "union": "max",
+   "conv": "sq",
+   "ident": "half"
+  },
+  "rel->list": {
+   "compose": "cat",
+   "conv": "rev",
+   "comp": "rotr",
+   "ident": "sort"
+  }
+ },
+ "schemas_used": {
+  "nat": {
+   "AUTO": [
+    [
+     "add",
+     "add",
+     0
+    ],
+    [
+     "add",
+     "add",
+     1
+    ],
+    [
+     "sub",
+     "sub",
+     0
+    ],
+    [
+     "mod",
+     "mod",
+     0
+    ],
+    [
+     "max",
+     "max",
+     0
+    ],
+    [
+     "max",
+     "max",
+     1
+    ],
+    [
+     "min",
+     "min",
+     0
+    ],
+    [
+     "min",
+     "min",
+     1
+    ],
+    [
+     "max",
+     "min",
+     0
+    ],
+    [
+     "max",
+     "min",
+     1
+    ],
+    [
+     "min",
+     "max",
+     0
+    ],
+    [
+     "min",
+     "max",
+     1
+    ]
+   ],
+   "TONLY_n": 98,
+   "RAND": [
+    [
+     [
+      "div",
+      "div",
+      0
+     ],
+     [
+      "div",
+      "div",
+      1
+     ],
+     [
+      "mod",
+      "mod",
+      0
+     ],
+     [
+      "sub",
+      "sub",
+      0
+     ],
+     [
+      "sub",
+      "sub",
+      1
+     ],
+     [
+      "max",
+      "max",
+      0
+     ],
+     [
+      "max",
+      "max",
+      1
+     ],
+     [
+      "mul",
+      "mod",
+      0
+     ],
+     [
+      "mul",
+      "mod",
+      1
+     ],
+     [
+      "mod",
+      "mul",
+      0
+     ],
+     [
+      "mod",
+      "mul",
+      1
+     ],
+     [
+      "mul",
+      "mul",
+      0
+     ],
+     [
+      "mul",
+      "mul",
+      1
+     ],
+     [
+      "mod",
+      "mod",
+      1
+     ],
+     [
+      "add",
+      "add",
+      1
+     ],
+     [
+      "mul",
+      "add",
+      0
+     ],
+     [
+      "mul",
+      "add",
+      1
+     ],
+     [
+      "mod",
+      "add",
+      0
+     ],
+     [
+      "mod",
+      "add",
+      1
+     ],
+     [
+      "add",
+      "mul",
+      0
+     ],
+     [
+      "add",
+      "mul",
+      1
+     ],
+     [
+      "add",
+      "mod",
+      0
+     ],
+     [
+      "add",
+      "mod",
+      1
+     ],
+     [
+      "add",
+      "add",
+      0
+     ]
+    ],
+    [
+     [
+      "mul",
+      "mul",
+      0
+     ],
+     [
+      "mul",
+      "mul",
+      1
+     ],
+     [
+      "add",
+      "add",
+      0
+     ],
+     [
+      "mod",
+      "mod",
+      0
+     ],
+     [
+      "sub",
+      "sub",
+      0
+     ],
+     [
+      "sub",
+      "sub",
+      1
+     ],
+     [
+      "max",
+      "max",
+      0
+     ],
+     [
+      "max",
+      "max",
+      1
+     ],
+     [
+      "add",
+      "sub",
+      0
+     ],
+     [
+      "add",
+      "sub",
+      1
+     ],
+     [
+      "sub",
+      "add",
+      0
+     ],
+     [
+      "sub",
+      "add",
+      1
+     ],
+     [
+      "add",
+      "add",
+      1
+     ]
+    ],
+    [
+     [
+      "mod",
+      "mod",
+      0
+     ],
+     [
+      "mod",
+      "mod",
+      1
+     ],
+     [
+      "mul",
+      "mul",
+      0
+     ],
+     [
+      "div",
+      "div",
+      0
+     ],
+     [
+      "div",
+      "div",
+      1
+     ],
+     [
+      "max",
+      "max",
+      0
+     ],
+     [
+      "max",
+      "max",
+      1
+     ],
+     [
+      "max",
+      "mod",
+      0
+     ],
+     [
+      "max",
+      "mod",
+      1
+     ],
+     [
+      "mod",
+      "max",
+      0
+     ],
+     [
+      "mod",
+      "max",
+      1
+     ]
+    ],
+    [
+     [
+      "max",
+      "max",
+      0
+     ],
+     [
+      "max",
+      "max",
+      1
+     ],
+     [
+      "add",
+      "add",
+      0
+     ],
+     [
+      "mod",
+      "mod",
+      0
+     ],
+     [
+      "sub",
+      "sub",
+      0
+     ],
+     [
+      "sub",
+      "sub",
+      1
+     ],
+     [
+      "min",
+      "min",
+      0
+     ],
+     [
+      "min",
+      "min",
+      1
+     ],
+     [
+      "min",
+      "mul",
+      0
+     ],
+     [
+      "min",
+      "mul",
+      1
+     ],
+     [
+      "mul",
+      "min",
+      0
+     ],
+     [
+      "mul",
+      "min",
+      1
+     ],
+     [
+      "mul",
+      "mul",
+      0
+     ],
+     [
+      "mul",
+      "mul",
+      1
+     ]
+    ],
+    [
+     [
+      "mul",
+      "mul",
+      0
+     ],
+     [
+      "mul",
+      "mul",
+      1
+     ],
+     [
+      "div",
+      "div",
+      0
+     ],
+     [
+      "min",
+      "min",
+      0
+     ],
+     [
+      "div",
+      "div",
+      1
+     ],
+     [
+      "max",
+      "max",
+      0
+     ],
+     [
+      "max",
+      "max",
+      1
+     ],
+     [
+      "sub",
+      "max",
+      0
+     ],
+     [
+      "sub",
+      "max",
+      1
+     ],
+     [
+      "max",
+      "sub",
+      0
+     ],
+     [
+      "max",
+      "sub",
+      1
+     ],
+     [
+      "sub",
+      "sub",
+      0
+     ],
+     [
+      "sub",
+      "sub",
+      1
+     ]
+    ],
+    [
+     [
+      "sub",
+      "sub",
+      0
+     ],
+     [
+      "sub",
+      "sub",
+      1
+     ],
+     [
+      "div",
+      "div",
+      0
+     ],
+     [
+      "max",
+      "max",
+      0
+     ],
+     [
+      "max",
+      "max",
+      1
+     ],
+     [
+      "sub",
+      "div",
+      0
+     ],
+     [
+      "sub",
+      "div",
+      1
+     ],
+     [
+      "div",
+      "sub",
+      0
+     ],
+     [
+      "div",
+      "sub",
+      1
+     ],
+     [
+      "div",
+      "div",
+      1
+     ]
+    ],
+    [
+     [
+      "div",
+      "div",
+      0
+     ],
+     [
+      "div",
+      "div",
+      1
+     ],
+     [
+      "mul",
+      "mul",
+      0
+     ],
+     [
+      "max",
+      "max",
+      0
+     ],
+     [
+      "mod",
+      "mod",
+      0
+     ],
+     [
+      "mod",
+      "mod",
+      1
+     ],
+     [
+      "mod",
+      "mul",
+      0
+     ],
+     [
+      "mod",
+      "mul",
+      1
+     ],
+     [
+      "mul",
+      "mod",
+      0
+     ],
+     [
+      "mul",
+      "mod",
+      1
+     ],
+     [
+      "mul",
+      "mul",
+      1
+     ],
+     [
+      "mod",
+      "div",
+      0
+     ],
+     [
+      "mod",
+      "div",
+      1
+     ],
+     [
+      "mul",
+      "div",
+      0
+     ],
+     [
+      "mul",
+      "div",
+      1
+     ],
+     [
+      "div",
+      "mod",
+      0
+     ],
+     [
+      "div",
+      "mod",
+      1
+     ],
+     [
+      "div",
+      "mul",
+      0
+     ],
+     [
+      "div",
+      "mul",
+      1
+     ]
+    ],
+    [
+     [
+      "mod",
+      "mod",
+      0
+     ],
+     [
+      "mod",
+      "mod",
+      1
+     ],
+     [
+      "add",
+      "add",
+      0
+     ],
+     [
+      "max",
+      "max",
+      0
+     ],
+     [
+      "div",
+      "div",
+      0
+     ],
+     [
+      "div",
+      "div",
+      1
+     ],
+     [
+      "div",
+      "add",
+      0
+     ],
+     [
+      "div",
+      "add",
+      1
+     ],
+     [
+      "add",
+      "div",
+      0
+     ],
+     [
+      "add",
+      "div",
+      1
+     ],
+     [
+      "add",
+      "add",
+      1
+     ],
+     [
+      "sub",
+      "sub",
+      1
+     ],
+     [
+      "div",
+      "sub",
+      0
+     ],
+     [
+      "div",
+      "sub",
+      1
+     ],
+     [
+      "add",
+      "sub",
+      0
+     ],
+     [
+      "add",
+      "sub",
+      1
+     ],
+     [
+      "sub",
+      "div",
+      0
+     ],
+     [
+      "sub",
+      "div",
+      1
+     ],
+     [
+      "sub",
+      "add",
+      0
+     ],
+     [
+      "sub",
+      "add",
+      1
+     ],
+     [
+      "sub",
+      "sub",
+      0
+     ]
+    ]
+   ]
+  },
+  "list": {
+   "AUTO": [
+    [
+     "cat",
+     "cat",
+     0
+    ],
+    [
+     "cat",
+     "cat",
+     1
+    ]
+   ],
+   "TONLY_n": 8,
+   "RAND": [
+    [
+     [
+      "il",
+      "il",
+      0
+     ],
+     [
+      "il",
+      "il",
+      1
+     ],
+     [
+      "cat",
+      "cat",
+      0
+     ],
+     [
+      "il",
+      "cat",
+      0
+     ],
+     [
+      "il",
+      "cat",
+      1
+     ],
+     [
+      "cat",
+      "il",
+      0
+     ],
+     [
+      "cat",
+      "il",
+      1
+     ],
+     [
+      "cat",
+      "cat",
+      1
+     ]
+    ],
+    [
+     [
+      "il",
+      "il",
+      0
+     ],
+     [
+      "il",
+      "il",
+      1
+     ],
+     [
+      "cat",
+      "cat",
+      0
+     ],
+     [
+      "cat",
+      "cat",
+      1
+     ],
+     [
+      "cat",
+      "il",
+      0
+     ],
+     [
+      "cat",
+      "il",
+      1
+     ],
+     [
+      "il",
+      "cat",
+      0
+     ],
+     [
+      "il",
+      "cat",
+      1
+     ]
+    ],
+    [
+     [
+      "il",
+      "il",
+      0
+     ],
+     [
+      "il",
+      "il",
+      1
+     ],
+     [
+      "cat",
+      "cat",
+      0
+     ],
+     [
+      "cat",
+      "cat",
+      1
+     ]
+    ],
+    [
+     [
+      "cat",
+      "cat",
+      0
+     ],
+     [
+      "cat",
+      "cat",
+      1
+     ],
+     [
+      "il",
+      "il",
+      0
+     ],
+     [
+      "il",
+      "il",
+      1
+     ],
+     [
+      "il",
+      "cat",
+      0
+     ],
+     [
+      "il",
+      "cat",
+      1
+     ],
+     [
+      "cat",
+      "il",
+      0
+     ],
+     [
+      "cat",
+      "il",
+      1
+     ]
+    ],
+    [
+     [
+      "cat",
+      "cat",
+      0
+     ],
+     [
+      "cat",
+      "cat",
+      1
+     ],
+     [
+      "il",
+      "il",
+      0
+     ],
+     [
+      "cat",
+      "il",
+      0
+     ],
+     [
+      "cat",
+      "il",
+      1
+     ],
+     [
+      "il",
+      "cat",
+      0
+     ],
+     [
+      "il",
+      "cat",
+      1
+     ],
+     [
+      "il",
+      "il",
+      1
+     ]
+    ],
+    [
+     [
+      "cat",
+      "cat",
+      0
+     ],
+     [
+      "cat",
+      "cat",
+      1
+     ],
+     [
+      "il",
+      "il",
+      0
+     ],
+     [
+      "il",
+      "il",
+      1
+     ]
+    ],
+    [
+     [
+      "il",
+      "il",
+      0
+     ],
+     [
+      "il",
+      "il",
+      1
+     ],
+     [
+      "cat",
+      "cat",
+      0
+     ],
+     [
+      "cat",
+      "cat",
+      1
+     ],
+     [
+      "cat",
+      "il",
+      0
+     ],
+     [
+      "cat",
+      "il",
+      1
+     ],
+     [
+      "il",
+      "cat",
+      0
+     ],
+     [
+      "il",
+      "cat",
+      1
+     ]
+    ],
+    [
+     [
+      "cat",
+      "cat",
+      0
+     ],
+     [
+      "cat",
+      "cat",
+      1
+     ],
+     [
+      "il",
+      "il",
+      0
+     ],
+     [
+      "il",
+      "il",
+      1
+     ],
+     [
+      "cat",
+      "il",
+      0
+     ],
+     [
+      "cat",
+      "il",
+      1
+     ],
+     [
+      "il",
+      "cat",
+      0
+     ],
+     [
+      "il",
+      "cat",
+      1
+     ]
+    ]
+   ]
+  }
+ },
+ "rows": [
+  {
+   "dom": "nat",
+   "kind": "NAT-HOM",
+   "amb": "low",
+   "task": "55*x",
+   "NOK": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.037
+   },
+   "SRC0": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.037,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 2,
+     "n": 2,
+     "schema": [
+      "add",
+      "add",
+      0
+     ],
+     "h": "('dec', 'x')",
+     "t": "('div', 'x', 'x')",
+     "base_points": 2,
+     "base": [
+      "0",
+      "1"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 2.691
+   },
+   "TONLY": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 14,
+     "n": 2,
+     "schema": [
+      "add",
+      "add",
+      0
+     ],
+     "h": "('dec', 'x')",
+     "t": "('div', 'x', 'x')",
+     "base_points": 2,
+     "base": [
+      "0",
+      "1"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 13.193
+   },
+   "HUMAN": {
+    "correct": false,
+    "answered": false,
+    "constructed": false,
+    "why": "not applicable",
+    "cpu": 0.037
+   },
+   "RAND": {
+    "correct": 0.5,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  {
+   "dom": "nat",
+   "kind": "NAT-HOM",
+   "amb": "low",
+   "task": "32*x",
+   "NOK": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.025
+   },
+   "SRC0": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.025,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 2,
+     "n": 2,
+     "schema": [
+      "add",
+      "add",
+      0
+     ],
+     "h": "('dec', 'x')",
+     "t": "('div', 'x', 'x')",
+     "base_points": 2,
+     "base": [
+      "0",
+      "1"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 1.034
+   },
+   "TONLY": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 14,
+     "n": 2,
+     "schema": [
+      "add",
+      "add",
+      0
+     ],
+     "h": "('dec', 'x')",
+     "t": "('div', 'x', 'x')",
+     "base_points": 2,
+     "base": [
+      "0",
+      "1"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 6.957
+   },
+   "HUMAN": {
+    "correct": false,
+    "answered": false,
+    "constructed": false,
+    "why": "not applicable",
+    "cpu": 0.025
+   },
+   "RAND": {
+    "correct": 0.5,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  {
+   "dom": "nat",
+   "kind": "NAT-NON",
+   "amb": "low",
+   "task": "('dec', 'x')",
+   "NOK": {
+    "correct": true,
+    "answered": true,
+    "cpu": 0.0
+   },
+   "SRC0": {
+    "correct": true,
+    "answered": true,
+    "cpu": 0.0,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "info": {
+     "why": "no consistent complete construction",
+     "tried": 2
+    },
+    "cpu": 0.054
+   },
+   "TONLY": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "info": {
+     "why": "no consistent complete construction",
+     "tried": 14
+    },
+    "cpu": 0.382
+   },
+   "HUMAN": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "why": "not applicable",
+    "cpu": 0.0
+   },
+   "RAND": {
+    "correct": 1.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  {
+   "dom": "nat",
+   "kind": "NAT-NON",
+   "amb": "low",
+   "task": "('half', ('half', 'x'))",
+   "NOK": {
+    "correct": true,
+    "answered": true,
+    "cpu": 0.0
+   },
+   "SRC0": {
+    "correct": true,
+    "answered": true,
+    "cpu": 0.0,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "info": {
+     "why": "no consistent complete construction",
+     "tried": 2
+    },
+    "cpu": 0.019
+   },
+   "TONLY": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "info": {
+     "why": "no consistent complete construction",
+     "tried": 14
+    },
+    "cpu": 0.139
+   },
+   "HUMAN": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "why": "not applicable",
+    "cpu": 0.0
+   },
+   "RAND": {
+    "correct": 1.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  {
+   "dom": "nat",
+   "kind": "NAT-HOM",
+   "amb": "high",
+   "task": "55*x",
+   "NOK": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.009
+   },
+   "SRC0": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.009,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 2,
+     "n": 2,
+     "schema": [
+      "add",
+      "add",
+      0
+     ],
+     "h": "('dec', 'x')",
+     "t": "('div', 'x', 'x')",
+     "base_points": 2,
+     "base": [
+      "0",
+      "1"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 3.088
+   },
+   "TONLY": {
+    "correct": false,
+    "answered": false,
+    "constructed": false,
+    "info": {
+     "why": "deadline",
+     "tried": 13
+    },
+    "cpu": 20.009
+   },
+   "HUMAN": {
+    "correct": false,
+    "answered": false,
+    "constructed": false,
+    "why": "not applicable",
+    "cpu": 0.009
+   },
+   "RAND": {
+    "correct": 0.5,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  {
+   "dom": "nat",
+   "kind": "NAT-HOM",
+   "amb": "high",
+   "task": "32*x",
+   "NOK": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.009
+   },
+   "SRC0": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.009,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 2,
+     "n": 2,
+     "schema": [
+      "add",
+      "add",
+      0
+     ],
+     "h": "('dec', 'x')",
+     "t": "('div', 'x', 'x')",
+     "base_points": 2,
+     "base": [
+      "0",
+      "1"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 1.285
+   },
+   "TONLY": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 14,
+     "n": 2,
+     "schema": [
+      "add",
+      "add",
+      0
+     ],
+     "h": "('dec', 'x')",
+     "t": "('div', 'x', 'x')",
+     "base_points": 2,
+     "base": [
+      "0",
+      "1"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 8.78
+   },
+   "HUMAN": {
+    "correct": false,
+    "answered": false,
+    "constructed": false,
+    "why": "not applicable",
+    "cpu": 0.009
+   },
+   "RAND": {
+    "correct": 0.5,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  {
+   "dom": "nat",
+   "kind": "NAT-NON",
+   "amb": "high",
+   "task": "('dec', 'x')",
+   "NOK": {
+    "correct": true,
+    "answered": true,
+    "cpu": 0.0
+   },
+   "SRC0": {
+    "correct": true,
+    "answered": true,
+    "cpu": 0.0,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "info": {
+     "why": "no consistent complete construction",
+     "tried": 2
+    },
+    "cpu": 0.062
+   },
+   "TONLY": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "info": {
+     "why": "no consistent complete construction",
+     "tried": 14
+    },
+    "cpu": 0.432
+   },
+   "HUMAN": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "why": "not applicable",
+    "cpu": 0.0
+   },
+   "RAND": {
+    "correct": 1.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  {
+   "dom": "nat",
+   "kind": "NAT-NON",
+   "amb": "high",
+   "task": "('half', ('half', 'x'))",
+   "NOK": {
+    "correct": true,
+    "answered": true,
+    "cpu": 0.0
+   },
+   "SRC0": {
+    "correct": true,
+    "answered": true,
+    "cpu": 0.0,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "info": {
+     "why": "no consistent complete construction",
+     "tried": 2
+    },
+    "cpu": 0.015
+   },
+   "TONLY": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "info": {
+     "why": "no consistent complete construction",
+     "tried": 14
+    },
+    "cpu": 0.102
+   },
+   "HUMAN": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "why": "not applicable",
+    "cpu": 0.0
+   },
+   "RAND": {
+    "correct": 1.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  {
+   "dom": "list",
+   "kind": "LIST-HOM",
+   "amb": "low",
+   "task": "{0: (3,), 1: (3, 3, 0), 2: (1,), 3: (2, 1, 1)}",
+   "NOK": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.358
+   },
+   "SRC0": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.358,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 2,
+     "n": 1,
+     "schema": [
+      "cat",
+      "cat",
+      0
+     ],
+     "h": "('init', 'x')",
+     "t": "('last', 'x')",
+     "base_points": 4,
+     "base": [
+      "(0,)",
+      "(1,)",
+      "(2,)",
+      "(3,)"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 0.098
+   },
+   "TONLY": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 8,
+     "n": 1,
+     "schema": [
+      "cat",
+      "cat",
+      0
+     ],
+     "h": "('init', 'x')",
+     "t": "('last', 'x')",
+     "base_points": 4,
+     "base": [
+      "(0,)",
+      "(1,)",
+      "(2,)",
+      "(3,)"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 0.132
+   },
+   "HUMAN": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "why": "constructed",
+    "cpu": 0.032
+   },
+   "RAND": {
+    "correct": 1.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  {
+   "dom": "list",
+   "kind": "LIST-HOM",
+   "amb": "low",
+   "task": "{0: (2, 1, 3), 1: (3,), 2: (2, 2), 3: (0, 0, 1)}",
+   "NOK": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.347
+   },
+   "SRC0": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.347,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 2,
+     "n": 1,
+     "schema": [
+      "cat",
+      "cat",
+      0
+     ],
+     "h": "('init', 'x')",
+     "t": "('last', 'x')",
+     "base_points": 4,
+     "base": [
+      "(0,)",
+      "(1,)",
+      "(2,)",
+      "(3,)"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 0.007
+   },
+   "TONLY": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 8,
+     "n": 1,
+     "schema": [
+      "cat",
+      "cat",
+      0
+     ],
+     "h": "('init', 'x')",
+     "t": "('last', 'x')",
+     "base_points": 4,
+     "base": [
+      "(0,)",
+      "(1,)",
+      "(2,)",
+      "(3,)"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 0.027
+   },
+   "HUMAN": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "why": "constructed",
+    "cpu": 0.031
+   },
+   "RAND": {
+    "correct": 1.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  {
+   "dom": "list",
+   "kind": "LIST-ANTI",
+   "amb": "low",
+   "task": "{0: (3,), 1: (2, 1), 2: (3,), 3: (2, 3, 1)}",
+   "NOK": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.369
+   },
+   "SRC0": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.369,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 2,
+     "n": 1,
+     "schema": [
+      "cat",
+      "cat",
+      1
+     ],
+     "h": "('init', 'x')",
+     "t": "('last', 'x')",
+     "base_points": 4,
+     "base": [
+      "(0,)",
+      "(1,)",
+      "(2,)",
+      "(3,)"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 0.012
+   },
+   "TONLY": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 8,
+     "n": 1,
+     "schema": [
+      "cat",
+      "cat",
+      1
+     ],
+     "h": "('init', 'x')",
+     "t": "('last', 'x')",
+     "base_points": 4,
+     "base": [
+      "(0,)",
+      "(1,)",
+      "(2,)",
+      "(3,)"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 0.05
+   },
+   "HUMAN": {
+    "correct": false,
+    "answered": false,
+    "constructed": false,
+    "why": "alignment solutions 0",
+    "cpu": 0.402
+   },
+   "RAND": {
+    "correct": 1.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  {
+   "dom": "list",
+   "kind": "LIST-ANTI",
+   "amb": "low",
+   "task": "{0: (3, 0), 1: (2, 1), 2: (3, 0, 1), 3: (0, 0)}",
+   "NOK": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.331
+   },
+   "SRC0": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.331,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 2,
+     "n": 1,
+     "schema": [
+      "cat",
+      "cat",
+      1
+     ],
+     "h": "('init', 'x')",
+     "t": "('last', 'x')",
+     "base_points": 4,
+     "base": [
+      "(0,)",
+      "(1,)",
+      "(2,)",
+      "(3,)"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 0.01
+   },
+   "TONLY": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 8,
+     "n": 1,
+     "schema": [
+      "cat",
+      "cat",
+      1
+     ],
+     "h": "('init', 'x')",
+     "t": "('last', 'x')",
+     "base_points": 4,
+     "base": [
+      "(0,)",
+      "(1,)",
+      "(2,)",
+      "(3,)"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 0.039
+   },
+   "HUMAN": {
+    "correct": false,
+    "answered": false,
+    "constructed": false,
+    "why": "alignment solutions 0",
+    "cpu": 0.362
+   },
+   "RAND": {
+    "correct": 1.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  {
+   "dom": "list",
+   "kind": "LIST-NON",
+   "amb": "low",
+   "task": "('cat', 'x', ('rotr', ('odds', 'x')))",
+   "NOK": {
+    "correct": true,
+    "answered": true,
+    "cpu": 0.015
+   },
+   "SRC0": {
+    "correct": true,
+    "answered": true,
+    "cpu": 0.015,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "info": {
+     "why": "no consistent complete construction",
+     "tried": 2
+    },
+    "cpu": 0.024
+   },
+   "TONLY": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "info": {
+     "why": "no consistent complete construction",
+     "tried": 8
+    },
+    "cpu": 0.051
+   },
+   "HUMAN": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "why": "alignment solutions 0",
+    "cpu": 0.047
+   },
+   "RAND": {
+    "correct": 1.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  {
+   "dom": "list",
+   "kind": "LIST-NON",
+   "amb": "low",
+   "task": "('il', ('tail', 'x'), ('head', 'x'))",
+   "NOK": {
+    "correct": true,
+    "answered": true,
+    "cpu": 0.019
+   },
+   "SRC0": {
+    "correct": true,
+    "answered": true,
+    "cpu": 0.019,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "info": {
+     "why": "no consistent complete construction",
+     "tried": 2
+    },
+    "cpu": 0.025
+   },
+   "TONLY": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "info": {
+     "why": "no consistent complete construction",
+     "tried": 8
+    },
+    "cpu": 0.043
+   },
+   "HUMAN": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "why": "alignment solutions 0",
+    "cpu": 0.05
+   },
+   "RAND": {
+    "correct": 1.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  {
+   "dom": "list",
+   "kind": "LIST-HOM",
+   "amb": "high",
+   "task": "{0: (3,), 1: (3, 3, 0), 2: (1,), 3: (2, 1, 1)}",
+   "NOK": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.079
+   },
+   "SRC0": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.079,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 2,
+     "n": 1,
+     "schema": [
+      "cat",
+      "cat",
+      0
+     ],
+     "h": "('init', 'x')",
+     "t": "('last', 'x')",
+     "base_points": 4,
+     "base": [
+      "(0,)",
+      "(1,)",
+      "(2,)",
+      "(3,)"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 0.01
+   },
+   "TONLY": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 8,
+     "n": 1,
+     "schema": [
+      "cat",
+      "cat",
+      0
+     ],
+     "h": "('init', 'x')",
+     "t": "('last', 'x')",
+     "base_points": 4,
+     "base": [
+      "(0,)",
+      "(1,)",
+      "(2,)",
+      "(3,)"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 0.043
+   },
+   "HUMAN": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "why": "constructed",
+    "cpu": 0.032
+   },
+   "RAND": {
+    "correct": 1.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  {
+   "dom": "list",
+   "kind": "LIST-HOM",
+   "amb": "high",
+   "task": "{0: (2, 1, 3), 1: (3,), 2: (2, 2), 3: (0, 0, 1)}",
+   "NOK": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.071
+   },
+   "SRC0": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.071,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 2,
+     "n": 1,
+     "schema": [
+      "cat",
+      "cat",
+      0
+     ],
+     "h": "('init', 'x')",
+     "t": "('last', 'x')",
+     "base_points": 4,
+     "base": [
+      "(0,)",
+      "(1,)",
+      "(2,)",
+      "(3,)"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 0.008
+   },
+   "TONLY": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 8,
+     "n": 1,
+     "schema": [
+      "cat",
+      "cat",
+      0
+     ],
+     "h": "('init', 'x')",
+     "t": "('last', 'x')",
+     "base_points": 4,
+     "base": [
+      "(0,)",
+      "(1,)",
+      "(2,)",
+      "(3,)"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 0.032
+   },
+   "HUMAN": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "why": "constructed",
+    "cpu": 0.031
+   },
+   "RAND": {
+    "correct": 1.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  {
+   "dom": "list",
+   "kind": "LIST-ANTI",
+   "amb": "high",
+   "task": "{0: (3,), 1: (2, 1), 2: (3,), 3: (2, 3, 1)}",
+   "NOK": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.06
+   },
+   "SRC0": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.06,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": false,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 2,
+     "n": 1,
+     "schema": [
+      "cat",
+      "cat",
+      1
+     ],
+     "h": "('init', 'x')",
+     "t": "('last', 'x')",
+     "base_points": 4,
+     "base": [
+      "(0,)",
+      "(1,)",
+      "(2,)",
+      "(3,)"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 0.008
+   },
+   "TONLY": {
+    "correct": false,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 8,
+     "n": 1,
+     "schema": [
+      "cat",
+      "cat",
+      1
+     ],
+     "h": "('init', 'x')",
+     "t": "('last', 'x')",
+     "base_points": 4,
+     "base": [
+      "(0,)",
+      "(1,)",
+      "(2,)",
+      "(3,)"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 0.037
+   },
+   "HUMAN": {
+    "correct": false,
+    "answered": false,
+    "constructed": false,
+    "why": "alignment solutions 0",
+    "cpu": 0.09
+   },
+   "RAND": {
+    "correct": 0.0,
+    "wrong": 1.0,
+    "constructed_wrong": 1.0
+   }
+  },
+  {
+   "dom": "list",
+   "kind": "LIST-ANTI",
+   "amb": "high",
+   "task": "{0: (3, 0), 1: (2, 1), 2: (3, 0, 1), 3: (0, 0)}",
+   "NOK": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.052
+   },
+   "SRC0": {
+    "correct": false,
+    "answered": false,
+    "cpu": 0.052,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 2,
+     "n": 1,
+     "schema": [
+      "cat",
+      "cat",
+      1
+     ],
+     "h": "('init', 'x')",
+     "t": "('last', 'x')",
+     "base_points": 4,
+     "base": [
+      "(0,)",
+      "(1,)",
+      "(2,)",
+      "(3,)"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 0.007
+   },
+   "TONLY": {
+    "correct": true,
+    "answered": true,
+    "constructed": true,
+    "info": {
+     "why": "constructed",
+     "tried": 8,
+     "n": 1,
+     "schema": [
+      "cat",
+      "cat",
+      1
+     ],
+     "h": "('init', 'x')",
+     "t": "('last', 'x')",
+     "base_points": 4,
+     "base": [
+      "(0,)",
+      "(1,)",
+      "(2,)",
+      "(3,)"
+     ],
+     "status": {
+      "schema_source": "OBSERVED",
+      "decomposition": "OBSERVED",
+      "termination": "OBSERVED",
+      "target_schema": "UNKNOWN (assumed; fit-consistent OBSERVED)",
+      "construction": "PROVEN given the premises (well-founded induction)"
+     }
+    },
+    "cpu": 0.027
+   },
+   "HUMAN": {
+    "correct": false,
+    "answered": false,
+    "constructed": false,
+    "why": "alignment solutions 0",
+    "cpu": 0.083
+   },
+   "RAND": {
+    "correct": 1.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  {
+   "dom": "list",
+   "kind": "LIST-NON",
+   "amb": "high",
+   "task": "('cat', 'x', ('rotr', ('odds', 'x')))",
+   "NOK": {
+    "correct": false,
+    "answered": true,
+    "cpu": 0.0
+   },
+   "SRC0": {
+    "correct": false,
+    "answered": true,
+    "cpu": 0.0,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": false,
+    "answered": true,
+    "constructed": false,
+    "info": {
+     "why": "no consistent complete construction",
+     "tried": 2
+    },
+    "cpu": 0.006
+   },
+   "TONLY": {
+    "correct": false,
+    "answered": true,
+    "constructed": false,
+    "info": {
+     "why": "no consistent complete construction",
+     "tried": 8
+    },
+    "cpu": 0.025
+   },
+   "HUMAN": {
+    "correct": false,
+    "answered": true,
+    "constructed": false,
+    "why": "alignment solutions 0",
+    "cpu": 0.032
+   },
+   "RAND": {
+    "correct": 0.0,
+    "wrong": 1.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  {
+   "dom": "list",
+   "kind": "LIST-NON",
+   "amb": "high",
+   "task": "('il', ('tail', 'x'), ('head', 'x'))",
+   "NOK": {
+    "correct": true,
+    "answered": true,
+    "cpu": 0.006
+   },
+   "SRC0": {
+    "correct": true,
+    "answered": true,
+    "cpu": 0.006,
+    "constructed": false
+   },
+   "AUTO": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "info": {
+     "why": "no consistent complete construction",
+     "tried": 2
+    },
+    "cpu": 0.011
+   },
+   "TONLY": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "info": {
+     "why": "no consistent complete construction",
+     "tried": 8
+    },
+    "cpu": 0.027
+   },
+   "HUMAN": {
+    "correct": true,
+    "answered": true,
+    "constructed": false,
+    "why": "alignment solutions 0",
+    "cpu": 0.037
+   },
+   "RAND": {
+    "correct": 1.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  }
+ ],
+ "summary": {
+  "NAT-HOM/low": {
+   "n": 2,
+   "NOK": {
+    "correct": 0,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.06
+   },
+   "SRC0": {
+    "correct": 0,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.06
+   },
+   "AUTO": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 2,
+    "constructed_wrong": 0,
+    "cpu": 3.72,
+    "base_points": [
+     2
+    ]
+   },
+   "TONLY": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 2,
+    "constructed_wrong": 0,
+    "cpu": 20.15
+   },
+   "HUMAN": {
+    "correct": 0,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.06
+   },
+   "RAND": {
+    "correct": 1.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  "NAT-HOM/high": {
+   "n": 2,
+   "NOK": {
+    "correct": 0,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.02
+   },
+   "SRC0": {
+    "correct": 0,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.02
+   },
+   "AUTO": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 2,
+    "constructed_wrong": 0,
+    "cpu": 4.37,
+    "base_points": [
+     2
+    ]
+   },
+   "TONLY": {
+    "correct": 1,
+    "wrong": 0,
+    "constructed": 1,
+    "constructed_wrong": 0,
+    "cpu": 28.79
+   },
+   "HUMAN": {
+    "correct": 0,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.02
+   },
+   "RAND": {
+    "correct": 1.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  "NAT-NON/low": {
+   "n": 2,
+   "NOK": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.0
+   },
+   "SRC0": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.0
+   },
+   "AUTO": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.07,
+    "base_points": []
+   },
+   "TONLY": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.52
+   },
+   "HUMAN": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.0
+   },
+   "RAND": {
+    "correct": 2.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  "NAT-NON/high": {
+   "n": 2,
+   "NOK": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.0
+   },
+   "SRC0": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.0
+   },
+   "AUTO": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.08,
+    "base_points": []
+   },
+   "TONLY": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.53
+   },
+   "HUMAN": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.0
+   },
+   "RAND": {
+    "correct": 2.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  "LIST-HOM/low": {
+   "n": 2,
+   "NOK": {
+    "correct": 0,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.7
+   },
+   "SRC0": {
+    "correct": 0,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.7
+   },
+   "AUTO": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 2,
+    "constructed_wrong": 0,
+    "cpu": 0.11,
+    "base_points": [
+     4
+    ]
+   },
+   "TONLY": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 2,
+    "constructed_wrong": 0,
+    "cpu": 0.16
+   },
+   "HUMAN": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 2,
+    "constructed_wrong": 0,
+    "cpu": 0.06
+   },
+   "RAND": {
+    "correct": 2.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  "LIST-HOM/high": {
+   "n": 2,
+   "NOK": {
+    "correct": 0,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.15
+   },
+   "SRC0": {
+    "correct": 0,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.15
+   },
+   "AUTO": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 2,
+    "constructed_wrong": 0,
+    "cpu": 0.02,
+    "base_points": [
+     4
+    ]
+   },
+   "TONLY": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 2,
+    "constructed_wrong": 0,
+    "cpu": 0.07
+   },
+   "HUMAN": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 2,
+    "constructed_wrong": 0,
+    "cpu": 0.06
+   },
+   "RAND": {
+    "correct": 2.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  "LIST-ANTI/low": {
+   "n": 2,
+   "NOK": {
+    "correct": 0,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.7
+   },
+   "SRC0": {
+    "correct": 0,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.7
+   },
+   "AUTO": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 2,
+    "constructed_wrong": 0,
+    "cpu": 0.02,
+    "base_points": [
+     4
+    ]
+   },
+   "TONLY": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 2,
+    "constructed_wrong": 0,
+    "cpu": 0.09
+   },
+   "HUMAN": {
+    "correct": 0,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.76
+   },
+   "RAND": {
+    "correct": 2.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  "LIST-ANTI/high": {
+   "n": 2,
+   "NOK": {
+    "correct": 0,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.11
+   },
+   "SRC0": {
+    "correct": 0,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.11
+   },
+   "AUTO": {
+    "correct": 1,
+    "wrong": 1,
+    "constructed": 2,
+    "constructed_wrong": 1,
+    "cpu": 0.01,
+    "base_points": [
+     4
+    ]
+   },
+   "TONLY": {
+    "correct": 1,
+    "wrong": 1,
+    "constructed": 2,
+    "constructed_wrong": 1,
+    "cpu": 0.06
+   },
+   "HUMAN": {
+    "correct": 0,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.17
+   },
+   "RAND": {
+    "correct": 1.0,
+    "wrong": 1.0,
+    "constructed_wrong": 1.0
+   }
+  },
+  "LIST-NON/low": {
+   "n": 2,
+   "NOK": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.03
+   },
+   "SRC0": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.03
+   },
+   "AUTO": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.05,
+    "base_points": []
+   },
+   "TONLY": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.09
+   },
+   "HUMAN": {
+    "correct": 2,
+    "wrong": 0,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.1
+   },
+   "RAND": {
+    "correct": 2.0,
+    "wrong": 0.0,
+    "constructed_wrong": 0.0
+   }
+  },
+  "LIST-NON/high": {
+   "n": 2,
+   "NOK": {
+    "correct": 1,
+    "wrong": 1,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.01
+   },
+   "SRC0": {
+    "correct": 1,
+    "wrong": 1,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.01
+   },
+   "AUTO": {
+    "correct": 1,
+    "wrong": 1,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.02,
+    "base_points": []
+   },
+   "TONLY": {
+    "correct": 1,
+    "wrong": 1,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.05
+   },
+   "HUMAN": {
+    "correct": 1,
+    "wrong": 1,
+    "constructed": 0,
+    "constructed_wrong": 0,
+    "cpu": 0.07
+   },
+   "RAND": {
+    "correct": 1.0,
+    "wrong": 1.0,
+    "constructed_wrong": 0.0
+   }
+  }
+ },
+ "cpu": 128.5
+}

@@ -1,0 +1,24 @@
+external: right without the rule N0 only 1 I only 1 both 217
+  right in both, silenced by the rule only in I: 26 median operations of the written law NS-0 5.0 I 7.0
+  e.g. [('A193250', 'add(sub(r1,sub(r2,r3)),dbl(sub(r1,r2)))', 'add(dbl(sub(add(sub(r1,r2),r3),r3)),add(sub(r1,r2),r3))'), ('A010015', 'add(r1,sub(r1,r2))', 'add(add(dbl(sub(sub(add(r3,r1),r2),r3)),sub(add(r3,r1),r2)),dec(sub(x,r3)))'), ('A267048', 'max(add(div(x,half(r1)),dec(sub(x,r1))),r2)', 'inc(add(sub(r2,sub(dbl(r1),x)),inc(inc(div(r3,r1)))))')]
+raw differences on the hard shared part, 500 ms: I-N0 +6.4 [+4.4, +8.6] | I-S +0.3 [-1.0, +1.7] | I-IJ -0.1 [-1.8, +1.8] | I20-N0 +4.7 [+2.5, +6.9]
+with the rule, 10 ms: I-S +3.3 [+1.6, +5.2] I-N0 +9.5 [+5.6, +13.4] | concepts for the symbolic engine at 500 ms: S-S0 +8.1 [+5.1, +11.1]
+W 400 N0 82.0 I 83.5 IJ 83.8 S 84.0 S0 79.2 O 84.2
+V 400 N0 81.0 I 87.5 IJ 88.8 S 88.8 S0 76.5 O 89.5
+H 240 N0 68.3 I 75.8 IJ 75.0 S 71.7 S0 65.0 O 78.8
+hard problems: solved by I at 500 ms and not by NS-0 at 2,000 ms 81 ; the other way 38
+CPU seconds on 16 worlds (1,280 learning and 2,880 later problems)
+  N0   training 1668 | learning problems, failures included 0, forming 0 | later problems 108 | right 2530, wrong 137 | to reach NS-0's 2530: 108 s
+  I    training 2840 | learning problems, failures included 94, forming 89 | later problems 94 | right 2577, wrong 116 | to reach NS-0's 2530: 54 s
+  IJ   training 1681 | learning problems, failures included 98, forming 98 | later problems 80 | right 2574, wrong 127 | to reach NS-0's 2530: 46 s
+  Lin  training 1930 | learning problems, failures included 112, forming 98 | later problems 95 | right 2578, wrong 114 | to reach NS-0's 2530: 55 s
+  S    training 13 | learning problems, failures included 124, forming 84 | later problems 109 | right 2561, wrong 98 | to reach NS-0's 2530: 59 s
+  S0   training 0 | learning problems, failures included 0, forming 0 | later problems 154 | right 2484, wrong 111 | to reach NS-0's 2530: not reached
+  P    training 2820 | learning problems, failures included 0, forming 0 | later problems 818 | right 1561, wrong 30 | to reach NS-0's 2530: not reached
+fI hidden concepts recovered exactly 24 of 96 ; kept 150 ; more than 3 operations (built on own concepts) 1
+fIJ hidden concepts recovered exactly 27 of 96 ; kept 135 ; more than 3 operations (built on own concepts) 0
+fS hidden concepts recovered exactly 26 of 96 ; kept 132 ; more than 3 operations (built on own concepts) 0
+fI2 hidden concepts recovered exactly 26 of 96 ; kept 139 ; more than 3 operations (built on own concepts) 0
+kept in worlds that share nothing: I [21, 12, 23, 16] external I [16, 16, 14, 13, 16]
+H1 I: ['sub(dbl(dec(x)),#0)', 'half(half(#0))', 'dbl(dec(#0))', 'mul(add(half(#0),x),x)', 'dbl(sub(x,#0))', 'add(dbl(#1),#0)', 'max(dbl(dec(#0)),r1)', 'add(half(half(#0)),#1)']
+H1 hidden: [{"arity": 2, "body": ["dec", ["min", "#0", "#1"]]}, {"arity": 2, "body": ["add", "#1", ["half", ["half", "#0"]]]}, {"arity": 1, "body": ["sq", ["inc", ["max", "r1", "#0"]]]}, {"arity": 2, "body": ["dbl", ["mod", ["dec", ["min", "#0", "#1"]], "#0"]]}, {"arity": 2, "body": ["mul", "r1", ["dec", ["min", "#0", "#1"]]]}, {"arity": 2, "body": ["mul", ["add", "#1", ["half", ["half", "#0"]]], "#1"]}, {"arity": 2, "body": ["mod", ["dbl", "#0"], ["dbl", ["mod", ["dec", ["min", "#0", "#1"]], "#0"]]]}, {"arity": 2, "body": ["max", "r1", ["dbl", ["mod", ["dec", ["min", "#0", "#1"]], "#0"]]]}]

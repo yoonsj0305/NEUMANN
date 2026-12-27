@@ -1,0 +1,413 @@
+{
+ "admit": 1,
+ "order": 11,
+ "order_names": [
+  "ind_bin5",
+  "ind_str3",
+  "ind_str4",
+  "ind_dec3",
+  "ind_str6",
+  "ind_bin0",
+  "ind_dec0",
+  "ind_bin3",
+  "ind_dec4",
+  "ind_dec7",
+  "ind_dec1",
+  "ind_dec2",
+  "ind_bin4",
+  "ind_bin1",
+  "ind_bin2",
+  "ind_bin7",
+  "ind_dec5",
+  "ind_dec6",
+  "ind_str2",
+  "ind_str0",
+  "ind_str5",
+  "ind_str7",
+  "ind_str1",
+  "ind_bin6"
+ ],
+ "rounds": 2,
+ "solved": {
+  "ind_str6": {
+   "expr": "reverse(concat(X2, X1))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0307,
+   "round": 1,
+   "how": "search",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "concat",
+     [
+      "X",
+      1
+     ],
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0699,
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "ind_dec1": {
+   "expr": "dec_mul(X1, dec_mul(X1, dec_mul(X1, X2)))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 3.5277,
+   "round": 1,
+   "how": "search",
+   "calls": [
+    "dec_mul"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mul",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "dec_mul",
+     [
+      "X",
+      0
+     ],
+     [
+      "call",
+      "dec_mul",
+      [
+       "X",
+       0
+      ],
+      [
+       "X",
+       1
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 3.5472,
+   "judge": {
+    "4-5": 1.0,
+    "6-8": 1.0
+   }
+  },
+  "ind_bin4": {
+   "expr": "binary_addition(X1, bin_mul(X2, bin_mul(X2, X2)))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 26.5537,
+   "round": 1,
+   "how": "search",
+   "calls": [
+    "bin_mul",
+    "binary_addition"
+   ],
+   "expr_json": [
+    "call",
+    "binary_addition",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "bin_mul",
+     [
+      "X",
+      1
+     ],
+     [
+      "call",
+      "bin_mul",
+      [
+       "X",
+       1
+      ],
+      [
+       "X",
+       1
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 26.5774,
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "ind_bin2": {
+   "expr": "rstrip(concat(const(\"0\"), bin_mulsq(X1, X2)), \"0\")",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 0.4348,
+   "round": 1,
+   "how": "search",
+   "calls": [
+    "bin_mulsq"
+   ],
+   "expr_json": [
+    "rstrip",
+    [
+     "concat",
+     [
+      "const",
+      "0"
+     ],
+     [
+      "call",
+      "bin_mulsq",
+      [
+       "X",
+       0
+      ],
+      [
+       "X",
+       1
+      ]
+     ]
+    ],
+    "0"
+   ],
+   "cpu_loop": 0.4683,
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "ind_bin7": {
+   "expr": "bin_mul(X1, concat(const(\"0\"), X2))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.1058,
+   "round": 1,
+   "how": "search",
+   "calls": [
+    "bin_mul"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "X",
+     0
+    ],
+    [
+     "concat",
+     [
+      "const",
+      "0"
+     ],
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "cpu_loop": 0.1332,
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "ind_str0": {
+   "expr": "concat(X3, concat(X1, X2))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 0.0293,
+   "round": 1,
+   "how": "search",
+   "calls": [],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     2
+    ],
+    [
+     "concat",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0934,
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "ind_str7": {
+   "expr": "concat(reverse(X1), concat(X1, X2))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 0.0896,
+   "round": 1,
+   "how": "search",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "reverse",
+     [
+      "X",
+      0
+     ]
+    ],
+    [
+     "concat",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ]
+    ]
+   ],
+   "cpu_loop": 0.1359,
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "ind_bin6": {
+   "expr": "bin_mul(X1, bin_mul(X2, bin_mul(X3, X3)))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 0.541,
+   "round": 1,
+   "how": "search",
+   "calls": [
+    "bin_mul"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "bin_mul",
+     [
+      "X",
+      1
+     ],
+     [
+      "call",
+      "bin_mul",
+      [
+       "X",
+       2
+      ],
+      [
+       "X",
+       2
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.5709,
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  }
+ },
+ "unsolved": [
+  "ind_bin5",
+  "ind_str3",
+  "ind_str4",
+  "ind_dec3",
+  "ind_bin0",
+  "ind_dec0",
+  "ind_bin3",
+  "ind_dec4",
+  "ind_dec7",
+  "ind_dec2",
+  "ind_bin1",
+  "ind_dec5",
+  "ind_dec6",
+  "ind_str2",
+  "ind_str5",
+  "ind_str1"
+ ],
+ "cpu_total": 2316.5,
+ "task_cpu": {
+  "ind_bin5": 131.7458,
+  "ind_str3": 172.3593,
+  "ind_str4": 140.0728,
+  "ind_dec3": 130.7595,
+  "ind_str6": 0.0699,
+  "ind_bin0": 141.1357,
+  "ind_dec0": 134.9585,
+  "ind_bin3": 138.7587,
+  "ind_dec4": 136.2534,
+  "ind_dec7": 147.1588,
+  "ind_dec1": 3.5472,
+  "ind_dec2": 135.5272,
+  "ind_bin4": 26.5774,
+  "ind_bin1": 130.5883,
+  "ind_bin2": 0.4683,
+  "ind_bin7": 0.1332,
+  "ind_dec5": 133.801,
+  "ind_dec6": 134.7309,
+  "ind_str2": 139.6167,
+  "ind_str0": 0.0934,
+  "ind_str5": 141.1821,
+  "ind_str7": 0.1359,
+  "ind_str1": 183.039,
+  "ind_bin6": 0.5709
+ },
+ "task_cpu_sum": 2303.284,
+ "tasks_desc": {
+  "ind_dec0": "((a+(b+b))*a)",
+  "ind_dec1": "((a*a)*(a*b))",
+  "ind_dec2": "(((b*b)*a)+a)",
+  "ind_dec3": "(a*(a*a))",
+  "ind_dec4": "((b*a)+a)",
+  "ind_dec5": "((a*(a+a))+a)",
+  "ind_dec6": "((a*a)+(a+a))",
+  "ind_dec7": "(b*((a+a)+c))",
+  "ind_bin0": "(((b*c)*a)*(c+b))",
+  "ind_bin1": "((a*(b+(a*a)))*a)",
+  "ind_bin2": "((a*(a+a))*(b*b))",
+  "ind_bin3": "((a*c)*((c*b)+b))",
+  "ind_bin4": "(a+(b*(b*b)))",
+  "ind_bin5": "(a*(b*(b*(a*a))))",
+  "ind_bin6": "(((a*c)*c)*b)",
+  "ind_bin7": "((a+a)*b)",
+  "ind_str0": "zxy",
+  "ind_str1": "ryxxrz",
+  "ind_str2": "R(yyxry)",
+  "ind_str3": "rxrzryry",
+  "ind_str4": "xyryrx",
+  "ind_str5": "R(xryyy)",
+  "ind_str6": "rxry",
+  "ind_str7": "rxxy"
+ }
+}

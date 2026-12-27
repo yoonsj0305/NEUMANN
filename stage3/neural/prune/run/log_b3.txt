@@ -1,0 +1,93 @@
+  ~~ R0 on trial, explains 2.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R1 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R2 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R3 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R4 on trial, explains 1.0 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  + 0 said 2.6 ('dedup', ('rev', ('init', 'x')))
+  + 1 said 2.6 ('inc', ('cat', 'x', ('last', ('dedup', 'x'))))
+  + 2 said 2.6 ('sort', 'x')
+  + 4 said 2.6 ('dedup', ('rotr', 'x'))
+  + 10 said 2.6 ('rotr', ('dedup', ('inc', 'x')))
+  + 3 steps and known 4.1 ('cat', ('odds', ('rev', 'x')), ('I', 2, ('rev', 'x')))
+  + 6 steps and known 4.1 ('il', ('evens', ('I', 3, ('dedup', ('tail', 'x')))), ('tail', 'x'))
+  + 7 steps and known 4.1 ('init', ('il', ('I', 0, ('dedup', 'x')), ('dedup', 'x')))
+  ~~ R5 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 9 steps and known 4.5 ('I', 7, ('I', 1, ('R4', ('I', 4, 'x'))))
+  + 11 a middle 6.8 ('il', ('dup', ('rotl', ('dedup', 'x'))), ('I', 4, ('I', 4, ('rotl', ('dedup', 'x')))))
+  + 8 steps and known 11.3 ('I', 3, ('dedup', ('il', ('I', 0, ('rev', ('rotr', 'x'))), ('rev', ('rotr', 'x')))))
+  + 13 steps and known 18.7 ('rotr', ('il', ('inc', ('I', 4, ('I', 3, ('rotr', ('evens', ('tail', ('rotr', 'x'))))))), ('odds', ('rotr', 'x'))))
+TP 4 solved 12 of 17 made [('R0', 'on trial', 'aga', 3, 1.0), ('R1', 'on trial', 'aga', 1, 1.0), ('R2', 'on trial', 'aga', 3, 1.0), ('R3', 'on trial', 'aga', 3, 1.0), ('R4', 'on trial', 'aga', 1, 1.0), ('R5', 'on trial', 'aga', 3, 4.2)] {'rounds': 6, 'grown': 7, 'built': 3, 'grow_cpu': 5.6, 'restarts': 0, 'visits': 18114, 'alive': 209873, 'new states': 70876, 'looked again': 1684, 'done after all': 867, 'new after all': 60, 'states': 15841, 'formed on': 94, 'tables': 72, 'quick': 22, 'full': 153, 'struck': 122, 'halves': 145, 'learned': 0, 'learned_fit': 0, 'refuted': 6288, 'carried': 72, 'unsure': 0, 'bridged': 203, 'shared': 0, 'again': 6, 'shelf': 100000, 'cpu': 80.0, 'forming_cpu': 40.0, 'again_cpu': 1.0, 'steps': 2364929, 'wholes': 29088195, 'idle_shelf': 133981, 'idle_proven': 26855, 'idle_seen': 221339, 'met': 209873, 'met_again': 6086, 'lost': 0, 'axioms_cpu': 0.14, 'memory MB': 1184}
+  ~~ R0 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 0 said 2.2 ('cat', 'x', ('evens', ('il', 'x', ('R0', 'x'))))
+  + 1 said 2.2 ('odds', 'x')
+  + 2 said 2.2 ('evens', ('rotr', ('inc', 'x')))
+  + 3 said 2.2 ('sort', ('init', 'x'))
+  + 4 said 2.2 ('rotl', ('cat', 'x', ('dedup', 'x')))
+  + 6 said 2.2 ('evens', ('inc', ('inc', ('sort', 'x'))))
+  + 5 steps and known 4.0 ('inc', ('I', 4, ('cat', ('head', 'x'), ('dedup', 'x'))))
+  + 9 steps and known 4.0 ('inc', ('I', 4, ('rev', ('I', 2, ('rotl', 'x')))))
+  + 12 steps and known 4.3 ('I', 7, ('dup', ('dedup', ('inc', 'x'))))
+  + 7 a middle 4.3 ('inc', ('I', 4, ('sort', ('dup', ('evens', ('tail', 'x'))))))
+  ** R1 rewrite by bridge for 14 through [] at 5.7 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  + 14 a middle 5.7 ('R1', ('rev', ('rotl', ('evens', ('I', 4, ('rev', 'x'))))))
+  + 16 steps and known 7.3 ('I', 1, ('I', 7, ('dup', ('inc', 'x'))))
+  + 8 steps and known 13.6 ('dup', ('evens', ('inc', ('I', 2, ('rev', ('rotr', ('tail', 'x')))))))
+  + 11 steps and known 14.5 ('cat', ('cat', ('I', 10, ('head', ('I', 1, ('rotl', ('rotr', ('dedup', 'x')))))), ('inc', ('inc', ('rotr', ('dedup', 'x'))))), ('inc', ('dedup', 'x')))
+TP 5 solved 14 of 17 made [('R0', 'on trial', 'aga', 3, 1.0), ('R1', 'rewrite', 'bri', 1, 5.7)] {'rounds': 7, 'grown': 8, 'built': 3, 'grow_cpu': 6.05, 'restarts': 0, 'visits': 20816, 'alive': 345955, 'new states': 57488, 'looked again': 890, 'done after all': 1151, 'new after all': 108, 'states': 18975, 'formed on': 670, 'tables': 497, 'quick': 18, 'full': 198, 'struck': 52, 'halves': 252, 'learned': 0, 'learned_fit': 0, 'refuted': 18414, 'carried': 497, 'unsure': 0, 'bridged': 677, 'shared': 0, 'again': 1, 'shelf': 100000, 'cpu': 80.0, 'forming_cpu': 40.3, 'again_cpu': 1.0, 'steps': 2593983, 'wholes': 37330690, 'idle_shelf': 72503, 'idle_proven': 25767, 'idle_seen': 211189, 'met': 345955, 'met_again': 2492, 'lost': 0, 'axioms_cpu': 0.08, 'memory MB': 1173}
+  ~~ R0 on trial, explains 1.83 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R1 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 2 said 2.7 ('il', ('dedup', 'x'), ('inc', 'x'))
+  + 4 said 2.7 ('init', ('il', 'x', ('evens', ('rotl', 'x'))))
+  ~~ R2 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 1 a middle 3.2 ('odds', ('il', ('dup', ('rotr', ('rotl', 'x'))), ('init', ('rotl', 'x'))))
+  ** R3 carried by carried for 3 through [] at 6.0 {'carried': [3, 2], 'each': False, 'front': [[0, 0, 1, 2], [1, 0, 0, 2], [1, 1, 0, 1]], 'back': [[0, 1, 0, 1], [1, 1, 1, 1]], 'writes': [[['', '0', '', '3'], ['', '', '2', '3']], [['', '', '2', '1'], ['', '', '2', '1']], [['', '', '2', ''], ['', '', '2', '']]]}
+  + 3 two halves 6.0 ('il', ('R3', 'x'), ('R1', 'x'))
+P h3 solved 4 of 17 made [('R0', 'on trial', 'aga', 3, 1.2), ('R1', 'on trial', 'aga', 3, 1.2), ('R2', 'on trial', 'aga', 3, 2.7), ('R3', 'carried', 'car', 16, 6.0)] {'rounds': 3, 'grown': 4, 'built': 2, 'grow_cpu': 4.84, 'restarts': 0, 'visits': 29892, 'alive': 423402, 'new states': 103970, 'looked again': 31, 'done after all': 745, 'new after all': 227, 'states': 29118, 'formed on': 1573, 'tables': 1139, 'quick': 38, 'full': 421, 'struck': 84, 'halves': 588, 'learned': 0, 'learned_fit': 0, 'refuted': 38336, 'carried': 1139, 'unsure': 0, 'bridged': 1521, 'shared': 0, 'again': 3, 'shelf': 100000, 'cpu': 80.0, 'forming_cpu': 40.1, 'again_cpu': 1.0, 'steps': 4384678, 'wholes': 29275667, 'idle_shelf': 82724, 'idle_proven': 61118, 'idle_seen': 359060, 'met': 423402, 'met_again': 202, 'lost': 0, 'axioms_cpu': 0.21, 'memory MB': 1128}
+  ~~ R0 on trial, explains 3.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R1 on trial, explains 1.5 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 4 said 2.3 ('rev', ('evens', ('inc', 'x')))
+  ~~ R2 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+P h4 solved 1 of 17 made [('R0', 'on trial', 'aga', 3, 1.0), ('R1', 'on trial', 'aga', 3, 1.0), ('R2', 'on trial', 'aga', 3, 2.3)] {'rounds': 1, 'grown': 2, 'built': 1, 'grow_cpu': 1.48, 'restarts': 0, 'visits': 53976, 'alive': 834522, 'new states': 193504, 'looked again': 0, 'done after all': 1266, 'new after all': 246, 'states': 52710, 'formed on': 823, 'tables': 583, 'quick': 114, 'full': 346, 'struck': 246, 'halves': 396, 'learned': 0, 'learned_fit': 0, 'refuted': 20239, 'carried': 583, 'unsure': 0, 'bridged': 815, 'shared': 0, 'again': 3, 'shelf': 100000, 'cpu': 80.0, 'forming_cpu': 40.3, 'again_cpu': 0.8, 'steps': 7884022, 'wholes': 46341015, 'idle_shelf': 67890, 'idle_proven': 112158, 'idle_seen': 554081, 'met': 834522, 'met_again': 16, 'lost': 0, 'axioms_cpu': 0.1, 'memory MB': 981}
+  ~~ R0 on trial, explains 1.82 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R1 on trial, explains 1.07 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R2 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R3 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 1 said 2.3 ('il', ('dedup', 'x'), ('evens', 'x'))
+  + 2 said 2.3 ('rev', 'x')
+  + 3 said 2.3 ('cat', 'x', ('R0', 'x'))
+  ** R4 carried by carried for 4 through [] at 2.6 {'carried': [2, 2], 'each': False, 'front': [[1, 0, 1, 1], [0, 0, 1, 0]], 'back': [[0, 0, 0, 1], [1, 0, 0, 1]], 'writes': [[['2', '', '2', '3'], ['0', '', '2', '3']], [['0', '', '', '3'], ['', '', '2', '3']]]}
+  + 4 two halves 2.6 ('cat', ('dedup', ('dedup', 'x')), ('R4', 'x'))
+  + 5 steps and known 7.9 ('rotl', ('evens', ('rotr', ('I', 3, ('sort', ('evens', ('evens', 'x')))))))
+P h5 solved 5 of 17 made [('R0', 'on trial', 'aga', 3, 1.0), ('R1', 'on trial', 'aga', 3, 1.0), ('R2', 'on trial', 'aga', 3, 1.0), ('R3', 'on trial', 'aga', 3, 1.0), ('R4', 'carried', 'car', 11, 2.6)] {'rounds': 3, 'grown': 4, 'built': 2, 'grow_cpu': 2.78, 'restarts': 0, 'visits': 152787, 'alive': 1955455, 'new states': 796909, 'looked again': 578, 'done after all': 2801, 'new after all': 625, 'states': 149448, 'formed on': 4036, 'tables': 2256, 'quick': 124, 'full': 714, 'struck': 239, 'halves': 1019, 'learned': 0, 'learned_fit': 0, 'refuted': 72896, 'carried': 2256, 'unsure': 0, 'bridged': 2845, 'shared': 0, 'again': 4, 'shelf': 100000, 'cpu': 80.0, 'forming_cpu': 40.0, 'again_cpu': 0.9, 'steps': 22459048, 'wholes': 33381104, 'idle_shelf': 100838, 'idle_proven': 248299, 'idle_seen': 1776902, 'met': 1955455, 'met_again': 3543, 'lost': 0, 'axioms_cpu': 0.25, 'memory MB': 1290}
+  ~~ R0 on trial, explains 2.67 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R1 on trial, explains 2.33 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R2 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R3 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R4 on trial, explains 1.0 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  ~~ R5 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 1 said 2.6 ('dedup', ('rev', ('inc', ('inc', 'x'))))
+  + 2 said 2.6 ('cat', 'x', ('R1', 'x'))
+  + 3 said 2.6 ('dedup', ('inc', 'x'))
+  + 4 said 2.6 ('inc', ('il', 'x', ('rotr', ('evens', 'x'))))
+  + 5 said 2.6 ('R3', 'x')
+  + 7 said 2.6 ('R3', ('cat', ('odds', 'x'), ('R1', 'x')))
+  + 16 said 2.6 ('dedup', ('rotl', ('tail', 'x')))
+  + 6 steps and known 4.0 ('cat', ('rotr', 'x'), ('R1', ('I', 3, ('R4', ('rotr', 'x')))))
+  + 9 steps and known 4.0 ('cat', ('evens', ('evens', ('I', 1, ('I', 4, 'x')))), ('tail', 'x'))
+  + 12 steps and known 4.0 ('rev', ('rotl', ('odds', ('I', 3, ('I', 4, 'x')))))
+  ** R6 carried by carried for 0 through [] at 4.1 {'carried': [2, 5], 'each': False, 'front': [[1, 1, 1, 1], [1, 1, 1, 1]], 'back': [[1, 1, 0, 1], [2, 1, 3, 4], [1, 1, 2, 1], [1, 1, 3, 1], [1, 1, 4, 1]], 'writes': [[['2', '', '2', '3'], ['02', '', '22', '33'], ['02', '0', '02', '03'], ['22', '2', '22', '23'], ['32', '3', '32', '33']], [['', '1', '', ''], ['', '1', '', ''], ['0', '10', '', '0'], ['2', '12', '', '2'], ['3', '13', '', '3']]]}
+  + 0 two halves 4.1 ('cat', ('R2', 'x'), ('R6', 'x'))
+  + 10 half and a middle 4.5 ('cat', 'x', ('cat', ('evens', 'x'), ('I', 2, ('R1', ('evens', 'x')))))
+P h6 solved 12 of 17 made [('R0', 'on trial', 'aga', 3, 1.0), ('R1', 'on trial', 'aga', 3, 1.0), ('R2', 'on trial', 'aga', 3, 1.0), ('R3', 'on trial', 'aga', 3, 1.0), ('R4', 'on trial', 'aga', 2, 1.0), ('R5', 'on trial', 'aga', 3, 1.0), ('R6', 'carried', 'car', 26, 4.1)] {'rounds': 3, 'grown': 4, 'built': 2, 'grow_cpu': 3.6, 'restarts': 0, 'visits': 34394, 'alive': 394633, 'new states': 179321, 'looked again': 26, 'done after all': 699, 'new after all': 310, 'states': 33674, 'formed on': 1009, 'tables': 719, 'quick': 96, 'full': 195, 'struck': 141, 'halves': 201, 'learned': 0, 'learned_fit': 0, 'refuted': 23155, 'carried': 719, 'unsure': 1, 'bridged': 817, 'shared': 0, 'again': 6, 'shelf': 100000, 'cpu': 80.0, 'forming_cpu': 40.0, 'again_cpu': 0.9, 'steps': 5110321, 'wholes': 55493451, 'idle_shelf': 128329, 'idle_proven': 69996, 'idle_seen': 478646, 'met': 394633, 'met_again': 150, 'lost': 0, 'axioms_cpu': 0.25, 'memory MB': 1108}
+  ~~ R0 on trial, explains 3.07 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 0 said 2.1 ('il', ('odds', 'x'), ('R0', 'x'))
+  + 2 said 2.1 ('inc', 'x')
+  + 3 said 2.1 ('rotr', ('cat', ('head', ('rotl', 'x')), 'x'))
+  + 4 said 2.1 ('il', ('rotl', 'x'), ('last', ('sort', 'x')))
+  + 5 steps and known 3.5 ('cat', 'x', ('odds', ('init', ('I', 3, ('rotr', 'x')))))
+  + 6 steps and known 3.5 ('rotl', ('cat', ('I', 3, ('I', 3, ('R0', 'x'))), 'x'))
+  + 9 steps and known 3.5 ('il', 'x', ('I', 3, ('I', 3, ('I', 1, ('last', 'x')))))
+  + 8 steps and known 4.1 ('rotl', ('cat', ('I', 1, ('cat', ('I', 3, ('R0', 'x')), 'x')), ('odds', 'x')))
+  + 15 steps and known 6.7 ('inc', ('I', 7, ('evens', ('rev', ('rotl', 'x')))))
+P h7 solved 9 of 17 made [('R0', 'on trial', 'aga', 3, 1.0)] {'rounds': 4, 'grown': 5, 'built': 3, 'grow_cpu': 5.71, 'restarts': 0, 'visits': 132733, 'alive': 1940711, 'new states': 354501, 'looked again': 146, 'done after all': 4497, 'new after all': 687, 'states': 128107, 'formed on': 16858, 'tables': 9009, 'quick': 9, 'full': 456, 'struck': 10, 'halves': 826, 'learned': 0, 'learned_fit': 0, 'refuted': 207955, 'carried': 9009, 'unsure': 0, 'bridged': 9456, 'shared': 0, 'again': 1, 'shelf': 100000, 'cpu': 80.0, 'forming_cpu': 40.0, 'again_cpu': 0.9, 'steps': 15197115, 'wholes': 7726753, 'idle_shelf': 75997, 'idle_proven': 203339, 'idle_seen': 1100343, 'met': 1940711, 'met_again': 623, 'lost': 0, 'axioms_cpu': 0.04, 'memory MB': 1358}
+done b3

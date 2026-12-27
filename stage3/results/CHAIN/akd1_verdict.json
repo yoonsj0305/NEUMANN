@@ -1,0 +1,166 @@
+{
+ "criteria": {
+  "2_base_keeps_158": false,
+  "4_views_found_in_2_semantic_groups": false,
+  "6_ablation_removes_effect": true,
+  "7_cost": true,
+  "8_no_refuted": true,
+  "8_memory_2GiB": true,
+  "8_contracts": true
+ },
+ "answer": "아니오",
+ "diagnoses": {
+  "unexplained (no view meets a learner contract)": 11,
+  "learner:refused": 19,
+  "data": 2,
+  "time": 1,
+  "repr:view found by contract": 3
+ },
+ "views_found_by_contract_not_by_time": [
+  "ext:del_parity_check",
+  "ext:del_even_pairs",
+  "ext:del_cycle_navigation"
+ ],
+ "groups": [
+  "delétang"
+ ],
+ "ablation": [
+  {
+   "task": "ext:del_parity_check",
+   "solved_without": false,
+   "error": null,
+   "uses": [
+    [
+     "LASTOF"
+    ]
+   ]
+  },
+  {
+   "task": "ext:del_even_pairs",
+   "solved_without": false,
+   "error": null,
+   "uses": [
+    [
+     "LASTOF"
+    ]
+   ]
+  },
+  {
+   "task": "ext:del_cycle_navigation",
+   "solved_without": false,
+   "error": null,
+   "uses": [
+    [
+     "LASTOF"
+    ]
+   ]
+  }
+ ],
+ "learning": {
+  "solved": 4,
+  "cpu": 495.696
+ },
+ "control": {
+  "solved": 1,
+  "cpu": 1809.726
+ },
+ "refuted": [],
+ "unverified_resource": [],
+ "preservation": {
+  "DQ_acc": 158,
+  "DR_acc": 156,
+  "lost": [
+   "fin_F22",
+   "ind_bin0@4"
+  ],
+  "gained": [],
+  "peak_rss_mb": 1947.2,
+  "proc_cpu_s": 1890.16,
+  "attempts": 12668
+ },
+ "streams": {
+  "s1": {
+   "entered": 13,
+   "learning_solved": [],
+   "learning_cpu": 189.703,
+   "control_solved": [],
+   "born": {
+    "methods": [],
+    "modules": []
+   },
+   "main": {
+    "peak_rss_mb": 1942.2,
+    "proc_cpu_s": 1001.43
+   },
+   "ctrl": {
+    "peak_rss_mb": 1953.4,
+    "proc_cpu_s": 1021.79
+   }
+  },
+  "s2": {
+   "entered": 8,
+   "learning_solved": [
+    "rind_B0"
+   ],
+   "learning_cpu": 100.237,
+   "control_solved": [
+    "rind_B0"
+   ],
+   "born": {
+    "methods": [],
+    "modules": [
+     "rind_B0"
+    ]
+   },
+   "main": {
+    "peak_rss_mb": 1934.8,
+    "proc_cpu_s": 597.49
+   },
+   "ctrl": {
+    "peak_rss_mb": 1947.2,
+    "proc_cpu_s": 634.34
+   }
+  },
+  "ext": {
+   "entered": 15,
+   "learning_solved": [
+    "del_parity_check",
+    "del_even_pairs",
+    "del_cycle_navigation"
+   ],
+   "learning_cpu": 205.756,
+   "control_solved": [],
+   "born": {
+    "methods": [
+     "('FLAT',)",
+     "('IN', 'concept_del_cycle_navigation#LASTOFSTATE')",
+     "('IN', 'concept_del_even_pairs#LASTOFSTATE')",
+     "('IN', 'concept_del_parity_check#LASTOFSTATE')",
+     "('LASTOF',)",
+     "('UNDO', 'concept_del_cycle_navigation#LASTOFSTATE')",
+     "('UNDO', 'concept_del_even_pairs#LASTOFSTATE')",
+     "('UNDO', 'concept_del_parity_check#LASTOFSTATE')",
+     "('UNDO', 'last')"
+    ],
+    "modules": [
+     "concept_del_cycle_navigation#LASTOFSTATE",
+     "concept_del_even_pairs#LASTOFSTATE",
+     "concept_del_parity_check#LASTOFSTATE",
+     "del_cycle_navigation",
+     "del_even_pairs",
+     "del_parity_check",
+     "last"
+    ]
+   },
+   "main": {
+    "peak_rss_mb": 1898.3,
+    "proc_cpu_s": 1308.5
+   },
+   "ctrl": {
+    "peak_rss_mb": 1925.2,
+    "proc_cpu_s": 1296.52
+   }
+  }
+ },
+ "max_rss_mb": 1953.4
+}

@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/home/claude/neumann/stage3/loop3.py", line 172, in <module>
+    res = run_suite(cond, dom, seed, which, sc, log=lambda s: print(s, flush=True))
+  File "/home/claude/neumann/stage3/loop3.py", line 124, in run_suite
+    prog, nodes = loop2.solve(t, voc, inv, budget, cs)
+                  ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/neumann/stage3/loop2.py", line 289, in solve
+    if any(big(t) for t in nv):
+       ~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/neumann/stage3/loop2.py", line 289, in <genexpr>
+    if any(big(t) for t in nv):
+           ~~~^^^
+  File "/home/claude/neumann/stage3/loop3_suite.py", line 92, in <lambda>
+    "big": lambda v: v > 10 ** 15,
+                     ^^^^^^^^^^^^
+TypeError: '>' not supported between instances of 'NoneType' and 'int'
+TIMEOUT_OR_ERROR

@@ -1,0 +1,48 @@
+A. every law run again on the original examples: laws 542 | disagreements with the program 0 []
+sets 81 70 46
+  G    of 81: right  35 wrong  0 seen  81 cpu    282 | of 70: right  61 wrong  0 | other 46: right  20 wrong  0
+  G80  of 81: right  42 wrong  0 seen  81 cpu   2526 | of 70: right   0 wrong  0 | other 46: right   0 wrong  0
+  W    of 81: right  25 wrong  1 seen  81 cpu    328 | of 70: right  58 wrong  0 | other 46: right  12 wrong  0
+  W80  of 81: right  35 wrong  0 seen  81 cpu   3874 | of 70: right   0 wrong  0 | other 46: right   0 wrong  0
+  C    of 81: right  25 wrong  1 seen  81 cpu    328 | of 70: right  58 wrong  0 | other 46: right  14 wrong  0
+  C80  of 81: right  35 wrong  0 seen  81 cpu   3874 | of 70: right   0 wrong  0 | other 46: right   0 wrong  0
+  N    of 81: right  11 wrong  0 seen  81 cpu    351 | of 70: right  43 wrong  2 | other 46: right   9 wrong  0
+  X-   of 81: right  14 wrong  3 seen  24 cpu     75 | of 70: right  18 wrong  0 | other 46: right  11 wrong  0
+  H    of 81: right  41 wrong  0 seen  81 cpu    282 | of 70: right  61 wrong  0 | other 46: right  12 wrong  1
+  H80  of 81: right   2 wrong  0 seen  40 cpu   2917 | of 70: right   0 wrong  0 | other 46: right   0 wrong  0
+B. gate. D0-1 G right of 81: 35 (>= 30) True | D0-2 lost of the 70 when G goes first: 0 (<= 2) True []
+   D0-3 G - W16: 0 (> 0) False | if a joint test costs 1 / 4 / 16 ns, W16 = [35, 35, 35] | with the cut given for free (C80) 35
+C. formation
+   right answers of G 35 with a formed column 24 | not solved when no column may read its own previous row (N) 24 | not solved when only the used columns are forbidden (X-) 10 | formed is needed (not solved by N): 100%
+   G only against W: 10  W only: 0  both 25
+   G only against W80: 5  W80 only: 5  both 30
+   G only against C: 10  C only: 0  both 25
+   G only against C80: 5  C80 only: 5  both 30
+   G only against H: 3  H only: 9  both 32
+   G only against G80: 0  G80 only: 7  both 35
+   G only against H80: 33  H80 only: 0  both 2
+   same 80 s: G80 42 W80 35 C80 35 H80 2
+D. preservation
+   E alone right 60 wrong 1 cpu 4529 (Python) | G first, then E: right 124 cpu 2849 | right in E and lost 0 | wrong of G on the 200 0 of H 1
+E. computation (compiled arms only)
+   solved by both G and W: 25 tasks, cpu G 33.6 W 41.3 = 1.23 times, median ratio 0.99 | cpu per right answer of the 81: G 8.1 W 13.1
+   solved by both G and W80: 30 tasks, cpu G 46.7 W80 237.6 = 5.09 times, median ratio 1.75 | cpu per right answer of the 81: G 8.1 W80 110.7
+   solved by both G and C: 25 tasks, cpu G 33.6 C 41.3 = 1.23 times, median ratio 0.99 | cpu per right answer of the 81: G 8.1 C 13.1
+   solved by both G and C80: 30 tasks, cpu G 46.7 C80 237.6 = 5.09 times, median ratio 1.75 | cpu per right answer of the 81: G 8.1 C80 110.7
+   solved by both G and H: 32 tasks, cpu G 47.7 H 46.4 = 0.97 times, median ratio 1.38 | cpu per right answer of the 81: G 8.1 H 6.9
+   solved by both G and H80: 2 tasks, cpu G 2.2 H80 12.5 = 5.72 times, median ratio 5.93 | cpu per right answer of the 81: G 8.1 H80 1458.4
+   solved by both G and G80: 35 tasks, cpu G 51.2 G80 100.0 = 1.95 times, median ratio 1.12 | cpu per right answer of the 81: G 8.1 G80 60.1
+   old language compiled: {"id":"c247","v":-1,"cpu":31.29,"form":"","size":0,"all_D_up_to":4,"all_F_up_to":3,"tests":8857977,"law":""}
+   old language compiled: {"id":"c245","v":-1,"cpu":31.46,"form":"","size":0,"all_D_up_to":4,"all_F_up_to":3,"tests":8884788,"law":""}
+F. what the cycle would need
+   2. enough information, solved by nothing at 80 s: 34 of 81 = 42% | without the arm that is handed columns by a person: 37
+      c015 c027 c031 c032 c035 c036 c039 c088 c089 c113 c118 c119 c124 c125 c129 c134 c141 c150 c159 c174 c176 c190 c197 c201 c204 c205 c206 c207 c221 c233 c238 c240 c245 c247
+   3. relations that come back (law with 3 or more operations, constants left open, in tasks with different answers): different relations 16 in 2 or more tasks 1 | tasks holding one 2 | of these not reached by plain enumeration in 5 s (C) 0 (>= 8) False
+       2 div(F<x>,s[inc(u)])
+       1 mul(F<x>,s[inc(u)])
+       1 sub(#,mod(#,max(#,x)))
+       1 sub(#,sub(s[max(u,x)],x))
+       1 sub(#,mul(div(x,#),#))
+       1 add(mul(mod(dec(x),#),dbl(inc(dec(x)))),x)
+      formed columns, constants left open: 5 different, 3 in 2 or more tasks; [('s[inc(u)]', 16), ('s[add(u,x)]', 4), ('s[max(u,x)]', 3), ('s[mul(u,x)]', 1), ('s[sub(#,u)]', 1)]
+   4. everything G spent on the 81: 282 CPU s = the most any learning could save there, its own cost included

@@ -1,0 +1,10 @@
+D2 unneeded ('sub', ('dec', 'x'), ('mod', 'x', ('half', 'x'))) | S1 ('dec', 'x') | t2 ('dec', 'r') | t3 ('half', 'r')
+D2 unneeded ('min', ('max', ('dec', 'x'), 'x'), ('dbl', ('half', 'x'))) | S1 ('max', ('dec', 'x'), 'x') | t2 ('half', 'r') | t3 ('sq', 'r')
+D2 unneeded ('sub', ('dec', 'x'), ('mod', 'x', ('half', 'x'))) | S1 ('dec', 'x') | t2 ('dec', 'r') | t3 ('half', 'r')
+D2 correct ('mul', ('inc', ('sq', 'x')), ('mod', 'x', ('half', 'x'))) | S1 ('inc', ('sq', 'x')) | t2 ('dec', ('dec', 'r')) | t3 ('max', 'u', ('sq', 'r'))
+D2 correct ('sub', ('add', ('dbl', 'x'), 'x'), ('mod', 'x', ('half', 'x'))) | S1 ('add', ('dbl', 'x'), 'x') | t2 ('dec', ('dbl', 'r')) | t3 ('mul', 'r', ('inc', 'u'))
+D2 correct ('mul', ('mod', 'x', ('half', 'x')), ('inc', 'x')) | S1 ('mod', 'x', ('half', 'x')) | t2 ('mul', ('half', 'r'), 'u') | t3 ('add', ('dec', 'r'), 'u')
+D2 wrong ('max', ('half', 'x'), ('half', ('inc', 'x'))) | S1 ('half', 'x') | t2 ('mul', ('inc', 'r'), 'r') | t3 ('mul', 'r', ('sq', 'r'))
+D2 wrong ('mod', ('half', 'x'), ('half', ('inc', 'x'))) | S1 ('half', 'x') | t2 ('sq', ('half', 'r')) | t3 ('mul', 'r', ('inc', 'r'))
+D2 wrong ('add', ('dbl', ('inc', 'x')), ('mod', 'x', ('half', 'x'))) | S1 ('dbl', ('inc', 'x')) | t2 ('dbl', ('dbl', 'r')) | t3 ('mod', ('sq', 'r'), 'u')
+D2 tries 600000 {'wrong': 3, 'scope': 0, 'correct': 3, 'unneeded': 3}

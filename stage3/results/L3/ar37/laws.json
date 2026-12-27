@@ -1,0 +1,609 @@
+{
+ "rel": {
+  "cpu": 0.649,
+  "orders": [
+   "union",
+   "inter"
+  ],
+  "laws": {
+   "conv/u": "{'form': 'set', 'gens': [('conv', 'u')]}",
+   "comp/u": "{'form': 'set', 'gens': [('comp', 'u')]}",
+   "ident/u": "{'form': 'interval', 'order': 'union', 'lo': ('inter', 'u', ('comp', 'u')), 'hi': ('union', 'u', ('comp', 'u'))}",
+   "union/right": "{'form': 'interval', 'order': 'union', 'lo': ('inter', 'r', ('comp', 'u')), 'hi': 'r'}",
+   "union/left": "{'form': 'interval', 'order': 'union', 'lo': ('inter', 'r', ('comp', 'u')), 'hi': 'r'}",
+   "inter/right": "{'form': 'interval', 'order': 'union', 'lo': 'r', 'hi': ('union', 'r', ('comp', 'u'))}",
+   "inter/left": "{'form': 'interval', 'order': 'union', 'lo': 'r', 'hi': ('union', 'r', ('comp', 'u'))}"
+  },
+  "log": {
+   "conv/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [
+     "union",
+     "inter"
+    ],
+    "form": "set",
+    "law": "[('conv', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "cpu_cum": 0.004
+   },
+   "comp/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [
+     "union",
+     "inter"
+    ],
+    "form": "set",
+    "law": "[('comp', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "cpu_cum": 0.004
+   },
+   "ident/u": {
+    "points": 3,
+    "max_size": 512,
+    "orders": [
+     "union",
+     "inter"
+    ],
+    "form": "interval",
+    "order": "union",
+    "lo": "('inter', 'u', ('comp', 'u'))",
+    "hi": "('union', 'u', ('comp', 'u'))",
+    "verified": {
+     "tried": 300,
+     "miss": 0,
+     "unsound": 0
+    },
+    "cpu_cum": 0.008
+   },
+   "union/right": {
+    "points": 702,
+    "max_size": 128,
+    "orders": [
+     "union",
+     "inter"
+    ],
+    "form": "interval",
+    "order": "union",
+    "lo": "('inter', 'r', ('comp', 'u'))",
+    "hi": "'r'",
+    "verified": {
+     "tried": 300,
+     "miss": 0,
+     "unsound": 0
+    },
+    "cpu_cum": 0.157
+   },
+   "union/left": {
+    "points": 694,
+    "max_size": 128,
+    "orders": [
+     "union",
+     "inter"
+    ],
+    "form": "interval",
+    "order": "union",
+    "lo": "('inter', 'r', ('comp', 'u'))",
+    "hi": "'r'",
+    "verified": {
+     "tried": 300,
+     "miss": 0,
+     "unsound": 0
+    },
+    "cpu_cum": 0.298
+   },
+   "inter/right": {
+    "points": 441,
+    "max_size": 256,
+    "orders": [
+     "union",
+     "inter"
+    ],
+    "form": "interval",
+    "order": "union",
+    "lo": "'r'",
+    "hi": "('union', 'r', ('comp', 'u'))",
+    "verified": {
+     "tried": 300,
+     "miss": 0,
+     "unsound": 0
+    },
+    "cpu_cum": 0.379
+   },
+   "inter/left": {
+    "points": 758,
+    "max_size": 128,
+    "orders": [
+     "union",
+     "inter"
+    ],
+    "form": "interval",
+    "order": "union",
+    "lo": "'r'",
+    "hi": "('union', 'r', ('comp', 'u'))",
+    "verified": {
+     "tried": 300,
+     "miss": 0,
+     "unsound": 0
+    },
+    "cpu_cum": 0.5
+   },
+   "compose/right": {
+    "points": 1115,
+    "max_size": 216,
+    "orders": [
+     "union",
+     "inter"
+    ],
+    "form": "not representable (no synthesis)",
+    "cpu_cum": 0.636
+   },
+   "compose/left": {
+    "points": 1138,
+    "max_size": 216,
+    "orders": [
+     "union",
+     "inter"
+    ],
+    "form": "not representable (no synthesis)",
+    "cpu_cum": 0.649
+   }
+  }
+ },
+ "nat": {
+  "cpu": 72.617,
+  "orders": [
+   "max",
+   "min"
+  ],
+  "laws": {
+   "inc/u": "{'form': 'set', 'gens': [('dec', 'u')]}",
+   "dec/u": "{'form': 'set', 'gens': [('inc', 'u')]}",
+   "dbl/u": "{'form': 'set', 'gens': [('half', 'u')]}",
+   "half/u": "{'form': 'set', 'gens': [('dbl', 'u'), ('inc', ('dbl', 'u'))]}",
+   "add/right": "{'form': 'set', 'gens': [('sub', 'r', 'u')]}",
+   "add/left": "{'form': 'set', 'gens': [('sub', 'r', 'u')]}",
+   "sub/left": "{'form': 'interval', 'order': 'max', 'lo': ('add', 'r', ('mod', 'u', ('add', 'u', 'r'))), 'hi': ('add', 'u', 'r')}",
+   "mul/right": "{'form': 'set', 'gens': [('div', 'r', 'u')]}",
+   "mul/left": "{'form': 'set', 'gens': [('div', 'r', 'u')]}",
+   "max/right": "{'form': 'interval', 'order': 'max', 'lo': ('add', ('sub', 'r', 'u'), ('mod', 'u', 'r')), 'hi': 'r'}"
+  },
+  "log": {
+   "inc/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "[('dec', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "cpu_cum": 0.002
+   },
+   "dec/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "[('inc', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "cpu_cum": 0.003
+   },
+   "dbl/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "[('half', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "cpu_cum": 0.004
+   },
+   "half/u": {
+    "points": 60,
+    "max_size": 2,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "[('dbl', 'u'), ('inc', ('dbl', 'u'))]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "cpu_cum": 0.071
+   },
+   "sq/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "None",
+    "cpu_cum": 0.138
+   },
+   "add/right": {
+    "points": 1440,
+    "max_size": 1,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "[('sub', 'r', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "cpu_cum": 0.164
+   },
+   "add/left": {
+    "points": 1440,
+    "max_size": 1,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "[('sub', 'r', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "cpu_cum": 0.19
+   },
+   "sub/right": {
+    "points": 1440,
+    "max_size": 4026,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "interval",
+    "order": "max",
+    "lo": "('sub', 'u', 'r')",
+    "hi": "None",
+    "cpu_cum": 13.652
+   },
+   "sub/left": {
+    "points": 1440,
+    "max_size": 3869,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "interval",
+    "order": "max",
+    "lo": "('add', 'r', ('mod', 'u', ('add', 'u', 'r')))",
+    "hi": "('add', 'u', 'r')",
+    "verified": {
+     "tried": 300,
+     "miss": 0,
+     "unsound": 0
+    },
+    "cpu_cum": 18.627
+   },
+   "mul/right": {
+    "points": 1440,
+    "max_size": 1,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "[('div', 'r', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "cpu_cum": 18.656
+   },
+   "mul/left": {
+    "points": 1440,
+    "max_size": 1,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "[('div', 'r', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "cpu_cum": 18.689
+   },
+   "div/right": {
+    "points": 1349,
+    "max_size": 3908,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "interval",
+    "order": "max",
+    "lo": "('inc', ('div', 'u', ('inc', 'r')))",
+    "hi": "None",
+    "cpu_cum": 34.604
+   },
+   "div/left": {
+    "points": 106,
+    "max_size": 4092,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "interval",
+    "order": "max",
+    "lo": "('mul', 'u', 'r')",
+    "hi": "None",
+    "cpu_cum": 40.48
+   },
+   "mod/right": {
+    "points": 1419,
+    "max_size": 4020,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "not representable (no synthesis)",
+    "cpu_cum": 40.493
+   },
+   "mod/left": {
+    "points": 1440,
+    "max_size": 61,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "not representable (no synthesis)",
+    "cpu_cum": 40.507
+   },
+   "max/right": {
+    "points": 1440,
+    "max_size": 3997,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "interval",
+    "order": "max",
+    "lo": "('add', ('sub', 'r', 'u'), ('mod', 'u', 'r'))",
+    "hi": "'r'",
+    "verified": {
+     "tried": 300,
+     "miss": 0,
+     "unsound": 0
+    },
+    "cpu_cum": 45.444
+   },
+   "max/left": {
+    "points": 1440,
+    "max_size": 1,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "['r']",
+    "verified": {
+     "tried": 300,
+     "miss": 139
+    },
+    "cpu_cum": 45.456
+   },
+   "min/right": {
+    "points": 1440,
+    "max_size": 3967,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "interval",
+    "order": "max",
+    "lo": "'r'",
+    "hi": "None",
+    "cpu_cum": 59.233
+   },
+   "min/left": {
+    "points": 1440,
+    "max_size": 3996,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "interval",
+    "order": "max",
+    "lo": "'r'",
+    "hi": "None",
+    "cpu_cum": 72.617
+   }
+  }
+ },
+ "list": {
+  "cpu": 132.514,
+  "orders": [],
+  "laws": {
+   "rev/u": "{'form': 'set', 'gens': [('rev', 'u')]}",
+   "rotl/u": "{'form': 'set', 'gens': [('rotr', 'u')]}",
+   "rotr/u": "{'form': 'set', 'gens': [('rotl', 'u')]}",
+   "dup/u": "{'form': 'set', 'gens': [('evens', 'u')]}",
+   "inc/u": "{'form': 'set', 'gens': [('inc', ('inc', ('inc', 'u')))]}"
+  },
+  "log": {
+   "rev/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [],
+    "form": "set",
+    "law": "[('rev', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "cpu_cum": 0.009
+   },
+   "sort/u": {
+    "points": 60,
+    "max_size": 420,
+    "orders": [],
+    "form": "not representable (no synthesis)",
+    "cpu_cum": 0.016
+   },
+   "tail/u": {
+    "points": 60,
+    "max_size": 4,
+    "orders": [],
+    "form": "not representable (no synthesis)",
+    "cpu_cum": 0.019
+   },
+   "init/u": {
+    "points": 60,
+    "max_size": 4,
+    "orders": [],
+    "form": "not representable (no synthesis)",
+    "cpu_cum": 0.023
+   },
+   "evens/u": {
+    "points": 60,
+    "max_size": 80,
+    "orders": [],
+    "form": "not representable (no synthesis)",
+    "cpu_cum": 0.026
+   },
+   "odds/u": {
+    "points": 60,
+    "max_size": 320,
+    "orders": [],
+    "form": "not representable (no synthesis)",
+    "cpu_cum": 0.03
+   },
+   "rotl/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [],
+    "form": "set",
+    "law": "[('rotr', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "cpu_cum": 0.039
+   },
+   "rotr/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [],
+    "form": "set",
+    "law": "[('rotl', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "cpu_cum": 0.048
+   },
+   "dup/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [],
+    "form": "set",
+    "law": "[('evens', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "cpu_cum": 0.069
+   },
+   "dedup/u": {
+    "points": 60,
+    "max_size": 426,
+    "orders": [],
+    "form": "not representable (no synthesis)",
+    "cpu_cum": 0.077
+   },
+   "head/u": {
+    "points": 5,
+    "max_size": 5461,
+    "orders": [],
+    "form": "not representable (no synthesis)",
+    "cpu_cum": 0.079
+   },
+   "last/u": {
+    "points": 5,
+    "max_size": 5461,
+    "orders": [],
+    "form": "not representable (no synthesis)",
+    "cpu_cum": 0.082
+   },
+   "inc/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [],
+    "form": "set",
+    "law": "[('inc', ('inc', ('inc', 'u')))]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "cpu_cum": 0.269
+   },
+   "cat/right": {
+    "points": 1440,
+    "max_size": 1,
+    "orders": [],
+    "form": "set",
+    "law": "None",
+    "cpu_cum": 31.373
+   },
+   "cat/left": {
+    "points": 1440,
+    "max_size": 1,
+    "orders": [],
+    "form": "set",
+    "law": "None",
+    "cpu_cum": 63.683
+   },
+   "il/right": {
+    "points": 1440,
+    "max_size": 1,
+    "orders": [],
+    "form": "set",
+    "law": "None",
+    "cpu_cum": 97.57
+   },
+   "il/left": {
+    "points": 1440,
+    "max_size": 1,
+    "orders": [],
+    "form": "set",
+    "law": "None",
+    "cpu_cum": 132.514
+   }
+  }
+ }
+}

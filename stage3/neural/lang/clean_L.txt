@@ -1,0 +1,25 @@
+L ('rev', 'x') table 1.00 exact at 10, 20, 100: True size 1 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+L ('sort', 'x') table 1.00 exact at 10, 20, 100: True size 2 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+L ('dedup', 'x') table 1.00 exact at 10, 20, 100: True size 9 {'relations': [0, 1, 2, 3], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+L ('inc', 'x') table 1.00 exact at 10, 20, 100: True size 1 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+L ('odds', ('rev', 'x')) table 1.00 exact at 10, 20, 100: True size 4 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+L ('head', ('rev', 'x')) table 1.00 exact at 10, 20, 100: True size 9 {'relations': [4, 5, 6, 7], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+L ('rotr', ('rev', 'x')) table 1.00 exact at 10, 20, 100: True size 14 {'relations': [0, 1, 2, 3], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0, 1, 2, 3], 'rewrite': False}
+L ('rev', ('rotr', ('rotr', 'x'))) table 0.50 exact at 10, 20, 100: False 
+L ('rev', ('last', ('dup', 'x'))) table 1.00 exact at 10, 20, 100: True size 9 {'relations': [4, 5, 6, 7], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+L ('sort', ('dedup', 'x')) table 0.94 exact at 10, 20, 100: False 
+L ('init', ('sort', 'x')) table 0.98 exact at 10, 20, 100: False 
+L ('sort', ('last', 'x')) table 1.00 exact at 10, 20, 100: True size 9 {'relations': [4, 5, 6, 7], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+L ('dedup', ('evens', ('sort', 'x'))) table 0.68 exact at 10, 20, 100: False 
+L ('dedup', ('sort', ('tail', 'x'))) table 1.00 exact at 10, 20, 100: True size 19 {'relations': [0, 1, 2, 3, 4, 5, 6, 7], 'stay': 'some', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+L ('rotl', ('dedup', 'x')) table 1.00 exact at 10, 20, 100: True size 15 {'relations': [0, 1, 2, 3], 'stay': 'some', 'stay_parity': [], 'order': 'by', 'order_uses': [0, 1, 2, 3], 'rewrite': False}
+L ('sort', ('dedup', 'x')) table 0.94 exact at 10, 20, 100: False 
+L ('dedup', ('head', 'x')) table 1.00 exact at 10, 20, 100: True size 9 {'relations': [0, 1, 2, 3], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+L ('dedup', ('last', ('init', 'x'))) table 0.92 exact at 10, 20, 100: False 
+L ('dedup', ('init', ('inc', 'x'))) table 1.00 exact at 10, 20, 100: True size 18 {'relations': [0, 1, 2, 3, 4, 5, 6, 7], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+L ('inc', ('rotl', 'x')) table 1.00 exact at 10, 20, 100: True size 15 {'relations': [0, 1, 2, 3], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0, 1, 2, 3], 'rewrite': True}
+L ('dup', ('inc', 'x')) table 1.00 exact at 10, 20, 100: True size 2 {'relations': [], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+L ('rev', ('inc', 'x')) table 1.00 exact at 10, 20, 100: True size 2 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': True}
+L ('inc', ('tail', ('sort', 'x'))) table 0.93 exact at 10, 20, 100: False 
+L ('inc', ('evens', ('tail', 'x'))) table 1.00 exact at 10, 20, 100: True size 4 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': True}
+L {'rev': '1/1', 'sort': '1/1', 'dedup': '1/1', 'inc': '1/1', 'rev+': '4/5', 'sort+': '2/5', 'dedup+': '3/5', 'inc+': '4/5'} CPU 13.4

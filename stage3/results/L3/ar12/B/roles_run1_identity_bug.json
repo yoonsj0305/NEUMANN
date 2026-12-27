@@ -1,0 +1,520 @@
+{
+ "properties": {
+  "nat": {
+   "scope": "0..39 and 0..1999",
+   "true": [
+    "absorb max",
+    "absorb min",
+    "absorb mul",
+    "absorption max div",
+    "absorption max min",
+    "absorption max mod",
+    "absorption max sub",
+    "absorption min add",
+    "absorption min max",
+    "antihom dbl add",
+    "antihom dbl max",
+    "antihom dbl min",
+    "antihom dec max",
+    "antihom dec min",
+    "antihom half max",
+    "antihom half min",
+    "antihom inc max",
+    "antihom inc min",
+    "antihom sq max",
+    "antihom sq min",
+    "antihom sq mul",
+    "assoc add",
+    "assoc max",
+    "assoc min",
+    "assoc mul",
+    "comm add",
+    "comm max",
+    "comm min",
+    "comm mul",
+    "conv dec",
+    "conv half",
+    "diag dbl add",
+    "diag sq mul",
+    "distrib add max",
+    "distrib add min",
+    "distrib max max",
+    "distrib max min",
+    "distrib min max",
+    "distrib min min",
+    "distrib mul add",
+    "distrib mul max",
+    "distrib mul min",
+    "distrib mul mod",
+    "distrib mul sub",
+    "hom dbl add",
+    "hom dbl max",
+    "hom dbl min",
+    "hom dbl mod",
+    "hom dbl sub",
+    "hom dec max",
+    "hom dec min",
+    "hom half max",
+    "hom half min",
+    "hom inc max",
+    "hom inc min",
+    "hom sq max",
+    "hom sq min",
+    "hom sq mul",
+    "idem2 max",
+    "idem2 min",
+    "ident add",
+    "ident max",
+    "ident min",
+    "ident mul",
+    "inj dbl",
+    "inj inc",
+    "inj sq",
+    "leftinv dec inc",
+    "leftinv half dbl"
+   ],
+   "terms": {
+    "('ident_term', 'add')": "('sub', 'x', 'x')",
+    "('ident_term', 'mul')": "('div', 'x', 'x')",
+    "('absorb_term', 'mul')": "('sub', 'x', 'x')",
+    "('ident_term', 'max')": "('dec', 'x')",
+    "('absorb_term', 'max')": "('inc', 'x')",
+    "('ident_term', 'min')": "('inc', 'x')",
+    "('absorb_term', 'min')": "('dec', 'x')"
+   }
+  },
+  "list": {
+   "scope": "length 0..7, values 0..3",
+   "true": [
+    "antihom rev cat",
+    "assoc cat",
+    "conv dedup",
+    "conv evens",
+    "conv head",
+    "conv init",
+    "conv last",
+    "conv odds",
+    "conv sort",
+    "conv tail",
+    "diag dup il",
+    "hom dup cat",
+    "hom inc cat",
+    "hom inc il",
+    "idem1 dedup",
+    "idem1 head",
+    "idem1 last",
+    "idem1 sort",
+    "ident cat",
+    "ident il",
+    "inj dup",
+    "inj inc",
+    "inj rev",
+    "inj rotl",
+    "inj rotr",
+    "invol rev",
+    "leftinv evens dup",
+    "leftinv odds dup",
+    "leftinv rotl rotr",
+    "leftinv rotr rotl"
+   ],
+   "terms": {
+    "('ident_term', 'cat')": "('tail', ('head', 'x'))",
+    "('ident_term', 'il')": "('tail', ('head', 'x'))"
+   }
+  },
+  "rel": {
+   "scope": "3-node relations",
+   "true": [
+    "absorb compose",
+    "absorb inter",
+    "absorb union",
+    "absorption inter union",
+    "absorption union inter",
+    "antihom conv compose",
+    "antihom conv inter",
+    "antihom conv union",
+    "antihom ident compose",
+    "antihom ident inter",
+    "antihom ident union",
+    "assoc compose",
+    "assoc inter",
+    "assoc union",
+    "comm inter",
+    "comm union",
+    "conv ident",
+    "distrib compose union",
+    "distrib inter inter",
+    "distrib inter union",
+    "distrib union inter",
+    "distrib union union",
+    "hom conv inter",
+    "hom conv union",
+    "hom ident compose",
+    "hom ident inter",
+    "hom ident union",
+    "idem1 ident",
+    "idem2 inter",
+    "idem2 union",
+    "ident compose",
+    "ident inter",
+    "ident union",
+    "inj comp",
+    "inj conv",
+    "invol comp",
+    "invol conv"
+   ],
+   "terms": {
+    "('ident_term', 'union')": "('inter', 'x', ('conv', 'x'))",
+    "('absorb_term', 'union')": "('union', 'x', ('conv', 'x'))",
+    "('ident_term', 'inter')": "('union', 'x', ('conv', 'x'))",
+    "('absorb_term', 'inter')": "('inter', 'x', ('conv', 'x'))",
+    "('ident_term', 'compose')": "('ident', 'x')",
+    "('absorb_term', 'compose')": "('inter', 'x', ('comp', 'x'))"
+   }
+  }
+ },
+ "maps": {
+  "list": {
+   "auto": {
+    "mod": "il",
+    "sub": "cat",
+    "inc": "rotr",
+    "dec": "tail",
+    "dbl": "inc",
+    "half": "odds",
+    "sq": "rotl"
+   },
+   "auto_score": 72,
+   "human": {
+    "add": "cat",
+    "dbl": "dup",
+    "dec": "tail",
+    "half": "odds"
+   },
+   "human_score": 27,
+   "random_score_mean": 35.96,
+   "random_score_max": 62,
+   "agreement_with_human": "2/4"
+  },
+  "rel": {
+   "auto": {
+    "min": "inter",
+    "max": "union",
+    "mul": "compose",
+    "inc": "conv",
+    "dec": "ident",
+    "dbl": "comp"
+   },
+   "auto_score": 49,
+   "human": {
+    "max": "union",
+    "min": "inter"
+   },
+   "human_score": 16,
+   "random_score_mean": 22.38,
+   "random_score_max": 65,
+   "agreement_with_human": "2/2"
+  }
+ },
+ "transfer": [
+  {
+   "true_nat": "('dbl', ('add', ('add', 'x', ('dec', 'x')), 'x'))",
+   "source_found": "('dbl', ('dec', ('add', 'x', ('dbl', 'x'))))",
+   "cpu_source": 0.01,
+   "target": "('dup', ('cat', ('cat', 'x', ('tail', 'x')), 'x'))",
+   "NOK": {
+    "law": "('dup', ('cat', 'x', ('tail', ('cat', 'x', 'x'))))",
+    "correct": true,
+    "candidates": 11447,
+    "cpu": 0.19
+   },
+   "AUTO": {
+    "law": "None",
+    "correct": false,
+    "translation": "None"
+   },
+   "HUMAN": {
+    "law": "None",
+    "correct": false
+   },
+   "RAND": {
+    "correct_rate": 0.0
+   }
+  },
+  {
+   "true_nat": "('half', ('add', ('half', 'x'), ('dec', 'x')))",
+   "source_found": "('half', ('dec', ('add', 'x', ('half', 'x'))))",
+   "cpu_source": 0.012,
+   "target": "('odds', ('cat', ('odds', 'x'), ('tail', 'x')))",
+   "NOK": {
+    "law": "('odds', ('cat', ('odds', 'x'), ('tail', 'x')))",
+    "correct": true,
+    "candidates": 7715,
+    "cpu": 0.165
+   },
+   "AUTO": {
+    "law": "None",
+    "correct": false,
+    "translation": "None"
+   },
+   "HUMAN": {
+    "law": "None",
+    "correct": false
+   },
+   "RAND": {
+    "correct_rate": 0.0
+   }
+  },
+  {
+   "true_nat": "('add', 'x', ('dbl', ('add', ('add', 'x', ('half', 'x')), 'x')))",
+   "source_found": "('add', 'x', ('dbl', ('add', 'x', ('add', 'x', ('half', 'x')))))",
+   "cpu_source": 0.192,
+   "target": "('cat', 'x', ('dup', ('cat', ('cat', 'x', ('odds', 'x')), 'x')))",
+   "NOK": {
+    "law": "None",
+    "correct": false,
+    "candidates": 24048,
+    "cpu": 0.601
+   },
+   "AUTO": {
+    "law": "None",
+    "correct": false,
+    "translation": "None"
+   },
+   "HUMAN": {
+    "law": "None",
+    "correct": false
+   },
+   "RAND": {
+    "correct_rate": 0.0
+   }
+  },
+  {
+   "true_nat": "('add', ('dbl', ('dbl', ('half', 'x'))), 'x')",
+   "source_found": "('add', 'x', ('dbl', ('dbl', ('half', 'x'))))",
+   "cpu_source": 0.017,
+   "target": "('cat', ('dup', ('dup', ('odds', 'x'))), 'x')",
+   "NOK": {
+    "law": "('cat', ('dup', ('dup', ('odds', 'x'))), 'x')",
+    "correct": true,
+    "candidates": 18825,
+    "cpu": 0.376
+   },
+   "AUTO": {
+    "law": "None",
+    "correct": false,
+    "translation": "None"
+   },
+   "HUMAN": {
+    "law": "None",
+    "correct": false
+   },
+   "RAND": {
+    "correct_rate": 0.0
+   }
+  },
+  {
+   "true_nat": "('add', ('dec', ('dec', 'x')), 'x')",
+   "source_found": "('add', 'x', ('dec', ('dec', 'x')))",
+   "cpu_source": 0.003,
+   "target": "('cat', ('tail', ('tail', 'x')), 'x')",
+   "NOK": {
+    "law": "('cat', ('tail', ('tail', 'x')), 'x')",
+    "correct": true,
+    "candidates": 1528,
+    "cpu": 0.035
+   },
+   "AUTO": {
+    "law": "None",
+    "correct": false,
+    "translation": "None"
+   },
+   "HUMAN": {
+    "law": "None",
+    "correct": false
+   },
+   "RAND": {
+    "correct_rate": 0.0
+   }
+  },
+  {
+   "true_nat": "('dec', ('add', 'x', ('add', ('half', 'x'), ('dec', 'x'))))",
+   "source_found": "('add', ('half', 'x'), ('dbl', ('dec', 'x')))",
+   "cpu_source": 0.024,
+   "target": "('tail', ('cat', 'x', ('cat', ('odds', 'x'), ('tail', 'x'))))",
+   "NOK": {
+    "law": "None",
+    "correct": false,
+    "candidates": 24610,
+    "cpu": 0.71
+   },
+   "AUTO": {
+    "law": "None",
+    "correct": false,
+    "translation": "None"
+   },
+   "HUMAN": {
+    "law": "None",
+    "correct": false
+   },
+   "RAND": {
+    "correct_rate": 0.0
+   }
+  },
+  {
+   "true_nat": "('add', ('dbl', ('add', ('dbl', ('dec', 'x')), 'x')), 'x')",
+   "source_found": "('add', 'x', ('dbl', ('add', 'x', ('dbl', ('dec', 'x')))))",
+   "cpu_source": 0.117,
+   "target": "('cat', ('dup', ('cat', ('dup', ('tail', 'x')), 'x')), 'x')",
+   "NOK": {
+    "law": "None",
+    "correct": false,
+    "candidates": 24385,
+    "cpu": 0.585
+   },
+   "AUTO": {
+    "law": "None",
+    "correct": false,
+    "translation": "None"
+   },
+   "HUMAN": {
+    "law": "None",
+    "correct": false
+   },
+   "RAND": {
+    "correct_rate": 0.0
+   }
+  },
+  {
+   "true_nat": "('add', ('half', ('dbl', 'x')), 'x')",
+   "source_found": "('dbl', 'x')",
+   "cpu_source": 0.0,
+   "target": "('cat', ('odds', ('dup', 'x')), 'x')",
+   "NOK": {
+    "law": "('cat', 'x', 'x')",
+    "correct": true,
+    "candidates": 15,
+    "cpu": 0.0
+   },
+   "AUTO": {
+    "law": "None",
+    "correct": false,
+    "translation": "('inc', 'x')"
+   },
+   "HUMAN": {
+    "law": "None",
+    "correct": false
+   },
+   "RAND": {
+    "correct_rate": 0.0
+   }
+  },
+  {
+   "true_nat": "('dbl', ('add', ('half', ('dec', 'x')), 'x'))",
+   "source_found": "('dbl', ('add', 'x', ('half', ('dec', 'x'))))",
+   "cpu_source": 0.011,
+   "target": "('dup', ('cat', ('odds', ('tail', 'x')), 'x'))",
+   "NOK": {
+    "law": "('dup', ('tail', ('cat', ('evens', 'x'), 'x')))",
+    "correct": true,
+    "candidates": 10544,
+    "cpu": 0.143
+   },
+   "AUTO": {
+    "law": "None",
+    "correct": false,
+    "translation": "None"
+   },
+   "HUMAN": {
+    "law": "None",
+    "correct": false
+   },
+   "RAND": {
+    "correct_rate": 0.0
+   }
+  },
+  {
+   "true_nat": "('add', ('add', ('half', 'x'), 'x'), ('add', ('dbl', 'x'), 'x'))",
+   "source_found": "('add', ('half', 'x'), ('dbl', ('dbl', 'x')))",
+   "cpu_source": 0.016,
+   "target": "('cat', ('cat', ('odds', 'x'), 'x'), ('cat', ('dup', 'x'), 'x'))",
+   "NOK": {
+    "law": "None",
+    "correct": false,
+    "candidates": 24351,
+    "cpu": 0.548
+   },
+   "AUTO": {
+    "law": "None",
+    "correct": false,
+    "translation": "None"
+   },
+   "HUMAN": {
+    "law": "None",
+    "correct": false
+   },
+   "RAND": {
+    "correct_rate": 0.0
+   }
+  },
+  {
+   "true_nat": "('half', ('add', ('half', ('dbl', ('dbl', 'x'))), 'x'))",
+   "source_found": "('add', 'x', ('half', 'x'))",
+   "cpu_source": 0.0,
+   "target": "('odds', ('cat', ('odds', ('dup', ('dup', 'x'))), 'x'))",
+   "NOK": {
+    "law": "('cat', 'x', ('odds', 'x'))",
+    "correct": true,
+    "candidates": 133,
+    "cpu": 0.003
+   },
+   "AUTO": {
+    "law": "None",
+    "correct": false,
+    "translation": "None"
+   },
+   "HUMAN": {
+    "law": "('cat', 'x', ('odds', 'x'))",
+    "correct": true
+   },
+   "RAND": {
+    "correct_rate": 0.035
+   }
+  },
+  {
+   "true_nat": "('dec', ('dbl', ('dec', ('add', ('half', 'x'), 'x'))))",
+   "source_found": "('dec', ('dbl', ('dec', ('add', 'x', ('half', 'x')))))",
+   "cpu_source": 0.133,
+   "target": "('tail', ('dup', ('tail', ('cat', ('odds', 'x'), 'x'))))",
+   "NOK": {
+    "law": "None",
+    "correct": false,
+    "candidates": 23969,
+    "cpu": 0.627
+   },
+   "AUTO": {
+    "law": "None",
+    "correct": false,
+    "translation": "None"
+   },
+   "HUMAN": {
+    "law": "None",
+    "correct": false
+   },
+   "RAND": {
+    "correct_rate": 0.0
+   }
+  }
+ ],
+ "transfer_summary": {
+  "tasks": 12,
+  "NOK": 7,
+  "NOK_wrong": 0,
+  "AUTO": 0,
+  "AUTO_wrong": 0,
+  "HUMAN": 1,
+  "RAND_mean": 0.04,
+  "NOK_candidates": 171570
+ },
+ "cpu": 7.5
+}

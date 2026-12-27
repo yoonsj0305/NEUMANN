@@ -1,0 +1,204 @@
+{
+ "admit": 0,
+ "order": 1,
+ "order_names": [
+  "aud_dec_mul3add",
+  "aud_dec_pow64",
+  "aud_bin_mul3add",
+  "aud_bin_x61"
+ ],
+ "rounds": 1,
+ "solved": {
+  "aud_dec_mul3add": {
+   "expr": "dec_mul(add(X2, X3), dec_mul3(X1, X2, X3))",
+   "size": 8,
+   "select": 1.0,
+   "cpu": 0.4392,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "add",
+    "dec_mul",
+    "dec_mul3"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mul",
+    [
+     "call",
+     "add",
+     [
+      "X",
+      1
+     ],
+     [
+      "X",
+      2
+     ]
+    ],
+    [
+     "call",
+     "dec_mul3",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ],
+     [
+      "X",
+      2
+     ]
+    ]
+   ],
+   "cpu_loop": 0.4392,
+   "judge": {
+    "4-5": 1.0,
+    "6-8": 1.0
+   }
+  },
+  "aud_dec_pow64": {
+   "expr": "dec_quad(dec_quad(dec_quad(x)))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0264,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "dec_quad"
+   ],
+   "expr_json": [
+    "call",
+    "dec_quad",
+    [
+     "call",
+     "dec_quad",
+     [
+      "call",
+      "dec_quad",
+      [
+       "x"
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0295,
+   "judge": {
+    "3-3": 1.0,
+    "4-4": 1.0
+   }
+  },
+  "aud_bin_mul3add": {
+   "expr": "bin_mul(binary_addition(X2, X3), bin_mul(X1, bin_mul(X2, X3)))",
+   "size": 9,
+   "select": 1.0,
+   "cpu": 0.5903,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "bin_mul",
+    "binary_addition"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "call",
+     "binary_addition",
+     [
+      "X",
+      1
+     ],
+     [
+      "X",
+      2
+     ]
+    ],
+    [
+     "call",
+     "bin_mul",
+     [
+      "X",
+      0
+     ],
+     [
+      "call",
+      "bin_mul",
+      [
+       "X",
+       1
+      ],
+      [
+       "X",
+       2
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.5905,
+   "judge": {
+    "8-14": 1.0,
+    "20-30": 1.0
+   }
+  },
+  "aud_bin_x61": {
+   "expr": "bin_mul(x, bin_quad(bin_cube(bin_mul(x, bin_quad(x)))))",
+   "size": 8,
+   "select": 1.0,
+   "cpu": 0.7485,
+   "round": 1,
+   "how": "plan2",
+   "calls": [
+    "bin_cube",
+    "bin_mul",
+    "bin_quad"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "x"
+    ],
+    [
+     "call",
+     "bin_quad",
+     [
+      "call",
+      "bin_cube",
+      [
+       "call",
+       "bin_mul",
+       [
+        "x"
+       ],
+       [
+        "call",
+        "bin_quad",
+        [
+         "x"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.7572,
+   "judge": {
+    "8-10": 1.0,
+    "12-14": 1.0
+   }
+  }
+ },
+ "unsolved": [],
+ "cpu_total": 97.9,
+ "task_cpu": {
+  "aud_dec_mul3add": 0.4392,
+  "aud_dec_pow64": 0.0295,
+  "aud_bin_mul3add": 0.5905,
+  "aud_bin_x61": 0.7572
+ },
+ "task_cpu_sum": 1.8163,
+ "tasks_desc": {}
+}

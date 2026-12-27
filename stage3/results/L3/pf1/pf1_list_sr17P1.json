@@ -1,0 +1,2940 @@
+{
+ "domain": "list",
+ "generations": [
+  [
+   "collapse_runs",
+   "each_twice",
+   "every_other_from_end",
+   "first_and_last",
+   "mirror"
+  ],
+  [
+   "palindrome",
+   "shift_values_two",
+   "sorted_support",
+   "complement_values",
+   "count_mod4"
+  ],
+  [
+   "descending_sort",
+   "drop_ends",
+   "interleave_with_reverse",
+   "rotate_two",
+   "swap_halves"
+  ]
+ ],
+ "runs": [
+  {
+   "seed": "dev1",
+   "arm": "U1+W+PU",
+   "gen": 1,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 331,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "collapse_runs",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4r",
+     "learn_cpu": 7.98,
+     "select_cpu": 0,
+     "execute_cpu": 3.827,
+     "verify_cpu": 5.642,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4r",
+      "h": "tail",
+      "a": "r",
+      "b": "('cat', ('head', 'u'), 'r')",
+      "p": "('dedup', 'u')",
+      "q": "('dedup', 'r')",
+      "base": [
+       [
+        "()",
+        []
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.162,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "each_twice",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.021,
+     "verify_cpu": 0.057,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('dup', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.1576
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "every_other_from_end",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.011,
+     "verify_cpu": 0.023,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('evens', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.0809
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "first_and_last",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.58,
+     "select_cpu": 0,
+     "execute_cpu": 0.014,
+     "verify_cpu": 0.025,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', ('head', 'x'), ('last', 'x'))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.013,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.0556
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "mirror",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.09,
+     "select_cpu": 0,
+     "execute_cpu": 0.011,
+     "verify_cpu": 0.023,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', ('rev', 'x'), 'x')",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.167,
+          0.0439
+         ],
+         [
+          "m",
+          "passed",
+          0.167,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev1",
+   "arm": "U1+W+PU",
+   "gen": 2,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 331,
+   "library_in": 8,
+   "wrong_in": 3,
+   "library_bytes": 4128,
+   "rows": [
+    {
+     "family": "palindrome",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.14,
+     "select_cpu": 0,
+     "execute_cpu": 0.011,
+     "verify_cpu": 0.023,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', 'x', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "shift_values_two",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.027,
+     "verify_cpu": 0.059,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('inc', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0052
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "sorted_support",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.019,
+     "verify_cpu": 0.039,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('sort', ('dedup', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.012,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.0049
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "complement_values",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 11.21,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    },
+    {
+     "family": "count_mod4",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.36,
+     "select_cpu": 0,
+     "execute_cpu": 1.069,
+     "verify_cpu": 1.584,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "tail",
+      "t": "('inc', 'r')",
+      "size": 1,
+      "base": [
+       [
+        "()",
+        [
+         0
+        ]
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.063,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.0058
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev1",
+   "arm": "U1+W+PU",
+   "gen": 3,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 350,
+   "library_in": 14,
+   "wrong_in": 5,
+   "library_bytes": 7290,
+   "rows": [
+    {
+     "family": "descending_sort",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.11,
+     "select_cpu": 0,
+     "execute_cpu": 0.014,
+     "verify_cpu": 0.034,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('rev', ('sort', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.01,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "drop_ends",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.01,
+     "verify_cpu": 0.02,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('tail', ('init', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.01,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0055
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "interleave_with_reverse",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.15,
+     "select_cpu": 0,
+     "execute_cpu": 0.024,
+     "verify_cpu": 0.077,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('il', 'x', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.01,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.0052
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "rotate_two",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.013,
+     "verify_cpu": 0.026,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('rotl', ('rotl', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.008,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.0053
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "swap_halves",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 13.28,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    }
+   ]
+  },
+  {
+   "seed": "dev2",
+   "arm": "U1+W+PU",
+   "gen": 1,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 350,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "collapse_runs",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4r",
+     "learn_cpu": 8.57,
+     "select_cpu": 0,
+     "execute_cpu": 3.786,
+     "verify_cpu": 5.67,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4r",
+      "h": "tail",
+      "a": "r",
+      "b": "('cat', ('head', 'u'), 'r')",
+      "p": "('dedup', 'u')",
+      "q": "('dedup', 'r')",
+      "base": [
+       [
+        "()",
+        []
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.16,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "each_twice",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.021,
+     "verify_cpu": 0.058,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('dup', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.1553
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "every_other_from_end",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.011,
+     "verify_cpu": 0.022,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('evens', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.08
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "first_and_last",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.68,
+     "select_cpu": 0,
+     "execute_cpu": 0.014,
+     "verify_cpu": 0.026,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', ('head', 'x'), ('last', 'x'))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.014,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.055
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "mirror",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.1,
+     "select_cpu": 0,
+     "execute_cpu": 0.011,
+     "verify_cpu": 0.023,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', ('rev', 'x'), 'x')",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.011,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.167,
+          0.0436
+         ],
+         [
+          "m",
+          "passed",
+          0.167,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev2",
+   "arm": "U1+W+PU",
+   "gen": 2,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 350,
+   "library_in": 8,
+   "wrong_in": 3,
+   "library_bytes": 4125,
+   "rows": [
+    {
+     "family": "palindrome",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.14,
+     "select_cpu": 0,
+     "execute_cpu": 0.011,
+     "verify_cpu": 0.023,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', 'x', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "shift_values_two",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.08,
+     "select_cpu": 0,
+     "execute_cpu": 0.027,
+     "verify_cpu": 0.058,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('inc', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0052
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "sorted_support",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.02,
+     "verify_cpu": 0.041,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('sort', ('dedup', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.012,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.005
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "complement_values",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 11.96,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    },
+    {
+     "family": "count_mod4",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.27,
+     "select_cpu": 0,
+     "execute_cpu": 1.051,
+     "verify_cpu": 1.597,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "tail",
+      "t": "('inc', 'r')",
+      "size": 1,
+      "base": [
+       [
+        "()",
+        [
+         0
+        ]
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.048,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.0059
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev2",
+   "arm": "U1+W+PU",
+   "gen": 3,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 350,
+   "library_in": 14,
+   "wrong_in": 5,
+   "library_bytes": 7286,
+   "rows": [
+    {
+     "family": "descending_sort",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.12,
+     "select_cpu": 0,
+     "execute_cpu": 0.016,
+     "verify_cpu": 0.036,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('rev', ('sort', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.01,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "drop_ends",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.011,
+     "verify_cpu": 0.022,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('tail', ('init', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0058
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "interleave_with_reverse",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.16,
+     "select_cpu": 0,
+     "execute_cpu": 0.024,
+     "verify_cpu": 0.077,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('il', 'x', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.0053
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "rotate_two",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.013,
+     "verify_cpu": 0.026,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('rotl', ('rotl', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.0053
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "swap_halves",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 13.61,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    }
+   ]
+  },
+  {
+   "seed": "dev3",
+   "arm": "U1+W+PU",
+   "gen": 1,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 350,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "collapse_runs",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4r",
+     "learn_cpu": 8.59,
+     "select_cpu": 0,
+     "execute_cpu": 3.788,
+     "verify_cpu": 5.743,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4r",
+      "h": "tail",
+      "a": "r",
+      "b": "('cat', ('head', 'u'), 'r')",
+      "p": "('dedup', 'u')",
+      "q": "('dedup', 'r')",
+      "base": [
+       [
+        "()",
+        []
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.162,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "each_twice",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.06,
+     "select_cpu": 0,
+     "execute_cpu": 0.021,
+     "verify_cpu": 0.061,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('dup', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.1577
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "every_other_from_end",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.012,
+     "verify_cpu": 0.025,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('evens', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.0811
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "first_and_last",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.54,
+     "select_cpu": 0,
+     "execute_cpu": 0.015,
+     "verify_cpu": 0.027,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', ('head', 'x'), ('last', 'x'))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.014,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.0556
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "mirror",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.09,
+     "select_cpu": 0,
+     "execute_cpu": 0.012,
+     "verify_cpu": 0.026,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', ('rev', 'x'), 'x')",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.167,
+          0.0439
+         ],
+         [
+          "m",
+          "passed",
+          0.167,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev3",
+   "arm": "U1+W+PU",
+   "gen": 2,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 350,
+   "library_in": 8,
+   "wrong_in": 3,
+   "library_bytes": 4128,
+   "rows": [
+    {
+     "family": "palindrome",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.15,
+     "select_cpu": 0,
+     "execute_cpu": 0.012,
+     "verify_cpu": 0.029,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', 'x', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "shift_values_two",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.028,
+     "verify_cpu": 0.066,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('inc', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.01,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0051
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "sorted_support",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.018,
+     "verify_cpu": 0.039,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('sort', ('dedup', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.012,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.0052
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "complement_values",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 11.93,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    },
+    {
+     "family": "count_mod4",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.28,
+     "select_cpu": 0,
+     "execute_cpu": 1.052,
+     "verify_cpu": 1.573,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "tail",
+      "t": "('inc', 'r')",
+      "size": 1,
+      "base": [
+       [
+        "()",
+        [
+         0
+        ]
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.047,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.006
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev3",
+   "arm": "U1+W+PU",
+   "gen": 3,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 350,
+   "library_in": 14,
+   "wrong_in": 5,
+   "library_bytes": 7289,
+   "rows": [
+    {
+     "family": "descending_sort",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.12,
+     "select_cpu": 0,
+     "execute_cpu": 0.014,
+     "verify_cpu": 0.035,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('rev', ('sort', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.01,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "drop_ends",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.011,
+     "verify_cpu": 0.022,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('tail', ('init', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0059
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "interleave_with_reverse",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.16,
+     "select_cpu": 0,
+     "execute_cpu": 0.025,
+     "verify_cpu": 0.076,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('il', 'x', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.01,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.0053
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "rotate_two",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.013,
+     "verify_cpu": 0.026,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('rotl', ('rotl', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.0054
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "swap_halves",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 15.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    }
+   ]
+  },
+  {
+   "seed": "dev4",
+   "arm": "U1+W+PU",
+   "gen": 1,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 350,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "collapse_runs",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4r",
+     "learn_cpu": 8.31,
+     "select_cpu": 0,
+     "execute_cpu": 3.821,
+     "verify_cpu": 5.711,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4r",
+      "h": "tail",
+      "a": "r",
+      "b": "('cat', ('head', 'u'), 'r')",
+      "p": "('dedup', 'u')",
+      "q": "('dedup', 'r')",
+      "base": [
+       [
+        "()",
+        []
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.156,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "each_twice",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.022,
+     "verify_cpu": 0.058,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('dup', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.1512
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "every_other_from_end",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.011,
+     "verify_cpu": 0.023,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('evens', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.01,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.0779
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "first_and_last",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.73,
+     "select_cpu": 0,
+     "execute_cpu": 0.014,
+     "verify_cpu": 0.026,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', ('head', 'x'), ('last', 'x'))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.013,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.0537
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "mirror",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.09,
+     "select_cpu": 0,
+     "execute_cpu": 0.012,
+     "verify_cpu": 0.024,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', ('rev', 'x'), 'x')",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.01,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.167,
+          0.0426
+         ],
+         [
+          "m",
+          "passed",
+          0.167,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev4",
+   "arm": "U1+W+PU",
+   "gen": 2,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 350,
+   "library_in": 8,
+   "wrong_in": 3,
+   "library_bytes": 4128,
+   "rows": [
+    {
+     "family": "palindrome",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.15,
+     "select_cpu": 0,
+     "execute_cpu": 0.011,
+     "verify_cpu": 0.024,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', 'x', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.01,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "shift_values_two",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.027,
+     "verify_cpu": 0.058,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('inc', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.01,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0053
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "sorted_support",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.018,
+     "verify_cpu": 0.039,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('sort', ('dedup', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.012,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.0052
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "complement_values",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 11.49,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    },
+    {
+     "family": "count_mod4",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.28,
+     "select_cpu": 0,
+     "execute_cpu": 1.052,
+     "verify_cpu": 1.589,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "tail",
+      "t": "('inc', 'r')",
+      "size": 1,
+      "base": [
+       [
+        "()",
+        [
+         0
+        ]
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 0,
+       "cpu": 0.049,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.0061
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev4",
+   "arm": "U1+W+PU",
+   "gen": 3,
+   "hash_before": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "hash_after": "f89868ee9659f0e861ff206d6d4e156f4dbd8f79750c1a71f53853a27c8bbd74",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 350,
+   "library_in": 14,
+   "wrong_in": 5,
+   "library_bytes": 7290,
+   "rows": [
+    {
+     "family": "descending_sort",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.12,
+     "select_cpu": 0,
+     "execute_cpu": 0.014,
+     "verify_cpu": 0.034,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('rev', ('sort', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.012,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "m",
+          "passed",
+          0.5,
+          1.0
+         ],
+         [
+          "c",
+          "passed",
+          0.5,
+          1.1
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "drop_ends",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.07,
+     "select_cpu": 0,
+     "execute_cpu": 0.01,
+     "verify_cpu": 0.02,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('tail', ('init', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.009,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.333,
+          0.0075
+         ],
+         [
+          "m",
+          "passed",
+          0.333,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "interleave_with_reverse",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.16,
+     "select_cpu": 0,
+     "execute_cpu": 0.025,
+     "verify_cpu": 0.075,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('il', 'x', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.01,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.25,
+          0.0061
+         ],
+         [
+          "m",
+          "passed",
+          0.25,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "rotate_two",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.08,
+     "select_cpu": 0,
+     "execute_cpu": 0.013,
+     "verify_cpu": 0.026,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('rotl', ('rotl', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.01,
+       "state": {
+        "state": "passed run actions",
+        "risk": "own",
+        "actions": [
+         [
+          "c",
+          "passed",
+          0.2,
+          0.0059
+         ],
+         [
+          "m",
+          "passed",
+          0.2,
+          1.0
+         ],
+         [
+          "s",
+          "skipped",
+          0.5,
+          15.0
+         ]
+        ],
+        "defined_scope_limits": []
+       }
+      }
+     ]
+    },
+    {
+     "family": "swap_halves",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 15.18,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    }
+   ]
+  }
+ ]
+}

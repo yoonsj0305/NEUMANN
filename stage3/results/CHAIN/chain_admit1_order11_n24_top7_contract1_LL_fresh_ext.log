@@ -1,0 +1,104 @@
+contract add: trims trailing ['0']
+contract mul1: trims trailing ['0']
+preloaded 33 programs from results/CHAIN/chain_admit1_order3_n18_top7_contract1.json,results/CHAIN/chain_admit1_order4_n9_top7_contract1.json,results/CHAIN/chain_admit1_order5_n9_top7_contract1.json,results/CHAIN/chain_admit1_order6_n5_top7_contract1.json
+independent tasks from seed del: del_modular_arithmetic=regular modular_arithmetic, del_parity_check=regular parity_check, del_even_pairs=regular even_pairs, del_cycle_navigation=regular cycle_navigation, del_modular_arithmetic_brackets=dcf modular_arithmetic_brackets, del_reverse_string=dcf reverse_string, del_stack_manipulation=dcf stack_manipulation, del_solve_equation=dcf solve_equation, del_missing_duplicate_string=cs missing_duplicate_string, del_compute_sqrt=cs compute_sqrt, del_duplicate_string=cs duplicate_string, del_odds_first=cs odds_first, del_binary_addition=cs binary_addition, del_binary_multiplication=cs binary_multiplication, del_bucket_sort=cs bucket_sort
+independent tasks from seed rasp: rasp_w_reverse=w_reverse, rasp_w_hist=w_hist, rasp_w_double_hist=w_double_hist, rasp_w_sort=w_sort, rasp_w_most_freq=w_most_freq, rasp_w_dyck1=w_dyck1, rasp_w_dyck2=w_dyck2, rasp_z_mode=z_mode, rasp_z_copy=z_copy
+[del round 1] del_duplicate_string (library 38) rss 605 MB
+  strategy [] -> PLAN (search)
+  SOLVED round 1 cpu 0.4s calls []
+[del round 1] del_reverse_string (library 39) rss 661 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.0s calls ['reverse']
+[del round 1] del_modular_arithmetic (library 40) rss 662 MB
+  unsolved (15.3s) UNKNOWN
+[del round 1] del_parity_check (library 40) rss 1177 MB
+  unsolved (1.3s) UNKNOWN
+[del round 1] del_compute_sqrt (library 40) rss 1177 MB
+  unsolved (1.2s) UNKNOWN
+[del round 1] del_modular_arithmetic_brackets (library 40) rss 1177 MB
+  unsolved (15.3s) UNKNOWN
+[del round 1] del_stack_manipulation (library 40) rss 1533 MB
+  unsolved (0.2s) UNKNOWN
+[del round 1] del_even_pairs (library 40) rss 1533 MB
+  unsolved (0.4s) UNKNOWN
+[del round 1] del_cycle_navigation (library 40) rss 1533 MB
+  unsolved (21.0s) UNKNOWN
+[del round 1] del_binary_addition (library 40) rss 1533 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.0s calls ['binary_addition']
+[del round 1] del_odds_first (library 41) rss 1533 MB
+  structure (struct-synth): ('IF', ('lt', ('I',), ('half', ('N',))), ('READ', ('sub', ('I',), ('CNT', ('kgt',)))), ('READ', ('dbl', ('sub', ('I',), ('half', ('N',))))))
+  method abstracted: IN ?
+  method abstracted: UNDO ?
+  SOLVED round 1 cpu 1.8s calls ['struct_del_odds_first']
+[del round 1] del_bucket_sort (library 43) rss 1943 MB
+  structure (struct-synth): ('READ', ('INV', ('or', ('toklt',), ('and', ('tokeq',), ('klt',))), ('I',)))
+  SOLVED round 1 cpu 5.0s calls ['struct_del_bucket_sort']
+[del round 1] del_missing_duplicate_string (library 45) rss 1943 MB
+  structure (struct-synth): ('IF', ('lt', ('FIRST', '<missing>'), ('half', ('N',))), ('READ', ('add', ('half', ('N',)), ('FIRST', '<missing>'))), ('READ', ('sub', ('FIRST', '<missing>'), ('half', ('N',)))))
+  SOLVED round 1 cpu 1.2s calls ['struct_del_missing_duplicate_string']
+[del round 1] del_binary_multiplication (library 47) rss 1943 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.1s calls ['bin_mul']
+[del round 1] del_solve_equation (library 48) rss 1943 MB
+  unsolved (36.0s) UNKNOWN
+[del round 2] del_modular_arithmetic (library 48) rss 1943 MB
+  unsolved (20.0s) UNKNOWN
+[del round 2] del_parity_check (library 48) rss 1943 MB
+  unsolved (19.2s) UNKNOWN
+[del round 2] del_compute_sqrt (library 48) rss 1943 MB
+  unsolved (20.1s) UNKNOWN
+[del round 2] del_modular_arithmetic_brackets (library 48) rss 1943 MB
+  unsolved (20.4s) UNKNOWN
+[del round 2] del_stack_manipulation (library 48) rss 1943 MB
+  unsolved (20.1s) UNKNOWN
+[del round 2] del_even_pairs (library 48) rss 1943 MB
+  unsolved (20.5s) UNKNOWN
+[del round 2] del_cycle_navigation (library 48) rss 1943 MB
+  unsolved (0.9s) UNKNOWN
+[del round 2] del_solve_equation (library 48) rss 1943 MB
+  unsolved (15.0s) UNKNOWN
+[rasp round 1] rasp_w_double_hist (library 48) rss 1943 MB
+  unsolved (33.9s) UNKNOWN
+[rasp round 1] rasp_w_dyck2 (library 48) rss 1943 MB
+  unsolved (36.8s) UNKNOWN
+[rasp round 1] rasp_w_reverse (library 48) rss 1943 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.0s calls ['del_reverse_string']
+[rasp round 1] rasp_w_hist (library 49) rss 1943 MB
+  unsolved (32.9s) UNKNOWN
+[rasp round 1] rasp_w_dyck1 (library 49) rss 1943 MB
+    rejected on held-out longer inputs: concept_rasp_w_dyck1#STATE(X1)
+  unsolved (22.4s) UNKNOWN
+[rasp round 1] rasp_w_most_freq (library 49) rss 1943 MB
+  unsolved (20.6s) UNKNOWN
+[rasp round 1] rasp_w_sort (library 49) rss 1943 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.1s calls ['del_bucket_sort']
+[rasp round 1] rasp_z_copy (library 50) rss 1943 MB
+  strategy [] -> PLAN (learned)
+  SOLVED round 1 cpu 0.0s calls []
+[rasp round 1] rasp_z_mode (library 51) rss 1943 MB
+  unsolved (26.9s) UNKNOWN
+[rasp round 2] rasp_w_double_hist (library 51) rss 1943 MB
+  unsolved (15.2s) UNKNOWN
+[rasp round 2] rasp_w_dyck2 (library 51) rss 1943 MB
+  unsolved (15.2s) UNKNOWN
+[rasp round 2] rasp_w_hist (library 51) rss 1943 MB
+  unsolved (12.6s) UNKNOWN
+[rasp round 2] rasp_w_dyck1 (library 51) rss 1943 MB
+  unsolved (1.3s) UNKNOWN
+[rasp round 2] rasp_w_most_freq (library 51) rss 1943 MB
+  unsolved (0.1s) UNKNOWN
+[rasp round 2] rasp_z_mode (library 51) rss 1943 MB
+  unsolved (3.8s) UNKNOWN
+judge del_duplicate_string: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge del_reverse_string: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge del_binary_addition: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge del_odds_first: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge del_bucket_sort: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge del_missing_duplicate_string: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge del_binary_multiplication: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge rasp_w_reverse: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge rasp_w_sort: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}
+judge rasp_z_copy: {'11-20': 1.0, '21-30': 1.0, '31-40': 1.0}

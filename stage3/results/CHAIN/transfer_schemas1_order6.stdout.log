@@ -1,0 +1,40 @@
+contract add: trims trailing ['0']
+contract mul1: trims trailing ['0']
+preloaded 29 programs from results/CHAIN/chain_admit1_order3_n18_top7_contract1.json,results/CHAIN/chain_admit1_order4_n9_top7_contract1.json,results/CHAIN/chain_admit1_order5_n9_top7_contract1.json
+mined 22 schemas
+[round 1] dec_poly3 (library 34)
+  active modules: ['add', 'copy', 'dec_cubeplus', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_quad', 'dec_sq', 'dec_sq3', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_pal_rev2', 'str_quad', 'str_rev_trip', 'str_trip'] (of 34)
+  evidence: {'dec_mul3': 0.03, 'dec_sq': 0.03, 'mul1': 0.02, 'copy': 0.02, 'reverse': 0.02, 'pal1': 0.02}
+  schema from bin_poly3: add(X4, dec_mul(X1, dec_mul(X2, X3))) select 1.0000 (169 candidates)
+  schema stage: 169 candidates, hit
+  SOLVED round 1 cpu 0.2s calls ['add', 'dec_mul']
+[round 1] bin_prod4 (library 35)
+  active modules: ['add', 'bin_cube', 'bin_mul', 'bin_mulsq', 'bin_quad', 'bin_sqplus', 'bin_sumsq', 'binary_addition', 'copy', 'dec_cubeplus', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_quad', 'dec_sq', 'dec_sq3', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_pal_rev2', 'str_quad', 'str_rev_trip', 'str_trip'] (of 35)
+  evidence: {'copy': 0.38, 'bin_mul': 0.3, 'reverse': 0.28, 'dec_mul': 0.25, 'binary_addition': 0.23, 'mul1': 0.17}
+  schema from dec_mul4: bin_mul(X1, bin_mul(X2, bin_mul(X3, X4))) select 1.0000 (133 candidates)
+  schema stage: 133 candidates, hit
+  SOLVED round 1 cpu 0.8s calls ['bin_mul']
+[round 1] bin_sq3 (library 36)
+  active modules: ['add', 'bin_cube', 'bin_mul', 'bin_mulsq', 'bin_prod4', 'bin_quad', 'bin_sqplus', 'bin_sumsq', 'binary_addition', 'copy', 'dec_cubeplus', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_quad', 'dec_sq', 'dec_sq3', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_pal_rev2', 'str_quad', 'str_rev_trip', 'str_trip'] (of 36)
+  evidence: {'pal1': 0.3, 'binary_addition': 0.28, 'copy': 0.27, 'str_dup': 0.27, 'reverse': 0.25, 'bin_mul': 0.25}
+  schema from dec_sq3: bin_sqplus(X1, bin_sqplus(X2, bin_mul(X3, X3))) select 1.0000 (163 candidates)
+  schema stage: 163 candidates, hit
+  SOLVED round 1 cpu 0.4s calls ['bin_mul', 'bin_sqplus']
+[round 1] bin_cubeplus (library 37)
+  active modules: ['add', 'bin_cube', 'bin_mul', 'bin_mulsq', 'bin_prod4', 'bin_quad', 'bin_sq3', 'bin_sqplus', 'bin_sumsq', 'binary_addition', 'copy', 'dec_cubeplus', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_quad', 'dec_sq', 'dec_sq3', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_pal_rev2', 'str_quad', 'str_rev_trip', 'str_trip'] (of 37)
+  evidence: {'binary_addition': 0.65, 'copy': 0.43, 'dec_cubeplus': 0.42, 'reverse': 0.4, 'add': 0.32, 'bin_sqplus': 0.32}
+  schema from dec_cubeplus: binary_addition(X2, bin_mul(X1, bin_mul(X1, x))) select 1.0000 (134 candidates)
+  schema stage: 134 candidates, hit
+  SOLVED round 1 cpu 0.1s calls ['bin_mul', 'binary_addition']
+[round 1] dec_mulsq (library 38)
+  active modules: ['add', 'copy', 'dec_cubeplus', 'dec_mul', 'dec_mul3', 'dec_mul4', 'dec_quad', 'dec_sq', 'dec_sq3', 'dec_sqplus', 'dec_sumsq', 'mul1', 'pal1', 'pal2', 'pal3', 'pal4', 'reverse', 'str_dup', 'str_dup_pal', 'str_pal_dup', 'str_pal_rev2', 'str_quad', 'str_rev_trip', 'str_trip'] (of 38)
+  evidence: {'dec_mul4': 0.87, 'dec_sq': 0.07, 'mul1': 0.05, 'copy': 0.03, 'dec_mul3': 0.03, 'add': 0.02}
+  schema from bin_sumsq: dec_mul(dec_mul(X1, x), dec_mul(X2, X2)) select 1.0000 (85 candidates)
+  schema stage: 85 candidates, hit
+  SOLVED round 1 cpu 0.4s calls ['dec_mul']
+judge dec_poly3: {'5-8': 1.0, '10-15': 1.0}
+judge bin_prod4: {'10-16': 1.0, '25-40': 1.0}
+judge bin_sq3: {'15-25': 1.0, '40-80': 1.0}
+judge bin_cubeplus: {'8-14': 1.0, '20-30': 1.0}
+judge dec_mulsq: {'5-8': 1.0, '10-15': 1.0}
+{"admit": 1, "order": 6, "order_names": ["dec_poly3", "bin_prod4", "bin_sq3", "bin_cubeplus", "dec_mulsq"], "rounds": 2, "unsolved": [], "cpu_total": 14.9}

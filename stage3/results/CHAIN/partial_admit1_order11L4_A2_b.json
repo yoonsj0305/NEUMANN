@@ -1,0 +1,509 @@
+{
+ "partial": true,
+ "solved": {
+  "ind_str4": {
+   "expr": "concat(X2, reverse(concat(X1, X2)))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 0.1603,
+   "round": 1,
+   "how": "search",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     1
+    ],
+    [
+     "call",
+     "reverse",
+     [
+      "concat",
+      [
+       "X",
+       0
+      ],
+      [
+       "X",
+       1
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.7292,
+   "module_id": "ba734594add8cd6c",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 2000,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "reverse"
+    ]
+   }
+  },
+  "ind_dec3": {
+   "expr": "dec_mul(x, dec_sumsq(x, x))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 1.1593,
+   "round": 1,
+   "how": "plan",
+   "calls": [
+    "dec_mul",
+    "dec_sumsq"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mul",
+    [
+     "x"
+    ],
+    [
+     "call",
+     "dec_sumsq",
+     [
+      "x"
+     ],
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 1.1703,
+   "module_id": "16608bd654a90a5a",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 2000,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "dec_mul",
+     "dec_sumsq"
+    ]
+   }
+  },
+  "ind_str6": {
+   "expr": "concat(x, reverse(concat(x, x)))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 0.0449,
+   "round": 1,
+   "how": "search",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "x"
+    ],
+    [
+     "call",
+     "reverse",
+     [
+      "concat",
+      [
+       "x"
+      ],
+      [
+       "x"
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 0.0746,
+   "module_id": "a9d3adb1f3950e2d",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 2000,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "reverse"
+    ]
+   }
+  },
+  "ind_dec0": {
+   "expr": "dec_mul(X2, dec_mul(X1, x))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 1.5106,
+   "round": 1,
+   "how": "role",
+   "calls": [
+    "dec_mul"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mul",
+    [
+     "X",
+     1
+    ],
+    [
+     "call",
+     "dec_mul",
+     [
+      "X",
+      0
+     ],
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 1.6018,
+   "module_id": "24fedb5a3d35e400",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 2000,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "dec_mul"
+    ]
+   }
+  },
+  "ind_dec4": {
+   "expr": "ind_dec0(x, add(x, dec_sq(x)))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 4.4322,
+   "round": 1,
+   "how": "plan",
+   "calls": [
+    "add",
+    "dec_sq",
+    "ind_dec0"
+   ],
+   "expr_json": [
+    "call",
+    "ind_dec0",
+    [
+     "x"
+    ],
+    [
+     "call",
+     "add",
+     [
+      "x"
+     ],
+     [
+      "call",
+      "dec_sq",
+      [
+       "x"
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 4.5126,
+   "module_id": "496f7a5e75b25bbf",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 2000,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "add",
+     "dec_sq",
+     "ind_dec0"
+    ]
+   }
+  },
+  "ind_dec1": {
+   "expr": "dec_quad(x)",
+   "size": 2,
+   "select": 1.0,
+   "cpu": 0.0978,
+   "round": 1,
+   "how": "search",
+   "calls": [
+    "dec_quad"
+   ],
+   "expr_json": [
+    "call",
+    "dec_quad",
+    [
+     "x"
+    ]
+   ],
+   "cpu_loop": 0.1212,
+   "module_id": "0348d4d9f0fb56b0",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 2000,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "dec_quad"
+    ]
+   }
+  },
+  "ind_dec2": {
+   "expr": "dec_mul(X1, dec_mul(X2, dec_mul(X3, X3)))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 2.0436,
+   "round": 1,
+   "how": "role",
+   "calls": [
+    "dec_mul"
+   ],
+   "expr_json": [
+    "call",
+    "dec_mul",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "dec_mul",
+     [
+      "X",
+      1
+     ],
+     [
+      "call",
+      "dec_mul",
+      [
+       "X",
+       2
+      ],
+      [
+       "X",
+       2
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 2.0902,
+   "module_id": "1be60bdf07c3e48b",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 2000,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "dec_mul"
+    ]
+   }
+  },
+  "ind_dec5": {
+   "expr": "add(dec_sumsq(x, x), add(x, x))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 2.1554,
+   "round": 1,
+   "how": "plan",
+   "calls": [
+    "add",
+    "dec_sumsq"
+   ],
+   "expr_json": [
+    "call",
+    "add",
+    [
+     "call",
+     "dec_sumsq",
+     [
+      "x"
+     ],
+     [
+      "x"
+     ]
+    ],
+    [
+     "call",
+     "add",
+     [
+      "x"
+     ],
+     [
+      "x"
+     ]
+    ]
+   ],
+   "cpu_loop": 2.3453,
+   "module_id": "9c1933469898d4e2",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 2000,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "add",
+     "dec_sumsq"
+    ]
+   }
+  },
+  "ind_str2": {
+   "expr": "concat(reverse(X2), str_rev_trip(X1))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 5.9226,
+   "round": 1,
+   "how": "plan",
+   "calls": [
+    "reverse",
+    "str_rev_trip"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "call",
+     "reverse",
+     [
+      "X",
+      1
+     ]
+    ],
+    [
+     "call",
+     "str_rev_trip",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 5.9908,
+   "module_id": "017119db0a0912bc",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 2000,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "reverse",
+     "str_rev_trip"
+    ]
+   }
+  },
+  "ind_str5": {
+   "expr": "reverse(concat(ind_str6(X2), X1))",
+   "size": 5,
+   "select": 1.0,
+   "cpu": 15.2549,
+   "round": 1,
+   "how": "plan",
+   "calls": [
+    "ind_str6",
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "concat",
+     [
+      "call",
+      "ind_str6",
+      [
+       "X",
+       1
+      ]
+     ],
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 15.4764,
+   "module_id": "3a6b1013980e2d42",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 2000,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "ind_str6",
+     "reverse"
+    ]
+   }
+  },
+  "ind_str1": {
+   "expr": "concat(X2, reverse(X1))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0225,
+   "round": 1,
+   "how": "search",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "concat",
+    [
+     "X",
+     1
+    ],
+    [
+     "call",
+     "reverse",
+     [
+      "X",
+      0
+     ]
+    ]
+   ],
+   "cpu_loop": 0.2882,
+   "module_id": "28d0b8e2540881db",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 2000,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "reverse"
+    ]
+   }
+  },
+  "ind_bin1": {
+   "expr": "bin_mul(X1, binary_addition(X2, bin_mul(X2, X2)))",
+   "size": 7,
+   "select": 1.0,
+   "cpu": 37.095,
+   "round": 2,
+   "how": "search",
+   "calls": [
+    "bin_mul",
+    "binary_addition"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "X",
+     0
+    ],
+    [
+     "call",
+     "binary_addition",
+     [
+      "X",
+      1
+     ],
+     [
+      "call",
+      "bin_mul",
+      [
+       "X",
+       1
+      ],
+      [
+       "X",
+       1
+      ]
+     ]
+    ]
+   ],
+   "cpu_loop": 137.7495,
+   "module_id": "32cd8099c9d28ab5",
+   "evidence": {
+    "status": "OBSERVED",
+    "verified_examples": 2000,
+    "ood_judged_before_admission": false,
+    "depends_on": [
+     "bin_mul",
+     "binary_addition"
+    ]
+   }
+  }
+ }
+}

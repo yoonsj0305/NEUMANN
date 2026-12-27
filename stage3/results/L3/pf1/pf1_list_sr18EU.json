@@ -1,0 +1,2264 @@
+{
+ "domain": "list",
+ "generations": [
+  [
+   "collapse_runs",
+   "each_twice",
+   "every_other_from_end",
+   "first_and_last",
+   "mirror"
+  ],
+  [
+   "palindrome",
+   "shift_values_two",
+   "sorted_support",
+   "complement_values",
+   "count_mod4"
+  ],
+  [
+   "descending_sort",
+   "drop_ends",
+   "interleave_with_reverse",
+   "rotate_two",
+   "swap_halves"
+  ]
+ ],
+ "runs": [
+  {
+   "seed": "dev1",
+   "arm": "U1+W+EU",
+   "gen": 1,
+   "hash_before": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "hash_after": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 331,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "collapse_runs",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4r",
+     "learn_cpu": 17.54,
+     "select_cpu": 0,
+     "execute_cpu": 8.159,
+     "verify_cpu": 11.118,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4r",
+      "h": "tail",
+      "a": "r",
+      "b": "('cat', ('head', 'u'), 'r')",
+      "p": "('dedup', 'u')",
+      "q": "('dedup', 'r')",
+      "base": [
+       [
+        "()",
+        []
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.323,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 25,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "each_twice",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.12,
+     "select_cpu": 0,
+     "execute_cpu": 0.045,
+     "verify_cpu": 0.131,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('dup', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.016,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 60,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "every_other_from_end",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.18,
+     "select_cpu": 0,
+     "execute_cpu": 0.023,
+     "verify_cpu": 0.056,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('evens', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.026,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "first_and_last",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 1.37,
+     "select_cpu": 0,
+     "execute_cpu": 0.039,
+     "verify_cpu": 0.081,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', ('head', 'x'), ('last', 'x'))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.027,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 62,
+         "competitors_fit": 26,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "mirror",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.2,
+     "select_cpu": 0,
+     "execute_cpu": 0.035,
+     "verify_cpu": 0.072,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', ('rev', 'x'), 'x')",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.016,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 1,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev1",
+   "arm": "U1+W+EU",
+   "gen": 2,
+   "hash_before": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "hash_after": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 331,
+   "library_in": 8,
+   "wrong_in": 3,
+   "library_bytes": 4613,
+   "rows": [
+    {
+     "family": "palindrome",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.36,
+     "select_cpu": 0,
+     "execute_cpu": 0.02,
+     "verify_cpu": 0.042,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', 'x', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.019,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 60,
+         "competitors_fit": 1,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "shift_values_two",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.15,
+     "select_cpu": 0,
+     "execute_cpu": 0.05,
+     "verify_cpu": 0.13,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('inc', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.021,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "sorted_support",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.17,
+     "select_cpu": 0,
+     "execute_cpu": 0.06,
+     "verify_cpu": 0.115,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('sort', ('dedup', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.026,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 13,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "complement_values",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 22.37,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    },
+    {
+     "family": "count_mod4",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.55,
+     "select_cpu": 0,
+     "execute_cpu": 2.03,
+     "verify_cpu": 3.411,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "tail",
+      "t": "('inc', 'r')",
+      "size": 1,
+      "base": [
+       [
+        "()",
+        [
+         0
+        ]
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.098,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 16,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev1",
+   "arm": "U1+W+EU",
+   "gen": 3,
+   "hash_before": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "hash_after": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 349,
+   "library_in": 14,
+   "wrong_in": 5,
+   "library_bytes": 8166,
+   "rows": [
+    {
+     "family": "descending_sort",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.23,
+     "select_cpu": 0,
+     "execute_cpu": 0.041,
+     "verify_cpu": 0.056,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('rev', ('sort', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.019,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 59,
+         "competitors_fit": 4,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "drop_ends",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.16,
+     "select_cpu": 0,
+     "execute_cpu": 0.021,
+     "verify_cpu": 0.036,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('tail', ('init', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.015,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "interleave_with_reverse",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.38,
+     "select_cpu": 0,
+     "execute_cpu": 0.048,
+     "verify_cpu": 0.194,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('il', 'x', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.016,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 60,
+         "competitors_fit": 1,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "rotate_two",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.14,
+     "select_cpu": 0,
+     "execute_cpu": 0.041,
+     "verify_cpu": 0.083,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('rotl', ('rotl', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.017,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 60,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "swap_halves",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 31.79,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    }
+   ]
+  },
+  {
+   "seed": "dev2",
+   "arm": "U1+W+EU",
+   "gen": 1,
+   "hash_before": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "hash_after": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 349,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "collapse_runs",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4r",
+     "learn_cpu": 19.75,
+     "select_cpu": 0,
+     "execute_cpu": 7.772,
+     "verify_cpu": 12.521,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4r",
+      "h": "tail",
+      "a": "r",
+      "b": "('cat', ('head', 'u'), 'r')",
+      "p": "('dedup', 'u')",
+      "q": "('dedup', 'r')",
+      "base": [
+       [
+        "()",
+        []
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.393,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 60,
+         "competitors_fit": 25,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "each_twice",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.15,
+     "select_cpu": 0,
+     "execute_cpu": 0.07,
+     "verify_cpu": 0.172,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('dup', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.022,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "every_other_from_end",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.18,
+     "select_cpu": 0,
+     "execute_cpu": 0.035,
+     "verify_cpu": 0.07,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('evens', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.024,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 59,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "first_and_last",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 1.61,
+     "select_cpu": 0,
+     "execute_cpu": 0.045,
+     "verify_cpu": 0.083,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', ('head', 'x'), ('last', 'x'))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.038,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 62,
+         "competitors_fit": 24,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "mirror",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.22,
+     "select_cpu": 0,
+     "execute_cpu": 0.037,
+     "verify_cpu": 0.074,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', ('rev', 'x'), 'x')",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.017,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 60,
+         "competitors_fit": 1,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev2",
+   "arm": "U1+W+EU",
+   "gen": 2,
+   "hash_before": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "hash_after": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 349,
+   "library_in": 8,
+   "wrong_in": 3,
+   "library_bytes": 4613,
+   "rows": [
+    {
+     "family": "palindrome",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.24,
+     "select_cpu": 0,
+     "execute_cpu": 0.021,
+     "verify_cpu": 0.046,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', 'x', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.015,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 1,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "shift_values_two",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.15,
+     "select_cpu": 0,
+     "execute_cpu": 0.053,
+     "verify_cpu": 0.103,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('inc', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.026,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 60,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "sorted_support",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.2,
+     "select_cpu": 0,
+     "execute_cpu": 0.037,
+     "verify_cpu": 0.069,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('sort', ('dedup', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.031,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 13,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "complement_values",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 24.68,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    },
+    {
+     "family": "count_mod4",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.49,
+     "select_cpu": 0,
+     "execute_cpu": 1.988,
+     "verify_cpu": 2.764,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "tail",
+      "t": "('inc', 'r')",
+      "size": 1,
+      "base": [
+       [
+        "()",
+        [
+         0
+        ]
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.072,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 62,
+         "competitors_fit": 16,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev2",
+   "arm": "U1+W+EU",
+   "gen": 3,
+   "hash_before": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "hash_after": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 349,
+   "library_in": 14,
+   "wrong_in": 5,
+   "library_bytes": 8166,
+   "rows": [
+    {
+     "family": "descending_sort",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.28,
+     "select_cpu": 0,
+     "execute_cpu": 0.024,
+     "verify_cpu": 0.055,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('rev', ('sort', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.03,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 62,
+         "competitors_fit": 4,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "drop_ends",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.22,
+     "select_cpu": 0,
+     "execute_cpu": 0.018,
+     "verify_cpu": 0.036,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('tail', ('init', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.027,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "interleave_with_reverse",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.39,
+     "select_cpu": 0,
+     "execute_cpu": 0.038,
+     "verify_cpu": 0.113,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('il', 'x', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.028,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 60,
+         "competitors_fit": 1,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "rotate_two",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.21,
+     "select_cpu": 0,
+     "execute_cpu": 0.023,
+     "verify_cpu": 0.051,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('rotl', ('rotl', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.026,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "swap_halves",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 25.42,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    }
+   ]
+  },
+  {
+   "seed": "dev3",
+   "arm": "U1+W+EU",
+   "gen": 1,
+   "hash_before": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "hash_after": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 349,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "collapse_runs",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4r",
+     "learn_cpu": 16.31,
+     "select_cpu": 0,
+     "execute_cpu": 6.535,
+     "verify_cpu": 8.945,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4r",
+      "h": "tail",
+      "a": "r",
+      "b": "('cat', ('head', 'u'), 'r')",
+      "p": "('dedup', 'u')",
+      "q": "('dedup', 'r')",
+      "base": [
+       [
+        "()",
+        []
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.267,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 25,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "each_twice",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.19,
+     "select_cpu": 0,
+     "execute_cpu": 0.046,
+     "verify_cpu": 0.153,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('dup', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.025,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "every_other_from_end",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.19,
+     "select_cpu": 0,
+     "execute_cpu": 0.025,
+     "verify_cpu": 0.057,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('evens', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.026,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "first_and_last",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 1.22,
+     "select_cpu": 0,
+     "execute_cpu": 0.032,
+     "verify_cpu": 0.053,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', ('head', 'x'), ('last', 'x'))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.021,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 59,
+         "competitors_fit": 24,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "mirror",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.19,
+     "select_cpu": 0,
+     "execute_cpu": 0.019,
+     "verify_cpu": 0.038,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', ('rev', 'x'), 'x')",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.019,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 62,
+         "competitors_fit": 1,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev3",
+   "arm": "U1+W+EU",
+   "gen": 2,
+   "hash_before": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "hash_after": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 349,
+   "library_in": 8,
+   "wrong_in": 3,
+   "library_bytes": 4613,
+   "rows": [
+    {
+     "family": "palindrome",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.23,
+     "select_cpu": 0,
+     "execute_cpu": 0.019,
+     "verify_cpu": 0.048,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', 'x', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.014,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 62,
+         "competitors_fit": 1,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "shift_values_two",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.11,
+     "select_cpu": 0,
+     "execute_cpu": 0.045,
+     "verify_cpu": 0.091,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('inc', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.014,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "sorted_support",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.11,
+     "select_cpu": 0,
+     "execute_cpu": 0.029,
+     "verify_cpu": 0.059,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('sort', ('dedup', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.018,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 60,
+         "competitors_fit": 13,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "complement_values",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 20.21,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    },
+    {
+     "family": "count_mod4",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.41,
+     "select_cpu": 0,
+     "execute_cpu": 1.535,
+     "verify_cpu": 2.132,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "tail",
+      "t": "('inc', 'r')",
+      "size": 1,
+      "base": [
+       [
+        "()",
+        [
+         0
+        ]
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.07,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 60,
+         "competitors_fit": 16,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev3",
+   "arm": "U1+W+EU",
+   "gen": 3,
+   "hash_before": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "hash_after": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 349,
+   "library_in": 14,
+   "wrong_in": 5,
+   "library_bytes": 8166,
+   "rows": [
+    {
+     "family": "descending_sort",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.19,
+     "select_cpu": 0,
+     "execute_cpu": 0.059,
+     "verify_cpu": 0.092,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('rev', ('sort', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.015,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 4,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "drop_ends",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.11,
+     "select_cpu": 0,
+     "execute_cpu": 0.019,
+     "verify_cpu": 0.033,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('tail', ('init', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.014,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 60,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "interleave_with_reverse",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.24,
+     "select_cpu": 0,
+     "execute_cpu": 0.039,
+     "verify_cpu": 0.125,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('il', 'x', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.015,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 62,
+         "competitors_fit": 1,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "rotate_two",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.12,
+     "select_cpu": 0,
+     "execute_cpu": 0.036,
+     "verify_cpu": 0.069,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('rotl', ('rotl', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.014,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "swap_halves",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 29.73,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    }
+   ]
+  },
+  {
+   "seed": "dev4",
+   "arm": "U1+W+EU",
+   "gen": 1,
+   "hash_before": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "hash_after": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 349,
+   "library_in": 0,
+   "wrong_in": 0,
+   "library_bytes": 2,
+   "rows": [
+    {
+     "family": "collapse_runs",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L4r",
+     "learn_cpu": 16.82,
+     "select_cpu": 0,
+     "execute_cpu": 5.804,
+     "verify_cpu": 12.212,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L4r",
+      "h": "tail",
+      "a": "r",
+      "b": "('cat', ('head', 'u'), 'r')",
+      "p": "('dedup', 'u')",
+      "q": "('dedup', 'r')",
+      "base": [
+       [
+        "()",
+        []
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.341,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 62,
+         "competitors_fit": 25,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "each_twice",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.12,
+     "select_cpu": 0,
+     "execute_cpu": 0.065,
+     "verify_cpu": 0.155,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('dup', 'x')",
+      "size": 1
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.016,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 60,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "every_other_from_end",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.13,
+     "select_cpu": 0,
+     "execute_cpu": 0.029,
+     "verify_cpu": 0.065,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('evens', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.017,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "first_and_last",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 1.25,
+     "select_cpu": 0,
+     "execute_cpu": 0.044,
+     "verify_cpu": 0.08,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', ('head', 'x'), ('last', 'x'))",
+      "size": 3
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.045,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 26,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "mirror",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.21,
+     "select_cpu": 0,
+     "execute_cpu": 0.027,
+     "verify_cpu": 0.064,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', ('rev', 'x'), 'x')",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.024,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 1,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev4",
+   "arm": "U1+W+EU",
+   "gen": 2,
+   "hash_before": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "hash_after": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 349,
+   "library_in": 8,
+   "wrong_in": 3,
+   "library_bytes": 4613,
+   "rows": [
+    {
+     "family": "palindrome",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.43,
+     "select_cpu": 0,
+     "execute_cpu": 0.023,
+     "verify_cpu": 0.046,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('cat', 'x', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.027,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 62,
+         "competitors_fit": 1,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "shift_values_two",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.2,
+     "select_cpu": 0,
+     "execute_cpu": 0.05,
+     "verify_cpu": 0.105,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('inc', ('inc', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.026,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "sorted_support",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.21,
+     "select_cpu": 0,
+     "execute_cpu": 0.031,
+     "verify_cpu": 0.1,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('sort', ('dedup', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.032,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 60,
+         "competitors_fit": 13,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "complement_values",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 22.31,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    },
+    {
+     "family": "count_mod4",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L3",
+     "learn_cpu": 0.47,
+     "select_cpu": 0,
+     "execute_cpu": 2.266,
+     "verify_cpu": 3.408,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L3",
+      "h": "tail",
+      "t": "('inc', 'r')",
+      "size": 1,
+      "base": [
+       [
+        "()",
+        [
+         0
+        ]
+       ]
+      ]
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 1,
+       "cpu": 0.082,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 16,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": "dev4",
+   "arm": "U1+W+EU",
+   "gen": 3,
+   "hash_before": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "hash_after": "da19a22bc0d3ba4b358ecc4898c3af4b69e4189fc6b915d10de0df858371cc61",
+   "rc": 0,
+   "denied": 0,
+   "child_maxrss_mb": 349,
+   "library_in": 14,
+   "wrong_in": 5,
+   "library_bytes": 8166,
+   "rows": [
+    {
+     "family": "descending_sort",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.27,
+     "select_cpu": 0,
+     "execute_cpu": 0.023,
+     "verify_cpu": 0.053,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('rev', ('sort', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.022,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 4,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "drop_ends",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.19,
+     "select_cpu": 0,
+     "execute_cpu": 0.018,
+     "verify_cpu": 0.034,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('tail', ('init', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.015,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 62,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "interleave_with_reverse",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.41,
+     "select_cpu": 0,
+     "execute_cpu": 0.037,
+     "verify_cpu": 0.108,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('il', 'x', ('rev', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.031,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 1,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "rotate_two",
+     "outcome": "VERIFIED",
+     "status": null,
+     "form": "L2",
+     "learn_cpu": 0.23,
+     "select_cpu": 0,
+     "execute_cpu": 0.021,
+     "verify_cpu": 0.041,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": {
+      "form": "L2",
+      "t": "('rotl', ('rotl', 'x'))",
+      "size": 2
+     },
+     "critique": [
+      {
+       "refuted": false,
+       "queries": 2,
+       "cpu": 0.03,
+       "state": {
+        "ends": 2,
+        "defined_scope_limits": [],
+        "state": "ends passed; analysis: no distinguishing experiment within budget",
+        "analysis": {
+         "priority": false,
+         "budget": 61,
+         "competitors_fit": 0,
+         "competitors_disagreeing": 0,
+         "state": "no distinguishing experiment within budget"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "family": "swap_halves",
+     "outcome": "UNSOLVED",
+     "status": null,
+     "form": null,
+     "learn_cpu": 31.59,
+     "select_cpu": 0,
+     "execute_cpu": 0.0,
+     "verify_cpu": 0.0,
+     "uses_library": false,
+     "uses_wrong": false,
+     "spec": null,
+     "critique": []
+    }
+   ]
+  }
+ ]
+}

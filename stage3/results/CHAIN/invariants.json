@@ -1,0 +1,158 @@
+[
+ {
+  "id": "V01",
+  "invariant": "parse(rep(v)) = v for every v (LSB numerals, bases 2 and 10)",
+  "status": "PROVEN",
+  "evidence": "rep writes v's base-b digits least significant first, parse sums d_i b^i: the two are the textbook bijection between N and canonical numerals; executed exhaustively for v < 1e5 in both bases."
+ },
+ {
+  "id": "V02",
+  "invariant": "trimming trailing zeros of an LSB numeral keeps its value",
+  "status": "PROVEN (numerals only)",
+  "evidence": "V(x0^z) = V(x) + sum 0*b^(n+i) = V(x). Holds for numerals only; for strings length and symbols carry meaning. In L3/L4 the only contracted modules (add, mul1) are numeric and are never structural (checked in V11b)."
+ },
+ {
+  "id": "V03",
+  "invariant": "the homomorphism probe tests 'value mod M is preserved'",
+  "status": "REFUTED (L2/L3, base 2)",
+  "evidence": "L2/L3 probes were < 2^6 in base 2, so x mod 1001 = x for 100% of probes: the test compared a module with itself. Executed effect: with probes in [M, M^2) (L4) the binary modules accepted fall from 23 to 10. Fixed in L4."
+ },
+ {
+  "id": "V04",
+  "invariant": "equal residue signatures (mod 1001) mean equal functions",
+  "status": "REFUTED",
+  "evidence": "lambda(1001)=lcm(6,10,12)=60, so x^(a+60) = x^a (mod 1001) for all x and a>=1; executed: x^64==x^4 for all x<1001: True. Run: aud_dec_pow64 and aud_bin_pow64 are unsolved with M=1001 (deduplicated away) and solved with M=1000003."
+ },
+ {
+  "id": "V04'",
+  "invariant": "for prime p and integer polynomials f != g of degree < p-1 with coefficients not all equal mod p, f and g differ as functions mod p; a sample of E random points collides with probability <= (d/p)^E",
+  "status": "PROVEN (premise: modules are integer polynomials = OBSERVED)",
+  "evidence": "Z/p is a field; f-g reduced mod p is a nonzero polynomial of degree d < p, so it has at most d roots (Lagrange); Schwartz-Zippel gives d/p per independent point. Fermat-type collisions x^a=x^b need a=b mod p-1."
+ },
+ {
+  "id": "V06",
+  "invariant": "multiplicative inversion T = A*B => B = T*A^-1 is available",
+  "status": "REFUTED (M=1001)",
+  "evidence": "A is a unit mod 1001 with probability 0.719 per example, so on all 8 signature examples only 0.072: the x-inversion was dead 93% of the time. Mod a prime every nonzero A is a unit; L4 also prefers examples with nonzero inputs. Run: aud_bin_mul3add unsolved with 1001, solved with 1000003 by closure."
+ },
+ {
+  "id": "V05",
+  "invariant": "if a module computes integer + (or x) exactly, its abstract action is + (or x) in Z/M",
+  "status": "PROVEN",
+  "evidence": "reduction mod M is a ring homomorphism Z -> Z/M. The classification of a module as add/mul is OBSERVED (24 pairs)."
+ },
+ {
+  "id": "V10",
+  "invariant": "concat inversion: T = A.B with A a prefix of T implies B is the rest",
+  "status": "PROVEN",
+  "evidence": "cancellation in the free monoid of token sequences."
+ },
+ {
+  "id": "V07",
+  "invariant": "a value whose length lower bound exceeds the target can be dropped (lengths only grow)",
+  "status": "REFUTED",
+  "evidence": "lengths are not monotone in general: bin_mul(x, '0') has length 1 for any x, below any fitted lower bound c*(|x|+1)+d with c>0. L3/L4 use the bound only to defer; the fallback sweep enumerates without it (complete up to dedup, budget and the memory cap, which return UNKNOWN)."
+ },
+ {
+  "id": "V11",
+  "invariant": "two structural programs equal on an input with all-distinct tokens are equal everywhere",
+  "status": "REFUTED (in general)",
+  "evidence": "rstrip(x,'0') and x agree on every distinct-token input without a trailing '0'. Library check V11b below."
+ },
+ {
+  "id": "V08a",
+  "invariant": "integer-polynomial targets pass the mod-7 faithfulness test",
+  "status": "PROVEN",
+  "evidence": "polynomials commute with reduction mod 7. Executed on a^3+2a: True"
+ },
+ {
+  "id": "V08b",
+  "invariant": "passing the mod-7 test implies the target is a polynomial",
+  "status": "REFUTED",
+  "evidence": "f(a) = a + 7*len(str(a)) passes: True; it is not a polynomial. Consequence: such a task is sent to the residue planner, which can only return UNKNOWN (no wrong answer: V12 verification)."
+ },
+ {
+  "id": "V13",
+  "invariant": "module memo entries stay valid",
+  "status": "PROVEN (premise V14)",
+  "evidence": "modules are deterministic (numba table kernel, pure expression evaluator) and names are never rebound, so a memoised call cannot change meaning."
+ },
+ {
+  "id": "V14",
+  "invariant": "the call graph of admitted modules is acyclic and names are never rebound",
+  "status": "PROVEN (L3/L4 admission)",
+  "evidence": "admission requires a new name and callees that already exist (chain2 guard 'NOT ADMITTED'); by induction the admission order is a topological order. Before L3 this was not enforced (the audit's RecursionError is reachable)."
+ },
+ {
+  "id": "V15",
+  "invariant": "every round of the fixpoint loop terminates and there are at most N+1 rounds",
+  "status": "PROVEN",
+  "evidence": "pools are finite (sizes <= 9, finite modules), every loop is over a finite product; a round without a new solve ends the loop (or switches once to the fallback sweep). Budget adherence is OBSERVED: worst overrun in logs +5.7%."
+ },
+ {
+  "id": "V19",
+  "invariant": "solving never reads judge (OOD) data",
+  "status": "PROVEN (code)",
+  "evidence": "plan2 reads only td.fit_s (grep for '.ood' and 'sel_s' in plan2.py: none); judge generates OOD examples after all rounds."
+ },
+ {
+  "id": "V12",
+  "invariant": "48 verified examples imply correctness",
+  "status": "REFUTED (in general), OBSERVED (here)",
+  "evidence": "finite verification cannot exclude a function that differs off-sample; independently, all 23+23 admitted L3 programs on the two independent sets scored 1.000 out of distribution."
+ },
+ {
+  "id": "V16",
+  "invariant": "task CPU includes all work done for a task",
+  "status": "PROVEN (code), with stated exclusion",
+  "evidence": "measured around the whole solve call in the main loop, summed over rounds, including learning module properties; excluded: shared setup (imports, preload, contracts), data generation, judging (reported as process CPU)."
+ },
+ {
+  "id": "V17",
+  "invariant": "evaluation tasks are new functions",
+  "status": "REFUTED",
+  "evidence": "audit_dup: META2 1/10, META3 2/12, independent 4/24 and 7/24 equal one stored module under an input map."
+ },
+ {
+  "id": "V18",
+  "invariant": "independent tasks are unknown before the freeze",
+  "status": "OBSERVED (trust)",
+  "evidence": "seed = sha256('indep:'+freeze commit); the git history shows one freeze commit before each run; grinding commits is not excluded technically."
+ },
+ {
+  "id": "V22",
+  "invariant": "memory is bounded",
+  "status": "REFUTED (globally)",
+  "evidence": "POOL_CAP bounds pools per plan call; module memos (cleared per task) and abstract tables ATAB (kept) are unbounded. Observed peaks: L3 1.35 GB; the judge reached 3.47 GB."
+ },
+ {
+  "id": "V23",
+  "invariant": "the judge always completes",
+  "status": "REFUTED",
+  "evidence": "aud_bin_pow64: judging 12-14-bit inputs raised MemoryError (outputs ~900 bits through interpreted folds)."
+ },
+ {
+  "id": "V24",
+  "invariant": "the family of a task (arithmetic/string) is discovered, not given",
+  "status": "REFUTED (role transfer only)",
+  "evidence": "family() uses the name prefix; used by role_stage only. L2-L4 decide by the data test V08."
+ },
+ {
+  "id": "V25",
+  "invariant": "signature examples with all-distinct tokens identify a structural function",
+  "status": "REFUTED (observed in a run)",
+  "evidence": "ind_str5 = rev(z).rev(y).rev(x).y on seed bb2e3a1:d: all four chosen examples had |z| = 1, so rev(z) and z had the same signature and rev(z) was deduplicated away. L6 prefers examples where every input has length >= 2."
+ },
+ {
+  "id": "V26",
+  "invariant": "recursive inversion only returns correct programs",
+  "status": "PROVEN (soundness), completeness bounded",
+  "evidence": "every candidate built by inversion is accepted only after concrete verification on 48 examples (V12 applies); completeness holds up to depth REC_DEPTH, inner size INNER and the work cap DEEP_CAP, past which the route returns nothing (UNKNOWN), never a wrong answer."
+ },
+ {
+  "id": "V11b",
+  "invariant": "no contracted module is used as a structural module",
+  "status": "PROVEN (current library, executed)",
+  "evidence": "contracted: ['add', 'mul1']; structural flags: {'add': False, 'mul1': False, 'copy': True, 'reverse': True}"
+ }
+]

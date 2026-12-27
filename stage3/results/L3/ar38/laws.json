@@ -1,0 +1,661 @@
+{
+ "rel": {
+  "cpu": 0.56,
+  "orders": [
+   "union",
+   "inter"
+  ],
+  "laws": {
+   "conv/u": "{'form': 'set', 'gens': [('conv', 'u')]}",
+   "comp/u": "{'form': 'set', 'gens': [('comp', 'u')]}",
+   "ident/u": "{'form': 'interval', 'order': 'union', 'lo': ('inter', 'u', ('comp', 'u')), 'hi': ('union', 'u', ('comp', 'u'))}",
+   "union/right": "{'form': 'interval', 'order': 'union', 'lo': ('inter', 'r', ('comp', 'u')), 'hi': 'r'}",
+   "union/left": "{'form': 'interval', 'order': 'union', 'lo': ('inter', 'r', ('comp', 'u')), 'hi': 'r'}",
+   "inter/right": "{'form': 'interval', 'order': 'union', 'lo': 'r', 'hi': ('union', 'r', ('comp', 'u'))}",
+   "inter/left": "{'form': 'interval', 'order': 'union', 'lo': 'r', 'hi': ('union', 'r', ('comp', 'u'))}"
+  },
+  "log": {
+   "conv/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [
+     "union",
+     "inter"
+    ],
+    "form": "set",
+    "law": "[('conv', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.011
+   },
+   "comp/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [
+     "union",
+     "inter"
+    ],
+    "form": "set",
+    "law": "[('comp', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.011
+   },
+   "ident/u": {
+    "points": 3,
+    "max_size": 512,
+    "orders": [
+     "union",
+     "inter"
+    ],
+    "form": "interval",
+    "order": "union",
+    "lo": "('inter', 'u', ('comp', 'u'))",
+    "hi": "('union', 'u', ('comp', 'u'))",
+    "verified": {
+     "tried": 300,
+     "miss": 0,
+     "unsound": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.015
+   },
+   "union/right": {
+    "points": 634,
+    "max_size": 512,
+    "orders": [
+     "union",
+     "inter"
+    ],
+    "form": "interval",
+    "order": "union",
+    "lo": "('inter', 'r', ('comp', 'u'))",
+    "hi": "'r'",
+    "verified": {
+     "tried": 300,
+     "miss": 0,
+     "unsound": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.156
+   },
+   "union/left": {
+    "points": 634,
+    "max_size": 256,
+    "orders": [
+     "union",
+     "inter"
+    ],
+    "form": "interval",
+    "order": "union",
+    "lo": "('inter', 'r', ('comp', 'u'))",
+    "hi": "'r'",
+    "verified": {
+     "tried": 300,
+     "miss": 0,
+     "unsound": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.297
+   },
+   "inter/right": {
+    "points": 844,
+    "max_size": 128,
+    "orders": [
+     "union",
+     "inter"
+    ],
+    "form": "interval",
+    "order": "union",
+    "lo": "'r'",
+    "hi": "('union', 'r', ('comp', 'u'))",
+    "verified": {
+     "tried": 300,
+     "miss": 0,
+     "unsound": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.44
+   },
+   "inter/left": {
+    "points": 500,
+    "max_size": 128,
+    "orders": [
+     "union",
+     "inter"
+    ],
+    "form": "interval",
+    "order": "union",
+    "lo": "'r'",
+    "hi": "('union', 'r', ('comp', 'u'))",
+    "verified": {
+     "tried": 300,
+     "miss": 0,
+     "unsound": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.534
+   },
+   "compose/right": {
+    "points": 1002,
+    "max_size": 216,
+    "orders": [
+     "union",
+     "inter"
+    ],
+    "form": "not representable (no synthesis)",
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.55
+   },
+   "compose/left": {
+    "points": 1122,
+    "max_size": 216,
+    "orders": [
+     "union",
+     "inter"
+    ],
+    "form": "not representable (no synthesis)",
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.56
+   }
+  },
+  "budget_hits": 0
+ },
+ "nat": {
+  "cpu": 78.224,
+  "orders": [
+   "max",
+   "min"
+  ],
+  "laws": {
+   "inc/u": "{'form': 'set', 'gens': [('dec', 'u')]}",
+   "dec/u": "{'form': 'set', 'gens': [('inc', 'u')]}",
+   "dbl/u": "{'form': 'set', 'gens': [('half', 'u')]}",
+   "half/u": "{'form': 'set', 'gens': [('dbl', 'u'), ('inc', ('dbl', 'u'))]}",
+   "add/right": "{'form': 'set', 'gens': [('sub', 'r', 'u')]}",
+   "add/left": "{'form': 'set', 'gens': [('sub', 'r', 'u')]}",
+   "sub/left": "{'form': 'interval', 'order': 'max', 'lo': ('add', 'r', ('mod', 'u', ('add', 'u', 'r'))), 'hi': ('add', 'u', 'r')}",
+   "mul/right": "{'form': 'set', 'gens': [('div', 'r', 'u')]}",
+   "mul/left": "{'form': 'set', 'gens': [('div', 'r', 'u')]}",
+   "max/right": "{'form': 'interval', 'order': 'max', 'lo': ('add', ('sub', 'r', 'u'), ('mod', 'u', 'r')), 'hi': 'r'}",
+   "max/left": "{'form': 'interval', 'order': 'max', 'lo': ('add', ('sub', 'r', 'u'), ('mod', 'u', 'r')), 'hi': 'r'}"
+  },
+  "log": {
+   "inc/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "[('dec', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.005
+   },
+   "dec/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "[('inc', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.006
+   },
+   "dbl/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "[('half', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.007
+   },
+   "half/u": {
+    "points": 60,
+    "max_size": 2,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "[('dbl', 'u'), ('inc', ('dbl', 'u'))]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.076
+   },
+   "sq/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "None",
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.142
+   },
+   "add/right": {
+    "points": 1440,
+    "max_size": 1,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "[('sub', 'r', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.166
+   },
+   "add/left": {
+    "points": 1440,
+    "max_size": 1,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "[('sub', 'r', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.193
+   },
+   "sub/right": {
+    "points": 1427,
+    "max_size": 4050,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "interval",
+    "order": "max",
+    "lo": "('sub', 'u', 'r')",
+    "hi": "None",
+    "budget_hits_cum": 0,
+    "cpu_cum": 14.663
+   },
+   "sub/left": {
+    "points": 1440,
+    "max_size": 4032,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "interval",
+    "order": "max",
+    "lo": "('add', 'r', ('mod', 'u', ('add', 'u', 'r')))",
+    "hi": "('add', 'u', 'r')",
+    "verified": {
+     "tried": 300,
+     "miss": 0,
+     "unsound": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 19.126
+   },
+   "mul/right": {
+    "points": 1440,
+    "max_size": 1,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "[('div', 'r', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 19.156
+   },
+   "mul/left": {
+    "points": 1440,
+    "max_size": 1,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "set",
+    "law": "[('div', 'r', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 19.189
+   },
+   "div/right": {
+    "points": 1335,
+    "max_size": 4008,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "interval",
+    "order": "max",
+    "lo": "('inc', ('div', 'u', ('inc', 'r')))",
+    "hi": "None",
+    "budget_hits_cum": 0,
+    "cpu_cum": 36.094
+   },
+   "div/left": {
+    "points": 179,
+    "max_size": 3960,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "interval",
+    "order": "max",
+    "lo": "('mul', 'u', 'r')",
+    "hi": "None",
+    "budget_hits_cum": 0,
+    "cpu_cum": 42.59
+   },
+   "mod/right": {
+    "points": 1382,
+    "max_size": 4094,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "not representable (no synthesis)",
+    "budget_hits_cum": 0,
+    "cpu_cum": 42.603
+   },
+   "mod/left": {
+    "points": 1389,
+    "max_size": 456,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "not representable (no synthesis)",
+    "budget_hits_cum": 0,
+    "cpu_cum": 42.63
+   },
+   "max/right": {
+    "points": 1440,
+    "max_size": 3902,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "interval",
+    "order": "max",
+    "lo": "('add', ('sub', 'r', 'u'), ('mod', 'u', 'r'))",
+    "hi": "'r'",
+    "verified": {
+     "tried": 300,
+     "miss": 0,
+     "unsound": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 46.873
+   },
+   "max/left": {
+    "points": 1440,
+    "max_size": 3726,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "interval",
+    "order": "max",
+    "lo": "('add', ('sub', 'r', 'u'), ('mod', 'u', 'r'))",
+    "hi": "'r'",
+    "verified": {
+     "tried": 300,
+     "miss": 0,
+     "unsound": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 52.227
+   },
+   "min/right": {
+    "points": 1440,
+    "max_size": 3924,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "interval",
+    "order": "max",
+    "lo": "'r'",
+    "hi": "None",
+    "budget_hits_cum": 0,
+    "cpu_cum": 65.854
+   },
+   "min/left": {
+    "points": 1440,
+    "max_size": 1164,
+    "orders": [
+     "max",
+     "min"
+    ],
+    "form": "interval",
+    "order": "max",
+    "lo": "'r'",
+    "hi": "None",
+    "budget_hits_cum": 0,
+    "cpu_cum": 78.224
+   }
+  },
+  "budget_hits": 0
+ },
+ "list": {
+  "cpu": 130.869,
+  "orders": [],
+  "laws": {
+   "rev/u": "{'form': 'set', 'gens': [('rev', 'u')]}",
+   "rotl/u": "{'form': 'set', 'gens': [('rotr', 'u')]}",
+   "rotr/u": "{'form': 'set', 'gens': [('rotl', 'u')]}",
+   "dup/u": "{'form': 'set', 'gens': [('evens', 'u')]}",
+   "inc/u": "{'form': 'set', 'gens': [('inc', ('inc', ('inc', 'u')))]}"
+  },
+  "log": {
+   "rev/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [],
+    "form": "set",
+    "law": "[('rev', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.017
+   },
+   "sort/u": {
+    "points": 60,
+    "max_size": 630,
+    "orders": [],
+    "form": "not representable (no synthesis)",
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.024
+   },
+   "tail/u": {
+    "points": 60,
+    "max_size": 4,
+    "orders": [],
+    "form": "not representable (no synthesis)",
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.028
+   },
+   "init/u": {
+    "points": 60,
+    "max_size": 4,
+    "orders": [],
+    "form": "not representable (no synthesis)",
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.031
+   },
+   "evens/u": {
+    "points": 60,
+    "max_size": 80,
+    "orders": [],
+    "form": "not representable (no synthesis)",
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.035
+   },
+   "odds/u": {
+    "points": 60,
+    "max_size": 320,
+    "orders": [],
+    "form": "not representable (no synthesis)",
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.038
+   },
+   "rotl/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [],
+    "form": "set",
+    "law": "[('rotr', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.048
+   },
+   "rotr/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [],
+    "form": "set",
+    "law": "[('rotl', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.058
+   },
+   "dup/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [],
+    "form": "set",
+    "law": "[('evens', 'u')]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.079
+   },
+   "dedup/u": {
+    "points": 60,
+    "max_size": 426,
+    "orders": [],
+    "form": "not representable (no synthesis)",
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.086
+   },
+   "head/u": {
+    "points": 5,
+    "max_size": 5461,
+    "orders": [],
+    "form": "not representable (no synthesis)",
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.089
+   },
+   "last/u": {
+    "points": 5,
+    "max_size": 5461,
+    "orders": [],
+    "form": "not representable (no synthesis)",
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.092
+   },
+   "inc/u": {
+    "points": 60,
+    "max_size": 1,
+    "orders": [],
+    "form": "set",
+    "law": "[('inc', ('inc', ('inc', 'u')))]",
+    "verified": {
+     "tried": 300,
+     "miss": 0
+    },
+    "budget_hits_cum": 0,
+    "cpu_cum": 0.279
+   },
+   "cat/right": {
+    "points": 1440,
+    "max_size": 1,
+    "orders": [],
+    "form": "set",
+    "law": "None",
+    "budget_hits_cum": 0,
+    "cpu_cum": 31.137
+   },
+   "cat/left": {
+    "points": 1440,
+    "max_size": 1,
+    "orders": [],
+    "form": "set",
+    "law": "None",
+    "budget_hits_cum": 0,
+    "cpu_cum": 64.221
+   },
+   "il/right": {
+    "points": 1440,
+    "max_size": 1,
+    "orders": [],
+    "form": "set",
+    "law": "None",
+    "budget_hits_cum": 0,
+    "cpu_cum": 97.114
+   },
+   "il/left": {
+    "points": 1440,
+    "max_size": 1,
+    "orders": [],
+    "form": "set",
+    "law": "None",
+    "budget_hits_cum": 0,
+    "cpu_cum": 130.869
+   }
+  },
+  "budget_hits": 0
+ }
+}

@@ -1,0 +1,99 @@
+{
+ "partial": true,
+ "solved": {
+  "str_revcat": {
+   "expr": "reverse(concat(X1, X2))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "reverse"
+   ],
+   "expr_json": [
+    "call",
+    "reverse",
+    [
+     "concat",
+     [
+      "X",
+      0
+     ],
+     [
+      "X",
+      1
+     ]
+    ]
+   ]
+  },
+  "str_xrevy": {
+   "expr": "fold(\u03bbacc,e. concat(acc, e), X1, rev_list(tokens(X2)))",
+   "size": 8,
+   "select": 1.0,
+   "cpu": 1.1,
+   "round": 1,
+   "how": "fold",
+   "calls": [],
+   "expr_json": [
+    "fold",
+    [
+     "concat",
+     [
+      "acc"
+     ],
+     [
+      "e"
+     ]
+    ],
+    [
+     "X",
+     0
+    ],
+    [
+     "rev",
+     [
+      "tokens",
+      [
+       "X",
+       1
+      ]
+     ]
+    ]
+   ]
+  },
+  "bin_pow6": {
+   "expr": "bin_mul(x, bin_mul(x, bin_quad(x)))",
+   "size": 6,
+   "select": 1.0,
+   "cpu": 5.2,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "bin_mul",
+    "bin_quad"
+   ],
+   "expr_json": [
+    "call",
+    "bin_mul",
+    [
+     "x"
+    ],
+    [
+     "call",
+     "bin_mul",
+     [
+      "x"
+     ],
+     [
+      "call",
+      "bin_quad",
+      [
+       "x"
+      ]
+     ]
+    ]
+   ]
+  }
+ }
+}

@@ -1,0 +1,56 @@
+contract add: trims trailing ['0']
+contract mul1: trims trailing ['0']
+[round 1] dec_quad (library 5)
+  active modules: ['add', 'copy', 'mul1', 'reverse'] (of 5)
+  knowledge prefix 1: ['reverse']
+  knowledge prefix 2: ['reverse', 'copy']
+  knowledge prefix 3: ['reverse', 'copy', 'mul1']
+  knowledge prefix 4: ['reverse', 'copy', 'mul1', 'add']
+  unsolved (47.4s)
+[round 1] str_trip (library 5)
+  active modules: ['add', 'copy', 'mul1', 'reverse'] (of 5)
+  knowledge prefix 1: ['reverse']
+  top-level: concat(x, concat(x, x)) select 1.0000 {'rounds': 1, 'values': 155, 'peak': 155, 'active': 3}
+  SOLVED round 1 cpu 0.0s calls []
+[round 1] bin_cube (library 5)
+  active modules: ['add', 'binary_addition', 'copy', 'mul1', 'reverse'] (of 5)
+  knowledge prefix 1: ['binary_addition']
+  knowledge prefix 2: ['binary_addition', 'reverse']
+  knowledge prefix 3: ['binary_addition', 'reverse', 'copy']
+  knowledge prefix 4: ['binary_addition', 'reverse', 'copy', 'mul1']
+  unsolved (3.2s)
+[round 1] str_rev_dup (library 5)
+  active modules: ['add', 'copy', 'mul1', 'reverse'] (of 5)
+  knowledge prefix 1: ['reverse']
+  top-level: reverse(concat(x, x)) select 1.0000 {'rounds': 2, 'values': 225, 'peak': 213, 'active': 4}
+  SOLVED round 1 cpu 0.0s calls ['reverse']
+[round 1] bin_dpoly (library 5)
+  active modules: ['add', 'binary_addition', 'copy', 'mul1', 'reverse'] (of 5)
+  knowledge prefix 1: ['binary_addition']
+  knowledge prefix 2: ['binary_addition', 'reverse']
+  knowledge prefix 3: ['binary_addition', 'reverse', 'copy']
+  knowledge prefix 4: ['binary_addition', 'reverse', 'copy', 'mul1']
+  unsolved (172.7s)
+[round 1] str_pal_rev (library 5)
+  active modules: ['add', 'copy', 'mul1', 'reverse'] (of 5)
+  knowledge prefix 1: ['reverse']
+  top-level: concat(reverse(x), x) select 1.0000 {'rounds': 2, 'values': 203, 'peak': 191, 'active': 4}
+  SOLVED round 1 cpu 0.0s calls ['reverse']
+[round 1] dec_poly (library 5)
+  active modules: ['add', 'copy', 'mul1', 'reverse'] (of 5)
+  knowledge prefix 1: ['reverse']
+  knowledge prefix 2: ['reverse', 'copy']
+  knowledge prefix 3: ['reverse', 'copy', 'mul1']
+  knowledge prefix 4: ['reverse', 'copy', 'mul1', 'add']
+  unsolved (475.9s)
+[round 1] dec_sq (library 5)
+  active modules: ['add', 'copy', 'mul1', 'reverse'] (of 5)
+  knowledge prefix 1: ['reverse']
+  knowledge prefix 2: ['reverse', 'copy']
+  knowledge prefix 3: ['reverse', 'copy', 'mul1']
+  knowledge prefix 4: ['reverse', 'copy', 'mul1', 'add']
+  unsolved (62.6s)
+judge str_trip: {'20-40': 1.0, '80-120': 1.0}
+judge str_rev_dup: {'20-40': 1.0, '80-120': 1.0}
+judge str_pal_rev: {'20-40': 1.0, '80-120': 1.0}
+{"admit": 0, "order": 0, "order_names": ["dec_quad", "str_trip", "bin_cube", "str_rev_dup", "bin_dpoly", "str_pal_rev", "dec_poly", "dec_sq"], "rounds": 1, "unsolved": ["dec_quad", "bin_cube", "bin_dpoly", "dec_poly", "dec_sq"], "cpu_total": 765.1}

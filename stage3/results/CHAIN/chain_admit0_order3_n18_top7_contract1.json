@@ -1,0 +1,104 @@
+{
+ "admit": 0,
+ "order": 3,
+ "order_names": [
+  "pal3",
+  "bin_mul",
+  "pal1",
+  "bin_sumsq",
+  "str_dup",
+  "str_dup_pal",
+  "dec_sumsq",
+  "bin_mul4",
+  "dec_mul",
+  "dec_mul3",
+  "bin_poly",
+  "dec_sqplus",
+  "str_pal_dup",
+  "dec_mul4",
+  "pal4",
+  "dec_cube",
+  "bin_mul3",
+  "pal2"
+ ],
+ "rounds": 1,
+ "solved": {
+  "bin_mul": {
+   "expr": "fold(\u03bbacc,e. binary_addition(acc, binary_addition(acc, mul1(X2, e))), const(\"0\"), rev_list(tokens(X1)))",
+   "size": 12,
+   "select": 1.0,
+   "cpu": 6.2,
+   "round": 1,
+   "how": "fold",
+   "calls": [
+    "binary_addition",
+    "mul1"
+   ],
+   "judge": {
+    "15-25": 1.0,
+    "40-80": 1.0
+   }
+  },
+  "pal1": {
+   "expr": "concat(x, reverse(x))",
+   "size": 4,
+   "select": 1.0,
+   "cpu": 0.0,
+   "round": 1,
+   "how": "top",
+   "calls": [
+    "reverse"
+   ],
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "str_dup": {
+   "expr": "concat(x, x)",
+   "size": 3,
+   "select": 1.0,
+   "cpu": 0.0,
+   "round": 1,
+   "how": "top",
+   "calls": [],
+   "judge": {
+    "20-40": 1.0,
+    "80-120": 1.0
+   }
+  },
+  "dec_mul": {
+   "expr": "fold(\u03bbacc,e. add(mul1(X2, e), concat(const(\"0\"), acc)), const(\"0\"), rev_list(tokens(X1)))",
+   "size": 12,
+   "select": 1.0,
+   "cpu": 244.3,
+   "round": 1,
+   "how": "fold",
+   "calls": [
+    "add",
+    "mul1"
+   ],
+   "judge": {
+    "8-12": 1.0,
+    "20-30": 1.0
+   }
+  }
+ },
+ "unsolved": [
+  "pal3",
+  "bin_sumsq",
+  "str_dup_pal",
+  "dec_sumsq",
+  "bin_mul4",
+  "dec_mul3",
+  "bin_poly",
+  "dec_sqplus",
+  "str_pal_dup",
+  "dec_mul4",
+  "pal4",
+  "dec_cube",
+  "bin_mul3",
+  "pal2"
+ ],
+ "cpu_total": 2990.8
+}

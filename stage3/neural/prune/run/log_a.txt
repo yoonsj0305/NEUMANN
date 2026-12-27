@@ -1,0 +1,295 @@
+  ~~ R0 on trial, explains 3.5 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R1 on trial, explains 1.33 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R2 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R3 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R4 on trial, explains 1.0 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  + 0 said 2.7 ('R3', 'x')
+  + 2 said 2.7 ('cat', 'x', ('R0', 'x'))
+  + 10 said 2.7 ('R2', ('cat', ('R1', ('R2', 'x')), 'x'))
+  ** R5 order by bridge for 1 through ['R1', 'R2'] at 3.4 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  + 1 a middle 3.4 ('il', ('R2', ('cat', ('R1', ('R5', 'x')), ('R5', 'x'))), ('R5', 'x'))
+  + 6 steps and known 7.6 ('R5', ('R2', ('R5', 'x')))
+  ** R6 order by search for 3 through [] at 7.6 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 3 whole 7.6 ('R6', 'x')
+  ** R7 stay by carried for 4 through [] at 10.5 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R8 carried by carried for 4 through [] at 10.5 {'carried': [4, 2], 'each': False, 'front': [[1, 1, 1, 1], [2, 2, 2, 2], [3, 3, 3, 3], [0, 0, 0, 0]], 'back': [[1, 1, 1, 1], [0, 0, 0, 0]], 'writes': [[['', '', '', ''], ['', '', '', '']], [['0', '1', '2', '3'], ['', '', '', '']], [['', '', '', ''], ['', '', '', '']], [['', '', '', ''], ['0', '1', '2', '3']]]}
+  + 4 two halves 10.5 ('cat', ('R7', 'x'), ('R8', 'x'))
+  ~~ R9 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R10 rewrite by essence for 8 through ['R1', 'R2', 'R4', 'R5'] at 13.2 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  + 8 written differently 13.2 ('R10', ('I', 4, ('I', 2, ('R4', ('I', 3, 'x')))))
+  ** R11 carried by carried for 12 through [] at 14.2 {'carried': [2, 1], 'each': False, 'front': [[1, 1, 1, 1], [1, 1, 1, 1]], 'back': [[0, 0, 0, 0]], 'writes': [[['01', '12', '23', '30']], [['0', '1', '2', '3']]]}
+  + 12 whole 14.2 ('R11', 'x')
+  + 15 steps and known 21.4 ('il', ('R2', 'x'), ('R7', ('R8', ('I', 3, ('I', 1, ('R2', 'x'))))))
+  + 14 steps and known 34.4 ('cat', ('R7', ('R6', 'x')), ('R10', ('R8', ('R11', ('I', 3, ('I', 2, ('R7', ('R6', 'x'))))))))
+  ** R12 stay by strike for 13 through ['R4', 'R5'] at 35.7 {'relations': [1, 3, 4], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 13 two halves 35.7 ('cat', ('R4', ('R12', ('R5', ('R4', 'x')))), ('R4', ('R5', ('R4', 'x'))))
+  + 11 steps and known 37.5 ('il', ('il', 'x', ('R8', ('R12', ('I', 3, ('I', 4, 'x'))))), ('R2', ('R4', 'x')))
+  ** R13 stay by carried for 16 through ['R2'] at 54.0 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R14 carried by carried for 16 through ['R2'] at 54.0 {'carried': [2, 2], 'each': False, 'front': [[1, 1, 1, 1], [0, 0, 0, 0]], 'back': [[1, 1, 1, 1], [1, 1, 1, 1]], 'writes': [[['', '', '', ''], ['1', '2', '3', '0']], [['', '', '', ''], ['', '', '', '']]]}
+  + 16 two halves 54.0 ('cat', 'x', ('cat', ('R13', ('R2', 'x')), ('R14', ('R2', 'x'))))
+P e1 solved 14 of 17 made [('R0', 'on trial', 'aga', 3, 1.0), ('R1', 'on trial', 'aga', 3, 1.0), ('R2', 'on trial', 'aga', 3, 1.0), ('R3', 'on trial', 'aga', 3, 1.0), ('R4', 'on trial', 'aga', 1, 1.0), ('R5', 'order', 'bri', 5, 3.4), ('R6', 'order', 'sea', 2, 7.6), ('R7', 'stay', 'car', 3, 10.5), ('R8', 'carried', 'car', 21, 10.5), ('R9', 'on trial', 'aga', 3, 10.5), ('R10', 'rewrite', 'ess', 1, 13.2), ('R11', 'carried', 'car', 6, 14.2), ('R12', 'stay', 'str', 7, 35.7), ('R13', 'stay', 'car', 3, 54.0), ('R14', 'carried', 'car', 11, 54.0)] {'rounds': 11, 'grown': 12, 'built': 4, 'grow_cpu': 20.16, 'restarts': 0, 'visits': 13099, 'alive': 48251, 'new states': 17074, 'looked again': 5832, 'done after all': 701, 'new after all': 0, 'states': 8313, 'formed on': 601, 'tables': 212, 'quick': 59, 'full': 425, 'struck': 203, 'halves': 510, 'learned': 0, 'learned_fit': 0, 'refuted': 11954, 'carried': 210, 'unsure': 0, 'bridged': 573, 'shared': 0, 'again': 6, 'shelf': 100000, 'cpu': 80.0, 'forming_cpu': 40.2, 'again_cpu': 1.2, 'steps': 1306917, 'wholes': 11694017, 'idle_shelf': 22935, 'idle_proven': 23513, 'idle_seen': 51084, 'met': 48251, 'met_again': 7444, 'lost': 4458, 'axioms_cpu': 0.67, 'memory MB': 1461}
+  ~~ R0 on trial, explains 3.5 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R1 on trial, explains 1.33 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R2 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R3 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R4 on trial, explains 1.0 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  + 0 said 3.5 ('R3', 'x')
+  + 2 said 3.5 ('cat', 'x', ('R0', 'x'))
+  + 10 said 3.5 ('R2', ('cat', ('R1', ('R2', 'x')), 'x'))
+  ** R5 order by bridge for 1 through ['R1', 'R2'] at 4.4 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  + 1 a middle 4.4 ('il', ('R2', ('cat', ('R1', ('R5', 'x')), ('R5', 'x'))), ('R5', 'x'))
+  + 6 steps and known 10.5 ('R5', ('R2', ('R5', 'x')))
+  ** R6 order by search for 3 through [] at 10.5 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 3 whole 10.5 ('R6', 'x')
+  ** R7 stay by carried for 4 through [] at 14.2 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R8 carried by carried for 4 through [] at 14.2 {'carried': [4, 2], 'each': False, 'front': [[1, 1, 1, 1], [2, 2, 2, 2], [3, 3, 3, 3], [0, 0, 0, 0]], 'back': [[1, 1, 1, 1], [0, 0, 0, 0]], 'writes': [[['', '', '', ''], ['', '', '', '']], [['0', '1', '2', '3'], ['', '', '', '']], [['', '', '', ''], ['', '', '', '']], [['', '', '', ''], ['0', '1', '2', '3']]]}
+  + 4 two halves 14.2 ('cat', ('R7', 'x'), ('R8', 'x'))
+  ~~ R9 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R10 rewrite by essence for 8 through ['R1', 'R2', 'R4', 'R5'] at 17.5 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  + 8 written differently 17.5 ('R10', ('I', 4, ('I', 2, ('R4', ('I', 3, 'x')))))
+  + 12 steps and known 18.3 ('il', 'x', ('R10', ('R0', 'x')))
+  + 15 steps and known 25.9 ('il', ('R2', 'x'), ('R7', ('R8', ('I', 3, ('I', 1, ('R2', 'x'))))))
+  ** R11 stay by strike for 13 through ['R4', 'R5'] at 40.7 {'relations': [1, 3, 4], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 13 two halves 40.7 ('cat', ('R4', ('R11', ('R5', ('R4', 'x')))), ('R4', ('R5', ('R4', 'x'))))
+  + 11 steps and known 41.9 ('il', ('il', 'x', ('R7', ('R8', ('R11', ('I', 3, ('I', 4, 'x')))))), ('R4', ('R3', 'x')))
+  ** R12 stay by carried for 16 through ['R2'] at 45.2 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R13 carried by carried for 16 through ['R2'] at 45.2 {'carried': [2, 2], 'each': False, 'front': [[1, 1, 1, 1], [0, 0, 0, 0]], 'back': [[1, 1, 1, 1], [1, 1, 1, 1]], 'writes': [[['', '', '', ''], ['1', '2', '3', '0']], [['', '', '', ''], ['', '', '', '']]]}
+  + 16 two halves 45.2 ('cat', 'x', ('cat', ('R12', ('R2', 'x')), ('R13', ('R2', 'x'))))
+  + 14 steps and known 53.5 ('cat', ('R4', ('R4', ('R7', ('R6', 'x')))), ('R13', ('I', 2, ('R4', ('R7', ('R6', 'x'))))))
+P-e e1 solved 14 of 17 made [('R0', 'on trial', 'aga', 3, 1.4), ('R1', 'on trial', 'aga', 3, 1.4), ('R2', 'on trial', 'aga', 3, 1.4), ('R3', 'on trial', 'aga', 3, 1.4), ('R4', 'on trial', 'aga', 1, 1.4), ('R5', 'order', 'bri', 5, 4.4), ('R6', 'order', 'sea', 2, 10.5), ('R7', 'stay', 'car', 3, 14.2), ('R8', 'carried', 'car', 21, 14.2), ('R9', 'on trial', 'aga', 3, 14.3), ('R10', 'rewrite', 'ess', 1, 17.5), ('R11', 'stay', 'str', 7, 40.7), ('R12', 'stay', 'car', 3, 45.2), ('R13', 'carried', 'car', 11, 45.2)] {'rounds': 11, 'grown': 12, 'built': 4, 'grow_cpu': 24.38, 'restarts': 0, 'visits': 5870, 'alive': 22954, 'new states': 5572, 'looked again': 2276, 'done after all': 0, 'new after all': 0, 'states': 4115, 'formed on': 495, 'tables': 235, 'quick': 57, 'full': 475, 'struck': 217, 'halves': 580, 'learned': 0, 'learned_fit': 0, 'refuted': 12783, 'carried': 233, 'unsure': 0, 'bridged': 649, 'shared': 0, 'again': 6, 'shelf': 100000, 'cpu': 80.2, 'forming_cpu': 44.3, 'again_cpu': 1.7, 'steps': 499786, 'wholes': 4670303, 'idle_shelf': 0, 'idle_proven': 0, 'idle_seen': 0, 'met': 22954, 'met_again': 3393, 'lost': 1273, 'axioms_cpu': 0, 'memory MB': 1421}
+  ~~ R0 on trial, explains 2.33 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R1 on trial, explains 1.83 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R2 on trial, explains 1.33 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R3 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 4 said 3.2 ('cat', 'x', ('R0', 'x'))
+  ~~ R4 on trial, explains 4.0 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  ~~ R5 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R6 rewrite by search for 0 through [] at 3.4 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  + 0 half and known 3.4 ('cat', ('R6', 'x'), ('R2', 'x'))
+  ** R7 stay by search for 1 through ['R2'] at 6.3 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 1 half and known 6.3 ('cat', ('R2', 'x'), ('R7', ('R7', 'x')))
+  + 6 steps and known 6.6 ('R7', ('cat', ('R3', 'x'), 'x'))
+  + 9 steps and known 6.6 ('R7', ('R5', ('cat', 'x', ('R6', 'x'))))
+  ** R8 order by bridge for 2 through ['R2'] at 6.6 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 2 a middle 6.6 ('R2', ('R8', 'x'))
+  ~~ R9 on trial, explains 1.0 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  + 8 steps and known 10.0 ('I', 0, ('R9', ('R9', ('il', ('R4', ('R7', 'x')), ('R4', ('R7', 'x'))))))
+  ** R10 order by bridge for 3 through ['R1', 'R9'] at 10.0 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  + 3 a middle 10.0 ('cat', ('R10', 'x'), ('R1', ('R9', ('R10', 'x'))))
+P e2 solved 8 of 17 made [('R0', 'on trial', 'aga', 3, 1.0), ('R1', 'on trial', 'aga', 3, 1.0), ('R2', 'on trial', 'aga', 3, 1.0), ('R3', 'on trial', 'aga', 3, 1.8), ('R4', 'on trial', 'aga', 1, 3.2), ('R5', 'on trial', 'aga', 3, 3.2), ('R6', 'rewrite', 'sea', 1, 3.4), ('R7', 'stay', 'sea', 3, 6.3), ('R8', 'order', 'bri', 2, 6.6), ('R9', 'on trial', 'aga', 5, 6.6), ('R10', 'order', 'bri', 5, 10.0)] {'rounds': 5, 'grown': 6, 'built': 3, 'grow_cpu': 8.82, 'restarts': 0, 'visits': 50274, 'alive': 136630, 'new states': 31178, 'looked again': 64, 'done after all': 19073, 'new after all': 826, 'states': 31145, 'formed on': 453, 'tables': 314, 'quick': 27, 'full': 427, 'struck': 157, 'halves': 610, 'learned': 0, 'learned_fit': 0, 'refuted': 15485, 'carried': 314, 'unsure': 0, 'bridged': 714, 'shared': 0, 'again': 7, 'shelf': 100000, 'cpu': 80.0, 'forming_cpu': 60.4, 'again_cpu': 1.8, 'steps': 3039632, 'wholes': 6494845, 'idle_shelf': 16111, 'idle_proven': 50990, 'idle_seen': 149733, 'met': 136630, 'met_again': 151, 'lost': 0, 'axioms_cpu': 0.44, 'memory MB': 1491}
+  ~~ R0 on trial, explains 2.33 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R1 on trial, explains 1.83 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R2 on trial, explains 1.33 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R3 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 4 said 3.0 ('cat', 'x', ('R0', 'x'))
+  ~~ R4 on trial, explains 4.0 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  ~~ R5 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R6 rewrite by search for 0 through [] at 3.2 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  + 0 half and known 3.2 ('cat', ('R6', 'x'), ('R2', 'x'))
+  ** R7 stay by search for 1 through ['R2'] at 6.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 1 half and known 6.0 ('cat', ('R2', 'x'), ('R7', ('R7', 'x')))
+  + 6 steps and known 6.2 ('R7', ('cat', ('R3', 'x'), 'x'))
+  + 9 steps and known 6.2 ('R7', ('R5', ('cat', 'x', ('R6', 'x'))))
+  ** R8 order by bridge for 2 through ['R2'] at 6.2 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 2 a middle 6.2 ('R2', ('R8', 'x'))
+  ~~ R9 on trial, explains 1.0 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  + 8 steps and known 9.9 ('R9', ('R4', ('I', 0, ('il', ('R7', 'x'), ('R7', 'x')))))
+  ** R10 order by bridge for 3 through ['R1', 'R9'] at 9.9 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  + 3 a middle 9.9 ('cat', ('R10', 'x'), ('R1', ('R9', ('R10', 'x'))))
+P-e e2 solved 8 of 17 made [('R0', 'on trial', 'aga', 3, 1.0), ('R1', 'on trial', 'aga', 3, 1.0), ('R2', 'on trial', 'aga', 3, 1.0), ('R3', 'on trial', 'aga', 3, 1.8), ('R4', 'on trial', 'aga', 1, 3.0), ('R5', 'on trial', 'aga', 3, 3.0), ('R6', 'rewrite', 'sea', 1, 3.2), ('R7', 'stay', 'sea', 3, 6.0), ('R8', 'order', 'bri', 2, 6.2), ('R9', 'on trial', 'aga', 5, 6.2), ('R10', 'order', 'bri', 5, 9.9)] {'rounds': 5, 'grown': 6, 'built': 3, 'grow_cpu': 8.67, 'restarts': 0, 'visits': 32518, 'alive': 190509, 'new states': 32500, 'looked again': 64, 'done after all': 0, 'new after all': 0, 'states': 32462, 'formed on': 414, 'tables': 289, 'quick': 25, 'full': 448, 'struck': 155, 'halves': 622, 'learned': 0, 'learned_fit': 0, 'refuted': 15303, 'carried': 289, 'unsure': 0, 'bridged': 712, 'shared': 0, 'again': 7, 'shelf': 100000, 'cpu': 80.1, 'forming_cpu': 59.6, 'again_cpu': 1.8, 'steps': 3250514, 'wholes': 10197560, 'idle_shelf': 0, 'idle_proven': 0, 'idle_seen': 0, 'met': 190509, 'met_again': 164, 'lost': 0, 'axioms_cpu': 0, 'memory MB': 1493}
+  ~~ R0 on trial, explains 2.67 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R1 on trial, explains 2.0 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R2 on trial, explains 1.33 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 0 said 2.0 ('il', 'x', ('R0', 'x'))
+  + 4 said 2.0 ('R1', ('il', ('il', 'x', 'x'), ('R2', 'x')))
+  ~~ R3 on trial, explains 3.0 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  ~~ R4 on trial, explains 1.33 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R5 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 2 steps and known 4.4 ('R3', ('R5', ('cat', 'x', ('R3', 'x'))))
+  + 3 steps and known 4.4 ('R3', ('cat', ('R5', ('R4', 'x')), ('R0', 'x')))
+  ** R6 rewrite by search for 1 through [] at 4.4 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  ** R7 order by search for 1 through [] at 4.4 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 1 whole 4.4 ('R6', ('R7', ('R4', 'x')))
+  ~~ R8 on trial, explains 1.0 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  ~~ R9 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R10 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 6 steps and known 24.6 ('R8', ('cat', 'x', ('R8', ('R4', ('I', 2, ('R1', 'x'))))))
+  ** R11 stay and order by strike for 5 through ['R8'] at 26.9 {'relations': [0, 1, 4, 5], 'stay': 'some', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 5 whole 26.9 ('R6', ('R11', ('R8', 'x')))
+P e3 solved 7 of 17 made [('R0', 'on trial', 'aga', 3, 1.0), ('R1', 'on trial', 'aga', 3, 1.0), ('R2', 'on trial', 'aga', 3, 1.0), ('R3', 'on trial', 'aga', 1, 2.0), ('R4', 'on trial', 'aga', 3, 2.0), ('R5', 'on trial', 'aga', 3, 2.0), ('R6', 'rewrite', 'sea', 1, 4.4), ('R7', 'order', 'sea', 2, 4.4), ('R8', 'on trial', 'aga', 5, 4.5), ('R9', 'on trial', 'aga', 3, 4.5), ('R10', 'on trial', 'aga', 3, 4.5), ('R11', 'stay and order', 'str', 11, 26.9)] {'rounds': 4, 'grown': 5, 'built': 3, 'grow_cpu': 7.58, 'restarts': 0, 'visits': 6709, 'alive': 54289, 'new states': 18653, 'looked again': 1701, 'done after all': 274, 'new after all': 9, 'states': 4876, 'formed on': 108, 'tables': 70, 'quick': 47, 'full': 107, 'struck': 106, 'halves': 92, 'learned': 0, 'learned_fit': 0, 'refuted': 4202, 'carried': 68, 'unsure': 0, 'bridged': 129, 'shared': 0, 'again': 9, 'shelf': 100000, 'cpu': 80.3, 'forming_cpu': 40.4, 'again_cpu': 1.1, 'steps': 816644, 'wholes': 9299165, 'idle_shelf': 7222, 'idle_proven': 11472, 'idle_seen': 30680, 'met': 54289, 'met_again': 4520, 'lost': 1, 'axioms_cpu': 0.56, 'memory MB': 1211}
+  ~~ R0 on trial, explains 2.67 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R1 on trial, explains 2.0 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R2 on trial, explains 1.33 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 0 said 1.9 ('il', 'x', ('R0', 'x'))
+  + 4 said 1.9 ('R1', ('il', ('il', 'x', 'x'), ('R2', 'x')))
+  ~~ R3 on trial, explains 3.0 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  ~~ R4 on trial, explains 1.33 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R5 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 2 steps and known 4.1 ('R3', ('R5', ('cat', 'x', ('R3', 'x'))))
+  + 3 steps and known 4.1 ('R3', ('cat', ('R5', ('R4', 'x')), ('R0', 'x')))
+  ** R6 rewrite by search for 1 through [] at 4.1 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  ** R7 order by search for 1 through [] at 4.1 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 1 whole 4.1 ('R6', ('R7', ('R4', 'x')))
+  ~~ R8 on trial, explains 1.0 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  ~~ R9 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R10 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 6 steps and known 23.0 ('R8', ('cat', 'x', ('R8', ('R4', ('I', 2, ('R1', 'x'))))))
+  ** R11 stay and order by strike for 5 through ['R8'] at 26.2 {'relations': [0, 1, 4, 5], 'stay': 'some', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 5 whole 26.2 ('R6', ('R11', ('R8', 'x')))
+P-e e3 solved 7 of 17 made [('R0', 'on trial', 'aga', 3, 1.0), ('R1', 'on trial', 'aga', 3, 1.0), ('R2', 'on trial', 'aga', 3, 1.0), ('R3', 'on trial', 'aga', 1, 1.9), ('R4', 'on trial', 'aga', 3, 1.9), ('R5', 'on trial', 'aga', 3, 1.9), ('R6', 'rewrite', 'sea', 1, 4.1), ('R7', 'order', 'sea', 2, 4.1), ('R8', 'on trial', 'aga', 5, 4.2), ('R9', 'on trial', 'aga', 3, 4.2), ('R10', 'on trial', 'aga', 3, 4.2), ('R11', 'stay and order', 'str', 11, 26.2)] {'rounds': 4, 'grown': 5, 'built': 3, 'grow_cpu': 6.85, 'restarts': 0, 'visits': 6476, 'alive': 77585, 'new states': 21854, 'looked again': 2076, 'done after all': 0, 'new after all': 0, 'states': 4588, 'formed on': 116, 'tables': 74, 'quick': 50, 'full': 115, 'struck': 114, 'halves': 109, 'learned': 0, 'learned_fit': 0, 'refuted': 4627, 'carried': 72, 'unsure': 0, 'bridged': 138, 'shared': 0, 'again': 9, 'shelf': 100000, 'cpu': 80.2, 'forming_cpu': 40.1, 'again_cpu': 1.0, 'steps': 806450, 'wholes': 10611808, 'idle_shelf': 0, 'idle_proven': 0, 'idle_seen': 0, 'met': 77585, 'met_again': 5480, 'lost': 1, 'axioms_cpu': 0, 'memory MB': 1219}
+  ~~ R0 on trial, explains 2.92 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R1 on trial, explains 2.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R2 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R3 on trial, explains 1.0 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  ** R4 rewrite by search for 0 through [] at 3.2 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  ** R5 order by search for 0 through [] at 3.2 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  ** R6 stay by search for 0 through [] at 3.2 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 0 two halves 3.2 ('R4', ('il', ('R5', 'x'), ('R6', 'x')))
+  ~~ R7 on trial, explains 1.13 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R8 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 3 steps and known 6.5 ('R4', ('R4', ('R5', 'x')))
+  + 4 steps and known 6.5 ('R5', ('R8', ('il', ('R4', ('R7', 'x')), 'x')))
+  + 7 steps and known 6.5 ('R4', ('R4', ('cat', ('R4', ('R4', 'x')), ('R1', 'x'))))
+  + 9 steps and known 6.5 ('R4', ('R3', ('R4', ('R5', ('R5', 'x')))))
+  + 10 steps and known 6.5 ('R4', ('R4', ('R4', ('il', ('R4', 'x'), ('R0', 'x')))))
+  ** R9 stay by strike for 1 through [] at 6.7 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 1 whole 6.7 ('R4', ('R4', ('R9', ('R6', 'x'))))
+  ~~ R10 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 2 steps and known 10.3 ('R10', ('il', ('R6', ('I', 5, 'x')), ('R3', 'x')))
+  + 5 steps and known 10.3 ('I', 4, ('R3', ('cat', ('R0', 'x'), 'x')))
+  + 8 steps and known 10.3 ('R10', ('I', 1, ('I', 3, ('I', 1, ('I', 6, 'x')))))
+  + 11 steps and known 10.3 ('R10', ('I', 4, ('cat', 'x', ('R1', 'x'))))
+  + 12 steps and known 10.3 ('R3', ('I', 6, ('I', 1, ('I', 1, 'x'))))
+  + 6 steps and known 11.2 ('R10', ('cat', ('il', 'x', ('R1', 'x')), ('I', 6, ('I', 5, ('il', 'x', ('R5', 'x'))))))
+  + 13 steps and known 11.9 ('R6', ('R7', ('I', 4, ('I', 3, ('R4', ('R5', ('R3', 'x')))))))
+  ** R11 stay and order by strike for 16 through [] at 14.4 {'relations': [0, 3, 4, 5], 'stay': 'some', 'stay_parity': ['front', 'back'], 'order': 'by', 'order_uses': ['front'], 'rewrite': False}
+  + 16 whole 14.4 ('R4', ('R4', ('R11', 'x')))
+  ** R12 order by bridge for 15 through ['R3', 'R4', 'R5', 'R7', 'R8'] at 19.0 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 15 a middle 19.0 ('R4', ('R8', ('il', ('R7', ('I', 4, ('R12', ('R6', 'x')))), ('R12', ('R6', 'x')))))
+  + 14 steps and known 25.4 ('R10', ('R3', ('I', 14, ('R5', ('R6', ('R5', 'x'))))))
+P e4 solved 17 of 17 made [('R0', 'on trial', 'aga', 3, 1.0), ('R1', 'on trial', 'aga', 3, 1.0), ('R2', 'on trial', 'aga', 3, 1.0), ('R3', 'on trial', 'aga', 1, 1.0), ('R4', 'rewrite', 'sea', 1, 3.2), ('R5', 'order', 'sea', 5, 3.2), ('R6', 'stay', 'sea', 3, 3.2), ('R7', 'on trial', 'aga', 3, 3.3), ('R8', 'on trial', 'aga', 3, 3.3), ('R9', 'stay', 'str', 3, 6.7), ('R10', 'on trial', 'aga', 3, 6.8), ('R11', 'stay and order', 'str', 16, 14.4), ('R12', 'order', 'bri', 2, 19.0)] {'rounds': 7, 'grown': 8, 'built': 4, 'grow_cpu': 18.08, 'restarts': 0, 'visits': 122, 'alive': 391, 'new states': 303, 'looked again': 106, 'done after all': 0, 'new after all': 0, 'states': 43, 'formed on': 19, 'tables': 13, 'quick': 7, 'full': 25, 'struck': 25, 'halves': 61, 'learned': 0, 'learned_fit': 0, 'refuted': 563, 'carried': 11, 'unsure': 0, 'bridged': 29, 'shared': 0, 'again': 7, 'shelf': 100000, 'cpu': 25.4, 'forming_cpu': 5.9, 'again_cpu': 1.1, 'steps': 6917, 'wholes': 12050, 'idle_shelf': 31839, 'idle_proven': 110, 'idle_seen': 149, 'met': 391, 'met_again': 106, 'lost': 0, 'axioms_cpu': 1.02, 'memory MB': 1551}
+  ~~ R0 on trial, explains 2.92 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R1 on trial, explains 2.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R2 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R3 on trial, explains 1.0 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  ** R4 rewrite by search for 0 through [] at 2.9 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  ** R5 order by search for 0 through [] at 2.9 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  ** R6 stay by search for 0 through [] at 2.9 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 0 two halves 2.9 ('R4', ('il', ('R5', 'x'), ('R6', 'x')))
+  ~~ R7 on trial, explains 1.13 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R8 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 3 steps and known 5.9 ('R4', ('R5', ('R4', 'x')))
+  + 4 steps and known 5.9 ('R5', ('R8', ('il', ('R7', ('R4', 'x')), 'x')))
+  + 7 steps and known 5.9 ('R4', ('R4', ('cat', ('R4', ('R4', 'x')), ('R1', 'x'))))
+  + 9 steps and known 5.9 ('R4', ('R4', ('R3', ('R5', ('R5', 'x')))))
+  + 10 steps and known 6.0 ('R4', ('R4', ('R4', ('il', ('R4', 'x'), ('R0', 'x')))))
+  ** R9 stay by strike for 1 through [] at 6.2 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 1 whole 6.2 ('R4', ('R4', ('R9', ('R6', 'x'))))
+  ~~ R10 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 2 steps and known 9.5 ('R10', ('il', ('R6', ('I', 5, 'x')), ('R3', 'x')))
+  + 5 steps and known 9.5 ('I', 4, ('R3', ('cat', ('R0', 'x'), 'x')))
+  + 8 steps and known 9.5 ('R10', ('I', 1, ('I', 3, ('I', 1, ('I', 6, 'x')))))
+  + 11 steps and known 9.5 ('R10', ('I', 4, ('cat', 'x', ('R1', 'x'))))
+  + 12 steps and known 9.5 ('R3', ('I', 6, ('I', 1, ('I', 1, 'x'))))
+  + 6 steps and known 10.4 ('R10', ('cat', ('il', 'x', ('R1', 'x')), ('I', 6, ('I', 5, ('il', 'x', ('R5', 'x'))))))
+  ** R11 carried by carried for 13 through [] at 11.1 {'carried': [2, 2], 'each': False, 'front': [[1, 1, 1, 1], [0, 0, 0, 0]], 'back': [[1, 1, 1, 1], [1, 1, 1, 1]], 'writes': [[['1', '2', '3', '0'], ['', '', '', '']], [['3', '0', '1', '2'], ['3', '0', '1', '2']]]}
+  ** R12 order by carried for 13 through [] at 11.1 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  + 13 a middle 11.1 ('R11', ('R12', 'x'))
+  + 16 steps and known 11.9 ('il', ('I', 6, ('R12', 'x')), ('I', 6, ('R12', 'x')))
+  ** R13 order by bridge for 15 through ['R3', 'R4', 'R5', 'R7', 'R8'] at 18.1 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 15 a middle 18.1 ('R4', ('R8', ('il', ('R7', ('I', 4, ('R13', ('R6', 'x')))), ('R13', ('R6', 'x')))))
+  + 14 steps and known 21.8 ('R10', ('R3', ('I', 14, ('R5', ('R6', ('R5', 'x'))))))
+P-e e4 solved 17 of 17 made [('R0', 'on trial', 'aga', 3, 1.0), ('R1', 'on trial', 'aga', 3, 1.0), ('R2', 'on trial', 'aga', 3, 1.0), ('R3', 'on trial', 'aga', 1, 1.0), ('R4', 'rewrite', 'sea', 1, 2.9), ('R5', 'order', 'sea', 5, 2.9), ('R6', 'stay', 'sea', 3, 2.9), ('R7', 'on trial', 'aga', 3, 3.0), ('R8', 'on trial', 'aga', 3, 3.0), ('R9', 'stay', 'str', 3, 6.2), ('R10', 'on trial', 'aga', 3, 6.2), ('R11', 'carried', 'car', 11, 11.1), ('R12', 'order', 'car', 5, 11.1), ('R13', 'order', 'bri', 2, 18.1)] {'rounds': 7, 'grown': 8, 'built': 4, 'grow_cpu': 14.55, 'restarts': 0, 'visits': 149, 'alive': 892, 'new states': 560, 'looked again': 121, 'done after all': 0, 'new after all': 0, 'states': 65, 'formed on': 29, 'tables': 16, 'quick': 8, 'full': 26, 'struck': 26, 'halves': 61, 'learned': 0, 'learned_fit': 0, 'refuted': 723, 'carried': 15, 'unsure': 0, 'bridged': 33, 'shared': 0, 'again': 7, 'shelf': 100000, 'cpu': 21.8, 'forming_cpu': 5.7, 'again_cpu': 1.2, 'steps': 11008, 'wholes': 104332, 'idle_shelf': 0, 'idle_proven': 0, 'idle_seen': 0, 'met': 892, 'met_again': 129, 'lost': 0, 'axioms_cpu': 0, 'memory MB': 1488}
+  ~~ R0 on trial, explains 3.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R1 on trial, explains 2.5 {'relations': [], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R2 on trial, explains 1.5 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R3 on trial, explains 1.5 {'relations': [], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R4 order by bridge for 0 through [] at 3.3 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  + 0 a middle 3.3 ('R4', ('R4', 'x'))
+  ~~ R5 on trial, explains 2.0 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  ** R6 stay by search for 2 through [] at 4.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 2 whole 4.0 ('R6', ('R6', 'x'))
+  + 8 steps and known 6.5 ('I', 1, ('I', 0, ('il', ('R6', 'x'), ('I', 0, ('R5', ('R6', 'x'))))))
+  ** R7 order by search for 3 through [] at 6.5 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 3 whole 6.5 ('R7', 'x')
+  + 12 steps and known 8.0 ('R5', ('R7', 'x'))
+  ** R8 stay by search for 4 through [] at 8.0 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 4 whole 8.0 ('R8', ('R4', 'x'))
+  ~~ R9 on trial, explains 1 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 10 steps and known 10.3 ('I', 4, ('cat', 'x', ('R0', 'x')))
+  ** R10 rewrite by bridge for 5 through ['R9'] at 10.3 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  ** R11 order by bridge for 5 through ['R9'] at 10.3 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 5 a middle 10.3 ('R10', ('R9', ('cat', ('R11', 'x'), ('R9', ('R11', 'x')))))
+  ~~ R12 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+P e5 solved 8 of 17 made [('R0', 'on trial', 'aga', 3, 1.3), ('R1', 'on trial', 'aga', 1, 1.3), ('R2', 'on trial', 'aga', 3, 1.3), ('R3', 'on trial', 'aga', 1, 1.3), ('R4', 'order', 'bri', 5, 3.3), ('R5', 'on trial', 'aga', 1, 3.3), ('R6', 'stay', 'sea', 3, 4.0), ('R7', 'order', 'sea', 2, 6.5), ('R8', 'stay', 'sea', 3, 8.0), ('R9', 'on trial', 'aga', 3, 8.0), ('R10', 'rewrite', 'bri', 1, 10.3), ('R11', 'order', 'bri', 2, 10.3), ('R12', 'on trial', 'aga', 3, 10.4)] {'rounds': 5, 'grown': 6, 'built': 3, 'grow_cpu': 9.1, 'restarts': 0, 'visits': 46976, 'alive': 324144, 'new states': 127862, 'looked again': 80, 'done after all': 1255, 'new after all': 22, 'states': 45650, 'formed on': 153, 'tables': 104, 'quick': 50, 'full': 126, 'struck': 115, 'halves': 148, 'learned': 0, 'learned_fit': 0, 'refuted': 4718, 'carried': 101, 'unsure': 0, 'bridged': 179, 'shared': 0, 'again': 7, 'shelf': 100000, 'cpu': 80.2, 'forming_cpu': 40.3, 'again_cpu': 1.2, 'steps': 6799096, 'wholes': 19248321, 'idle_shelf': 19621, 'idle_proven': 87020, 'idle_seen': 200629, 'met': 324144, 'met_again': 133, 'lost': 0, 'axioms_cpu': 0.4, 'memory MB': 1159}
+  ~~ R0 on trial, explains 3.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R1 on trial, explains 2.5 {'relations': [], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R2 on trial, explains 1.5 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R3 on trial, explains 1.5 {'relations': [], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R4 order by bridge for 0 through [] at 2.3 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  + 0 a middle 2.3 ('R4', ('R4', 'x'))
+  ~~ R5 on trial, explains 2.0 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  ** R6 stay by search for 2 through [] at 2.9 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 2 whole 2.9 ('R6', ('R6', 'x'))
+  + 8 steps and known 5.4 ('I', 1, ('I', 0, ('il', ('R6', 'x'), ('I', 0, ('R5', ('R6', 'x'))))))
+  ** R7 order by search for 3 through [] at 5.4 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 3 whole 5.4 ('R7', 'x')
+  + 12 steps and known 6.8 ('R5', ('R7', 'x'))
+  ** R8 stay by search for 4 through [] at 6.8 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 4 whole 6.8 ('R8', ('R4', 'x'))
+  ~~ R9 on trial, explains 1 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 10 steps and known 9.1 ('I', 4, ('cat', 'x', ('R0', 'x')))
+  ** R10 rewrite by bridge for 5 through ['R9'] at 9.1 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  ** R11 order by bridge for 5 through ['R9'] at 9.1 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 5 a middle 9.1 ('R10', ('R9', ('cat', ('R11', 'x'), ('R9', ('R11', 'x')))))
+  ~~ R12 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+P-e e5 solved 8 of 17 made [('R0', 'on trial', 'aga', 3, 1.0), ('R1', 'on trial', 'aga', 1, 1.0), ('R2', 'on trial', 'aga', 3, 1.0), ('R3', 'on trial', 'aga', 1, 1.0), ('R4', 'order', 'bri', 5, 2.3), ('R5', 'on trial', 'aga', 1, 2.3), ('R6', 'stay', 'sea', 3, 2.9), ('R7', 'order', 'sea', 2, 5.4), ('R8', 'stay', 'sea', 3, 6.8), ('R9', 'on trial', 'aga', 3, 6.8), ('R10', 'rewrite', 'bri', 1, 9.1), ('R11', 'order', 'bri', 2, 9.1), ('R12', 'on trial', 'aga', 3, 9.1)] {'rounds': 5, 'grown': 6, 'built': 3, 'grow_cpu': 8.03, 'restarts': 0, 'visits': 22864, 'alive': 261762, 'new states': 80667, 'looked again': 80, 'done after all': 0, 'new after all': 0, 'states': 22793, 'formed on': 181, 'tables': 117, 'quick': 57, 'full': 146, 'struck': 133, 'halves': 155, 'learned': 0, 'learned_fit': 0, 'refuted': 5454, 'carried': 114, 'unsure': 0, 'bridged': 205, 'shared': 0, 'again': 7, 'shelf': 100000, 'cpu': 80.0, 'forming_cpu': 40.0, 'again_cpu': 1.0, 'steps': 3901790, 'wholes': 21228262, 'idle_shelf': 0, 'idle_proven': 0, 'idle_seen': 0, 'met': 261762, 'met_again': 138, 'lost': 0, 'axioms_cpu': 0, 'memory MB': 1126}
+  ~~ R0 on trial, explains 2.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R1 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R2 on trial, explains 1.0 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  ** R3 stay by strike for 0 through [] at 2.4 {'relations': [1, 4], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 0 whole 2.4 ('R3', 'x')
+  ** R4 rewrite by essence for 2 through ['R1', 'R2'] at 2.8 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  + 2 written differently 2.8 ('R4', ('il', 'x', ('R2', ('R1', 'x'))))
+  ** R5 stay by bridge for 4 through [] at 7.3 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R6 order by bridge for 4 through [] at 7.3 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  ** R7 stay by bridge for 4 through [] at 7.3 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 4 half and a middle 7.3 ('il', ('R6', ('R7', 'x')), ('R5', 'x'))
+  ~~ R8 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R9 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 3 steps and known 11.5 ('R2', ('R6', ('R6', ('R6', 'x'))))
+  + 1 steps and known 12.3 ('I', 3, ('R2', 'x'))
+  + 7 steps and known 26.6 ('R2', ('il', ('R6', ('R6', ('R6', ('R1', ('R2', 'x'))))), ('cat', ('R6', ('R6', ('R1', ('R2', 'x')))), ('R6', ('R6', ('R1', ('R2', 'x')))))))
+  + 9 steps and known 30.3 ('R9', ('R5', ('I', 5, ('il', 'x', ('R9', ('cat', 'x', 'x'))))))
+  + 8 steps and known 31.7 ('cat', ('cat', ('R0', ('R4', ('R4', 'x'))), ('il', ('R2', ('R1', ('R4', ('R4', 'x')))), ('R6', ('R4', ('R4', 'x'))))), ('R0', ('R2', ('R4', ('R4', 'x')))))
+  + 10 steps and known 34.7 ('R4', ('R5', ('R6', ('R6', ('I', 1, ('il', ('R7', 'x'), ('R0', ('I', 2, 'x'))))))))
+  + 13 steps and known 48.7 ('R2', ('R5', ('R6', ('il', ('R2', ('R4', ('R6', ('R2', ('R4', 'x'))))), ('I', 6, ('R2', ('R4', ('R6', ('R2', ('R4', 'x'))))))))))
+  + 15 steps and known 54.0 ('R2', ('R6', ('R2', ('I', 9, ('R6', ('R6', ('R6', ('R4', ('R4', 'x')))))))))
+  ** R10 order by bridge for 11 through ['R1', 'R2', 'R4', 'R5', 'R6', 'R8', 'R9'] at 69.5 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 11 a middle 69.5 ('R2', ('R4', ('R8', ('il', ('R10', ('R4', ('R4', ('R4', 'x')))), ('I', 6, ('R10', ('R4', ('R4', ('R4', 'x')))))))))
+P e6 solved 12 of 17 made [('R0', 'on trial', 'aga', 3, 1.1), ('R1', 'on trial', 'aga', 3, 1.1), ('R2', 'on trial', 'aga', 1, 1.1), ('R3', 'stay', 'str', 5, 2.4), ('R4', 'rewrite', 'ess', 1, 2.8), ('R5', 'stay', 'bri', 3, 7.3), ('R6', 'order', 'bri', 5, 7.3), ('R7', 'stay', 'bri', 3, 7.3), ('R8', 'on trial', 'aga', 3, 7.3), ('R9', 'on trial', 'aga', 3, 7.3), ('R10', 'order', 'bri', 2, 69.5)] {'rounds': 12, 'grown': 13, 'built': 4, 'grow_cpu': 32.61, 'restarts': 0, 'visits': 31919, 'alive': 107883, 'new states': 39251, 'looked again': 29239, 'done after all': 2176, 'new after all': 0, 'states': 14463, 'formed on': 3964, 'tables': 1012, 'quick': 55, 'full': 504, 'struck': 241, 'halves': 591, 'learned': 0, 'learned_fit': 0, 'refuted': 26701, 'carried': 1010, 'unsure': 0, 'bridged': 1459, 'shared': 0, 'again': 5, 'shelf': 100000, 'cpu': 80.0, 'forming_cpu': 37.2, 'again_cpu': 1.2, 'steps': 2274221, 'wholes': 3177596, 'idle_shelf': 7609, 'idle_proven': 43649, 'idle_seen': 35887, 'met': 107883, 'met_again': 22006, 'lost': 69, 'axioms_cpu': 0.36, 'memory MB': 1733}
+  ~~ R0 on trial, explains 2.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R1 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R2 on trial, explains 1.0 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'reversed', 'order_uses': [], 'rewrite': False}
+  ** R3 stay by strike for 0 through [] at 2.7 {'relations': [1, 4], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 0 whole 2.7 ('R3', 'x')
+  ** R4 rewrite by essence for 2 through ['R1', 'R2'] at 3.1 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': True}
+  + 2 written differently 3.1 ('R4', ('il', 'x', ('R2', ('R1', 'x'))))
+  ** R5 stay by bridge for 4 through [] at 8.1 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ** R6 order by bridge for 4 through [] at 8.1 {'relations': [0], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [0], 'rewrite': False}
+  ** R7 stay by bridge for 4 through [] at 8.1 {'relations': [], 'stay': 'some', 'stay_parity': ['front'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 4 half and a middle 8.1 ('il', ('R6', ('R7', 'x')), ('R5', 'x'))
+  ~~ R8 on trial, explains 1.0 {'relations': [0], 'stay': 'some', 'stay_parity': [], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  ~~ R9 on trial, explains 1.0 {'relations': [], 'stay': 'some', 'stay_parity': ['back'], 'order': 'same', 'order_uses': [], 'rewrite': False}
+  + 3 steps and known 12.8 ('R2', ('R6', ('R6', ('R6', 'x'))))
+  + 1 steps and known 13.6 ('I', 3, ('R2', 'x'))
+  + 10 steps and known 20.2 ('R8', ('R6', ('I', 1, ('il', ('R7', ('R4', 'x')), ('R0', ('I', 2, ('R4', 'x')))))))
+  + 8 steps and known 32.9 ('R4', ('cat', ('cat', ('R0', ('R4', 'x')), ('il', ('R2', ('R1', ('R4', 'x'))), ('R6', ('R4', 'x')))), ('R0', ('R2', ('R4', 'x')))))
+  + 7 steps and known 35.0 ('R2', ('il', ('R6', ('R6', ('R6', ('R1', ('R2', 'x'))))), ('cat', ('R6', ('R6', ('R1', ('R2', 'x')))), ('R6', ('R6', ('R1', ('R2', 'x')))))))
+  + 9 steps and known 36.9 ('R9', ('R5', ('I', 7, ('il', 'x', ('R9', ('cat', 'x', 'x'))))))
+  + 13 steps and known 42.8 ('R4', ('R2', ('R8', ('il', ('R2', ('R6', ('R2', ('R4', 'x')))), ('I', 8, ('R2', ('R6', ('R2', ('R4', 'x')))))))))
+  + 15 steps and known 45.8 ('R2', ('R6', ('R2', ('I', 9, ('R6', ('R4', ('R4', ('R6', ('R6', 'x')))))))))
+  ** R10 order by bridge for 11 through ['R0', 'R1', 'R2', 'R5', 'R6', 'R8', 'R9'] at 63.8 {'relations': [], 'stay': 'all', 'stay_parity': [], 'order': 'by', 'order_uses': [], 'rewrite': False}
+  + 11 a middle 63.9 ('R5', ('R2', ('cat', ('R8', ('il', ('R10', ('R2', 'x')), ('I', 8, ('R10', ('R2', 'x'))))), ('R0', ('R2', 'x')))))
+P-e e6 solved 12 of 17 made [('R0', 'on trial', 'aga', 3, 1.2), ('R1', 'on trial', 'aga', 3, 1.2), ('R2', 'on trial', 'aga', 1, 1.2), ('R3', 'stay', 'str', 5, 2.7), ('R4', 'rewrite', 'ess', 1, 3.1), ('R5', 'stay', 'bri', 3, 8.1), ('R6', 'order', 'bri', 5, 8.1), ('R7', 'stay', 'bri', 3, 8.1), ('R8', 'on trial', 'aga', 3, 8.1), ('R9', 'on trial', 'aga', 3, 8.1), ('R10', 'order', 'bri', 2, 63.8)] {'rounds': 12, 'grown': 13, 'built': 4, 'grow_cpu': 36.17, 'restarts': 0, 'visits': 15296, 'alive': 79098, 'new states': 24957, 'looked again': 15280, 'done after all': 0, 'new after all': 0, 'states': 6365, 'formed on': 3375, 'tables': 763, 'quick': 47, 'full': 533, 'struck': 231, 'halves': 674, 'learned': 0, 'learned_fit': 0, 'refuted': 24004, 'carried': 761, 'unsure': 0, 'bridged': 1247, 'shared': 0, 'again': 5, 'shelf': 100000, 'cpu': 80.0, 'forming_cpu': 38.4, 'again_cpu': 1.3, 'steps': 1069448, 'wholes': 1372955, 'idle_shelf': 0, 'idle_proven': 0, 'idle_seen': 0, 'met': 79098, 'met_again': 13961, 'lost': 19, 'axioms_cpu': 0, 'memory MB': 1732}
+done a
