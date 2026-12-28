@@ -1,0 +1,140 @@
+"""One phenomenon, many conditions.
+network   learns all conditions at once, each told apart by a few learned numbers -> how many numbers differ, how good any law could be (codes.py)
+exact     grows laws in which every number is common or differs per condition (many.cpp), from several different parts of the rows
+settle    what a number is in one condition is held up by what it is in the others, as strongly as the data themselves say
+survive   every form is fitted again without parts of the rows; only what keeps predicting them stays, and the plainest of those is said
+vary      each number is tried the other way round (common <-> differing), each part is tried away
+explain   what differs is said by what is known about the conditions, if that predicts conditions left out"""
+from shared import *
+class Law:
+    """e over x/sx -> y/sy; mu, pr: what a new condition is expected to be; s2: squared error of a row"""
+    def __init__(self,**k): self.__dict__.update(k)
+def frame(X,y): sx=np.sqrt((X**2).mean(0))+1e-300; sy=float(np.sqrt((y**2).mean())+1e-300); return sx,sy
+def settle(x,y,c,G,e,its=40,w=None,rounds=2,cov=False):
+    """fit; then the spread of each differing number between conditions says how much a single condition is trusted"""
+    f,e=fit(x,y,c,G,e,its,w); V=varying(e); k=len(V); n=len(y)
+    if not k or f>1e29: s2=f*n/max(1,n-len([t for t in e.split() if isn(t)])); return e,None,None,s2
+    mu=pr=None
+    for r in range(rounds):
+        P=len([t for t in e.split() if isn(t)])-k+(k*G if r==0 else k*min(G,.6*G)); s2=f*n/max(1.,n-P,.25*n); mu=np.median(V,1); d=np.abs(V-mu[:,None]); tau=np.minimum(V.std(1),1.4826*np.median(d,1)*(1 if G>5 else 2)+1e-9)+1e-6*np.abs(mu)+1e-9
+        V=np.clip(V,(mu-6*tau)[:,None],(mu+6*tau)[:,None]); mu=V.mean(1); tau=np.maximum(np.sqrt((V-mu[:,None])**2).mean(1),V.std(1)); tau=np.maximum(tau,1e-6*np.abs(mu)+1e-9); pr=np.clip(s2/tau**2,1e-12,1e12); g,e2=fit(x,y,c,G,with_(e,V),its,w,mu,pr)
+        if g>1e29: break
+        e=e2; V=varying(e); f=float(np.mean(((value(x,c,G,e)-y)*(1 if w is None else w))**2))
+    return e,mu,pr,s2
+def newcond(e,mu,pr,s2,x,y,c,G,its=60):
+    """the law in conditions never met: only what differs is settled anew, from a few rows"""
+    if mu is None: return e
+    M=[];Q=[];o=[];k=0
+    for t in e.split():
+        if t[0]=="{": M.append(mu[k]); Q.append(pr[k]); o.append(f"?{mu[k]:.9g}"); k+=1
+        elif isn(t): M.append(float(t)); Q.append(1e9); o.append(f"?{float(t):.12g}")
+        else: o.append(t)
+    return fit(x,y,c,G," ".join(o),its,None,np.array(M),np.array(Q))[1]
+def folds(X,c,G,rng,k=5):
+    """rows hidden inside every condition; and once the last ones of each"""
+    n=len(c); q=np.zeros(n,int); e=np.zeros(n,bool)
+    for g in range(G):
+        i=np.flatnonzero(c==g); q[rng.permutation(i)]=(np.arange(len(i))+rng.integers(k))%k; m=max(1,int(round(.12*len(i))))
+        if len(i)>4: z=X[i,0]; e[i[np.argsort(z)[-m:]]]=True
+    return [q==a for a in range(k)]+[e]
+class Judge:
+    def __init__(s,x,y,c,G,rng,k=5,w=None): s.x,s.y,s.c,s.G,s.w=x,y,c,G,w; s.F=folds(x,c,G,rng,k); s.memo={}; s.n=0; s.best=1e9; s.cap=float(np.var(y))
+    def __call__(s,e,its=30):
+        """-> squared error of every hidden row (each row hidden once, the last rows of each condition once more)"""
+        k=shape(e)
+        if k in s.memo: return s.memo[k]
+        o=[]
+        for j,h in enumerate(s.F):
+            a=~h; g=settle(s.x[a],s.y[a],s.c[a],s.G,e,its)[0]; r=value(s.x[h],s.c[h],s.G,g)-s.y[h]; r=np.where(np.isfinite(r),r,1e2); o.append(np.minimum(r*r,s.cap*4))
+            if j==1 and s.memo and np.concatenate(o).mean()>20*s.best+1e-9: o+=[np.full(int(h.sum()),s.cap*4) for h in s.F[2:]]; break # hopeless
+        s.n+=1; s.memo[k]=o=np.concatenate(o); s.best=min(s.best,o.mean()); return o
+def plain(e): V=e.split(); return sum(2 if t in UN else 3 if t in("min","max") else 1 for t in V)+3*sum(t[0] in "{?" for t in V)
+def near(e):
+    """the same law said a little differently: a number common or not, a part away"""
+    T=e.split(); C=[]
+    for i,t in enumerate(T):
+        if isn(t): C.append(" ".join(T[:i]+([f"{float(t):.9g}"] if False else [])+["?"+f"{float(t):.9g}" if t[0] not in "{?" else f"{np.mean([float(z) for z in t.strip('{}?').split(',')]):.9g}"]+T[i+1:]))
+    def walk(t,put):
+        if isinstance(t,str): return
+        C.extend(post(put(c)) for c in t[1:])
+        for i in range(1,len(t)): walk(t[i],lambda z,i=i:put(t[:i]+(z,)+t[i+1:]))
+    walk(tree(e),lambda z:z); return [c for c in dict.fromkeys(C) if any(t[0]=="x" for t in c.split())]
+def discover(d,sec=60.,seed=0,log=print,seeds=(),parts=(),use_net=True,ops=OPS,region=True,rounds=3,kmax=None,explain=True):
+    """d: X, y, c, G (rows sorted by condition) -> Law"""
+    t0=time.process_time(); left=lambda:sec-(time.process_time()-t0); X,y,c,G=f_(d["X"]),f_(d["y"]),np.asarray(d["c"]),d["G"]; rng=np.random.default_rng(seed); sx,sy=frame(X,y); Z,T=X/sx,y/sy; vv=float(np.var(T)); all_=(Z,T,c)
+    if len(T)>900: i=np.sort(rng.choice(len(T),900,replace=False)); Z,T,c=Z[i],T[i],c[i]
+    J=Judge(Z,T,c,G,rng); k=None; floor=None; N=None
+    if use_net and len(T)>=20:
+        from codes import Codes,seen
+        N=Codes(seen(Z),T,c,G,seed=seed,steps=2500,raw=Z); k=N.k; floor=N.floor; log(f"  network over all {G} conditions: hidden part {floor/vv:.4f} of the spread; conditions differ in {k} number(s)   ({sec-left():.0f} s)")
+    km=kmax if kmax is not None else min(4,max(1,k+1) if k is not None else 3); km=km if G>1 else 0; pool={}; tried=0; S=list(seeds)
+    def take(F):
+        for z in sorted(F,key=lambda z:z["s"])[:14]+sorted(F,key=lambda z:z["v"])[:8]: pool.setdefault(shape(z["e"]),z["e"])
+    for r in range(rounds): # each time from other rows, so that what belongs to the rows and not to the thing does not come back
+        h=J.F[r%5]; a=~h; F,m=search(Z[a],T[a],c[a],Z[h],T[h],c[h],G,left()*.5/(rounds-r) if r else left()*.2,ops=ops,seeds=S,parts=parts,kmax=km,region=region,noise=floor or 0.,seed=seed*31+r); tried+=m; take(F)
+        g=sorted(F,key=lambda z:z["v"])[:3]; S=list(seeds)+[regroup(z["e"],G) for z in g]
+    es=list(pool.values())
+    for e in es:
+        if left()<.12*sec: break
+        J(e)
+    if not J.memo: J(es[0])
+    val={}; 
+    for e in es:
+        if shape(e) in J.memo: val[shape(e)]=e
+    def pick(D):
+        """the plainest that is not clearly worse, row by row"""
+        m={s:J.memo[s].mean() for s in D}; b=min(m,key=m.get); o=[]
+        for s in D:
+            z=J.memo[s]-J.memo[b]; se=z.std()/math.sqrt(len(z)); s_=max(0.,z.mean()); 
+            if s_<=1e-3*m[b]+1e-14*vv or (s_<=se and m[s]<=1.3*m[b]): o.append(s)
+        return min(o,key=lambda s:plain(D[s])+.5*len(T)*math.log(m[s]+1e-14*vv+.02*(floor or 0))),b
+    s,b=pick(val); log(f"  exact side: {tried} laws tried, {len(J.memo)} forms put to the test; best hidden part {J.memo[b].mean()/vv:.4f}   ({sec-left():.0f} s)")
+    for it in range(6):
+        if left()<.12*sec: break
+        n0=len(val)
+        for t in {s,b}:
+            for e in near(val[t]):
+                if left()<.1*sec: break
+                if shape(e) not in val and sum(q[0] in "{?" for q in e.split())<=max(km,1) : J(e); val[shape(e)]=e
+        s2,b=pick(val)
+        if s2==s and len(val)==n0: break
+        if s2==s and it>1: break
+        s=s2
+    e=val[s]; x_,t_,c_=all_ if len(all_[1])<4000 else (Z,T,c); e,mu,pr,s2=settle(x_,t_,c_,G,e,120); m0=J.memo[s]
+    # what else would do: forms that predict the hidden parts as well. where they part ways, the law is not known
+    alt=[]
+    for t in sorted(val,key=lambda t:J.memo[t].mean()):
+        z=J.memo[t]-m0
+        if t!=s and (z.mean()<=1.5*z.std()/math.sqrt(len(z)) and J.memo[t].mean()<=1.5*m0.mean()+1e-14*vv) and len(alt)<8: alt.append((settle(Z,T,c,G,val[t],40),float(z.mean())))
+    cut=np.cumsum([h.sum() for h in J.F])[:-1]; per=lambda t:np.array([z.mean() for z in np.split(J.memo[t],cut)]); wins=np.array([per(t) for t in val]); mine=per(s); law=Law(e=e,mu=mu,pr=pr,s2=s2,sx=sx,sy=sy,G=G,names=list(d["x"]),yn=d["yn"],hidden=float(mine.mean()/vv),parts=(mine/vv).tolist(),floor=None if floor is None else floor/vv,codes=k,alt=alt,holds=float(np.mean(mine<=1.5*wins.min(0)+1e-12)),range=[(float(a),float(b)) for a,b in zip(X.min(0),X.max(0))],cpu=0.,net=N,forms=len(val),pool=val)
+    law.text=say(e,law.names,sx); law.k=len(varying(e)); law.explained=None
+    if explain and d.get("U") is not None and law.k: explain_(law,d,all_,log,max(4.,left()*.9),seed)
+    law.cpu=time.process_time()-t0; return law
+def predict(law,X,c,band=False):
+    """band: how far forms that did equally well part from each other, and the size of the noise"""
+    Z=f_(X)/law.sx; y=value(Z,c,law.G,law.e)*law.sy
+    if not band: return y
+    A=np.array([y]+[value(Z,c,law.G,a[0][0])*law.sy for a in law.alt]); return y,np.sqrt(np.nanvar(np.clip(A,-1e6,1e6),0)+law.s2*law.sy**2)
+def meet(law,X,y,c,G): # conditions never met, a few rows of each
+    return newcond(law.e,law.mu,law.pr,law.s2,f_(X)/law.sx,f_(y)/law.sy,np.asarray(c),G)
+def explain_(law,d,A,log,sec,seed):
+    """each differing number as a law of what is known about the conditions; judged by conditions left out, then all numbers are fitted again together on the rows"""
+    U=f_(d["U"]); G=law.G; V=varying(law.e); su=np.sqrt((U**2).mean(0))+1e-300; u=U/su; z0=np.zeros(G,int); out=[]; one=np.zeros(G,int)
+    forms=["x0 1 * 0 +"]; m=u.shape[1]; lin=" ".join(f"x{j} 1 * {'+' if j else ''}" for j in range(m))+" 0 +"; pw=" ".join(f"x{j} 1 ^ {'*' if j else ''}" for j in range(m))+" 1 *"; F0=["1",lin,pw,pw+" 0 +",lin+" exp",lin+" exp 1 * 0 +",lin+" 0 max"]+[f"x{j} 1 * 0 +" for j in range(m)]+[f"x{j} 1 ^ 1 *" for j in range(m)]+[f"x{j} 1 * 1 + tanh 1 * 0 +" for j in range(m)]+[f"x{j} sq 1 * x{j} 1 * + 0 +" for j in range(m)]
+    for v in V:
+        sv=np.sqrt((v**2).mean())+1e-300; t=v/sv; R=[]; T=[(z,1.) for z in F0]
+        if G>=12: F,_=search(u,t,one,u,t,one,1,max(1.,sec*.15),seed=seed,maxl=14); T+=[(z["e"],1.) for z in F]
+        for f0,_ in T:
+            P=sum(isn(q) for q in f0.split())
+            if P>=G-1: continue
+            r=[]
+            for g in range(G): a=np.arange(G)!=g; h=fit(u[a],t[a],one[a],1,f0,60)[1]; r.append(float(value(u[~a],one[~a],1,h)[0]-t[g]))
+            r=np.minimum(np.nan_to_num(np.abs(r),nan=9.),9.); R.append((float(np.mean(r**2)),plain(f0),f0))
+        b=min(R)[0]; ok=[r for r in R if r[0]<=1.25*b+1e-6]; w=min(ok,key=lambda r:r[1]); out.append((fit(u,t,one,1,w[2],200)[1],sv,w[0]/(np.var(t)+1e-300)))
+    n=A[0].shape[1]; k=iter(out); T=[]
+    for t in law.e.split():
+        if t[0]=="{": h,sv,_=next(k); T+=[f"x{int(a[1:])+n}" if a[0]=="x" else a for a in h.split()]+[f"{sv:.9g}","*"]
+        else: T.append(t)
+    Z=np.concatenate([A[0],u[A[2]]],1); e=" ".join(T); f,e=fit(Z,A[1],np.zeros(len(Z),int),1,e,200); law.explained=dict(e=e,su=su,err=[o[2] for o in out],fit=f/float(np.var(A[1])),text=say(e,law.names+d["desc"],np.concatenate([law.sx,su])))
+def foretell(law,X,U): # conditions never met at all, only described
+    Z=np.concatenate([f_(X)/law.sx,f_(U)/law.explained["su"]],1); return value(Z,np.zeros(len(Z),int),1,law.explained["e"])*law.sy
