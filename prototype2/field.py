@@ -18,11 +18,23 @@ def fit_(key,X,Y,Xv,Yv,wd,W,D,steps,batch):
     def part(c,ts): c,_=jax.lax.scan(step,c,ts); return c,(c[0],jnp.mean((mlp(c[0],Xv)-Yv)**2))
     _,(H,v)=jax.lax.scan(part,(P,S),jnp.arange(steps//10*10).reshape(10,-1)); j=jnp.argmin(v); return jax.tree.map(lambda a:a[j],H),v[j] # with noise the best moment is not the last
 class Field:
-    def __init__(s,X,Y,Xv,Yv,W=96,D=3,steps=8000,seed=0,starts=1,wd=1e-4):
-        s.m,s.s=X.mean(0),X.std(0)+1e-12; s.my,s.sy=Y.mean(),Y.std()+1e-12; f=lambda X:jnp.asarray((X-s.m)/s.s,jnp.float32); b=min(256,len(Y)); R=[fit_(jax.random.PRNGKey(seed*10+i),f(X),jnp.asarray((Y-s.my)/s.sy,jnp.float32),f(Xv),jnp.asarray((Yv-s.my)/s.sy,jnp.float32),wd,W,D,steps,b) for i in range(starts)]; R.sort(key=lambda r:float(r[1])); s.P=[r[0] for r in R]; s.v=float(R[0][1])*s.sy**2; s.f=f
-    def __call__(s,X): return np.mean([np.asarray(mlp(P,s.f(X))) for P in s.P],0)*s.sy+s.my
-    def slopes(s,X): x=s.f(X); return np.mean([np.asarray(jax.vmap(jax.grad(lambda u:mlp(P,u[None])[0]))(x)) for P in s.P],0)*s.sy/s.s
+    def __init__(s,X,Y,Xv,Yv,W=96,D=3,steps=8000,seed=0,starts=1,wd=1e-4,log=False):
+        """log: the variables are seen by their size (powers become straight lines); so is the answer, where it has one sign"""
+        s.log=log; s.ylog=log=="both"
+        if s.ylog: s.sg=np.sign(Y[0]); yv=Yv; Y,Yv=np.log(np.abs(Y)),np.log(np.abs(Yv))
+        if log: X,Xv=np.log(X),np.log(Xv)
+        s.m,s.s=X.mean(0),X.std(0)+1e-12; s.my,s.sy=Y.mean(),Y.std()+1e-12; f=lambda X:jnp.asarray((X-s.m)/s.s,jnp.float32); b=min(256,len(Y)); R=[fit_(jax.random.PRNGKey(seed*10+i),f(X),jnp.asarray((Y-s.my)/s.sy,jnp.float32),f(Xv),jnp.asarray((Yv-s.my)/s.sy,jnp.float32),wd,W,D,steps,b) for i in range(starts)]; R.sort(key=lambda r:float(r[1])); s.P=[r[0] for r in R]; s.v=float(R[0][1])*s.sy**2; s.f=(lambda X:f(np.log(X))) if log else f; s.f0=f
+        if s.ylog: s.v=float(np.mean((s.sg*np.exp(np.mean([np.asarray(mlp(P,f(Xv))) for P in s.P],0)*s.sy+s.my)-yv)**2))
+    def __call__(s,X): z=np.mean([np.asarray(mlp(P,s.f(X))) for P in s.P],0)*s.sy+s.my; return s.sg*np.exp(z) if s.ylog else z
+    def slopes(s,X):
+        x=s.f(X); g=np.mean([np.asarray(jax.vmap(jax.grad(lambda u:mlp(P,u[None])[0]))(x)) for P in s.P],0)*s.sy/s.s
+        if s.log: g=g/X
+        return g*s(X)[:,None] if s.ylog else g
     def bends(s,X): x=s.f(X); return np.mean([np.asarray(jax.vmap(jax.hessian(lambda u:mlp(P,u[None])[0]))(x)) for P in s.P],0)*s.sy/s.s[:,None]/s.s[None]
+def by_size(X,Y,Xv,Yv,**k):
+    """the same table seen by its sizes, where that has a meaning"""
+    if not(np.all(X>0) and np.all(Xv>0)): return None
+    one=(np.all(Y>0) and np.all(Yv>0)) or (np.all(Y<0) and np.all(Yv<0)); return Field(X,Y,Xv,Yv,log="both" if one else True,**k)
 def simple(d,most=2,terms=5):
     """products of powers, the plain ones first"""
     V=[-2,-1,1,2] if d>4 else [-2,-1,-.5,.5,1,2]; o=[]

@@ -97,7 +97,7 @@ def solve(X,Y,names=None,mem=None,sec=300.,seed=0,log=print,name="",use=("reduce
                 if r[0]<1e-12: inner+=[e for (k,j),e in R.E.items() if (k,j) not in R.dead]; nets.append((c.v,1,c))
             log(f"  a first short look with what is known: network {c.v:.1e}   ({sec-left():.0f} s)")
         if "reduce" in use and d>1 and not done():
-            st=reduce(Z[a],T[a],Z[b],T[b],names,seed=seed,log=log,sec=sec*.25); floor=st[0].v; whole=st[0]
+            st=reduce(Z[a],T[a],Z[b],T[b],names,seed=seed,log=log,sec=sec*.35); floor=st[0].v; whole=st[0]
             if floor>1e-3 and best()[1]>.5*floor: noisy=True; log("  the table is noisy or rough: invariants are judged by whether they predict better"); st=reduce(Z[a],T[a],Z[b],T[b],names,seed=seed,log=log,sec=sec*.2,noisy=True,steps=3000); floor=min(floor,st[0].v)
             states=[s for s in st[1:]][::-1][:3]
             for k in range(2):
