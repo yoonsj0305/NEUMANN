@@ -29,11 +29,18 @@ def measured():
     return P
 import re
 def norm(P):
-    for q in P: q["sx"]=np.sqrt(np.mean(q["X"]**2,0)); q["sy"]=np.std(q["Y"]); q["Z"]=q["X"]/q["sx"]; q["T"]=q["Y"]/q["sy"]; q["ref"]=q["rss"]/len(q["Y"])/q["sy"]**2 if q["rss"] else None
+    for q in P: q["sx"]=np.sqrt(np.mean(q["X"]**2,0)); q["sy"]=np.std(q["Y"]); q["Z"]=q["X"]/q["sx"]; q["T"]=q["Y"]/q["sy"]; q["grain"]=max(grain(q["Y"]) if q["name"] not in("Nelson",) else 1e-3,1e-9)**2/12/q["sy"]**2; q["ref"]=q["rss"]/len(q["Y"])/q["sy"]**2 if q["rss"] else None
     return P
-def cost(q,f,e,nops,floor=1e-13):
+def grain(Y):
+    """how finely the answers were written down: no law can be asked to be nearer than the last digit"""
+    for k in range(-3,9):
+        if np.allclose(Y*10.**k,np.round(Y*10.**k),atol=1e-6*max(1,10.**k*1e-6)): return 10.**-k
+    return 1e-9
+def cost(q,f,e,nops):
     """nats to say the table with the law: what is left over, the numbers, the words"""
-    n=len(q["T"]); k=e.split(); c=sum(not(t in "+*/" or t in U1 or t[0] in "xF") for t in k); return .5*n*math.log(f+floor)+.5*math.log(n)*c+math.log(nops+5)*len(k)
+    n=len(q["T"]); k=e.split(); c=sum(not(t in "+*/" or t in U1 or t[0] in "xF") for t in k)
+    if c>max(2,n/3): return 1e6+c # as many numbers as rows can say anything and be refuted by nothing
+    return .5*n*math.log(f+q["grain"])+.5*math.log(n)*c+math.log(nops+5)*len(k)
 def write(q,ops,sec,seeds=(),seed=0):
     F,n=search(q["Z"],q["T"],q["Z"],q["T"],ops,sec,seeds=seeds,seed=seed,maxl=26); b=min(F,key=lambda z:cost(q,z["f"],z["e"],len(ops))); return cost(q,b["f"],b["e"],len(ops)),b["f"],b["e"]
 # ---- the shared curve

@@ -45,5 +45,5 @@ for rd in range(RN):
         for q in P: c,f,e_=write(q,ops+[f0],8.,seeds=[q["e"]],seed=SD+2); q["alone"]=min(q.get("alone",1e9),c)
     else: rewrite(ops,10.)
     show(f"after round {rd+1} ({time.process_time()-t0:.0f} s)")
-    for q in P: pr(f"      {q['name']:9s} {q['f']/q['ref']:7.2f}  {say2(q)[:150]}")
+    for q in P: pr(f"      {q['name']:9s} {q['f']:8.1e}  {say2(q)[:150]}")
 json.dump(dict(log=LOG,tables=[dict(name=q["name"],c=q["c"],ratio=q["f"]/q["ref"] if q["ref"] else None,f=q["f"],e=q["e"],text=say2(q)) for q in P]),open(f"run/grow_{G}_{SD}.json","w"))
