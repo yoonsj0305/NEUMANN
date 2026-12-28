@@ -39,7 +39,7 @@ class Judge:
     def __call__(s,e,its=25):
         k=len(e.split()); E=[]
         for a,b in s.P: f,g=fit(s.X[a],s.Y[a],e,its); d=np.mean((value(s.X[b],g)-s.Y[b])**2); E.append(min(1e6,d) if np.isfinite(d) else 1e6)
-        m=float(np.mean(E)); return 25*math.log(m+1e-24)+1.2*k,m
+        m=float(np.mean(E)); return min(100,max(15,len(s.Y)/20))*math.log(m+1e-24)+1.2*k,m
 def trim(X,Y,e,tol=1.03,floor=1e-22):
     """take out, or replace by a number, everything whose absence the fit does not notice"""
     f,e=fit(X,Y,e,200); go=True
@@ -72,19 +72,18 @@ def solve(X,Y,names=None,mem=None,sec=300.,seed=0,use_net=True,log=print,tough=1
         return o
     nf=len(J.P) if J.kind=="levels" else 2; tried=0
     for i in range(nf):
-        a,b=J.P[i] if J.kind=="levels" else J.P[[1,0][i]]; F,k=search(Z[a],T[a],Z[b],T[b],mem.ops,sec*(.25 if use_net else .9)/nf,parts=mem.parts(d),seed=seed*7+i,maxl=36); tried+=k; offer(front(F),"exact side alone")
+        a,b=J.P[i] if J.kind=="levels" else J.P[[1,0][i]]; F,k=search(Z[a],T[a],Z[b],T[b],mem.ops,sec*(.18 if use_net else .9)/nf,parts=mem.parts(d),seed=seed*7+i,maxl=36); tried+=k; offer(front(F),"exact side alone")
         if best()[1]<1e-20: break
     s,m,e,by=best(); log(f"  exact side alone: hidden part {m:.1e}   ({tried} expressions, {sec-left():.0f} s; hidden: {J.kind})"); net=None; notes=[]
     if use_net and m>tough and n>=60:
         from concept import CNet; from read import Reading
         h=1 if len(J.P)>1 else 0; a,b=J.P[h]; a=some(rng,~J.F[h],6000); nets=[]
         for K,out in(((1,False),(2,False)) if d>1 else ((1,False),)): 
+            if nets and nets[0][0]<2e-4: break # one product of concepts already carries the table
             c=CNet(Z[a],T[a],Z[b],T[b],K=K,out=out,starts=1,steps=5000,seed=seed); nets.append((c.v*(1.5 if K>1 else 1),K,c)); log(f"  network of concepts, {K} term(s): hidden part {c.v:.1e}   ({sec-left():.0f} s)")
-        nets.sort(key=lambda z:z[0]); _,K,net=nets[0]; g,sp=net.curves(Z[b]); u=a[:1500]; live=int((sp>.004).sum()); per=max(4.,left()*.75/(live*2.2+.01))
-        R=Reading(Z[u],T[u],Z[b],T[b],net.curves(Z[u])[0],net.curves(Z[b])[0],np.asarray(net.P["w"]),net.P["b"],ops=mem.ops,sec=per,seed=seed); 
-        for sw in range(3):
-            r=R.run(1); e=r[2]; offer([e],"concepts read",60); log(f"  concepts read, sweep {sw+1}: whole law, hidden part {r[0]:.1e}   ({sec-left():.0f} s)")
-            if r[0]<1e-18 or left()<per: break
+        nets.sort(key=lambda z:z[0]); _,K,net=nets[0]; g,sp=net.curves(Z[b]); u=a[:1500]; live=int((sp>.004).sum()); per=max(4.,left()*.8/(live*2.2+.01))
+        R=Reading(Z[u],T[u],Z[b],T[b],net.curves(Z[u])[0],net.curves(Z[b])[0],np.asarray(net.P["w"]),net.P["b"],ops=mem.ops,sec=per,seed=seed,log=log)
+        r=R.run(left()*.85); offer([r[2]],"concepts read",60); log(f"  concepts read: whole law, hidden part {r[0]:.1e}   ({sec-left():.0f} s)")
         if left()>10 and best()[1]>1e-18:
             es=[z[2] for z in sorted(pool.values())[:6]]; parts=[post(t) for e in es[:3] for t in subs(tree(e)) if 3<len(post(t).split())<16]
             for i in range(min(2,len(J.P))): a,b=J.P[i]; F,k=search(Z[a],T[a],Z[b],T[b],mem.ops,max(3,left()/(2-i)*.8),seeds=[trim(Z[a],T[a],e,1.02) for e in es],parts=parts,seed=seed*7+50+i,maxl=44); offer(front(F),"after the concepts, exact side")

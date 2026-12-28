@@ -57,17 +57,25 @@ TAB=[]
 # ---- made exact: g carried along and changed by a rule; the smallest rule that runs along the curve
 RULES=[("g' = a g",1,lambda q,g:[q[0]*g[0]],1),("g' = a g + b",1,lambda q,g:[q[0]*g[0]+q[1]],2),("g' = a g + b g^2",1,lambda q,g:[q[0]*g[0]+q[1]*g[0]**2],2),("g' = a + b g^2",1,lambda q,g:[q[0]+q[1]*g[0]**2],2),("g'' = a g",2,lambda q,g:[g[1],q[0]*g[0]],1),("g'' = a g' ",2,lambda q,g:[g[1],q[0]*g[1]],1),("g'' = a g + b g'",2,lambda q,g:[g[1],q[0]*g[0]+q[1]*g[1]],2),("g'' = a g + b g' + c",2,lambda q,g:[g[1],q[0]*g[0]+q[1]*g[1]+q[2]],3)]
 def exacts(t):
-    lo,h,y,d=t; u=lo+h*np.arange(len(y)); s=np.std(y); m=(y.min()+y.max())/2; out=[]
+    lo,h,y,d=t; u=np.linspace(lo,lo+h*(len(y)-1),121); yy=np.interp(u,lo+h*np.arange(len(y)),y); s=np.std(y); m=(y.min()+y.max())/2; out=[]; H=u[1]-u[0]
     for name,o,f,k in RULES:
         best=None
+        def run(Q): # many settings at once, small steps of sums and products
+            q=Q.T; g=q[k:k+o].copy(); R=[g[0].copy()]; F=lambda g:np.array(f(q[:k],np.clip(g,-1e4,1e4)))
+            for _ in range(120): a=F(g); b=F(g+H/2*a); c=F(g+H/2*b); e=F(g+H*c); g=np.clip(g+H/6*(a+2*b+2*c+e),-1e4,1e4); R.append(g[0].copy())
+            return ((np.array(R)+q[-1]).T-yy)/s
         for a0 in(1.,-1.,.2,-3.):
             for sh in((0.,) if name not in("g' = a g","g'' = a g") else (y.min()-.3*s,y.max()+.3*s,m)): # where nothing is: free, as every use may add its own constant
-                q0=np.r_[a0,np.zeros(k-1),y[0]-sh,([d[0]] if o==2 else []),sh]
-                def run(q,uu,dense=False): r=solve_ivp(lambda _,g:f(q[:k],g),(uu[0],uu[-1]),q[k:k+o],t_eval=uu,rtol=1e-9,atol=1e-10,method="LSODA"); return r.y[0]+q[-1] if r.y.shape[1]==len(uu) else np.full(len(uu),1e3)
-                try: r=least_squares(lambda q:(np.clip(run(q,u[::12]),-1e3,1e3)-y[::12])/s,q0,max_nfev=60)
-                except Exception: continue
-                if best is None or r.cost<best[0]: best=(r.cost,r.x)
-        if best: out.append((math.sqrt(2*best[0]/len(y[::12])),name,best[1],o,f,k))
+                q=np.r_[a0,np.zeros(k-1),y[0]-sh,([d[0]] if o==2 else []),sh]; r=run(q[None])[0]; c=r@r; la=1e-2
+                for _ in range(60):
+                    e=1e-6*(1+np.abs(q)); J=(run(q+np.diag(e))-r)/e[:,None]; A=J@J.T; g=J@r; up=False
+                    for _ in range(6):
+                        n=q-np.linalg.lstsq(A+la*np.diag(np.diag(A)+1e-12),g,rcond=None)[0]; r2=run(n[None])[0]; c2=r2@r2
+                        if c2<c: up=c2<c*(1-1e-5); q,r,c=n,r2,c2; la*=.2; break
+                        la*=6
+                    if not up: break
+                if best is None or c<best[0]: best=(c,q)
+        out.append((math.sqrt(best[0]/len(yy)),name,best[1],o,f,k))
     return out
 def exact_table(c,t,far=6.):
     """the rule runs on, beyond where the curve was learned"""
