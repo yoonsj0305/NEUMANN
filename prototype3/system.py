@@ -64,7 +64,7 @@ def smooth(t,y,w,h):
         for _ in range(2): q=k*r; B=(A.T*q)@A+1e-9*np.eye(3); c=np.linalg.solve(B,(A.T*q)@y[a:b]); e=y[a:b]-A@c; m=np.median(np.abs(e))+1e-6; r=1/(1+(e/(3*m))**2)
         v[i],s[i]=c[0],c[1]
     return v,s
-def reveal(d,floor=True,log=None):
+def reveal(d,floor=True,log=None,laws=("off",)):
     """one holder is hidden: if it feeds what is seen, then what is seen, undone, shows it. z = y' + c y for each possible loss c; then z' is read as links from what is known"""
     o=[]
     for a in np.unique(d.r)[:3]:
@@ -73,14 +73,14 @@ def reveal(d,floor=True,log=None):
         for f in(.012,.025,.05):
             h=max(f*(t[-1]-t[0]),6*np.median(np.diff(t))); v,s=smooth(t,y,w,h)
             for c in(0.,.02,.05,.1,.2,.5,1.,2.):
-                z=s+c*v; zs,zd=smooth(t,z,np.ones(len(t)),h); C=[("const",np.ones(len(t))),("y",v),("z",zs)]+([("off",1-smooth(t,u,w,h)[0])] if u is not None else []); live=np.ones(len(t),bool)
+                z=s+c*v; zs,zd=smooth(t,z,np.ones(len(t)),h); C=[("const",np.ones(len(t))),("y",v),("z",zs)]+([("off",1-smooth(t,u,w,h)[0])] if u is not None and "off" in laws else [("input",smooth(t,u,w,h)[0])] if u is not None and "input" in laws else []); live=np.ones(len(t),bool)
                 if floor: live=zs>np.quantile(zs,.02)+.1*(np.quantile(zs,.98)-np.quantile(zs,.02))
-                for m in({True,floor}):
+                for m in({False} if os.environ.get("NOFLOOR") else {True,floor}):
                     q=live if m else np.ones(len(t),bool); K=list(range(len(C)))
                     while len(K)>=2:
                         A=np.stack([C[k][1][q] for k in K],1); b,*_=np.linalg.lstsq(A,zd[q],rcond=None); e=zd[q]-A@b; r2=e.var()/zd[q].var(); P=[f"2 ={math.log(max(v[0],1e-3)):.5g} ={math.log(max(zs[0]-(np.quantile(zs,.02) if m else 0),1e-3)):.5g}"+(" floor" if m else ""),"1 +> 0 lin 0"]+([f"0 -> -1 lin {math.log(c):.4g}"] if c else [])
                         for k,x in zip(K,b):
-                            g=f"{math.log(abs(x)+1e-9):.4g}"; nm=C[k][0]; P.append((f"-1 {'+>' if x>0 else '-|'} 1 {nm} {g}") if nm in("const","off") else f"0 {'+>' if x>0 else '-|'} 1 lin {g}" if nm=="y" else f"1 -> -1 lin {g}" if x<0 else "")
+                            g=f"{math.log(abs(x)+1e-9):.4g}"; nm=C[k][0]; P.append((f"-1 {'+>' if x>0 else '-|'} 1 {nm} {g}") if nm in("const","off","input") else f"0 {'+>' if x>0 else '-|'} 1 lin {g}" if nm=="y" else f"1 -> -1 lin {g}" if x<0 else "")
                         if all(P): o.append((r2*len(K)**.2," | ".join(P)))
                         imp=[abs(x)*A[:,j].std()+ (abs(x)*abs(A[:,j].mean()) if C[K[j]][0]=="const" else 0) for j,x in enumerate(b)]; K.pop(int(np.argmin(imp)))
     o.sort(key=lambda z:z[0]); R=[]; seen=set()
@@ -100,30 +100,39 @@ def discover(r,g,t,y,u=None,dose=None,sec=60.,seed=0,log=print,seeds=(),act=Fals
     for a in np.unique(d.r): i=np.flatnonzero((d.r==a)&(d.w>0)); b=np.unique(blk[i]); m=dict(zip(b,(rng.permutation(len(b))+rng.integers(k))%k)); fo[i]=[m[z] for z in blk[i]]
     F=[fo==a for a in range(k)]; end=np.zeros(len(d.y),bool)
     for a in np.unique(d.r): i=np.flatnonzero((d.r==a)&(d.w>0)); end[i[-max(1,int(.2*len(i))):]]=True
-    F.append(end); pool={}; tried=0; S=list(seeds); memo={}
-    if maxn>1 and act: S+=reveal(thin(d.hide(F[0]),coarse) if coarse>1 else d.hide(F[0]),act>1,log)
+    F.append(end); e2=np.zeros(len(d.y),bool)
+    for a in np.unique(d.r): i=np.flatnonzero((d.r==a)&(d.w>0)); e2[i[-int(.4*len(i)):]]=len(i)>5
+    F+=[e2] if e2.any() else []; pool={}; tried=0; S=list(seeds); memo={}
+    if maxn>1 and act: S+=reveal(thin(d.hide(F[0]),coarse) if coarse>1 else d.hide(F[0]),act>1,log,laws)
     S0=S
     for z in range(rounds):
         D_=d.hide(F[z%k]); D_=D_ if coarse==1 or z==rounds-1 else thin(D_,coarse) # first the rough picture on few rows, then all of them
         o,n=search(D_,left()*.6/(rounds-z),S,maxn,maxl,km,act,laws,seed*17+z); tried+=n
         for a in o[:16]: pool.setdefault(shape(a["s"],d.G),a["s"])
         S=S0+[regroup(a["s"]) for a in o[:4]]
+    top=max(1e-9,float(np.abs(d.y[seen_]).max())); I=[np.flatnonzero(d.r==a) for a in np.unique(d.r)]; E=lambda v,f:np.concatenate([np.r_[v[i],f(v[i])] for i in I]); L_=lambda v:np.full(12,v[-1]); later=Rec(E(d.r,L_),E(d.g,L_),E(d.t,lambda t:t[-1]+(t[-1]-t[0])*np.arange(1,13)/12),np.zeros(len(d.y)+12*len(I)),None,None if d.u is None else E(d.u,L_),None if d.dose is None else E(d.dose,L_))
+    def sound(s): q=run(later,s)[:,0]; return bool(np.all(np.isfinite(q)) and np.abs(q).max()<6*top) # left alone for as long again, a real thing does not run away
     def J(s):
         k=shape(s,d.G)
         if k in memo: return memo[k]
         o=[]
         for j,h in enumerate(F):
             a=settle(d.hide(h),s,20)[0]; e=run(d,a)[h,0]-d.y[h]; e=np.where(np.isfinite(e),e,9.); o.append(np.minimum(e*e,4*vv))
+            if j==0 and not sound(a): o=[np.full(int(h.sum()),4*vv) for h in F]; break
             if j==0 and memo and o[0].mean()>12*min(m[0].mean() for m in memo.values()): o+=[np.full(int(h.sum()),4*vv) for h in F[1:]]; break
         memo[k]=o; pool.setdefault(k,s); return o
     for s in list(pool.values()):
         if left()<.12*sec and memo: break
         J(s)
-    size=lambda s:3*(s.count("|"))+4*int(s.split()[0])+4*s.count("{")+2*s.count("floor")+s.count("sat")+s.count("D:")*0
+    size=lambda s:3*(s.count("|"))+4*int(s.split()[0])+4*s.count("{")+1.5*(s.count("+>")+s.count("-|"))+2*s.count("floor")+s.count("sat")+s.count("D:")*0
+    nr=sum(int(h.sum()) for h in F[:k])
+    def even():
+        """inside and beyond what was seen weigh the same, each in units of the best that any system reached there"""
+        M={a:np.concatenate(v) for a,v in memo.items()}; p,q=[min(v[z].mean() for v in M.values())+1e-9*vv for z in(slice(0,nr),slice(nr,None))]; w=len(next(iter(M.values()))); return {a:np.r_[v[:nr]/p*(.5*w/nr),v[nr:]/q*(.5*w/(w-nr))] for a,v in M.items()}
     def pick():
-        m={k:np.concatenate(v).mean() for k,v in memo.items()}; b=min(m,key=m.get); B=np.concatenate(memo[b]); ok=[]
-        for k in memo: z=np.concatenate(memo[k])-B; nb=max(3,len(z)/block); ok+= [k] if z.mean()<=max(1e-4*vv,z.std()/math.sqrt(nb)) and m[k]<=1.3*m[b]+1e-9*vv else []
-        return min(ok,key=lambda k:size(pool[k])+.5*len(seen_)/block*math.log(m[k]+1e-12*vv)),b
+        R=even(); m={a:v.mean() for a,v in R.items()}; b=min(m,key=m.get); ok=[]
+        for a in R: z=R[a]-R[b]; nb=max(3,len(z)/block); ok+=[a] if z.mean()<=max(1e-3*m[b],z.std()/math.sqrt(nb)) and m[a]<=1.3*m[b] else []
+        return min(ok,key=lambda a:size(pool[a])+.5*len(seen_)/block*math.log(m[a])),b
     s,b=pick()
     for it in range(3):
         for a in {s,b}:
@@ -132,9 +141,20 @@ def discover(r,g,t,y,u=None,dose=None,sec=60.,seed=0,log=print,seeds=(),act=Fals
         s2,b=pick()
         if s2==s: break
         s=s2
-    e,mu,pr,s2=settle(d,pool[s],80); m0=np.concatenate(memo[s]); alt=[]
-    for k in sorted(memo,key=lambda k:np.concatenate(memo[k]).mean()):
-        z=np.concatenate(memo[k])-m0
+    e,mu,pr,s2=settle(d,pool[s],80); m0=np.concatenate(memo[s]); alt=[]; R=even()
+    for k in sorted(memo,key=lambda k:R[k].mean()):
+        z=R[k]-R[s]
         if k!=s and z.mean()<=1.5*z.std()/math.sqrt(max(3,len(z)/block)) and len(alt)<8: alt.append(settle(d,pool[k],40)[0])
-    best=np.array([np.min([v[j].mean() for v in memo.values()]) for j in range(len(F))]); M=Model(s=e,mu=mu,pr=pr,s2=s2,ts=ts,ys=ys,G=d.G,hidden=float(m0.mean()/vv),alt=alt,tried=tried,forms=len(memo),shape=s,holds=float(np.mean([memo[s][j].mean()<=1.5*best[j]+1e-9*vv for j in range(len(F))])),rec=d,cpu=time.process_time()-t0,text=say(e,names,ts)); log(f"  {tried} systems tried, {len(memo)} put to the test: hidden part {M.hidden:.4f}, {len(alt)} others do as well   ({M.cpu:.0f} s)"); return M
+    best=np.array([np.min([v[j].mean() for v in memo.values()]) for j in range(len(F))]); M=Model(s=e,mu=mu,pr=pr,s2=s2,ts=ts,ys=ys,G=d.G,hidden=float(m0[:nr].mean()/vv),beyond=float(m0[nr:].mean()/vv),alt=alt,tried=tried,forms=len(memo),shape=s,holds=float(np.mean([memo[s][j].mean()<=1.5*best[j]+1e-9*vv for j in range(len(F))])),rec=d,cpu=time.process_time()-t0,text=say(e,names,ts)); log(f"  {tried} systems tried, {len(memo)} put to the test: hidden part {M.hidden:.4f}, beyond what was seen {M.beyond:.3f}, {len(alt)} others do as well   ({M.cpu:.0f} s)"); return M
 def predict(M,r,g,t,u=None,dose=None,s=None): d=Rec(r,g,f_(t)/M.ts,np.zeros(len(t)),None,u,dose); return run(d,s or M.s)[:,0]*M.ys
+
+def ask(M,t,options,noise):
+    """which thing to do to the system next: the one about which the readings that did equally well disagree most, against the noise. options: inputs over the times t -> index, disagreement of each"""
+    o=[]
+    for u in options:
+        z=np.zeros(len(t),int); P=[]
+        for s in [M.s]+M.alt:
+            y=predict(M,z,z,t,u=u,s=s)
+            if np.all(np.isfinite(y)): P.append(y)
+        o.append(float(np.mean(np.std(np.array(P),0)/noise)) if len(P)>1 else 0.)
+    return int(np.argmax(o)),o

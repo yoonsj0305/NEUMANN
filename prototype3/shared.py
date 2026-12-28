@@ -12,7 +12,7 @@ def search(x,y,c,xv,yv,cv,G,sec,ops=OPS,seeds=(),parts=(),w=None,wv=None,maxl=34
 def fit(x,y,c,G,e,its=100,w=None,mu=None,pr=None,cov=False):
     x,y,c=f_(x),f_(y),i_(c); w=None if w is None else f_(w); b=ct.create_string_buffer(1<<20); k=0 if mu is None else len(mu); mu=None if mu is None else f_(mu); pr=None if pr is None else f_(pr); C=np.zeros(400) if cov else None
     f=L.many_fit(len(y),x.shape[1],G,p(x),p(y),p(w),q(c),e.encode(),its,k,p(mu),p(pr),b,1<<20,p(C)); e=b.value.decode().strip(); return (f,e,C) if cov else (f,e)
-def value(x,c,G,e): x,c=f_(x),i_(c); o=np.zeros(len(x)); return o if L.many_value(len(x),x.shape[1],G,p(x),q(c),e.encode(),p(o)) else np.full(len(x),np.nan)
+def value(x,c,G,e): x,c=f_(x),i_(c); o=np.zeros(len(x)); return o if not len(x) or L.many_value(len(x),x.shape[1],G,p(x),q(c),e.encode(),p(o)) else np.full(len(x),np.nan)
 def nmse(a,b): a=np.where(np.isfinite(a),a,1e6); return float(np.mean((a-b)**2)/np.var(b))
 isn=lambda t:t[0]=="{" or t[0]=="?" or bool(re.match(r"^-?[\d.]",t))
 def shape(e): return " ".join(("?" if t[0] in "{?" else "#") if isn(t) else t for t in e.split())

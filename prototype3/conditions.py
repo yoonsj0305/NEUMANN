@@ -31,12 +31,12 @@ def newcond(e,mu,pr,s2,x,y,c,G,its=60):
         else: o.append(t)
     return fit(x,y,c,G," ".join(o),its,None,np.array(M),np.array(Q))[1]
 def folds(X,c,G,rng,k=5):
-    """rows hidden inside every condition; and once the last ones of each"""
-    n=len(c); q=np.zeros(n,int); e=np.zeros(n,bool)
+    """rows hidden inside every condition; then the last ones of each, a few and many: what is essential shows before the end is seen"""
+    n=len(c); q=np.zeros(n,int); e=np.zeros(n,bool); e2=np.zeros(n,bool)
     for g in range(G):
         i=np.flatnonzero(c==g); q[rng.permutation(i)]=(np.arange(len(i))+rng.integers(k))%k; m=max(1,int(round(.12*len(i))))
-        if len(i)>4: z=X[i,0]; e[i[np.argsort(z)[-m:]]]=True
-    return [q==a for a in range(k)]+[e]
+        if len(i)>3: z=np.argsort(X[i,0]); e[i[z[-m:]]]=True; e2[i[z[-int(round(.35*len(i))):]]]=len(i)>5
+    return [h for h in [q==a for a in range(k)]+[e]+([e2] if e2.any() else []) if h.any() and not h.all()]
 class Judge:
     def __init__(s,x,y,c,G,rng,k=5,w=None): s.x,s.y,s.c,s.G,s.w=x,y,c,G,w; s.F=folds(x,c,G,rng,k); s.memo={}; s.n=0; s.best=1e9; s.cap=float(np.var(y))
     def __call__(s,e,its=30):
@@ -48,6 +48,7 @@ class Judge:
             a=~h; g=settle(s.x[a],s.y[a],s.c[a],s.G,e,its)[0]; r=value(s.x[h],s.c[h],s.G,g)-s.y[h]; r=np.where(np.isfinite(r),r,1e2); o.append(np.minimum(r*r,s.cap*4))
             if j==1 and s.memo and np.concatenate(o).mean()>20*s.best+1e-9: o+=[np.full(int(h.sum()),s.cap*4) for h in s.F[2:]]; break # hopeless
         s.n+=1; s.memo[k]=o=np.concatenate(o); s.best=min(s.best,o.mean()); return o
+def bare_(e,G): return regroup(e,G)
 def plain(e): V=e.split(); return sum(2 if t in UN else 3 if t in("min","max") else 1 for t in V)+3*sum(t[0] in "{?" for t in V)
 def near(e):
     """the same law said a little differently: a number common or not, a part away"""
@@ -59,7 +60,7 @@ def near(e):
         C.extend(post(put(c)) for c in t[1:])
         for i in range(1,len(t)): walk(t[i],lambda z,i=i:put(t[:i]+(z,)+t[i+1:]))
     walk(tree(e),lambda z:z); return [c for c in dict.fromkeys(C) if any(t[0]=="x" for t in c.split())]
-def discover(d,sec=60.,seed=0,log=print,seeds=(),parts=(),use_net=True,ops=OPS,region=True,rounds=3,kmax=None,explain=True):
+def discover(d,sec=60.,seed=0,log=print,seeds=(),parts=(),use_net=True,ops=OPS,region=True,rounds=3,kmax=None,explain=True,known=None):
     """d: X, y, c, G (rows sorted by condition) -> Law"""
     t0=time.process_time(); left=lambda:sec-(time.process_time()-t0); X,y,c,G=f_(d["X"]),f_(d["y"]),np.asarray(d["c"]),d["G"]; rng=np.random.default_rng(seed); sx,sy=frame(X,y); Z,T=X/sx,y/sy; vv=float(np.var(T)); all_=(Z,T,c)
     if len(T)>900: i=np.sort(rng.choice(len(T),900,replace=False)); Z,T,c=Z[i],T[i],c[i]
@@ -70,25 +71,35 @@ def discover(d,sec=60.,seed=0,log=print,seeds=(),parts=(),use_net=True,ops=OPS,r
     km=kmax if kmax is not None else min(4,max(1,k+1) if k is not None else 3); km=km if G>1 else 0; pool={}; tried=0; S=list(seeds)
     def take(F):
         for z in sorted(F,key=lambda z:z["s"])[:14]+sorted(F,key=lambda z:z["v"])[:8]: pool.setdefault(shape(z["e"]),z["e"])
+    val={}; enough=False; kshape={}
+    if known is not None and known.F: # what other phenomena have taught comes first
+        from knowledge import recall
+        K_,n_=recall(known,Z,T,c,G,J,rng,sec*.2); kshape=known.said(); val={shape(e):e for e in K_}; tried+=n_; nr=sum(int(q.sum()) for q in J.F[:5]); rf=lambda e:float(J.memo[shape(e)][:nr].mean())
+        if K_: b=min(K_,key=rf); enough=floor is not None and rf(b)<=1.1*floor+1e-14*vv; log(f"  known from elsewhere: {n_} forms tried, best hidden part {rf(b)/vv:.4f}"+(" - as much as can be said, no search" if enough else "")+f"   ({sec-left():.0f} s)"); S+=[bare_(e,G) for e in sorted(K_,key=rf)[:5]]
+    if enough: rounds=0
     for r in range(rounds): # each time from other rows, so that what belongs to the rows and not to the thing does not come back
-        h=J.F[r%5]; a=~h; F,m=search(Z[a],T[a],c[a],Z[h],T[h],c[h],G,left()*.5/(rounds-r) if r else left()*.2,ops=ops,seeds=S,parts=parts,kmax=km,region=region,noise=floor or 0.,seed=seed*31+r); tried+=m; take(F)
+        h=J.F[r%min(5,len(J.F))]; a=~h; F,m=search(Z[a],T[a],c[a],Z[h],T[h],c[h],G,left()*.5/(rounds-r) if r else left()*.2,ops=ops,seeds=S,parts=parts,kmax=km,region=region,noise=floor or 0.,seed=seed*31+r); tried+=m; take(F)
         g=sorted(F,key=lambda z:z["v"])[:3]; S=list(seeds)+[regroup(z["e"],G) for z in g]
     es=list(pool.values())
     for e in es:
         if left()<.12*sec: break
         J(e)
     if not J.memo: J(es[0])
-    val={}; 
     for e in es:
         if shape(e) in J.memo: val[shape(e)]=e
+    said_=lambda k,e:min(plain(e),kshape.get(k,1e9)+3*len([1 for t in k.split() if t=='?'])) # a form already known is quick to say
+    nr=sum(int(q.sum()) for q in J.F[:5])
+    def even(D):
+        """inside and beyond the range weigh the same, each in units of the best that any form reached there"""
+        u=1e-14*vv+.02*(floor or 0); p,q=[min(J.memo[s][z].mean() for s in D)+u for z in (slice(0,nr),slice(nr,None))]; w=len(J.memo[next(iter(D))]); return {s:np.r_[J.memo[s][:nr]/p*(.5*w/nr),J.memo[s][nr:]/q*(.5*w/max(1,w-nr))] for s in D}
     def pick(D):
         """the plainest that is not clearly worse, row by row"""
-        m={s:J.memo[s].mean() for s in D}; b=min(m,key=m.get); o=[]
+        R=even(D); m={s:R[s].mean() for s in D}; b=min(m,key=m.get); o=[]; tol=1.15+2.5/math.sqrt(len(T)) # few rows: the best of very many is best partly by luck
         for s in D:
-            z=J.memo[s]-J.memo[b]; se=z.std()/math.sqrt(len(z)); s_=max(0.,z.mean()); 
-            if s_<=1e-3*m[b]+1e-14*vv or (s_<=se and m[s]<=1.3*m[b]): o.append(s)
-        return min(o,key=lambda s:plain(D[s])+.5*len(T)*math.log(m[s]+1e-14*vv+.02*(floor or 0))),b
-    s,b=pick(val); log(f"  exact side: {tried} laws tried, {len(J.memo)} forms put to the test; best hidden part {J.memo[b].mean()/vv:.4f}   ({sec-left():.0f} s)")
+            z=R[s]-R[b]; se=z.std()/math.sqrt(len(z)); s_=max(0.,z.mean())
+            if s_<=1e-3*m[b] or (s_<=se and m[s]<=tol*m[b]): o.append(s)
+        return min(o,key=lambda s:1.5*said_(s,D[s])+.5*len(T)*math.log(m[s])),b
+    s,b=pick(val); log(f"  exact side: {tried} laws tried, {len(J.memo)} forms put to the test; best hidden part {J.memo[b][:nr].mean()/vv:.4f}, beyond the range {J.memo[b][nr:].mean()/vv:.3f}   ({sec-left():.0f} s)")
     for it in range(6):
         if left()<.12*sec: break
         n0=len(val)
@@ -103,13 +114,17 @@ def discover(d,sec=60.,seed=0,log=print,seeds=(),parts=(),use_net=True,ops=OPS,r
     e=val[s]; x_,t_,c_=all_ if len(all_[1])<4000 else (Z,T,c); e,mu,pr,s2=settle(x_,t_,c_,G,e,120); m0=J.memo[s]
     # what else would do: forms that predict the hidden parts as well. where they part ways, the law is not known
     alt=[]
-    for t in sorted(val,key=lambda t:J.memo[t].mean()):
-        z=J.memo[t]-m0
-        if t!=s and (z.mean()<=1.5*z.std()/math.sqrt(len(z)) and J.memo[t].mean()<=1.5*m0.mean()+1e-14*vv) and len(alt)<8: alt.append((settle(Z,T,c,G,val[t],40),float(z.mean())))
-    cut=np.cumsum([h.sum() for h in J.F])[:-1]; per=lambda t:np.array([z.mean() for z in np.split(J.memo[t],cut)]); wins=np.array([per(t) for t in val]); mine=per(s); law=Law(e=e,mu=mu,pr=pr,s2=s2,sx=sx,sy=sy,G=G,names=list(d["x"]),yn=d["yn"],hidden=float(mine.mean()/vv),parts=(mine/vv).tolist(),floor=None if floor is None else floor/vv,codes=k,alt=alt,holds=float(np.mean(mine<=1.5*wins.min(0)+1e-12)),range=[(float(a),float(b)) for a,b in zip(X.min(0),X.max(0))],cpu=0.,net=N,forms=len(val),pool=val)
+    R=even(val); r0=R[s]
+    for t in sorted(val,key=lambda t:R[t].mean()):
+        z=R[t]-r0
+        if t!=s and (z.mean()<=1.5*z.std()/math.sqrt(len(z)) and R[t].mean()<=1.5*r0.mean()+1e-9) and len(alt)<8: alt.append((settle(Z,T,c,G,val[t],40),float(z.mean())))
+    cut=np.cumsum([h.sum() for h in J.F])[:-1]; per=lambda t:np.array([z.mean() for z in np.split(J.memo[t],cut)]); wins=np.array([per(t) for t in val]); mine=per(s);  law=Law(e=e,mu=mu,pr=pr,s2=s2,sx=sx,sy=sy,G=G,names=list(d["x"]),yn=d["yn"],hidden=float(m0[:nr].mean()/vv),beyond=float(m0[nr:].mean()/vv) if len(m0)>nr else None,parts=(mine/vv).tolist(),floor=None if floor is None else floor/vv,codes=k,alt=alt,holds=float(np.mean(mine<=1.5*wins.min(0)+1e-12)),range=[(float(a),float(b)) for a,b in zip(X.min(0),X.max(0))],cpu=0.,net=N,forms=len(val),pool=val,tried=tried,searched=not enough,known=kshape.get(s) is not None,top=[(t,val[t],float(J.memo[t].mean()/vv)) for t in sorted(val,key=lambda t:R[t].mean())[:12]])
     law.text=say(e,law.names,sx); law.k=len(varying(e)); law.explained=None
     if explain and d.get("U") is not None and law.k: explain_(law,d,all_,log,max(4.,left()*.9),seed)
     law.cpu=time.process_time()-t0; return law
+def mixed(law,X,c):
+    """not one law but the middle of all that did as well: steadier where the data do not decide"""
+    Z=f_(X)/law.sx; return np.nanmedian(np.array([value(Z,c,law.G,e)*law.sy for e in [law.e]+[a[0][0] for a in law.alt]]),0)
 def predict(law,X,c,band=False):
     """band: how far forms that did equally well part from each other, and the size of the noise"""
     Z=f_(X)/law.sx; y=value(Z,c,law.G,law.e)*law.sy
