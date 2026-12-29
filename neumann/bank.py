@@ -144,20 +144,20 @@ class Bank:
                         if out=="aff": judge("x0" if n==1 and how=="lin" and abs(c[0]-1)<1e-9 and abs(c[1])<1e-9*np.abs(Y).max() else f"{a} {c[-1]!r} +" if abs(c[-1])>1e-9*np.abs(Y).max() else a,None)
                         elif how=="log" and n==1: judge(f"{pw('x0',float(np.round(c[0]*12)/12) if abs(c[0]*12-round(c[0]*12))<1e-5 else c[0])} {g!r} *",None)
                         else: judge(f"{a} exp {g!r} *",None)
-                        return best()
+                        if tol<1e-6: return best() # in a rough table many plain curves are within reach: all of them are candidates
         for how in ("log","lin") if pos else ("lin",): # c x^p + d, c exp(kx) + d, and the same with a straight line added
             u=np.log(X) if how=="log" else X; u0=u.mean(); top_=np.abs(u-u0).max()+1e-300; ks=np.r_[-np.geomspace(.1,12,22)[::-1],np.geomspace(.1,12,22)]/top_; H=np.exp(ks[:,None]*(u-u0))
             for line in(0,1):
                 Qr,_=np.linalg.qr(np.c_[np.ones(len(X)),X][:,:1+line]); H2=H-(H@Qr)@Qr.T; y2=Y-Qr@(Qr.T@Y); r=((y2@y2)-(H2@y2)**2/((H2*H2).sum(1)+1e-300))/(len(X)*vy); ok=(H2*H2).sum(1)>1e-9*(H*H).sum(1); j=int(np.argmin(np.where(ok,r,9)))
                 if r[j]>.02 or line and (y2@y2)<max(tol,1e-24)*len(X)*vy: continue
                 k=float(ks[j]); c=np.linalg.lstsq(np.c_[np.exp(k*(u-u0)),X,np.ones(len(X))][:,[0,2] if not line else [0,1,2]],Y,rcond=None)[0]; g=float(c[0]*np.exp(-k*u0)); judge((f"x0 {k!r} ^ {g!r} *" if how=="log" else f"x0 {k!r} * exp {g!r} *")+(f" x0 {float(c[1])!r} * +" if line else "")+f" {float(c[-1])!r} +",None,slack=10. if tol>1e-9 and not line else 1.)
-                if not line and O and min(o[0] for o in O)<3*floor: return best()
+                if tol<1e-6 and not line and O and min(o[0] for o in O)<3*floor: return best()
         lo,wd=X.min(),np.ptp(X)+1e-300; Z0=np.concatenate([X-lo+wd*np.geomspace(.004,30,26)[:,None],lo+wd-X+wd*np.geomspace(.004,30,26)[:,None]]) # c (x+a)^p + d, c log(x+a) + d
         for al in (-1.,-2.,-.5,.5,2.,0.):
             H=Z0**al if al else np.log(Z0); H2=H-H.mean(1,keepdims=True); yc=Y-Y.mean(); r=1-(H2@yc)**2/((H2*H2).sum(1)*(yc@yc)+1e-300); j=int(np.argmin(r))
             if r[j]>.01: continue
             sg=1. if j<26 else -1.; a0=float(Z0[j][0]-sg*X[0])*sg; c=np.polyfit(np.abs(X+a0)**al if al else np.log(np.abs(X+a0)),Y,1); judge(f"x0 {a0!r} + abs "+(f"{al!r} ^" if al else "log")+f" {float(c[0])!r} * {float(c[1])!r} +",None)
-        if O and min(o[0] for o in O)<3*floor: return best()
+        if tol<1e-6 and O and min(o[0] for o in O)<3*floor: return best()
         R=[]; modes=[m for m in (MODES if pos else MODES[2:]) if m[1]!="pow" or one]; Xa,J=slopes(x,y,np.linspace(-.7,.7,9),modes)
         for how,out in modes:
             v,w,far=J[(how,out)]; so=np.log(Xa) if how=="log" else Xa
@@ -185,7 +185,7 @@ class Bank:
             for k in np.argsort(m)[:9]:
                 if m[k]>.05: break
                 M=np.c_[L[k],F[:,::-1]]; c=np.linalg.lstsq(M,t,rcond=None)[0]; R.append((float(m[k]),hyp[k][0],how,out,hyp[k][1],hyp[k][2],c))
-        if useful and pos and tol>1e-10 and not(O and min(o[0] for o in O)<3*floor):
+        if useful and pos and tol>1e-10 and (tol>1e-6 or not(O and min(o[0] for o in O)<3*floor)):
             u=np.log(X); u0=u.mean(); ps=np.r_[np.geomspace(.2,4,11),-np.geomspace(.2,4,11)]; bs=np.linspace(-4.5,3.5,29); W=np.exp(ps[:,None,None]*(u-u0)+bs[None,:,None]).reshape(-1,len(X))
             for i in useful:
                 H=value(W.reshape(-1,1),s.e[i]).reshape(W.shape)

@@ -23,7 +23,7 @@ class Smooth:
 class Look:
     """the table drawn by values or by sizes, whichever foretells hidden rows best: a glance at every way, then a careful look at the best"""
     def __init__(s,X,Y,XV,YV,mixed=False,seed=0):
-        d=X.shape[1]; vy=np.var(YV)+1e-300; one=np.all(Y>0) and np.all(YV>0) or np.all(Y<0) and np.all(YV<0); s.sg=np.sign(Y[0]); pos=[j for j in range(d) if X[:,j].min()>0 and XV[:,j].min()>0]; full=lambda c:np.isin(np.arange(d),c); there=lambda y,k:np.log(np.abs(y)) if k==1 else np.abs(y)**k if k else y; back=lambda p,k:s.sg*np.exp(np.clip(p,-700,700)) if k==1 else np.where(p>0,s.sg*np.abs(p)**(1/k),np.nan) if k else p
+        d=X.shape[1]; k_=np.sort(np.abs(YV-np.median(YV))); vy=np.mean(k_[:max(2,int(.95*len(k_)))]**2)+1e-300; one=np.all(Y>0) and np.all(YV>0) or np.all(Y<0) and np.all(YV<0); s.sg=np.sign(Y[0]); pos=[j for j in range(d) if X[:,j].min()>0 and XV[:,j].min()>0]; full=lambda c:np.isin(np.arange(d),c); s.m0=m0=float(np.median(np.abs(Y)))+1e-300; there=lambda y,k:np.arcsinh(y/m0) if k==9 else np.log(np.abs(y)) if k==1 else np.abs(y)**k if k else y; back=lambda p,k:np.sinh(np.clip(p,-600,600))*m0 if k==9 else s.sg*np.exp(np.clip(p,-700,700)) if k==1 else np.where(p>0,s.sg*np.abs(p)**(1/k),np.nan) if k else p
         def miss(F,k):
             with np.errstate(all="ignore"): p=back(F(XV),k); g=np.isfinite(p); q=np.sort((p[g]-YV[g])**2); return float(np.mean(q[:max(1,int(.95*len(q)))])/vy) if g.mean()>.98 else np.inf # a few peaks do not decide
         seen=[]
@@ -36,12 +36,13 @@ class Look:
         best=lambda:min(seen,key=lambda z:z[0])
         if mixed and best()[0]>1e-8 and 1<=len(pos)<=3: # some by value, some by size
             for m in range(1,len(pos)): [glance(full(list(c)),best()[2]) for c in itertools.combinations(pos,m)]
+        if not one and best()[0]>1e-6: [glance(l,9) for l in {tuple(z[1]):z[1] for z in seen}.values()] # both signs and many sizes
         if one and best()[0]>1e-6: [glance(best()[1],k) for k in(-1.,-2.,2.)] # the answer turned over, or its square, may be the plainer thing
         v,l,s.ly,p=best(); s.F=Smooth(X,there(Y,s.ly),l,p0=p,n0=220,its=45,seed=seed); s.v=miss(s.F,s.ly)
         if 1.5*v<s.v: s.F=Smooth(X,there(Y,s.ly),l,n0=130,n1=1000,its=22,seed=seed); s.v=miss(s.F,s.ly)
         p=s(XV); s.off=1.5*float(np.nanmedian(np.abs(p-YV))); s.rel=1.5*float(np.nanmedian(np.abs(p-YV)/(np.abs(YV)+1e-300))) # how far off it is, usually
-    def __call__(s,X): p=s.F(X); return s.sg*np.exp(np.clip(p,-700,700)) if s.ly==1 else s.sg*np.abs(p)**(1/s.ly) if s.ly else p
-    def slopes(s,X): g=s.F.slopes(X); return g*s(X)[:,None] if s.ly==1 else g*(s(X)/(s.ly*s.F(X)))[:,None] if s.ly else g
+    def __call__(s,X): p=s.F(X); return np.sinh(np.clip(p,-600,600))*s.m0 if s.ly==9 else s.sg*np.exp(np.clip(p,-700,700)) if s.ly==1 else s.sg*np.abs(p)**(1/s.ly) if s.ly else p
+    def slopes(s,X): g=s.F.slopes(X); return g*(np.cosh(np.clip(s.F(X),-600,600))*s.m0)[:,None] if s.ly==9 else g*s(X)[:,None] if s.ly==1 else g*(s(X)/(s.ly*s.F(X)))[:,None] if s.ly else g
 class Turned:
     """when there are many quantities and the first look is rough: the same smooth curve, but it may choose the few products of powers that matter (a linear layer in front, learned with it), and a product of powers stands before the whole"""
     def __init__(s,X,Y,g,m,n0=200,n1=1000,its=300,seed=0,floor=1e-10):
@@ -62,12 +63,13 @@ def turned(F,X,Y,XV,YV,seed=0,log=None):
     d=X.shape[1]
     if d<3 or not(np.all(Y>0) and np.all(YV>0) or np.all(Y<0) and np.all(YV<0)): return F
     e=lambda G:float((np.median(np.abs(np.log(np.abs(G(XV)/YV)+1e-300)))/(np.std(np.log(np.abs(YV)))+1e-300))**2); best,G0=e(F),F; g=F.slopes(X[:600])
-    for m in range(min(d-1,3),min(d-1,3)+1):
-        try: G=Turned(X,Y,g,m,seed=seed)
+    m=min(d-1,3)
+    for r in range(3): # again from what was just seen, with other rows, as long as it is rough and helps
+        try: G=Turned(X,Y,g,m,seed=seed+r,n0=200+60*r)
         except np.linalg.LinAlgError: continue
         v=e(G); log(f"    turned, {m} products of powers matter: {v:.0e} against {best:.0e}") if log else None
-        if v<.2*best: G.v=float(np.mean((G(XV)-YV)**2)/np.var(YV)); G.e=v**.5; best,G0=v,G
-        if best<1e-9: break
+        if v<.5*best: G.v=float(np.mean((G(XV)-YV)**2)/np.var(YV)); G.e=v**.5; best,G0=v,G; g=G.slopes(X[:600])
+        if best<1e-6 or v>1.5*best and r: break
     return G0
 # ---------------------------------------------------------------- plain numbers and products of powers
 def simple(v,tol,top=4):
@@ -108,7 +110,7 @@ def matches(P,Q,most=8):
 # ---------------------------------------------------------------- a relation on its way to its pieces
 class Node:
     """quantities as formulas of the first ones (V), their values in all rows (U) and the answer there (A); u, a, g: places where the slopes are known, the answer and its slopes; wrap: how the whole answer is made from this one"""
-    def __init__(s,V,U,A,u,a,g,wrap,how=()): s.V,s.U,s.A,s.u,s.a,s.g,s.wrap,s.how=V,U,A,u,a,g,wrap,list(how); s.look=None
+    def __init__(s,V,U,A,u,a,g,wrap,how=()): s.V,s.U,s.A,s.u,s.a,s.g,s.wrap,s.how=V,U,A,u,a,g,wrap,list(how); s.look=None; s.sized=False
     d=property(lambda s:s.U.shape[1])
 def stretches(N):
     A=np.c_[N.u*N.g,-N.a]; n=np.sqrt((A**2).sum(1)); A=A/(n+.02*np.sqrt(np.mean(n**2)))[:,None]; _,s,v=np.linalg.svd(A/np.sqrt(len(A)),full_matrices=False); return s,v
@@ -124,9 +126,13 @@ def units(N,tol):
         q=lambda U:np.stack([U[:,j]/prod(U,P[:,j]) for j in rest],1) if rest else np.zeros((len(U),0)); fr=lambda U:prod(U,P[:,d]); pre=times(P[:,d],N.V); F=fr(N.u); w0=N.wrap
         out.append(Node([times(np.eye(d)[j]-P[:,j],N.V) for j in rest],q(N.U),N.A/fr(N.U),q(N.u),N.a/F,np.stack([N.g[:,j]*prod(N.u,P[:,j])/F for j in rest],1) if rest else np.zeros((len(N.u),0)),w0 if pre=="1.0" else (lambda e,pre=pre,w0=w0:w0(f"{e} {pre} *")),N.how+[("units",m,float(s[n-m]),float(s[n-m-1]) if m<n else 1.)])); out[-1].lat=e; out[-1].rest=rest
     return out
+def idle(N,tol):
+    """quantities on which nothing depends -> [smaller node]"""
+    r=np.median(np.abs(N.g),0)*(np.quantile(N.u,.9,0)-np.quantile(N.u,.1,0)); k=[j for j in range(N.d) if r[j]>tol*r.max()]
+    return [Node([N.V[j] for j in k],N.U[:,k],N.A,N.u[:,k],N.a,N.g[:,k],N.wrap,N.how+[("idle",[N.V[j] for j in range(N.d) if j not in k])])] if 0<len(k)<N.d else []
 def pairs(N,tol):
     """for a rough look: two quantities at a time. If the answer's growth rates by x and by y always differ by plain numbers, the two act as one product, or one of them only stands in front -> [smaller node]"""
-    if np.any(N.u==0) or np.any(N.a==0) or np.any(N.U==0): return []
+    if np.any(N.u==0) or np.any(N.a==0): return []
     d=N.d; E=np.eye(d); L=N.u*N.g/N.a[:,None]; L=L[np.isfinite(L).all(1)]; L=L[np.argsort((L**2).sum(1))[:int(.95*len(L))]]; Q=[(E[j],L[:,j]) for j in range(d)]; front=np.zeros(d); did=[]; big=np.sqrt(np.mean(L**2)); near=lambda z,t:simple(z,t) if abs(z)<6.2 else None
     while len(Q)>1:
         c=[]
@@ -146,7 +152,7 @@ def pairs(N,tol):
         s,i,j,rho,k=min(c); front+=k*Q[i][0]; did.append((round(float(s),4),i,j,rho,k))
         if j is not None: Q[j]=(Q[j][0]+rho*Q[i][0],(Q[j][1]+rho*(Q[i][1]-k))/(1+rho*rho))
         Q.pop(i)
-    if not did: return []
+    if not did or any(np.any(N.U[:,j]==0) and any(e[j]<0 for e in [e_ for e_,_ in Q]+[-front]) for j in range(d)): return []
     q=lambda U:np.stack([prod(U,e) for e,_ in Q],1); pre=times(front,N.V); w0=N.wrap; u=q(N.u); F=prod(N.u,front); a=N.a/F; G=np.stack([(N.u*N.g/N.a[:,None]@e-front@e)/(e@e) for e,_ in Q],1)*a[:,None]/u
     M=Node([times(e,N.V) for e,_ in Q],q(N.U),N.A/prod(N.U,front),u,a,G,w0 if pre=="1.0" else (lambda e,pre=pre,w0=w0:w0(f"{e} {pre} *")),N.how+[("pairs",len(did),did)]); return [M]
 def shifts(N,tol):
