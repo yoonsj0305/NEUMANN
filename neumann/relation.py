@@ -390,6 +390,7 @@ def once(X,Y,names,store,sec,seed,led,log,exact,deep):
             G=look(N); e0,N.err=N.err,G.v**.5; log(f"  looked again at {N.d}: {G.v:.0e}   ({time.process_time()-t0:.2f} s)")
             if G.v>(3e-2 if getattr(N,"loose",False) else max(30*e0**2,1e-7)): ends.append((N.d+.5,N)); return False
             seen.discard(key[:2]+(True,False)); return go(N,depth)
+        if not U and deep and isinstance(N.look,Turned): N.err=look(N).v**.5 # places have to be judged near or far: for that the plain look is needed
         if not U and deep and G_ok(N) and still(N,X,tr[:900],tr,store,left,led,offer,sub,log,seed): return True
         if not U: ends.append((N.d,N)); return None if depth else False
         return False

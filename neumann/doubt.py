@@ -98,10 +98,10 @@ def settle(c,law,th,tc,told,log=print,most=3,sure=.95,rng=None):
             if r: R.append((r["chi"],n,what,r))
         R.sort(key=lambda q:q[0]); p=np.exp(-.5*(np.array([q[0] for q in R])-R[0][0])); p/=p.sum(); s.rivals=[(float(x),q[1],q[2],q[3]["places"]) for x,q in zip(p,R)]; q=R[0]; s.extra,s.loose,s.res=q[3]["state"]; th,tc=q[3]["th"],q[3]["tc"]; told=t0+[(q[1],q[2][0],q[2][1] if q[2][0]!="load" else None,float(q[2][2]) if q[2][0] in("part","new") else float(tc[-1]),float(p[0]))]; log(f"  one more instrument, at place {j} (rivals {apart:.0f} times the noise apart there): {q[1]} (sure {p[0]:.2f})")
     return th,tc,told,asked
-def comprehend(c,seed=0,log=print,most=3):
+def comprehend(c,seed=0,log=print,most=3,store=None):
     """the whole and its parts at once: a law for the parts; if the whole still does not come out, first ask whether the map is wrong somewhere under the simplest law, and only then allow a richer law.
     When one road ends short, another beginning is tried: other first suspicions, and with nothing of the whole left open beforehand"""
-    s=c.s; t=time.process_time(); o=study(s,seed,log=log,off=c.off); c.net=s.net; c.netstate=(list(s.extra),[],s.res0.copy(),s.netcoord); best=(o[0],o,(s.extra,s.loose,s.res),s.coord,list(s.told),[])
+    s=c.s; t=time.process_time(); o=study(s,seed,log=log,off=c.off,store=store); c.net=s.net; c.netstate=(list(s.extra),[],s.res0.copy(),s.netcoord); best=(o[0],o,(s.extra,s.loose,s.res),s.coord,list(s.told),[])
     if o[0]>1.3:
         roads=[(s.first,s.extra,s.coord,list(s.told),[],k) for k in(0,1)] if s.told else [(s.first,"open",s.coord,[],[],k) for k in(0,1)]+[(s.first,s.extra,s.coord,[],c.off,k) for k in(0,1)]
         if s.told: roads+=[(s.first0,"open",s.coord,[],[],k) for k in(0,1)]
@@ -116,15 +116,38 @@ def comprehend(c,seed=0,log=print,most=3):
     if t2 and o[0]<1.3: s.rivals,s.at_step=riv; th,tc,t2,c.asked_more=settle(c,o[1],o[2],o[3],t2,log=log,sure=.999); o=(o[0],o[1],th,tc)
     c.law=o; c.cpu=time.process_time()-t; c.told=t1+t2; return o
 
-def recall(c,K0,log=print,most=4):
-    """first try what was learned from another system of the same kind: its law with only the scale left open. If the whole comes out, perhaps with a mistake of the map, there is little to learn anew;
-    if it nearly does, the law is adjusted from where it stands"""
-    s=c.s; t0=time.process_time(); d=len(K0["names"]); L=len(s.y); s.f1=float(np.abs(s.w.load).sum(-1).sum(-1).max()/np.sqrt(s.w.E)); co=s.coord; shift=np.r_[np.log(s.f1/K0["f1"]),np.log(s.X).mean(0)-np.array(K0["mu"])]; th=np.array(K0["law"]) # the same law in the units of this whole
-    for i in range(0,len(th),1+d): th[i]+=shift@th[i+1:i+1+d]
-    F=Form((lambda x,t:t[0]+x@t[1:]) if len(th)==1+d else (lambda x,t:np.logaddexp(t[0]+x@t[1:1+d],np.clip(t[1+d]+x@t[2+d:],-50,50))),th,K0["form"]); scale=np.arange(len(th))%(1+d)==0; a=np.zeros(0); wide=None
-    if K0["coord"] in("Shifted","Power"): wide=Shifted(co.lo,co.hi); a=np.array(K0["whole"][:1]+([K0["whole"][1]*(K0["hi"]-K0["lo"])/(co.hi-co.lo)] if K0["coord"]=="Shifted" else [0.])); fx=Fixed(lambda p:wide(p,a))
-    elif K0.get("zero"): wide=Shifted(co.lo,co.hi); a=np.array([K0["zero"],0.]); fx=Fixed(lambda p:wide(p,a))
-    else: fx=co
+def candidates(s,store,most=60):
+    """laws met anywhere, in a table or inside another whole, that have as many quantities as a part has: which of them, with its quantities taken in which order, comes nearest to this whole with only its size left open? one glance each, the most proved first"""
+    d=1+s.X.shape[1]; few=np.arange(len(s.y))[:3]; pos=np.searchsorted(s.w.free,s.at); fr=s.w.fix.sum(); O=[]; n=0
+    for L in sorted([l for D in store.laws.values() for l in D if l["on"] and len(l["size"])==d],key=lambda l:("part" not in l,-l["held"])):
+        p=L.get("part") or {}; co=s.coord; fx=co
+        if co.n and p.get("coord"): w_=Shifted(co.lo,co.hi); a_=np.array([p["coord"][0],p["coord"][1]/(co.hi-co.lo)]); fx=Fixed(lambda q,w_=w_,a_=a_:w_(q,a_))
+        ref=np.r_[s.f1,np.exp(np.log(s.X).mean(0))]
+        for order,same in itertools.product(itertools.permutations(range(d)),(True,False) if L["free"] else (True,)): # the units may be the same, or only the usual sizes
+            if n>=most: break
+            n+=1; F=Said(L["e"],L["free"],L["size"],order); keep=s.coord; s.coord=fx; tc=fx.start() if fx.n else np.zeros(0); th=F.th0.copy()
+            if same: th[1:1+len(L["free"])]=[np.log(ref[order[j]]/L["size"][j]) for j in L["free"]]
+            try:
+                S=s.whole(F,th,tc,few); h=s.coord(s.held[few],tc) if fx.n else s.coord(s.held[few],None); y=s.coord(s.y[few],tc if fx.n else None)
+            except (FloatingPointError,ValueError): S=None
+            s.coord=keep
+            if S is None or not np.all(np.isfinite(S.uf)): continue
+            hm=np.where(s.w.fix.ravel(),h,0).sum(1,keepdims=True)/fr; u=S.uf[:,pos]-hm; y=y-hm; k=np.sum(u*y)/(np.sum(u*u)+1e-300)
+            if k<=0: continue
+            th[0]+=np.log(k); O.append((float(np.median(np.abs(k*u-y))/s.noise),L,F,th,fx,p,order))
+    return sorted(O,key=lambda o:o[0])
+def recall(c,store,log=print,most=4,tries=2):
+    """first try what is known: a law with only its scale left open. If the whole comes out, perhaps with a mistake of the map, there is little to learn anew; if it nearly does, the law is adjusted from where it stands"""
+    s=c.s; t0=time.process_time(); s.f1=float(np.abs(s.w.load).sum(-1).sum(-1).max()/np.sqrt(s.w.E)); co=s.coord; C=candidates(s,store); had=[]
+    for v,L,F,th,fx,p,order in C:
+        if len(had)>=tries or any(L is l for l in had): continue
+        had.append(L); log(f"  known from {L['seen'][0]}: {say(L['e'],['f']+s.names) if order==tuple(range(len(order))) else L['e'][:80]}; at a glance it misses by {v:.0f} times the noise"); ok=recall_(c,L,F,th,fx,p,co,log,most)
+        if ok: L["held"]+=1; c.known=L; c.cpu=time.process_time()-t0; return True
+        s.coord=co
+    c.cpu=time.process_time()-t0; return False
+def recall_(c,L,F,th,fx,p,co,log,most):
+    s=c.s; t0=time.process_time(); scale=F.scales; a=np.zeros(0); wide=None
+    if fx is not co: wide=Shifted(co.lo,co.hi); a=np.array([p["coord"][0],p["coord"][1]/(co.hi-co.lo)])
     best=None
     s.extra,s.loose,s.res,s.coord=[],[],s.res0.copy(),fx; f=s.fit(F,th,np.zeros(0),20,free=scale) # does it fit as it is, or with the law moved a little, and nothing wrong with the map?
     if f and f[2]<4:
@@ -132,7 +155,7 @@ def recall(c,K0,log=print,most=4):
         f2=s.fit(F,f[0],a if wide is not None else np.zeros(0),40)
         if f2 and f2[2]<1.25: c.law=(f2[2],F,f2[0],f2[1]); c.told=[]; c.asked_more=[]; c.cpu=time.process_time()-t0; return True
     for other,open_ in((0,True),(1,True),(0,False),(1,False)): # what concerns the whole stays open while its parts are suspected
-        s.extra,s.loose,s.res,s.coord=[P for _,P in c.off] if open_ else [],[],s.res0.copy(),fx; r=explain(s,F,th,np.zeros(len(s.extra)),[] if open_ else c.off,log=log,most=most,free=scale,other=other)
+        s.extra,s.loose,s.res,s.coord=[P for _,P in c.off] if open_ else [],[],s.res0.copy(),fx; r=explain(s,F,th,np.r_[np.zeros(s.coord.n),np.zeros(len(s.extra))],[] if open_ else c.off,log=log,most=most,free=scale,other=other)
         if open_ and r["told"] or open_ and r["miss"]<1.3: r["told"]=[(n,"load",None,float(r["tc"][i]),1.) for i,(n,_) in enumerate(c.off) if abs(r["tc"][i])>.02]+r["told"]
         st=(s.extra,s.loose,s.res,s.coord,s.rivals,getattr(s,"at_step",None))
         if best is None or r["miss"]<best[0]: best=(r["miss"],r,st)
@@ -148,3 +171,22 @@ def recall(c,K0,log=print,most=4):
 class Fixed(Same):
     def __init__(s,f): s.f=f
     def __call__(s,p,t): return s.f(p)
+def keep(c,store,frm):
+    """what the parts turned out to be, said as a formula and filed with everything else that is known, so that a table or another whole can use it"""
+    s=c.s; m,f,th,tc=c.law; d=1+s.X.shape[1]; ref=np.r_[s.f1,np.exp(np.log(s.X).mean(0))]; S=s.whole(f,th,tc); F=np.abs(S.f); F=F[F>0]; r=np.random.default_rng(0); lo,hi=np.r_[np.quantile(F,.1),s.X.min(0)],np.r_[F.max(),s.X.max(0)]; w=np.maximum(np.log(hi/lo),.7); m0=.5*np.log(lo*hi); X=np.exp(m0+(r.random((1500,d))-.5)*w); e=formula(f,th,ref); y=value(X,e) # a formula can be asked anywhere
+    q=understand(X,y,["f"]+s.names,store,sec=8.,exact=1e-10); remember(q,X,["f"]+s.names,store,frm); L=[l for D in store.laws.values() for l in D if frm in l["seen"]]
+    co=s.coord; a=tc[:co.n]; z=[float(a[0]),float(a[1]*(co.hi-co.lo)) if len(a)>1 else 0.] if isinstance(co,(Shifted,Power)) else [float(getattr(s,"zero_at",0)),0.] if getattr(s,"zero_at",None) else None
+    for l in L[-1:]: l["part"]=dict(coord=z,miss=float(m))
+    return q
+def formula(f,th,ref):
+    if isinstance(f,Said): return f.formula(th,ref)
+    d=len(ref); return " ".join(["0.0"]+[z for i in range(0,len(th),1+d) for z in ["1.0"]+[w for j in range(d) for w in (f"x{j}",repr(float(1/ref[j])),"*",repr(float(th[i+1+j])),"^","*")]+[repr(float(np.exp(th[i]))),"*","+"]])
+def meet(c,store,frm,seed=0,log=print):
+    """a whole seen from outside: first what is known, then learning anew; what proves itself is kept -> settled?"""
+    s=c.s; at,y,co=s.at.copy(),s.y.copy(),s.coord; t=time.process_time(); c.how="known"
+    if not recall(c,store,log=log):
+        s.at,s.y=at,y; s.extra,s.loose,s.res,s.coord=[],[],s.res0.copy(),co; c.how="learned"; comprehend(c,seed,log=log,store=store)
+    ok=c.law[0]<1.3
+    if ok and c.how=="learned": keep(c,store,frm)
+    elif ok: c.known["seen"]=(c.known["seen"]+[frm])[-40:]
+    c.cpu=time.process_time()-t; return ok

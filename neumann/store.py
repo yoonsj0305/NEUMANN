@@ -9,6 +9,9 @@ from core import value,fit,search,tree,post,say
 from bank import Bank,dream,pw as pw1
 OPS="sq cube sqrt exp log sin cos tanh abs inv".split()
 num=re.compile(r"^-?(\d|\.\d|inf|nan)")
+HOME=os.environ.get("KNOWLEDGE") or os.path.join(os.path.dirname(os.path.abspath(__file__)),"knowledge")
+def fact(name): # one fact, without opening the whole store
+    f=HOME+"/store.json"; r=json.load(open(f))["facts"].get(name) if os.path.exists(f) else None; return r if r and r.get("on",True) else None
 def nmse(a,b): return float(np.mean((a-b)**2)/(np.var(b)+1e-300))
 def larger(e,k):
     """the same formula k times as large, without one more number"""
@@ -26,7 +29,7 @@ def within(e,k):
         if j<len(t) and t[j] in("inv","sq","cube","sqrt"): p={"inv":-1,"sq":2,"cube":3,"sqrt":.5}[t[j]]; j+=1
         elif n(j) and j+1<len(t) and t[j+1]=="^": p=float(t[j]); j+=2
         if abs(p*math.log(abs(k)+1e-300))>300: o+=["x0",repr(float(k)),"*"]; i+=1; continue
-        if n(j) and j+1<len(t) and t[j+1]=="*": o+=t[i:j]+[repr(float(t[j])*k**p),"*"]; i=j+2
+        if n(j) and j+1<len(t) and t[j+1]=="*" and 1e-25<abs(float(t[j])*k**p)<1e25: o+=t[i:j]+[repr(float(t[j])*k**p),"*"]; i=j+2
         elif n(j) and t[j+1:j+3]==["+","abs"] and n(j+3) and t[j+4]=="^" and n(j+5) and t[j+6]=="*": a=float(t[j+3]); o+=t[i:j]+[repr(float(t[j])/k),"+","abs",t[j+3],"^",repr(float(t[j+5])*k**a),"*"]; i=j+7 # |k x + b|^a c
         else: o+=["x0",repr(float(k)),"*"]; i+=1
     return " ".join(o)

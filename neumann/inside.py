@@ -1,8 +1,8 @@
 """From the whole to its parts. Only the whole is seen: some potentials, in some states, with noise. Nobody measured a single part.
 A network stands in for the unknown law of the parts, and for the unknown coordinate in which the whole is conservative (the potential may be a square, a fourth power ...); it is taught through the whole.
 The exact side reads what the network came to, puts it back into the whole as a formula, and the network goes on with what is left over."""
-import sys,os,time,json,numpy as np; H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H,H+"/../prototype2"]
-from whole import *
+import sys,os,time,json,itertools,numpy as np; H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H]
+from whole import *; from relation import understand,remember,where,value,say,Store,matches
 class Net:
     """log resistance law: a weighted sum of logs (first guess of anybody) and a few bends"""
     def __init__(s,d,h=6): s.d,s.h=d,h; s.n=1+d+h*(d+2)
@@ -12,6 +12,14 @@ class Net:
         if not jac: return y,g
         return y,g,np.concatenate([np.ones(X.shape[:-1]+(1,)),X,(dt[...,:,None]*np.concatenate([X,np.ones(X.shape[:-1]+(1,))],-1)[...,None,:]).reshape(X.shape[:-1]+(-1,)),t],-1)
     def prior(s): return np.r_[1e-6,np.full(s.d,1e-6),np.full(s.h*(s.d+1),1e-3),np.full(s.h,.03)]
+class Tied:
+    """the same network, told what a part is in itself: a whole. row: twice as much of it is two parts in a row (the stretch adds up). side: twice as much is two parts side by side (each carries half)"""
+    def __init__(s,d,row=(),side=(),h=6): s.d,s.row,s.side=d,list(row),list(side); s.keep=[0]+[j for j in range(1,d) if j not in s.row+s.side]; s.net=Net(len(s.keep),h); s.n=s.net.n
+    def less(s,X): Z=X[...,s.keep].copy(); Z[...,0]-=X[...,s.side].sum(-1); return Z,X[...,s.row].sum(-1)
+    def __call__(s,X,th,jac=False): Z,y=s.less(X); o=s.net(Z,th,jac); return (o[0]+y,)+tuple(o[1:])
+    def prior(s): return s.net.prior()
+    def start(s,law,th): # from what the freer network has learned
+        k=[0]+[j for j in range(1,s.d) if j in s.keep]; at=[law.keep.index(j) for j in k] if isinstance(law,Tied) else k; m,h=(law.net.d if isinstance(law,Tied) else law.d),s.net.h; W=th[1+m:1+m+h*(m+1)].reshape(h,m+1); return np.r_[th[0],th[1+np.array(at)],W[:,at+[m]].ravel(),th[1+m+h*(m+1):]]
 class Form:
     """a formula in the logs or in the plain quantities, with free constants"""
     def __init__(s,f,th0,text): s.f,s.th0,s.text,s.n=f,np.array(th0,float),text,len(th0)
@@ -20,6 +28,22 @@ class Form:
         if not jac: return y,g
         return y,g,np.stack([(s.f(X,th+e)-s.f(X,th-e))/(2*np.abs(e).max()) for e in np.eye(s.n)*np.maximum(np.abs(th)*1e-5,1e-7)[:,None]],-1)
     def prior(s): return np.full(s.n,1e-9)
+class Said(Form):
+    """a law of parts said as a formula, wherever it was learned: from a table, or inside another whole. Free: how large the answer is, the units of what does not serve as a unit itself, and the numbers of the formula (in this order)"""
+    def __init__(s,e,free,size,order=None,fixed=()):
+        t=e.split(); K=[k for k in where(t) if k not in fixed]; s.K,s.fixed=K,tuple(fixed); u=t[:]; m=1+len(free); size=np.asarray(size,float); order=list(range(len(size))) if order is None else list(order); s.e,s.free,s.size,s.order=e,free,size,order; d=len(size)
+        for i,k in enumerate(K): u[k]=f"x{d+i}"
+        u=" ".join(u); s.scales=np.arange(m+len(K))<m
+        def f(X,th):
+            q=X[...,order].reshape(-1,d).copy()
+            for j,v in zip(free,th[1:m]): q[:,j]+=v
+            y=value(np.c_[np.exp(np.clip(q,-60,60))*size,np.tile(th[m:],(len(q),1))],u); return (th[0]+np.log(np.abs(np.nan_to_num(y,nan=1e30,posinf=1e30,neginf=1e30))+1e-300)).reshape(X.shape[:-1])
+        super().__init__(f,np.r_[np.zeros(m),[float(t[k]) for k in K]],"said")
+    def formula(s,th,ref):
+        """in the plain quantities of a whole whose typical sizes are ref"""
+        t=s.e.split(); m=1+len(s.free); [t.__setitem__(k,repr(float(v))) for k,v in zip(s.K,th[m:])]; g=np.zeros(len(s.size)); g[list(s.free)]=th[1:m]; o=[]
+        for z in t: o+=[f"x{s.order[int(z[1:])]}",repr(float(s.size[int(z[1:])]*np.exp(g[int(z[1:])])/ref[s.order[int(z[1:])]])),"*"] if z[0]=="x" and z[1:].isdigit() else [z]
+        return " ".join(o)+f" {float(np.exp(th[0]))!r} *"
 class Rise:
     """a coordinate that only rises: psi(p) between the lowest and the highest potential seen; what is not told apart by the whole (its zero and its unit) is fixed"""
     def __init__(s,lo,hi,knots=7): s.x=np.linspace(lo,hi,knots); s.n=knots-1; s.lo,s.hi=lo,hi
@@ -90,21 +114,21 @@ class Seen:
         S=s.whole(law,th,tc,cases)
         if S is None: return np.inf
         pos=np.searchsorted(s.w.free,s.at[at]); y=s.y[cases][:,at]; k=tc[:s.coord.n]; dp=1e-4*np.maximum(np.abs(y),1e-3); sl=np.maximum((s.coord(y+dp,k)-s.coord(y-dp,k))/(2*dp),1e-6) if s.coord.n else 1.; return float(np.sqrt(np.mean(((S.uf[:,pos]-s.coord(y,k))/sl)**2)))/s.noise
-def study(s,seed=0,log=print,sec=0,off=()):
+def study(s,seed=0,log=print,sec=4.,off=(),store=None):
     """off: numbers of the whole that may not be what the map says, tried only when no law of the parts meets the whole"""
-    o=study_(s,seed,log,sec); s.told=[]; first=s.first0=s.first
+    store=store or Store(); o=study_(s,seed,log,sec,store); s.told=[]; first=s.first0=s.first
     for name,P in off:
         if o[0]<1.35: break
-        keep=s.extra,s.coord; s.extra=s.extra+[P]; s.coord=s.coord0; n=study_(s,seed,log,sec); log(f"  with '{name}' left open: hidden {n[0]:.2f} instead of {o[0]:.2f}, {name} x {1+n[3][-1]:.3f} (+-{s.se[-1]:.3f})")
+        keep=s.extra,s.coord; s.extra=s.extra+[P]; s.coord=s.coord0; n=study_(s,seed,log,sec,store); log(f"  with '{name}' left open: hidden {n[0]:.2f} instead of {o[0]:.2f}, {name} x {1+n[3][-1]:.3f} (+-{s.se[-1]:.3f})")
         if n[0]<.8*o[0]: o=n; first=s.first; s.told.append((name,1+float(n[3][-1])))
         else: s.extra,s.coord=keep
     s.first=first; return o
-def study_(s,seed=0,log=print,sec=0):
+def study_(s,seed,log,sec,store):
     """network first, exact reading next, back into the whole, and again with what is left over"""
-    import neumann as P2,core; s.coord0=getattr(s,'coord0',s.coord); rng=np.random.default_rng(seed); t0=time.process_time(); L=len(s.y); m=len(s.at); hc=np.sort(rng.choice(L,max(2,L//5),replace=False)); ha=np.sort(rng.choice(m,max(2,m//5),replace=False)); tr=np.setdiff1d(np.arange(L),hc); ta=np.setdiff1d(np.arange(m),ha); d=1+s.X.shape[1]; s.f1=float(np.abs(s.w.load).sum(-1).sum(-1).max()/np.sqrt(s.w.E)); R=[]
+    s.coord0=getattr(s,'coord0',s.coord); rng=np.random.default_rng(seed); t0=time.process_time(); L=len(s.y); m=len(s.at); hc=np.sort(rng.choice(L,max(2,L//5),replace=False)); ha=np.sort(rng.choice(m,max(2,m//5),replace=False)); tr=np.setdiff1d(np.arange(L),hc); ta=np.setdiff1d(np.arange(m),ha); d=1+s.X.shape[1]; s.f1=float(np.abs(s.w.load).sum(-1).sum(-1).max()/np.sqrt(s.w.E)); R=[]
     judge=lambda law,th,tc:float(np.sqrt((s.miss(law,th,tc,hc,np.arange(m))**2+s.miss(law,th,tc,tr,ha)**2)/2)) # in units of the noise: 1 is as good as it gets
     span=float(np.ptp(s.y)) or 1.; law=Net(d); best=None
-    simple=np.arange(law.n)<1+d; import itertools; first=[]; few=tr[:4]; pos=np.searchsorted(s.w.free,s.at[ta]); tc0=s.begin(); lx=s.LX.mean(0) # many quick looks at straight laws: the size of the answer goes with the constant, so that needs no search
+    simple=np.arange(law.n)<1+d; first=[]; few=tr[:4]; pos=np.searchsorted(s.w.free,s.at[ta]); tc0=s.begin(); lx=s.LX.mean(0) # many quick looks at straight laws: the size of the answer goes with the constant, so that needs no search
     for n in(1.,2.):
         for ex in itertools.product((-5.,-2.5,-1.,0.,1.),repeat=d-1):
             th=np.r_[-np.dot(ex,lx),n,ex,law.start(rng)[1+d:]]; S=s.whole(law,th,tc0,few)
@@ -128,8 +152,13 @@ def study_(s,seed=0,log=print,sec=0):
         if g3<g1*.9 and g3<g0*1.1: g0,th,tc=g3,r3[0],r3[1]
         elif g1<g0*1.1: s.coord=c2; g0,th,tc=g1,r[0],r[1]
         else: s.coord=co
+    # ---- a part is a whole too: does twice as much of a quantity mean two of them in a row, or side by side?
+    for j in range(1,d):
+        for row,side in (([j],[]),([],[j])):
+            t=Tied(d,(law.row if isinstance(law,Tied) else [])+row,(law.side if isinstance(law,Tied) else [])+side); r=s.fit(t,t.start(law,th),tc,40,tr,ta); g=judge(t,r[0],r[1]) if r else np.inf
+            if g<max(1.05*g0,1.1): log(f"  twice the {s.names[j-1]} is two parts {'in a row' if row else 'side by side'}: hidden {g:.2f} (before {g0:.2f})"); law,(th,tc),g0=t,r[:2],min(g,g0) if g>1 else g; break
     # ---- the law read exactly, where the whole really went
-    S=s.whole(law,th,tc); s.f0=S.f; F=np.abs(S.f); wt=(F*np.abs(S.s)); ok=np.flatnonzero((wt>np.quantile(wt,.3)).ravel()); i=rng.choice(ok,min(400,len(ok)),replace=False); fi=F.ravel()[i]; ei=np.tile(np.arange(s.w.E),L)[i]; X=np.c_[fi,s.X[ei]]; LX=np.c_[np.log(fi/s.f1),s.LX[ei]]; y,_=law(LX,th); names=["f"]+s.names
+    S=s.whole(law,th,tc); s.f0=S.f; F=np.abs(S.f); wt=(F*np.abs(S.s)); ok=np.flatnonzero((wt>np.quantile(wt,.3)).ravel()); i=rng.choice(ok,min(400,len(ok)),replace=False); fi=F.ravel()[i]; ei=np.tile(np.arange(s.w.E),L)[i]; LX=np.c_[np.log(fi/s.f1),s.LX[ei]]; y,_=law(LX,th); names=["f"]+s.names
     A=np.c_[np.ones(len(LX)),LX]; b=np.linalg.lstsq(A,y,rcond=None)[0]; forms=[Form(lambda x,t:t[0]+x@t[1:],b,"power")]; log(f"  read as one product of powers: "+" ".join(f"{n}^{v:.2f}" for n,v in zip(names,b[1:])))
     out=[]
     def more(form):
@@ -137,12 +166,33 @@ def study_(s,seed=0,log=print,sec=0):
         if r is None: return None
         g=judge(form,r[0],r[1]); out.append((g,form,r[0],r[1])); return g
     g=more(forms[0]); s.first=out[0] if out else None; log(f"  put back into the whole: hidden {g:.2f} (network {g0:.2f})")
-    # ---- what is left over: the network looks at the rest, a second term is read from it
+    # ---- more than one product of powers: the same eye that reads tables, and the same map of curves, read what the network came to
     if g is None or g>1.15*min(g0,1e9) and g>1.1:
-        r=P2.solve(X,np.exp(y),names,None,sec,seed,log=lambda s:None) if sec else dict(text='-')
-        two=lambda x,t:np.logaddexp(t[0]+x@t[1:1+d],np.clip(t[1+d]+x@t[2+d:],-50,50)); lo=LX[:,0]<np.median(LX[:,0]); b1=np.linalg.lstsq(A[lo],y[lo],rcond=None)[0]; b2=np.linalg.lstsq(A[~lo],y[~lo],rcond=None)[0]; from scipy.optimize import least_squares
-        q=least_squares(lambda t:two(LX,t)-y,np.r_[b1,b2+np.r_[0,1.,np.zeros(d-1)]]).x; g=more(Form(two,q,"sum of two")); log(f"  two products of powers added: hidden {g:.2f}; the law finder reads: {r['text'][:200]}")
-    out=[o for o in out if o[0] is not None]; o=min(out,key=lambda o:o[0]*(1.05 if o[1].text!="power" else 1.)); s.exact=o; o=tidy(s,o,judge,tr,ta,d,log); s.exact=o; s.cpu=time.process_time()-t0; return o
+        T=law if isinstance(law,Tied) else Tied(d); Z,add=T.less(LX); q=np.exp(Z); v=np.exp(y-add); one=" ".join(["x0"]+[f"x{j} inv *" for j in T.side]); V=[one]+[f"x{j}" for j in T.keep[1:]]; ends="".join(f" x{j} *" for j in T.row)
+        E=[e for _,e,_ in store.read(q[:,0],v,3e-3,sec=0.)[0]]+[e for tol in(3e-4,3e-5) for _,e,_ in store.recognise(q[:,0],v,tol,top=8)] if len(V)==1 else [e for v_,e,_ in understand(q,v,[f"q{j}" for j in range(len(V))],store,sec=sec,seed=seed,exact=1e-3,deep=1)["tops"][:4]]; had=set()
+        for e in E:
+            k=" ".join("#" if j in where(e.split()) else t for j,t in enumerate(e.split()))
+            if k in had: continue
+            had.add(k); f=Said(" ".join(V[int(t[1:])] if t[0]=="x" and t[1:].isdigit() else t for t in e.split())+ends,[],np.ones(d)); g=more(f); log(f"  read as {say(f.e,names)[:110]}: hidden {g if g is None else round(g,2)}")
+    out=[o for o in out if np.isfinite(o[0])]; lim=1.06*max(min(o[0] for o in out),1.); o=min([o for o in out if o[0]<=lim],key=lambda o:(o[1].text!="power",len(getattr(o[1],"e","").split()),o[0])) # of all that meet the whole equally well, the shortest
+    o=tidy(s,o,judge,tr,ta,d,log) if o[1].text=="power" else plainer(s,o,judge,tr,ta,names,log); s.exact=o; s.cpu=time.process_time()-t0; return o
+def plainer(s,o,judge,tr,ta,names,log):
+    """numbers that nobody misses go, powers within reach of a simple number are set to it; the whole decides each time"""
+    g,f,th,tc=o; bar=max(1.05*g,1.1)
+    def attempt(t,fixed=()):
+        nonlocal g,f,th,tc
+        n=Said(" ".join(t),[],f.size,fixed=fixed); r=s.fit(n,np.r_[th[0],n.th0[1:]],tc,40,tr,ta); g2=judge(n,r[0],r[1]) if r else np.inf
+        if g2<bar: g,f,th,tc=min(g,g2),n,r[0],r[1]; return True
+        return False
+    said=lambda:(lambda t:([t.__setitem__(k,repr(float(v))) for k,v in zip(f.K,th[1:])],t)[1])(f.e.split()); again=True
+    while again:
+        again=False; t=said()
+        for k in f.K:
+            if t[k+1]=="+" and not again: again=attempt(t[:k]+t[k+2:])
+    for k in list(f.K):
+        t=said(); v=float(t[k]); w=round(2*v)/2
+        if t[k+1]=="^" and w!=0 and abs(v-w)<.12*abs(v): t[k]=repr(w); attempt(t,f.fixed+(k,))
+    log(f"  plainer: {say(' '.join(said()),names)}: hidden {g:.2f}"); return g,f,th,tc
 def tidy(s,o,judge,tr,ta,d,log):
     """What a part is in itself: a whole. Cut in two in the mind, its halves in a row or side by side must do together what it does. Each quantity of the parts is tried as such a one:
     in a row (twice as much of it is two parts in a row: the stretch adds up, power 1), side by side (twice as much of it is two parts carrying half each: only the load per amount counts).
