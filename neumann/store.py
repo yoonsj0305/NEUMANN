@@ -4,54 +4,98 @@ laws    whole relations, filed under what they keep when units change: the same 
 facts   anything else that proved itself: laws of parts, the law of changes, learned habits (files), with their record"""
 import os,json,time,math,re,numpy as np
 from eye import *
+import core
 from core import value,fit,search,tree,post,say
 from bank import Bank,dream,pw as pw1
 OPS="sq cube sqrt exp log sin cos tanh abs inv".split()
+num=re.compile(r"^-?(\d|\.\d|inf|nan)")
 def nmse(a,b): return float(np.mean((a-b)**2)/(np.var(b)+1e-300))
 def larger(e,k):
     """the same formula k times as large, without one more number"""
-    t=e.split(); n=lambda i:len(t)>=-i and (t[i][-1].isdigit())and t[i][0]!="x"
+    t=e.split(); n=lambda i:len(t)>=-i and (t[i][-1].isdigit())and t[i][0] not in "xF"
     if t[-1]=="*" and n(-2): t[-2]=repr(float(t[-2])*k)
     elif t[-1]=="+" and n(-2) and len(t)>4 and t[-3]=="*" and n(-4): t[-2],t[-4]=repr(float(t[-2])*k),repr(float(t[-4])*k)
     else: t+=[repr(float(k)),"*"]
     return " ".join(t)
 def within(e,k):
     """the same formula for a variable measured in another unit, without more numbers where that is possible"""
-    t=e.split(); o=[]; i=0; n=lambda j:j<len(t) and t[j][-1].isdigit() and t[j][0]!="x"
+    t=e.split(); o=[]; i=0; n=lambda j:j<len(t) and t[j][-1].isdigit() and t[j][0] not in "xF"
     while i<len(t):
         if t[i]!="x0" or k==1: o.append(t[i]); i+=1; continue
         j=i+1; p=1.
         if j<len(t) and t[j] in("inv","sq","cube","sqrt"): p={"inv":-1,"sq":2,"cube":3,"sqrt":.5}[t[j]]; j+=1
         elif n(j) and j+1<len(t) and t[j+1]=="^": p=float(t[j]); j+=2
+        if abs(p*math.log(abs(k)+1e-300))>300: o+=["x0",repr(float(k)),"*"]; i+=1; continue
         if n(j) and j+1<len(t) and t[j+1]=="*": o+=t[i:j]+[repr(float(t[j])*k**p),"*"]; i=j+2
         elif n(j) and t[j+1:j+3]==["+","abs"] and n(j+3) and t[j+4]=="^" and n(j+5) and t[j+6]=="*": a=float(t[j+3]); o+=t[i:j]+[repr(float(t[j])/k),"+","abs",t[j+3],"^",repr(float(t[j+5])*k**a),"*"]; i=j+7 # |k x + b|^a c
         else: o+=["x0",repr(float(k)),"*"]; i+=1
     return " ".join(o)
+def inside(e,X,shapes):
+    """rows for which every curve without a formula is asked only where it has been seen"""
+    ok=np.ones(len(X),bool); st=[]
+    for t in e.split():
+        if t[0]=="x" and t[1:].isdigit() or num.match(t): st.append(t)
+        elif t in("+","*","^","-","/"): b=st.pop(); st.append(f"{st.pop()} {b} {t}")
+        else:
+            if t[0]=="F" and int(t[1:]) in shapes: q=value(X,st[-1]); v=shapes[int(t[1:])]; m=1e-9*(v["hi"]-v["lo"]); ok&=(q>=v["lo"]-m)&(q<=v["hi"]+m)
+            st[-1]+=" "+t
+    return ok
 def put(e,arg): return " ".join(arg if t=="x0" else t for t in e.split())
 class Store:
     def __init__(s,path=None,dreams=2,cache=None):
         """dreams: how deep operations are put into each other before the first problem (0: not at all). cache: a file for the map, which can always be made again"""
-        s.path=path; s.curves={}; s.laws={}; s.facts={}; s.log=[]; s.cost=0.; t=time.process_time(); s.bank=Bank(cache)
+        s.path=path; s.shapes={}; s.curves={}; s.laws={}; s.facts={}; s.log=[]; s.cost=0.; t=time.process_time(); s.bank=Bank(cache)
         if not s.bank.e and dreams: dream(s.bank,levels=dreams); s.bank.save(cache) if cache else None
         if path and os.path.exists(path):
-            d=json.load(open(path)); s.laws,s.facts,s.log=d["laws"],d["facts"],d["log"]
-            for c in d["curves"]: s.curves[s.bank.add(c["e"])[0]]=c
+            d=json.load(open(path)); to={int(k):s.shape(v) for k,v in d.get("shapes",{}).items()}; new=lambda e:re.sub(r"\bF(\d+)\b",lambda m:f"F{to[int(m[1])]}",e); s.laws,s.facts,s.log=d["laws"],d["facts"],d["log"]
+            for l in s.laws.values(): [L.update(e=new(L["e"])) for L in l]
+            for c in d["curves"]: c["e"]=new(c["e"]); k=s.bank.add(c["e"],*(c["known"] if "known" in c else ()))[0]; s.curves[k]=c
         s.cost=time.process_time()-t
     def save(s): 
-        if s.path: json.dump(dict(curves=list(s.curves.values()),laws=s.laws,facts=s.facts,log=s.log[-500:]),open(s.path,"w"))
+        used={int(m) for e in [c["e"] for c in s.curves.values()]+[L["e"] for l in s.laws.values() for L in l] for m in re.findall(r"\bF(\d+)\b",e)}
+        if s.path: json.dump(dict(shapes={k:v for k,v in s.shapes.items() if k in used},curves=list(s.curves.values()),laws=s.laws,facts=s.facts,log=s.log[-500:]),open(s.path,"w"))
     def useful(s,n=14):
         """the curves that helped most often; before there is experience, the plainest compositions"""
         o=[i for i,c in sorted(s.curves.items(),key=lambda c:-c[1]["held"]) if c["on"] and i is not None][:n]; return o+[i for i in range(min(len(s.bank.e),24)) if i not in o][:n-len(o)]
-    def often(s,n): return [c["e"] for c in sorted((c for c in s.curves.values() if c["on"]),key=lambda c:-c["held"])[:n]]
+    # ------------------------------------------------------------ a curve without a formula is a curve all the same
+    def shape(s,v):
+        """give the engine a curve that is only known by its numbers -> its number there"""
+        C=np.polynomial.chebyshev; n=2000; w=(v["hi"]-v["lo"])/2; b=1+min(.05,24/len(v["c"])**2); z=np.linspace(-b,b,n); y=np.ascontiguousarray(C.chebval(z,v["c"])); d=np.ascontiguousarray(C.chebval(z,C.chebder(v["c"]))/w) # a little beyond its ends it still goes on as it did
+        k=core.L.concept_add(v["lo"]-(b-1)*w,2*b*w/(n-1),n,core.p(y),core.p(d)); s.shapes[k]=v; return k
+    def coin(s,q,A,good=1e-7,instead=None):
+        """what was met exactly but says nothing that is known becomes a word of its own: a new operation, known where it was seen -> (miss, formula, number) or None"""
+        C=np.polynomial.chebyshev; best=None; k=np.arange(len(q))%5==2; m,sd=float(A.mean()),float(A.std())+1e-300
+        if len(q)<80: return None
+        for how in ("log","lin") if q.min()>0 and q.max()/q.min()>1.5 else ("lin",):
+            z=np.log(q) if how=="log" else q; lo,hi=float(z.min()),float(z.max()); t=(2*z-lo-hi)/(hi-lo)
+            for K in (10,16,24,36,54,76):
+                if (~k).sum()<3*K: break
+                c=C.chebfit(t[~k],(A[~k]-m)/sd,K); e=float(np.sqrt(np.mean((C.chebval(t[k],c)-(A[k]-m)/sd)**2)))
+                if best is None or e<.7*best[0]: best=(e,how,lo,hi,c)
+                if e<1e-12: break
+        e,how,lo,hi,c=best
+        if e>good: return None
+        i=s.shape(dict(lo=lo,hi=hi,c=[float(v) for v in c])); e_=f"x0 log F{i}" if how=="log" else f"x0 F{i}"; g=(math.exp(lo),math.exp(hi)) if how=="log" else (lo,hi)
+        if instead is not None: s.bank.e[instead]=e_; s.coined[instead]=g; return e*e,f"{e_} {sd!r} * {m!r} +",instead # the same word, now known over a wider range
+        n,new=s.bank.add(e_,*g)
+        if n is None: return None
+        if new: s.coined=getattr(s,"coined",{}); s.coined[n]=g
+        return e*e,f"{e_} {sd!r} * {m!r} +",n
+    def fresh(s,n): return n in getattr(s,"coined",{}) and n not in s.curves # a word made a moment ago, never used yet
+    def often(s,n): return [c["e"] for c in sorted((c for c in s.curves.values() if c["on"] and "known" not in c),key=lambda c:-c["held"])[:n]]
     # ------------------------------------------------------------ is it one I know?
     def recognise(s,q,A,tol,wide=True,top=3):
         """-> [(miss, formula of q, number of the curve or None if it is too plain to need one)]"""
         o=np.argsort(q); q,A=q[o],A[o]; k=np.r_[True,np.diff(q)>1e-12*(np.abs(q[1:])+1e-300)]; q,A=q[k],A[k]
         if len(q)<8 or np.std(A)==0: return []
-        i=np.linspace(0,len(q)-1,min(1600,len(q))).astype(int); k=float(np.std(A)); u=float(np.exp(np.mean(np.log(np.abs(q)+1e-300)))) if np.all(q!=0) else float(np.std(q)); q,A=q[i]/u,A[i]/k; o=s.bank.ask(q,A,tol,top,wide,s.useful())
+        i=np.linspace(0,len(q)-1,min(1600,len(q))).astype(int); k=float(np.std(A)); u=float(np.exp(np.mean(np.log(np.abs(q)+1e-300)))) if np.all(q!=0) else float(np.std(q))
+        if not 1e-40<u<1e40: return [] # not a quantity anyone measures
+        q,A=q[i]/u,A[i]/k; o=s.bank.ask(q,A,tol,top,wide,s.useful())
         if not o and wide and tol<=1e-6 and np.all(q!=0): # another choice of units puts another power in front
             for p in (2,-2,1,-1,3,-3)+((.5,-.5) if q[0]>0 else ()):
-                o=[(v,f"{e} {pw1('x0',-p)} *",n) for v,e,n in s.bank.ask(q,A*q**p,tol,1,False)]
+                for v,e,n in s.bank.ask(q,A*q**p,tol,1,False): # what is almost nothing there may be much here: judged on the curve itself
+                    f,e=fit(q[:,None],A,f"{e} {pw1('x0',-p)} *",60); v=nmse(value(q[:,None],e),A)
+                    if v<tol: o=[(v,e,n)]
                 if o: break
         if wide and A.min()*A.max()<0 and not(o and o[0][0]<1e-3*tol): # it changes sign: what is seen on one side has to hold on the other
             z=np.r_[0,np.where(np.diff(np.sign(A))!=0)[0]+1,len(A)]; j=int(np.argmax(np.diff(z))); a,b=z[j],z[j+1]
@@ -102,10 +146,13 @@ class Store:
             e=" ".join(f"{t} {float(1/sx[int(t[1:])])!r} *" if t[0]=="x" and t[1:].isdigit() else t for t in z["e"].split()); f,e=fit(U[i],A[i],f"{e} {float(sy)!r} *",60); v=nmse(value(U,e),A)
             if v<tol: o.append((v,e,None))
         return sorted(o,key=lambda o:math.log10(o[0]+1e-25)+.12*len(o[1].split()))[:3]
-    def read(s,q,A,tol,wide=True,sec=3.,led=None,rough=0.):
+    def read(s,q,A,tol,wide=True,sec=3.,led=None,rough=0.,coin=False):
         t=time.process_time(); o=s.recognise(q,A,tol,wide); t1=time.process_time()-t; how="plain" if o and o[0][2] is None else "known" if o and o[0][2] in s.curves else "dreamt"
         if not o and rough>tol: o=s.recognise(q,A,rough,wide); t1=time.process_time()-t; how="roughly known" # nearly right and plain is worth a try before a search
         if not o and sec>0: o=s.seek(q,A,tol,sec); how="found"
+        if coin and sec>0 and (not o or how=="roughly known" or how=="found" and min(len(z[1].split()) for z in o)>20): # a long formula is a description, not a law: then the curve itself is the plainer thing to keep
+            z=s.coin(q,A,max(1e-7,math.sqrt(tol)))
+            if z: o=o+[z] if how=="roughly known" else [z]+o; how="new curve"
         if led is not None: led.append((how if o else "unnamed",t1,time.process_time()-t-t1))
         return o,how
     def learn(s,e,number,lo,hi,frm,cost):
@@ -119,4 +166,4 @@ class Store:
             else:
                 from neumann2 import trim; e2=trim(x[:,None],y,e,1.03,1e-22*np.var(y),1.); y2=value(x[:,None],e2); e=e2 if np.all(np.isfinite(y2)) and nmse(y2,y)<1e-18 else e; number,new=s.bank.add(e)
                 if number is None: return None
-        c=s.curves.setdefault(number,dict(e=s.bank.e[number],on=True,held=0,failed=0,seen=[],lo=float(lo),hi=float(hi),cost=float(cost))); c["held"]+=1; c["seen"]=(c["seen"]+[frm])[-40:]; c["lo"],c["hi"]=min(c["lo"],float(lo)),max(c["hi"],float(hi)); return c
+        g=getattr(s,"coined",{}).get(number); c=s.curves.setdefault(number,dict(**({"known":g} if g else {}),e=s.bank.e[number],on=True,held=0,failed=0,seen=[],lo=float(lo),hi=float(hi),cost=float(cost))); c["held"]+=1; c["seen"]=(c["seen"]+[frm])[-40:]; c["lo"],c["hi"]=min(c["lo"],float(lo)),max(c["hi"],float(hi)); return c

@@ -62,12 +62,12 @@ class Bank:
         s.e=[]; s.seg={m:[] for m in MODES}; s.new={m:[] for m in MODES}; s.have={}
         if path and os.path.exists(path): d=np.load(path,allow_pickle=False); s.e=str(d["e"]).split("\n"); s.have=dict(zip(d["hk"].tolist(),d["hi"].tolist())); s.seg={m:[tuple(d[f"{i}{j}"] for j in range(3))] for i,m in enumerate(MODES) if f"{i}0" in d}; [s.seg.setdefault(m,[]) for m in MODES]
     def save(s,path): s.ready(True); np.savez_compressed(path,e="\n".join(s.e),hk=np.array(list(s.have)),hi=np.array(list(s.have.values())),**{f"{i}{j}":q for i,m in enumerate(MODES) if s.seg[m] for j,q in enumerate(s.seg[m][0])})
-    def add(s,e):
-        """put a curve on the map -> (its number, was it new)"""
+    def add(s,e,lo=-np.inf,hi=np.inf):
+        """put a curve on the map -> (its number, was it new). lo, hi: where it is known, if it has no formula"""
         i=len(s.e); put={}; old=None; W=np.lib.stride_tricks.sliding_window_view
         with np.errstate(all="ignore"):
             for how,z,g,bent in GRID:
-                y=value(z[:,None],e); ok=np.isfinite(y)&(np.abs(y)<1e200)
+                y=value(z[:,None],e); ok=np.isfinite(y)&(np.abs(y)<1e200)&(z>=lo)&(z<=hi)
                 if ok.sum()<20: continue
                 for out in("aff","tilt","pow") if how=="lin" else ("aff","pow"):
                     if out!="tilt":
@@ -130,7 +130,7 @@ class Bank:
         def best():
             O.sort(key=lambda o:math.log10(max(o[0],floor))*.4+.15*len(o[1].split())); K=[]; had=set()
             for o in O:
-                k=" ".join(f"{float(t):.3g}" if t[-1].isdigit() and t[0]!="x" else t for t in o[1].split())
+                k=" ".join(f"{float(t):.3g}" if t[-1].isdigit() and t[0] not in "xF" else t for t in o[1].split())
                 if k not in had: had.add(k); K.append(o)
             return K[:top]
         for how in ("lin","log") if pos else ("lin",): # the plainest: lines and bends of second order
@@ -196,7 +196,7 @@ class Bank:
                     if m[k]<.02: p,b=float(ps[k//len(bs)]),float(bs[k%len(bs)]); c=np.linalg.lstsq(np.c_[L[k],F[:,::-1]],t,rcond=None)[0]; R.append((float(m[k])*.1,i,"log",out,p,b-p*u0,c))
         R.sort(key=lambda r:r[0]); R=sorted(sum(([r for r in R if r[3]==o_ and r[0]<.05][:7] for o_ in("aff","pow","tilt")),[]),key=lambda r:r[0])
         for m,i,how,out,p,b,c in R:
-            a=f"{pw('x0',p)} {math.exp(b)!r} *" if how=="log" else f"x0 {p!r} * {b!r} +"; e=" ".join(a if t=="x0" else "#"+t if t[-1].isdigit() else t for t in s.e[i].split())
+            a=f"{pw('x0',p)} {math.exp(b)!r} *" if how=="log" else f"x0 {p!r} * {b!r} +"; e=" ".join(a if t=="x0" else "#"+t if t[-1].isdigit() and t[0]!="F" else t for t in s.e[i].split())
             if out=="aff": judge(f"{e} {float(c[0])!r} * {float(c[1])!r} +",i); [judge(f"{e} {float(c[0])!r} *",i)] if abs(c[1])<.02*np.abs(Y).max() else None; continue
             if out=="tilt": judge(f"{e} {float(c[0])!r} * x0 {float(c[1])!r} * +"+(f" {float(c[2])!r} +" if abs(c[2])>1e-6*np.abs(Y).max() else ""),i); continue
             g=float(np.sign(Y[0])*np.exp(np.clip(c[2],-600,600))); qs=[z for z in(1.,-1.,.5,-.5,2.,-2.,1.5,-1.5,.25,-.25,3.,-3.,1/3,-1/3) if abs(c[0]-z)<.12*abs(z)][:1] or [float(c[0])]

@@ -185,6 +185,13 @@ def standins(N,tol,K=7):
         if s[-1]>tol*s[0] or s[-1]>.2*s[-2]: continue
         cj,ci=v[-1][:K],v[-1][K:]; Pj,Pi=B[j].Q@cj/sc[j],B[i].Q@ci/sc[i]; out.append((float(s[-1]/s[0]),float(s[-1]/s[-2]),i,j,ci/sc[i],cj/sc[j],Pi,Pj,B[i],B[j]))
     return sorted(out,key=lambda o:o[0]*(1+0*o[1]))
+def differences(N,tol):
+    """stand-ins of the plainest kind: only the sum or the difference of two quantities matters. Over a narrow range a power cannot be told from a line, so the line is asked for first"""
+    o_=[]
+    for o in standins(N,5*tol):
+        a,b=o[6],o[7]; ma,mb=a.mean(),b.mean(); t=max(4*o[0],tol)
+        if o[1]<.1 and np.std(a)<t*abs(ma) and np.std(b)<t*abs(mb) and abs(abs(mb/ma)-1)<t: o_.append((*o[:6],np.ones(len(a)),np.full(len(b),float(np.sign(mb/ma))),*o[8:]))
+    return o_
 def aspower(q,P):
     """is this slope c q^p with a plain p? -> (p,c,miss)"""
     if not(np.all(q>0) or np.all(q<0)) or not(np.all(P>0) or np.all(P<0)): 
