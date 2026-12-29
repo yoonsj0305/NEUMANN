@@ -124,28 +124,37 @@ def begin(W,scen=((),)):
         D=Draft(W,np.full(W.w.E,i),scen)
         if D.ok and D.breach<=1e-6: return D
     return None
-def rebuild(D,taste,rng,sec=5.,depth=4,learn=None,shake=0.):
+def rebuild(D,taste,rng,sec=5.,depth=4,learn=None,shake=0.,relax=None):
     """go on with chains while the time lasts; every better draft is solved in full before it is believed. taste: one habit, several, or none;
     between them, and going without any, the program chooses by what has paid in this very problem, per second of its own work"""
     t=time.process_time(); best=D; cur=D; tries=0; hist=[(0.,D.price)]; false=0; dry=0; arms=[(h,T) for T in ([] if taste is None else taste if isinstance(taste,(list,tuple)) else [taste]) for h in(.6,1.6)]+[(1.,None)]; won=np.ones(len(arms))*.5; lost=np.ones(len(arms))*2.; spent=np.full(len(arms),1e-3)
     while time.process_time()-t<sec:
         k=int(np.argmax(rng.beta(won,lost)/(spent/(won+lost)))); t0=time.process_time(); acts,d=chain(cur,arms[k][1],rng,depth,arms[k][0]); tries+=1; dry+=1; T=None if d is None else Draft(D.W,d.z,D.scen); good=T is not None and T.ok and T.breach<=1e-6 and T.price<cur.price-1e-12; false+=T is not None and not good; won[k]+=good; lost[k]+=not good; spent[k]+=time.process_time()-t0
+        if good and relax: # must it also hold when any one part fails? all failures are foreseen at once; the one that breaks it is kept in mind from now on
+            e,b=weakest(T,relax)
+            if b>1e-6: good=False; false+=1; cur=Draft(D.W,cur.z,mindful(cur.scen,e)); D=Draft(D.W,D.z,cur.scen)
         if tries%50==0: won=.5+(won-.5)*.7; lost=.5+(lost-.5)*.7; spent*=.7 # what paid long ago counts less
         if not good:
             if shake and dry>shake: # nothing for long: a step back from the best, and another way
                 z=best.z.copy(); up=rng.choice(len(z),min(3,len(z)),replace=False); z[up]=np.minimum(z[up]+rng.integers(1,4,len(up)),D.n-1); c=Draft(D.W,may(best,z),D.scen); dry=0
-                if c.ok and c.breach<=1e-6: cur=c
+                if c.ok and c.breach<=1e-6 and (not relax or weakest(c,relax)[1]<=1e-6): cur=c
             continue
         if learn is not None: q,p=needed(cur,acts); learn+=lessons(cur,q,min((cur.price-p)/cur.price*20,1.))
         cur=T; dry=0
         if T.price<best.price-1e-9: best=T; hist.append((time.process_time()-t,T.price))
     best.tries,best.false,best.hist=tries,false,hist; best.arms=[round(float(w/(w+l)),3) for w,l in zip(won,lost)]; return best
-def steep(D,rng,sec,shake=True):
+def mindful(scen,e,most=9): # the failures kept in mind: the newest few
+    s=[f for f in scen if f and f!=(e,)][-(most-1):]; return ((),)+tuple(s)+((e,),)
+def steep(D,rng,sec,shake=True,relax=None):
     """a strong rival written by hand, using the same law: the best single act; when none is left, the best pair of acts among all pairs; when none is left, a step back and again"""
-    t=time.process_time(); best=cur=D; false=0; hist=[(0.,D.price)]
+    t=time.process_time(); best=cur=D; false=0; hist=[(0.,D.price)]; bad=[]
     def try_(d,acts): 
         for e,j in acts: d.do(e,j)
-        return Draft(D.W,d.z,D.scen)
+        T=Draft(D.W,d.z,cur.scen)
+        if relax and T.ok and T.breach<=1e-6:
+            w,b=weakest(T,relax)
+            if b>1e-6: T.ok=False; bad.append(w)
+        return T
     while time.process_time()-t<sec:
         e,j,b,near,p=cur.options(); ok=np.flatnonzero((b<=1e-6)&(p<cur.price*(1-1e-9))); done=False
         for i in ok[np.argsort(p[ok])][:3]:
@@ -161,10 +170,12 @@ def steep(D,rng,sec,shake=True):
                 T=try_(cur.cp(),top[1])
                 if T.ok and T.breach<=1e-6 and T.price<cur.price: cur=T; done=True
         if cur.price<best.price-1e-9: best=cur; hist.append((time.process_time()-t,cur.price))
-        if not done:
+        if bad: cur=Draft(D.W,cur.z,mindful(cur.scen,bad[-1])); again=not done; bad.clear(); 
+        else: again=False
+        if not done and not again:
             for _ in range(20): 
-                z=best.z.copy(); u=rng.choice(len(z),min(3,len(z)),replace=False); z[u]=np.minimum(z[u]+rng.integers(1,4,len(u)),best.n-1); z=may(best,z); c=Draft(D.W,z,D.scen)
-                if c.ok and c.breach<=1e-6: cur=c; break
+                z=best.z.copy(); u=rng.choice(len(z),min(3,len(z)),replace=False); z[u]=np.minimum(z[u]+rng.integers(1,4,len(u)),best.n-1); z=may(best,z); c=Draft(D.W,z,cur.scen)
+                if c.ok and c.breach<=1e-6 and (not relax or weakest(c,relax)[1]<=1e-6): cur=c; break
     best.hist=hist; return best
 def genes(D,rng,sec,pop=40):
     """a genetic algorithm with the same solver and the usual penalty"""
@@ -181,7 +192,7 @@ def genes(D,rng,sec,pop=40):
         if c[0]<F[i]: P[i],F[i]=z,c[0]
         if c[1]<best.price-1e-9: best=c[2]
     return best
-def anneal(D,rng,sec,depth=3):
+def anneal(D,rng,sec,depth=3,relax=None):
     """simulated annealing without the law of changes: every try is solved in full; one to three parts at a time, the usual penalty and cooling, started again from the best"""
     t=time.process_time(); W=D.W; n=D.n; lo=0 if W.zero else 1; best=cur=D; c0=D.price; T0,T1=.05*D.price,1e-4*D.price; hist=[(0.,D.price)]; cost=lambda d:(d.price+c0*.5*min(d.breach,20)) if d.ok else 1e30; F=cost(D); R=3
     for lap in range(R):
@@ -189,7 +200,9 @@ def anneal(D,rng,sec,depth=3):
         while True:
             x=((time.process_time()-t)-lap*sec/R)/(sec/R)
             if x>=1: break
-            z=cur.z.copy(); e=rng.choice(W.w.E,rng.integers(1,depth+1),replace=False); u=rng.random(len(e)); z[e]=np.where(u<.7,np.clip(z[e]+rng.integers(-2,3,len(e)),lo,n-1),rng.integers(lo,n,len(e))); z=may(cur,z); d=Draft(W,z,D.scen); G=cost(d); T=T0*(T1/T0)**x
+            z=cur.z.copy(); e=rng.choice(W.w.E,rng.integers(1,depth+1),replace=False); u=rng.random(len(e)); z[e]=np.where(u<.7,np.clip(z[e]+rng.integers(-2,3,len(e)),lo,n-1),rng.integers(lo,n,len(e))); z=may(cur,z); d=Draft(W,z,D.scen)
+            if relax and d.ok and d.breach<=1e-6: d.breach+=weakest(d,relax)[1]
+            G=cost(d); T=T0*(T1/T0)**x
             if G<F or rng.random()<np.exp(-(G-F)/T): cur,F=d,G
             if d.ok and d.breach<=1e-6 and d.price<best.price-1e-9: best=d; hist.append((time.process_time()-t,d.price))
     best.hist=hist; return best
@@ -199,20 +212,7 @@ def weakest(D,relax):
     if own is not None: g=on[:,own]|(own<0); u=np.where(g[:,None,:],u,0.)
     b=np.minimum(np.maximum(u/relax-1-1e-9,0),20.).sum((1,2)); i=int(np.argmax(b)); return int(e[i]),float(b[i])
 def trusty(D,way,rng,sec,relax=2.,T=None):
-    """rebuild so that what is asked still holds, loosened, when any one part fails. Only the failures that turn out to matter are kept in mind: the rest of the requirement is implied and left out"""
-    W=D.W; W.relax=relax; t=time.process_time(); scen=[()]; best=D; e,b=weakest(D,relax)
-    if b>1e-6: return None
-    lap=0
-    while time.process_time()-t<sec:
-        S=Draft(W,best.z,tuple(scen)); left=sec-(time.process_time()-t); c=(steep(S,rng,min(left,sec/6)) if way=="hand" else anneal(S,rng,min(left,sec/6)) if way=="anneal" else rebuild(S,T,rng,min(left,sec/6),shake=60)); new=0; d=c
-        while True: # does it hold when any part fails? if not, that failure is kept in mind and the last design that held is taken up again
-            f=Draft(W,c.z,((),)); e,b=weakest(f,relax)
-            if b<=1e-6: 
-                if c.price<best.price-1e-9: best=Draft(W,c.z,((),))
-                break
-            if (e,) in scen: break
-            scen.append((e,)); new+=1
-            if new>=3 or len(scen)>12: break
-            c=Draft(W,c.z,tuple(scen))
-        if len(scen)>12: scen=[()]+scen[-9:]
-    best.minded=len(scen)-1; return best
+    """rebuild so that what is asked still holds, loosened, when any one part fails"""
+    D.W.relax=relax
+    if weakest(D,relax)[1]>1e-6: return None
+    b=steep(D,rng,sec,relax=relax) if way=="hand" else anneal(D,rng,sec,relax=relax) if way=="anneal" else rebuild(D,T,rng,sec,shake=60,relax=relax); b.minded=len(b.scen)-1; return b

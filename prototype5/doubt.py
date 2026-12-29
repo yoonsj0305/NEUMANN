@@ -113,7 +113,7 @@ def comprehend(c,seed=0,log=print,most=3):
             if wide: told=[(n,1+float(r["tc"][co.n+i])) for i,(n,_) in enumerate(c.off) if abs(r["tc"][co.n+i])>.02]
             if r["told"] and r["miss"]<best[0]*.97: best=(r["miss"],(r["miss"],form,r["th"],r["tc"]),(s.extra,s.loose,s.res),s.coord,told,r["told"]); riv=(s.rivals,s.at_step)
     _,o,(s.extra,s.loose,s.res),s.coord,t1,t2=best; c.asked_more=[]
-    if t2 and o[0]<1.3: s.rivals,s.at_step=riv; th,tc,t2,c.asked_more=settle(c,o[1],o[2],o[3],t2,log=log); o=(o[0],o[1],th,tc)
+    if t2 and o[0]<1.3: s.rivals,s.at_step=riv; th,tc,t2,c.asked_more=settle(c,o[1],o[2],o[3],t2,log=log,sure=.999); o=(o[0],o[1],th,tc)
     c.law=o; c.cpu=time.process_time()-t; c.told=t1+t2; return o
 
 def recall(c,K0,log=print,most=4):
@@ -143,7 +143,7 @@ def recall(c,K0,log=print,most=4):
         f=s.fit(F,r["th"],np.r_[a,r["tc"]] if wide is not None else r["tc"],40)
         if f and f[2]<.95*m: r=dict(r,th=f[0],tc=f[1],miss=f[2]); m=f[2]
         elif wide is not None: s.coord=fx
-    if m<1.3 and r["told"] and s.rivals and s.coord is fx: t2,tc,told,c.asked_more=settle(c,F,r["th"],r["tc"],r["told"],log=log); r=dict(told=told,miss=m,th=t2,tc=tc)
+    if m<1.3 and r["told"] and s.rivals and s.coord is fx: t2,tc,told,c.asked_more=settle(c,F,r["th"],r["tc"],r["told"],log=log,sure=.999); r=dict(told=told,miss=m,th=t2,tc=tc)
     c.law=(m,F,r["th"],r["tc"]); c.told=r["told"]; c.cpu=time.process_time()-t0; return m<1.3
 class Fixed(Same):
     def __init__(s,f): s.f=f
