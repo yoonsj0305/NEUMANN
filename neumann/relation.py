@@ -80,56 +80,78 @@ def numbers(e,free,xs,cs,start=None):
         if best is None: T.append([np.nan]*len(free)); miss.append(np.nan); continue
         T.append(best[1]); miss.append(math.sqrt(max(best[0],0))); old.append(best[1])
     return np.array(T,float),np.array(miss)
+def goalong(e,xs,cs,eG,rel,d):
+    """does one curve hold at all places if only some of its numbers change? -> (curve, which numbers, their values at every place, misses) with as few changing numbers as will do"""
+    fr=apart(e,xs[0]); 
+    if not fr: return None
+    T,ms=numbers(e,fr,xs,cs); ms=ms/rel
+    if not np.nanmedian(ms)<8*eG: return None
+    go=True
+    while len(fr)>1 and go: # numbers that are the same everywhere, or that nobody misses
+        go=False
+        for _,k in sorted((np.nanstd(T[:,k])/(abs(np.nanmedian(T[:,k]))+1e-300),k) for k in range(len(fr))):
+            md=float(np.nanmedian(T[:,k])); pv=simple(md,.05*max(abs(md),.02),2); f2=[q for q in fr if q!=fr[k]]
+            for z in ([pv] if pv is not None and pv!=md else [])+[md]:
+                t=e.split(); t[fr[k]]=repr(float(z)); e2=" ".join(t); T2,m2=numbers(e2,f2,xs,cs); m2=m2/rel
+                if np.nanmedian(m2)<max(2*np.nanmedian(ms),2*eG): go=True; break
+            if go: e,fr,T,ms=e2,f2,T2,m2; break
+    t=e.split()
+    if t[-2:]==["0.0","+"] and len(t)-2 not in fr: t=t[:-2]; e=" ".join(t) # nothing added is nothing said
+    if d>2 and t[0]=="x0" and t[2:4]==["+","abs"] and t[5:6]==["^"] and t[7:]==["*"] and float(t[6])>0: # (a x + b)^p says it more simply than c (x + a)^p
+        a_,p_,c_=float(t[1]),float(t[4]),float(t[6]); s_=c_**(1/p_); sg=1. if xs[0][0,0]+a_>0 else -1.; e=f"x0 {sg*s_!r} * {sg*s_*a_!r} + {p_!r} ^"; fr=[k for k in apart(e,xs[0]) if k<5]; T,ms=numbers(e,fr,xs,cs); ms=ms/rel
+        if fr==[1,3]: T=T*np.where(T@np.array([np.median(xs[0]),1.])<0,-1.,1.)[:,None]
+    return e,fr,T,ms
 def still(N,X,rows,store,left,led,offer,sub,log,seed=0):
     """hold all quantities but one still and a curve is left; its numbers are laws of the quantities that were held. The held values come from the look, so nothing new has to be measured"""
     G,F=N.look,N.look.F; d=N.d; off=lambda c:min(G.off,G.rel*float(np.median(np.abs(c))))+1e-14*np.std(N.A); r=np.random.default_rng(seed); U=N.U[rows]; near=lambda P:(lambda A:np.concatenate([((a**2).sum(1)[:,None]+(F.Z**2).sum(1)[None]-2*a@F.Z.T).min(1) for a in np.array_split(A,max(1,len(A)//2000))]))((F.U(P)-F.m)/F.s*F.l)<.7
-    mid=np.median(U,0); sc=np.std(U,0)+1e-300; o=np.argsort((((U-mid)/sc)**2).sum(1)); m=(50 if d==2 else 160); pl=np.r_[o[:1],np.sort(r.choice(o[1:],min(m,len(o)-1),replace=False))]; pl=pl[np.argsort((((U[pl]-U[o[0]])/sc)**2).sum(1))]; jobs=[]
+    mid=np.median(U,0); sc=np.std(U,0)+1e-300; o=np.argsort((((U-mid)/sc)**2).sum(1)); pl=np.r_[o[:1],r.choice(o[1:],min(50 if d==2 else 220,len(o)-1),replace=False)]; pl=pl[np.argsort((((U[pl]-U[o[0]])/sc)**2).sum(1))]; cases=[]; unknown=[]; tolerance=lambda z,e:max((6*e)**2/(np.var(z)+1e-300),1e-11)
     for i in range(d):
         rest=[j for j in range(d) if j!=i]; q=np.quantile(U[:,i],np.linspace(.03,.97,30)); P=np.repeat(U[pl],len(q),0); P[:,i]=np.tile(q,len(pl)); ok=near(P).reshape(len(pl),-1); C=G(P).reshape(len(pl),-1); xs=[q[k][:,None] for k in ok]; cs=[c[k] for c,k in zip(C,ok)]
         if ok[0].sum()<12: continue
-        xd=np.linspace(xs[0][0,0],xs[0][-1,0],160) if xs[0][0,0]<=0 or xs[0][-1,0]<4*xs[0][0,0] else np.geomspace(xs[0][0,0],xs[0][-1,0],160); P=np.repeat(U[pl[:1]],160,0); P[:,i]=xd; cd=G(P); eG=off(cd) # the first one closely
-        t=time.process_time(); c=store.recognise(xd,cd,max((6*eG)**2/(np.var(cd)+1e-300),1e-11),top=6); led.append(("known" if c else "unnamed",time.process_time()-t,0.)); jobs.append((0 if c else 1,i,rest,xs,cs,c,xd,cd))
-    for new,i,rest,xs,cs,c,xd,cd in sorted(jobs,key=lambda j:j[0]):
-        if left()<1: break
-        if new: t=time.process_time(); eG=off(cd); c=store.seek(xd,cd,max((6*eG)**2/(np.var(cd)+1e-300),1e-11),min(1.5,left()*.2)); led.append(("found" if c else "unnamed",0.,time.process_time()-t))
-        eG=off(cd); rel=np.array([off(c_)/eG if len(c_) else 1. for c_ in cs])
-        for v,e,cv in c[:6]:
-            fr=apart(e,xs[0]); T,ms=numbers(e,fr,xs,cs); ms=ms/rel
-            if len(fr)==0 or not np.nanmedian(ms)<8*eG: log(f"    held still but x{i}: {say(e,['x'])[:60]} does not go along ({np.nanmedian(ms) if len(fr) else np.nan:.0e} against {eG:.0e})"); continue
-            go_=True
-            while len(fr)>1 and go_: # numbers that are the same everywhere, or that nobody misses
-                go_=False
-                for s_,k in sorted((np.nanstd(T[:,k])/(abs(np.nanmedian(T[:,k]))+1e-300),k) for k in range(len(fr))):
-                    t=e.split(); t[fr[k]]=repr(float(np.nanmedian(T[:,k]))); e2=" ".join(t); f2=[q for q in fr if q!=fr[k]]; T2,m2=numbers(e2,f2,xs,cs); m2=m2/rel
-                    if np.nanmedian(m2)<max(2*np.nanmedian(ms),2*eG): e,fr,T,ms=e2,f2,T2,m2; go_=True; break
-            good=np.isfinite(ms)&(ms<20*eG); H=U[pl][:,rest][good]; parts=[]; log(f"    held still but x{i}: {say(e,['x'])[:70]}   {len(fr)} numbers go along")
-            t=e.split(); tail=(2 if t[-1]=="*" and num.match(t[-2]) else 4 if len(t)>5 and t[-1]=="+" and num.match(t[-2]) and t[-3]=="*" and num.match(t[-4]) else 0)
-            for k in range(len(fr)):
-                p=sub(H,T[good][:,k],[N.V[j] for j in rest]) if not(tail and d==2 and fr[k]>=len(t)-tail) or np.std(T[good][:,k])==0 else None; parts.append(p)
-                if p==[]: break
-            if any(p==[] for p in parts): continue
-            if tail and d==2: # the numbers inside have their laws; what stands in front and behind may be any curve of the quantity held, and every row now tells it exactly
-                y=N.U[rows[:400],rest[0]]; D,Ty=anyfactor(y,tail==4); inner=t[:-tail]; ins=[(k,p) for k,p in zip(fr,parts) if k<len(inner)]; got=False
-                for w in sorted(itertools.product(*[p[:5] for _,p in ins]),key=lambda w:sum(len(str(p)) for p in w))[:10]:
-                    if left()<.5: break
-                    f=inner[:]; 
-                    for m,(k,_) in enumerate(ins): f[k]=f"x{1+m}"
-                    q=Over(" ".join(f),[Raw(N.V[i])]+[again_(p) for p in w]); ref=[]; e0=" ".join(q.flat(ref)); e1,miss,cw,_=settle(X[rows[:400]],N.A[rows[:400]],e0,value,where,D)
-                    if VERBOSE: log(f"      with {say(e0,[f'q{j}' for j in range(X.shape[1])])[:100]} the rest is a curve to {miss:.0e}")
-                    if miss>1e-13 or cw is None: continue
-                    for (h,j),k in zip(ref,where(e0.split())): h[j]=e1.split()[k]
-                    o=np.argsort(y); K=Ty.shape[1]; outs=[]
-                    for z in range(tail//2):
-                        c_=Ty@cw[z*K:(z+1)*K]
-                        if np.std(c_)<1e-6*(abs(np.mean(c_))+1e-9*np.std(N.A)): outs.append([Raw(f"1.0 {float(np.mean(c_))!r} *")]); continue
-                        r_,how=store.read(y[o],c_[o],max(1e3*miss*np.var(N.A)/(np.var(c_)+1e-300),1e-11),sec=min(1.5,left()*.3),led=led); outs.append([Piece(e_,Raw(N.V[rest[0]]),cv_) for _,e_,cv_ in r_])
-                    for w2 in itertools.islice(itertools.product(*outs),6):
-                        if offer(Over(" ".join([f"x{0}","x1","*"]+(["x2","+"] if tail==4 else [])),[q]+list(w2)),N.wrap,N.how+[("held still",)]): return True
-                continue
-            
-            for m,k in enumerate(fr): t[k]=f"x{1+m}"
-            for w in sorted(itertools.product(*[p[:4] for p in parts]),key=lambda w:sum(len(str(p)) for p in w))[:12]:
-                if offer(Over(" ".join(t),[Raw(N.V[i])]+[again_(q) for q in w]),N.wrap,N.how+[("held still",)]): return True
+        a,b=xs[0][0,0],xs[0][-1,0]; xd=np.linspace(a,b,160) if a<=0 or b<4*a else np.geomspace(a,b,160); P=np.repeat(U[pl[:1]],160,0); P[:,i]=xd; cd=G(P); eG=off(cd); t=time.process_time(); c=store.recognise(xd,cd,tolerance(cd,eG),top=6) # the first one closely
+        if cd.min()>0 or cd.max()<0: # its square, or what it is when turned over, may be the plainer curve: (a h + b)^q
+            for k in (2.,-1.,-2.): z=np.abs(cd)**k; c+=[(v,f"{e} {1/k!r} ^"+(" -1.0 *" if cd[0]<0 else ""),n) for v,e,n in store.recognise(xd,z,tolerance(z,eG*k*np.median(np.abs(z/cd))),wide=False,top=2)]
+        rel=np.array([off(c_)/eG if len(c_) else 1. for c_ in cs]); g=[(z,cv) for z,cv in ((goalong(e,xs,cs,eG,rel,d),cv) for _,e,cv in c) if z]; led.append(("known" if c else "unnamed",time.process_time()-t,0.)); cases+=[(z,i,rest,eG) for z,_ in g]
+        if not g: unknown.append((i,rest,xs,cs,xd,cd,eG,rel))
+    def finish(z,i,rest,eG):
+        e,fr,T,ms=z; good=np.isfinite(ms)&(ms<20*eG); H=U[pl][:,rest][good]; t=e.split(); parts=[]; tail=2 if t[-1]=="*" and num.match(t[-2]) else 4 if len(t)>5 and t[-1]=="+" and num.match(t[-2]) and t[-3]=="*" and num.match(t[-4]) else 0; log(f"    held still but x{i}: {say(e,['x'])[:70]}   {len(fr)} numbers go along")
+        for k in range(len(fr)):
+            parts.append(sub(H,T[good][:,k],[N.V[j] for j in rest]) if not(tail and d==2 and fr[k]>=len(t)-tail) else None)
+            if parts[-1]==[]: return False
+        size=lambda w:sum(len(str(p)) for p in w)
+        if tail and d==2: # the numbers inside have their laws; what stands in front and behind may be any curve of the quantity held, and every row now tells it exactly
+            y=N.U[rows[:400],rest[0]]; D,Ty=anyfactor(y,tail==4); f=t[:-tail]; ins=[(k,p) for k,p in zip(fr,parts) if k<len(f)]
+            for m,(k,_) in enumerate(ins): f[k]=f"x{1+m}"
+            for w in sorted(itertools.product(*[p[:5] for _,p in ins]),key=size)[:10]:
+                if left()<.5: break
+                q=Over(" ".join(f),[Raw(N.V[i])]+[again_(p) for p in w]); ref=[]; e0=" ".join(q.flat(ref)); e1,miss,cw,_=settle(X[rows[:400]],N.A[rows[:400]],e0,value,where,D)
+                if VERBOSE: log(f"      with {say(e0,[f'q{j}' for j in range(X.shape[1])])[:100]} the rest is a curve to {miss:.0e}")
+                if miss>1e-13 or cw is None: continue
+                for (h,j),k in zip(ref,where(e0.split())): h[j]=e1.split()[k]
+                o=np.argsort(y); K=Ty.shape[1]; outs=[]
+                for z in range(tail//2):
+                    c_=Ty@cw[z*K:(z+1)*K]
+                    if np.std(c_)<1e-6*(abs(np.mean(c_))+1e-9*np.std(N.A)): outs.append([Raw(f"1.0 {float(np.mean(c_))!r} *")]); continue
+                    r_,how=store.read(y[o],c_[o],max(1e3*miss*np.var(N.A)/(np.var(c_)+1e-300),1e-11),sec=min(1.5,left()*.3),led=led); outs.append([Piece(e_,Raw(N.V[rest[0]]),cv_) for _,e_,cv_ in r_])
+                for w2 in itertools.islice(itertools.product(*outs),6):
+                    if offer(Over(" ".join(["x0","x1","*"]+(["x2","+"] if tail==4 else [])),[q]+list(w2)),N.wrap,N.how+[("held still",)]): return True
+            return False
+        for m,k in enumerate(fr): t[k]=f"x{1+m}"
+        for w in sorted(itertools.product(*[p[:4] for p in parts]),key=size)[:12]:
+            if offer(Over(" ".join(t),[Raw(N.V[i])]+[again_(q) for q in w]),N.wrap,N.how+[("held still",)]): return True
+        return False
+    had=set()
+    for z,i,rest,eG in sorted(cases,key=lambda c:(len(c[0][1]),len(c[0][0].split())))[:8]: # the fewer numbers have to change, the better it was seen
+        k=(i,len(z[1])," ".join(q for q in z[0].split() if not num.match(q)))
+        if left()<1 or k in had: continue
+        had.add(k)
+        if finish(z,i,rest,eG): return True
+    for i,rest,xs,cs,xd,cd,eG,rel in unknown:
+        if left()<1.5: break
+        t=time.process_time(); c=store.seek(xd,cd,tolerance(cd,eG),min(1.5,left()*.2)); led.append(("found" if c else "unnamed",0.,time.process_time()-t))
+        for _,e,cv in c[:3]:
+            z=goalong(e,xs,cs,eG,rel,d)
+            if z and finish(z,i,rest,eG): return True
     return False
 def again_(p): # a fresh copy: the last adjustment writes into the pieces
     if isinstance(p,Sum): return Sum(again_(p.a),again_(p.b))
@@ -147,11 +169,30 @@ class Reader:
             for a in ([Raw(c["of"][0])] if isinstance(c["of"],tuple) else s.quantity(W,c["of"],rows,tol,sec)[:2]):
                 x=value(s.X[k],str(a))
                 if not np.all(np.isfinite(x)) or np.std(x)==0: continue
-                r,how=s.store.read(x,y,min(1e-4,max(tol,30*W.doubt(c,k)/(np.var(y)+1e-300))),wide=False,sec=sec,led=s.led); o+=[Piece(drop(e),a,cv) for _,e,cv in r]
+                r,how=s.store.read(x,y,min(1e-4,max(tol,30*W.doubt(c,k)/(np.var(y)+1e-300))),wide=False,sec=sec,led=s.led,rough=1e-7); o+=[Piece(drop(e),a,cv) for _,e,cv in r]
             side.append(o)
         return [Sum(a,b) for i,a in enumerate(side[0][:3]) for j,b in enumerate(side[1][:3])]
 def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep=2):
-    """-> dict(e, text, hidden, pieces, how, cpu). exact: how well the hidden rows must be foretold for the law to be believed as it stands. deep 0: only what the slopes say; 1: hold quantities still; 2: search too"""
+    """-> dict(e, text, hidden, pieces, how, cpu). exact: how well the hidden rows must be foretold for the law to be believed as it stands. deep 0: only what the slopes say; 1: hold quantities still; 2: look again with other eyes, then search"""
+    t0=time.process_time(); left=lambda:sec-(time.process_time()-t0); best=None; led=[] if led is None else led; d=X.shape[1]
+    for k in range(3 if deep>1 else 1):
+        r=once(X,Y,names,store,sec if deep<2 else min(left(),.45*sec),seed+k,led,log,exact,min(deep,1))
+        if best is None or r["hidden"]<best["hidden"]: best=r
+        if best["exact"] or left()<.4*sec or d==1: break
+    if deep>1 and not best["exact"] and left()>1:
+        n=len(X); o=np.random.default_rng(seed).permutation(n); tr,hi=o[:int(.8*n)],o[int(.8*n):]; judge=lambda e:(lambda p:nmse(p,Y[hi]) if np.all(np.isfinite(p)) else 1e9)(value(X[hi],e))
+        for k,N in sorted(best["ends"],key=lambda s:(s[0],-len(s[1].how)))[:1]: # a law of two or three quantities, sought on as few as were left
+            if 2<=k<=3.5:
+                t1=time.process_time(); c=store.surface(N.U[tr],N.A[tr],1e-9 if exact<1e-9 else 3*exact,sec=min(6.,left()*.5),seed=seed); led.append(("surface found" if c else "surface unnamed",0.,time.process_time()-t1))
+                for v,e,_ in c:
+                    p=Over(e,[Raw(q) for q in N.V]); f,e=refit(p,N.wrap,X[tr[:400]],Y[tr[:400]],200); v=judge(e)
+                    if v<best["hidden"]: best=dict(best,e=e,hidden=v,text=say(e,names),pieces=p,how=N.how+[("surface",)],exact=v<exact)
+                    if v<exact: break
+        if not best["exact"] and left()>2: # the old way: search over everything at once
+            from neumann2 import solve; t1=time.process_time(); sx=np.sqrt(np.mean(X[tr]**2,0))+1e-300; r=solve(X[tr],Y[tr],names,None,left(),seed,log=lambda s:None); e=" ".join(f"{t} {float(1/sx[int(t[1:])])!r} *" if t[0]=="x" and t[1:].isdigit() else t for t in r["e"].split())+f" {float(np.std(Y[tr]))!r} *"; f,e=fit(X[tr[:400]],Y[tr[:400]],e,100); v=judge(e); led.append(("searched",0.,time.process_time()-t1))
+            if v<best["hidden"]: best=dict(best,e=e,hidden=v,text=say(e,names),pieces=None,how=[("searched",)],exact=v<exact)
+    best["cpu"]=time.process_time()-t0; return best
+def once(X,Y,names,store,sec,seed,led,log,exact,deep):
     t0=time.process_time(); left=lambda:sec-(time.process_time()-t0); say_=log; log=log or (lambda s:None); r=np.random.default_rng(seed); n,d=X.shape; o=r.permutation(n); cut=int(.8*n); tr,hi=o[:cut],o[cut:]; few=tr[:400]; led=led if led is not None else []; best=[np.inf,None,None,[]]; tried=0; tops=[]
     def judge(e): p=value(X[hi],e); return nmse(p,Y[hi]) if np.all(np.isfinite(p)) else 1e9
     def offer(p,wrap,how,its=120):
@@ -172,23 +213,30 @@ def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep
             T=turned(G,N.U[tr],N.A[tr],N.U[hi],N.A[hi],seed=seed,log=log)
             if T is not G: T.v=max(min(T.v,T.e**2*9),T.e**2); N.look=T; N.a,N.g=T(N.u),T.slopes(N.u); return T
         return G
-    root=Node([f"x{j}" for j in range(d)],X,Y,None,None,None,lambda e:e) if d>1 else Node(["x0"],X,Y,X[:400],Y[:400],np.ones((min(n,400),1)),lambda e:e); F=look1(root) if d>1 else None; log(f"  looked: hidden rows foretold to {F.v if F else 0:.0e}   ({time.process_time()-t0:.2f} s)"); fv=F.v if F else 1e-20; seen=set(); R=Reader(store,X,led); ends=[]; root.first=[]; root.err=fv**.5
+    root=Node([f"x{j}" for j in range(d)],X,Y,None,None,None,lambda e:e) if d>1 else Node(["x0"],X,Y,X[:400],Y[:400],np.ones((min(n,400),1)),lambda e:e); F=look1(root) if d>1 else None; log(f"  looked: hidden rows foretold to {F.v if F else 0:.0e}   ({time.process_time()-t0:.2f} s)"); fv=F.v if F else 1e-20
+    if F and exact>1e-9: g=np.abs(Y-F(X)); g=g<8*np.median(g)+1e-12*np.std(Y); tr,hi=tr[g[tr]],hi[g[hi]]; few=tr[:400] # a rough table may hold a few rows that are simply wrong
+    seen=set(); R=Reader(store,X,led); ends=[]; root.first=[]; root.err=fv**.5
     def curve(N,V): # one quantity is left
-        q=N.U[:,0]; f=isfunction(q[tr],N.A[tr]) if np.all(np.isfinite(q)) else 9.
-        if f>max(.02,3*N.err): return False
-        c,how=store.read(q[tr],N.A[tr],1e-11 if exact<1e-9 and not any("stand" in h[0] and h[1]>1e-9 for h in N.how) else max(exact,1e-4 if exact<1e-9 else 3*exact),sec=min(3.,left()*.4) if deep else 0.,led=led)
+        q=N.U[:,0]; rough=any("~" in h[0] for h in N.how); sharp=exact<1e-9 and not rough
+        if sharp and any("stand" in h[0] for h in N.how) and where(V.split()): # its numbers are only roughly known: the answer has to become a function of it
+            V,miss,_,_=settle(X[few],N.A[few],V,value,where,anycurve())
+            if miss>1e-13: return False
+            q=value(X,V)
+        f=isfunction(q[tr],N.A[tr]) if np.all(np.isfinite(q)) else 9.
+        if f>(3e-4 if sharp else max(.02,3*N.err)): return False
+        c,how=store.read(q[tr],N.A[tr],1e-11 if sharp else 1e-4 if exact<1e-9 else 3*exact,sec=min(3.,left()*.4) if deep and (f<3e-5 or not sharp) else 0.,led=led)
         for v,e,cv in c:
             if offer(Piece(e,Raw(V),cv),N.wrap,N.how+[(how,)]): return True
         ends.append((1,N)); return None if f<2e-3 else False
     def web(N): # two curves in a third, all without names yet
-        W=Web(N,tr[:1200],hi); log(f"    seen shape, learned as a web of curves: hidden rows {W.v:.0e}, own {W.f:.0e}")
+        W=Web(N,tr[:1200],hi,K=19 if len(tr)>400 else 11); log(f"    seen shape, learned as a web of curves: hidden rows {W.v:.0e}, own {W.f:.0e}")
         if W.f>(1e-8 if exact<1e-9 else 30*exact): return False
         tol=max(W.f,1e-13)
         for u in R.quantity(W,W.root,tr[:600],tol,min(1.5,left()*.2) if deep else 0.)[:6]:
             t1=time.process_time(); ref=[]; e0=" ".join(u.flat(ref)); e1,miss,_,_=settle(X[few],N.A[few],e0,value,where,anycurve()); led.append(("settled",0.,time.process_time()-t1)); log(f"      stand-in {say(e0,names)[:110]}: the answer is a function of it to {miss:.0e}") if VERBOSE else None
-            if miss>max(1e-15,min(30*W.f,1e-7)): continue
+            if miss>(max(1e-15,min(30*W.f,1e-7)) if exact<1e-9 else 30*exact): continue
             for (h,j),i in list(zip(ref,[i for i,z in enumerate(e0.split()) if num.match(z)])): h[j]=e1.split()[i]
-            q=value(X,e1); c,how=store.read(q[tr],N.A[tr],max(1e3*miss,1e-11),sec=min(2.,left()*.3) if deep else 0.,led=led)
+            q=value(X,e1); c,how=store.read(q[tr],N.A[tr],max(1e3*miss,1e-11) if exact<1e-9 else max(30*miss,3*exact),sec=min(2.,left()*.3) if deep else 0.,led=led)
             for v,e,cv in c:
                 if offer(Piece(e,u,cv),N.wrap,N.how+[(how,)]): return True
         return None if W.f<1e-12 else False
@@ -203,7 +251,7 @@ def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep
                 if tol<f*f*1e-2: continue
                 o+=[Piece(e,Raw(V[0]),cv) for _,e,cv in store.read(q,y,tol,sec=.7 if tol==1e-4 and deep else 0.,led=led)[0][:2] if not any(len(e.split())==len(p.h) and all(a==b or num.match(a) and num.match(b) for a,b in zip(e.split(),p.h)) for p in o)]
             return sorted(o,key=lambda p:len(p.h))[:4]
-        z=understand(H,y,[f"q{k}" for k in range(H.shape[1])],store,sec=min(4.,left()*.3),seed=seed,led=led,exact=1e-7,deep=0); return [Over(e,[Raw(v) for v in V]) for v,e,_ in z["tops"] if v<1e-3][:2]
+        z=understand(H,y,[f"q{k}" for k in range(H.shape[1])],store,sec=min(4.,left()*.3),seed=seed,led=led,exact=1e-7,deep=1 if deep else 0); return [Over(e,[Raw(v) for v in V]) for v,e,_ in z["tops"] if v<1e-3][:2]
     def go(N,depth=0):
         """True: solved. None: this way of seeing is right, but it could not be finished. False: nothing"""
         if left()<.05*sec or depth>8: return False
@@ -222,7 +270,7 @@ def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep
         if N.d==1: U=U or []; z=curve(N,N.V[0]); 
         else: z=False
         if z: return True
-        for ways in (lambda:pairs(N,min(.12,max(.01,40*N.err))) if N.err>1e-4 and N.d>2 else [],lambda:shifts(N,max(3e-3,min(10*N.err,.02)))[:2] if N.d>1 else [],lambda:U[:3],lambda:peel(N,max(1e-3,min(3*N.err,.01)))[:2],lambda:[join(N,o_) for o_ in standins(N,max(3e-3,min(10*N.err,.02)))[:2]] if N.d>1 else []):
+        for ways in (lambda:pairs(N,min(.12,max(.01,40*N.err))) if N.err>1e-4 and N.d>2 else [],lambda:[M for M in shifts(N,max(1e-3,min(15*N.err,.02))) if M.how[-1][0]=="shift"][:2] if N.d>1 else [],lambda:U[:3],lambda:peel(N,max(1e-3,min(3*N.err,.01)))[:2],lambda:[join(N,o_) for o_ in standins(N,max(3e-3,min(10*N.err,.02)))[:2]] if N.d>1 else [],lambda:[M for M in shifts(N,max(1e-3,min(15*N.err,.02))) if M.how[-1][0]!="shift"][:1] if N.d>1 else []):
             for M in ways():
                 M.err=N.err; z=go(M,depth+1)
                 if z is not False: return z
@@ -237,13 +285,6 @@ def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep
         return False
     def G_ok(N): return N.look.v<1e-4
     ok=go(root)
-    if not ok and deep>1: # what could not be taken apart: a law of two or more quantities, sought on as few as were left
-        for k,N in sorted(ends,key=lambda s:(s[0],-len(s[1].how)))[:2]:
-            if k<2 or left()<.1*sec or k>3.5: continue
-            t1=time.process_time(); c=store.surface(N.U[tr],N.A[tr],1e-9 if exact<1e-9 else 3*exact,sec=min(6.,left()*.6),seed=seed); led.append(("surface found" if c else "surface unnamed",0.,time.process_time()-t1))
-            for v,e,_ in c:
-                if offer(Over(e,[Raw(q) for q in N.V]),N.wrap,N.how+[("surface",)]): ok=True; break
-            if ok: break
     out=done(); out["ends"]=ends; out["look"]=F; out["root"]=root; return out
 def remember(r,X,names,store,frm):
     """what was understood is kept: the pieces as curves, the law under the pattern of its units"""

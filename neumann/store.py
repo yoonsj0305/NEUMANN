@@ -53,6 +53,12 @@ class Store:
             for p in (2,-2,1,-1,3,-3)+((.5,-.5) if q[0]>0 else ()):
                 o=[(v,f"{e} {pw1('x0',-p)} *",n) for v,e,n in s.bank.ask(q,A*q**p,tol,1,False)]
                 if o: break
+        if wide and A.min()*A.max()<0 and not(o and o[0][0]<1e-3*tol): # it changes sign: what is seen on one side has to hold on the other
+            z=np.r_[0,np.where(np.diff(np.sign(A))!=0)[0]+1,len(A)]; j=int(np.argmax(np.diff(z))); a,b=z[j],z[j+1]
+            if b-a>max(12,.3*len(A)):
+                for v,e,n in s.bank.ask(q[a:b],A[a:b],tol,top,True,s.useful()):
+                    f,e=fit(q[:,None],A,e,60); v=nmse(value(q[:,None],e),A)
+                    if v<tol: o.insert(0,(v,e,n))
         return [(v,larger(within(e,1/u),k),n) for v,e,n in o]
     # ------------------------------------------------------------ is the whole law one I know, under other names and in other units?
     def recall(s,e,X,Y,few,hi,exact,led=None):
@@ -96,8 +102,9 @@ class Store:
             e=" ".join(f"{t} {float(1/sx[int(t[1:])])!r} *" if t[0]=="x" and t[1:].isdigit() else t for t in z["e"].split()); f,e=fit(U[i],A[i],f"{e} {float(sy)!r} *",60); v=nmse(value(U,e),A)
             if v<tol: o.append((v,e,None))
         return sorted(o,key=lambda o:math.log10(o[0]+1e-25)+.12*len(o[1].split()))[:3]
-    def read(s,q,A,tol,wide=True,sec=3.,led=None):
+    def read(s,q,A,tol,wide=True,sec=3.,led=None,rough=0.):
         t=time.process_time(); o=s.recognise(q,A,tol,wide); t1=time.process_time()-t; how="plain" if o and o[0][2] is None else "known" if o and o[0][2] in s.curves else "dreamt"
+        if not o and rough>tol: o=s.recognise(q,A,rough,wide); t1=time.process_time()-t; how="roughly known" # nearly right and plain is worth a try before a search
         if not o and sec>0: o=s.seek(q,A,tol,sec); how="found"
         if led is not None: led.append((how if o else "unnamed",t1,time.process_time()-t-t1))
         return o,how

@@ -73,7 +73,7 @@ def turned(F,X,Y,XV,YV,seed=0,log=None):
 def simple(v,tol,top=4):
     for q in range(1,top+1): # the less plain, the closer it has to be
         n=round(v*q)
-        if abs(v-n/q)<=tol/q**1.5: return n/q
+        if abs(v-n/q)<=tol/q**1.5: return n/q if tol<=.2 else None # a plain number that anything would be close to says nothing
     return None
 def prod(U,b): return np.prod(np.sign(U)**(np.abs(b)%2==1)*np.abs(U)**b,1)
 def pw(e,v): a=float(abs(v)); e=e if a==1 else f"{e} sq" if a==2 else f"{e} cube" if a==3 else f"{e} sqrt" if a==.5 else f"{e} {a!r} ^"; return e+" inv" if v<0 else e
@@ -158,8 +158,8 @@ def shifts(N,tol):
         if s[-1]>tol*s[0] or s[-1]>.05*s[-2]: continue
         b=v[-1]*np.r_[sc[[i,j]],sy]; m=np.abs(v[-1])
         if m[0]<1e-2 or m[2]<1e-2 or m[1]<1e-2: continue
-        k,c=b[1]/b[0],b[2]/b[0]; t=max(4*s[-1]/s[-2]+1e-7,min(.05,15*getattr(N,'err',0.))); k,c=[float(simple(z,t*max(abs(z),1)) or z) for z in(k,c)]; w0=N.wrap; rest=[l for l in range(d) if l!=i]; Ui=lambda U:U[:,i]; V=[N.V[l] if l!=j else f"{N.V[j]} {N.V[i]} {-k!r} * +" for l in rest]; q=lambda U:np.stack([U[:,l]-(k*U[:,i] if l==j else 0) for l in rest],1)
-        out.append((float(s[-1]/s[0]),Node(V,q(N.U),N.A-c*N.U[:,i],q(N.u),N.a-c*N.u[:,i],N.g[:,rest],(lambda e,c=c,x=N.V[i],w0=w0:w0(f"{e} {x} {c!r} * +")),N.how+[("shift",float(s[-1]/s[0]),(N.V[i],N.V[j]))])))
+        k,c=b[1]/b[0],b[2]/b[0]; t=max(4*s[-1]/s[-2]+1e-7,min(.05,15*getattr(N,'err',0.))); p_=[simple(z,t*max(abs(z),1)) for z in(k,c)]; k,c=[float(y or z) for y,z in zip(p_,(k,c))]; w0=N.wrap; rest=[l for l in range(d) if l!=i]; Ui=lambda U:U[:,i]; V=[N.V[l] if l!=j else f"{N.V[j]} {N.V[i]} {-k!r} * +" for l in rest]; q=lambda U:np.stack([U[:,l]-(k*U[:,i] if l==j else 0) for l in rest],1)
+        out.append((float(s[-1]/s[0]),Node(V,q(N.U),N.A-c*N.U[:,i],q(N.u),N.a-c*N.u[:,i],N.g[:,rest],(lambda e,c=c,x=N.V[i],w0=w0:w0(f"{e} {x} {c!r} * +")),N.how+[("shift" if all(p_) else "shift~",float(s[-1]/s[0]),(N.V[i],N.V[j]))])))
     return [n for _,n in sorted(out,key=lambda o:o[0])]
 class Basis:
     """a few smooth shapes over one quantity (over its size where it has one sign), made independent on the places at hand"""
@@ -214,9 +214,12 @@ def peel(N,tol):
         if any(v is None or abs(v)>6 for v in e) or e[i]==-1: continue
         e=np.array(e,float); c=np.exp(np.median(y-L[k]@e)); s=np.sign(g[k])*np.sign(prod(N.u[k],e))
         if abs(np.mean(s))<.99: continue
-        c=float(c*np.sign(np.mean(s))/(e[i]+1)); q=simple(c,5*m*abs(c)+1e-7) ; c=float(q) if q else c; b=e.copy(); b[i]+=1; T=lambda U:c*prod(U,b); t=times(b,N.V); w0=N.wrap; rest=[j for j in range(d) if j!=i]; a=N.a-T(N.u)
+        c=float(c*np.sign(np.mean(s))/(e[i]+1)); q=simple(c,5*m*abs(c)+1e-7) ; c=c0=float(q) if q else c; b=e.copy(); b[i]+=1; T=lambda U:c*prod(U,b); t=times(b,N.V); w0=N.wrap; rest=[j for j in range(d) if j!=i]; 
+        if d==2 and not q: # what remains is a curve of one quantity: then the whole table says how much of the term there is
+            j=rest[0]; z=N.U[:600,j]; z=np.log(z) if z.min()>0 and z.max()/z.min()>1.5 else z; B=np.c_[prod(N.U[:600],b),np.polynomial.chebyshev.chebvander(2*(z-z.min())/np.ptp(z)-1,18)]; w,r=np.linalg.lstsq(B,N.A[:600],rcond=None)[:2]; c=float(w[0]) if len(r) and r[0]<1e-14*600*np.var(N.A) else c
+        a=N.a-T(N.u)
         if np.std(a)<1e-9*np.std(N.a): continue
-        g2=np.stack([N.g[:,j]-T(N.u)*b[j]/N.u[:,j] for j in rest],1); out.append((m,Node([N.V[j] for j in rest],N.U[:,rest],N.A-T(N.U),N.u[:,rest],a,g2,(lambda e_,t=t,c=c,w0=w0:w0(f"{e_} {t} {c!r} * +")),N.how+[("peel",float(m),t)])))
+        g2=np.stack([N.g[:,j]-T(N.u)*b[j]/N.u[:,j] for j in rest],1); out.append((m,Node([N.V[j] for j in rest],N.U[:,rest],N.A-T(N.U),N.u[:,rest],a,g2,(lambda e_,t=t,c=c,w0=w0:w0(f"{e_} {t} {c!r} * +")),N.how+[("peel" if q or c!=c0 else "peel~",float(m),t)])))
     return [n for _,n in sorted(out,key=lambda o:o[0])]
 # ---------------------------------------------------------------- the shape that was seen, learned as a small network of curves
 class Web:
