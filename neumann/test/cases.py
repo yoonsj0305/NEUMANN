@@ -1,5 +1,5 @@
 """Real systems seen from outside: the map, the loads, and noisy potentials at some places in some ordinary states"""
-import sys,os; H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H]; from inside import *; import worlds
+import sys,os; H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H,H+"/.."]; from inside import *; import worlds
 class Case: pass
 OPEN={}
 def world(name,make=None): # one process per system, kept open

@@ -1,5 +1,5 @@
 """python3 learn.py frame|net|both <seed> <rounds> : play on small wholes, learn which acts lead somewhere, play again with what was learned"""
-import sys,time,json; from invent import *
+import sys,time,json; from invent import *; from store import HOME
 kind,seed,rounds=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); rng=np.random.default_rng(seed); t0=time.process_time()
 mk={"frame":[small_frame],"net":[lambda r:small_net(r,1.),lambda r:small_net(r,1.852)],"both":[small_frame,lambda r:small_net(r,1.),lambda r:small_net(r,1.852)]}[kind]
 def play(taste,n,sec,r,learn):
@@ -14,4 +14,4 @@ data=[]; T=None; base=exam(None); print(f"blind: price left {np.exp(np.log(base[
 for k in range(rounds):
     n0=len(data); o=play(T,36,1.5,rng,data); T=Taste() if T is None else T; T.learn(data[-20000:],seed); x=exam(T); q=np.log(x[:,1]/base[:,1]); H_.append(float(np.exp(q.mean())))
     print(f"round {k+1}: {len(data)-n0} lessons, picks the needed act first {T.right:.2f}; on unseen small wholes price against blind {np.exp(q.mean()):.4f} (better in {(q<-1e-4).sum()}, worse in {(q>1e-4).sum()} of {len(q)}), cpu {time.process_time()-t0:.0f}",flush=True)
-T.save(f"{H}/run/taste_{kind}_{seed}.npz"); json.dump(dict(cpu=time.process_time()-t0,against_blind=H_,lessons=len(data)),open(f"{H}/run/taste_{kind}_{seed}.json","w"))
+T.save(f"{HOME}/habit_{kind}.npz"); print(json.dumps(dict(cpu=time.process_time()-t0,against_blind=H_,lessons=len(data))))

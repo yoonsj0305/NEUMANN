@@ -1,5 +1,5 @@
 """More true systems in a process of their own (OpenSees for frames that bend their law and move while they are loaded; pandapipes for real gas). NEUMANN gets what instruments show."""
-import sys,json,os,subprocess,numpy as np; H=os.path.dirname(os.path.abspath(__file__)); sys.path.append(H+"/../prototype4")
+import sys,json,os,subprocess,numpy as np; H=os.path.dirname(os.path.abspath(__file__)); sys.path.append(H+"/../../prototype4")
 PY=os.environ.get("NETPY","/home/claude/netenv/bin/python")
 class World:
     def __init__(s,name): s.p=subprocess.Popen([PY,"-W","ignore",os.path.abspath(__file__),name],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True); s.n=0; s.what=json.loads(s.p.stdout.readline())

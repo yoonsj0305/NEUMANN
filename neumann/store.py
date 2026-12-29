@@ -6,7 +6,7 @@ import os,json,time,math,re,numpy as np
 from eye import *
 import core
 from core import value,fit,search,tree,post,say
-from bank import Bank,dream,pw as pw1
+from bank import Bank,dream,U1,pw as pw1
 OPS="sq cube sqrt exp log sin cos tanh abs inv".split()
 num=re.compile(r"^-?(\d|\.\d|inf|nan)")
 HOME=os.environ.get("KNOWLEDGE") or os.path.join(os.path.dirname(os.path.abspath(__file__)),"knowledge")
@@ -52,11 +52,20 @@ class Store:
         if path and os.path.exists(path):
             d=json.load(open(path)); to={int(k):s.shape(v) for k,v in d.get("shapes",{}).items()}; new=lambda e:re.sub(r"\bF(\d+)\b",lambda m:f"F{to[int(m[1])]}",e); s.laws,s.facts,s.log=d["laws"],d["facts"],d["log"]
             for l in s.laws.values(): [L.update(e=new(L["e"])) for L in l]
-            for c in d["curves"]: c["e"]=new(c["e"]); k=s.bank.add(c["e"],*(c["known"] if "known" in c else ()))[0]; s.curves[k]=c
+            for c in d["curves"]: c["e"],c["met"]=new(c["e"]),new(c.get("met",c["e"])); k=s.bank.add(c["e"],*(c["known"] if "known" in c else ()))[0]; s.curves[k]=c
         s.cost=time.process_time()-t
     def save(s): 
-        used={int(m) for e in [c["e"] for c in s.curves.values()]+[L["e"] for l in s.laws.values() for L in l] for m in re.findall(r"\bF(\d+)\b",e)}
+        used={int(m) for e in [c["e"] for c in s.curves.values()]+[c["met"] for c in s.curves.values()]+[L["e"] for l in s.laws.values() for L in l] for m in re.findall(r"\bF(\d+)\b",e)}
         if s.path: json.dump(dict(shapes={k:v for k,v in s.shapes.items() if k in used},curves=list(s.curves.values()),laws=s.laws,facts=s.facts,log=s.log[-500:]),open(s.path,"w"))
+    def sleep(s,most=60,sec=20.):
+        """between problems: what was learned lately is put into what is known, and the other way round, and what comes out is put on the map before anybody asks for it"""
+        t=time.process_time(); n=0; done=set(s.facts.setdefault("dreamt",[]))
+        for c in sorted(s.curves.values(),key=lambda c:-c["held"]):
+            k=c["seen"][0]+" "+re.sub(r"F\d+","F",re.sub(r"-?\d[\d.e+-]*","",c["e"]))[:40]
+            if not c["on"] or k in done or time.process_time()-t>sec: continue
+            e=c["met"]; g=c.get("known",()); s.facts["dreamt"].append(k); inner=[] if g else [put(e,f"x0 {u}") for u in ("sq","inv","exp","sqrt")] # as it was met: its own numbers belong to it once something is done with it
+            for z in ([f"{e} {u}" for u in U1]+[f"{e} x0 *",f"{e} x0 /",f"{e} x0 +",f"{e} 1.0 + inv",f"{e} -1.0 * 1.0 +",f"{e} -1.0 * 1.0 + inv"]+inner)[:most]: n+=bool(s.bank.add(z,*g)[1])
+        return n
     def useful(s,n=14):
         """the curves that helped most often; before there is experience, the plainest compositions"""
         o=[i for i,c in sorted(s.curves.items(),key=lambda c:-c[1]["held"]) if c["on"] and i is not None][:n]; return o+[i for i in range(min(len(s.bank.e),24)) if i not in o][:n-len(o)]
@@ -127,8 +136,16 @@ class Store:
             if best and best[0]<exact: break
         if led is not None and key in s.laws: led.append(("law known" if best and best[0]<exact else "law not the same",time.process_time()-t,0.))
         return best if best and best[0]<exact else None
-    def keep(s,e,node,X,frm,cost):
-        key,P=pattern(node.lat); L=dict(e=e,pattern=P.tolist(),free=[int(j) for j in node.rest],size=[float(v) for v in np.median(np.abs(X),0)],on=True,held=1,failed=0,seen=[frm],cost=float(cost)); s.laws.setdefault(key,[]).append(L); return L
+    def product(s,e,X,frm,cost,names=()):
+        """one product of powers: read at once wherever it comes up in a table, but inside a whole, where the parts cannot be seen, it is worth knowing"""
+        Z=np.abs(X[:200]); a=value(Z,e); d=X.shape[1]; G=np.stack([np.log(np.abs(value(Z*np.where(np.arange(d)==j,1.1,1.),e)/a))/math.log(1.1) for j in range(d)],1)
+        if not np.all(np.isfinite(G)) or G.std(0).max()>1e-4: return None
+        p=G.mean(0); D=s.laws.setdefault(f"product:{d}",[])
+        for L in D:
+            if np.abs(np.array(L["powers"])-p).max()<1e-3: L["held"]+=1; L["seen"]=(L["seen"]+[frm])[-40:]; return L
+        D.append(dict(e=" ".join(["1.0"]+[w for j in range(d) if abs(p[j])>1e-6 for w in (f"x{j}",repr(round(float(p[j]),9)),"^","*")]+[repr(float(np.median(value(Z,e)/np.prod(Z**p,1)))),"*"]),pattern=None,powers=p.tolist(),free=[],size=[float(v) for v in np.median(np.abs(X),0)],names=list(names),on=True,held=1,failed=0,seen=[frm],cost=float(cost))); return D[-1]
+    def keep(s,e,node,X,frm,cost,names=()):
+        key,P=pattern(node.lat); L=dict(e=e,pattern=P.tolist(),free=[int(j) for j in node.rest],size=[float(v) for v in np.median(np.abs(X),0)],names=list(names),on=True,held=1,failed=0,seen=[frm],cost=float(cost)); s.laws.setdefault(key,[]).append(L); return L
     # ------------------------------------------------------------ if not: look for it
     def seek(s,q,A,tol,sec=3.,seed=0,top=3):
         """a formula for one curve, built from plain operations and, first of all, from the curves that have proved most useful"""
@@ -160,6 +177,7 @@ class Store:
         return o,how
     def learn(s,e,number,lo,hi,frm,cost):
         """a curve that proved itself is kept: the one it already is, or a new one"""
+        met=e
         if number is None:
             x=np.geomspace(lo,hi,120) if lo>0 else np.linspace(lo,hi,120); y=value(x[:,None],e)
             if not np.all(np.isfinite(y)) or np.std(y)<1e-12*np.abs(y).max(): return None
@@ -169,4 +187,4 @@ class Store:
             else:
                 from neumann2 import trim; e2=trim(x[:,None],y,e,1.03,1e-22*np.var(y),1.); y2=value(x[:,None],e2); e=e2 if np.all(np.isfinite(y2)) and nmse(y2,y)<1e-18 else e; number,new=s.bank.add(e)
                 if number is None: return None
-        g=getattr(s,"coined",{}).get(number); c=s.curves.setdefault(number,dict(**({"known":g} if g else {}),e=s.bank.e[number],on=True,held=0,failed=0,seen=[],lo=float(lo),hi=float(hi),cost=float(cost))); c["held"]+=1; c["seen"]=(c["seen"]+[frm])[-40:]; c["lo"],c["hi"]=min(c["lo"],float(lo)),max(c["hi"],float(hi)); return c
+        g=getattr(s,"coined",{}).get(number); c=s.curves.setdefault(number,dict(**({"known":g} if g else {}),e=s.bank.e[number],met=met,on=True,held=0,failed=0,seen=[],lo=float(lo),hi=float(hi),cost=float(cost))); c["held"]+=1; c["seen"]=(c["seen"]+[frm])[-40:]; c["lo"],c["hi"]=min(c["lo"],float(lo)),max(c["hi"],float(hi)); return c

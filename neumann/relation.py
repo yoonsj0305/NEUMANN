@@ -409,5 +409,25 @@ def remember(r,X,names,store,frm):
         if isinstance(p,Raw) or p is None: return
         q=value(X,str(p.arg)); kept.append(store.learn(" ".join(p.h),p.curve,float(np.quantile(q,.02)),float(np.quantile(q,.98)),frm,r["cpu"])); walk(p.arg)
     walk(r["pieces"]); U=getattr(r.get("root"),"first",[]) if r.get("root") is not None else []; 
-    if U and not any(h[0]=="law known" for h in r["how"]): kept.append(store.keep(r["e"],U[0],X,frm,r["cpu"]))
+    if U and not any(h[0]=="law known" for h in r["how"]): kept.append(store.keep(r["e"],U[0],X,frm,r["cpu"],names))
+    elif not U and not kept and np.all(X!=0): kept.append(store.product(r["e"],X,frm,r["cpu"],names))
     store.log.append(dict(frm=frm,cpu=round(r["cpu"],3),how=[h[0] for h in r["how"]])); return kept
+def fewrows(X,Y,names,store,most=60):
+    """rows too few or too rough to read a law from can still say which of the known laws it is, for only the scales of a known law are open: every law with as many quantities, judged on rows it did not see -> [(share missed, formula, law)]"""
+    from scipy.optimize import least_squares
+    d=X.shape[1]; n=len(Y); fold=np.random.default_rng(0).permutation(n)%5; med=np.median(np.abs(X),0); vy=np.var(Y)+1e-300; O=[]; k=0; same=lambda l:sorted(l.get("names",[]))==sorted(names)
+    for L in sorted((l for D in store.laws.values() for l in D if l["on"] and len(l["size"])==d),key=lambda l:(not same(l),-l["held"])):
+        F=list(L["free"]); S=np.array(L["size"])
+        for m in [[names.index(v) for v in L["names"]]] if same(L) else itertools.permutations(range(d)): # quantity i of the law is quantity m[i] here
+            if k>=most: break
+            k+=1; Z=X[:,list(m)]
+            def at(s,i): q=np.ones(d); q[F]=np.exp(s); return np.nan_to_num(value(Z[i]*q,L["e"]),nan=1e30,posinf=1e30,neginf=-1e30)
+            size=lambda s,i:(lambda v:(v@Y[i])/(v@v+1e-300))(at(s,i))
+            def fitted(i,starts):
+                if not F: return np.zeros(0)
+                R=[least_squares(lambda s:np.clip((size(s,i)*at(s,i)-Y[i])/vy**.5,-1e6,1e6),s0,method="lm",max_nfev=60) for s0 in starts]; return min(R,key=lambda r:r.cost).x
+            q=np.arange(n); g=[np.arange(-24,24.1,.6)]*1 if len(F)==1 else [np.arange(-9,9.1,1.5)]*len(F); c0=np.log(S/med[list(m)]); c0=c0[F]-(np.mean(np.delete(c0,F)) if len(F)<d else 0.) if len(F)==1 else c0[F] # units may be any: first a walk over all sizes
+            s=fitted(q,[np.array(w) for w in sorted(itertools.product(*g),key=lambda w:(lambda v:float(np.mean((v*(v@Y)/(v@v+1e-300)-Y)**2)) if np.all(np.abs(v)<1e30) else 9e99)(at(np.array(w),q)))[:3]] if F else []); p=np.empty(n)
+            for f in range(5): a=np.flatnonzero(fold!=f); b=np.flatnonzero(fold==f); z=fitted(a,[s]); p[b]=size(z,a)*at(z,b)
+            c=np.ones(d); c[F]=np.exp(s); i=np.arange(n); O.append((float(np.mean((p-Y)**2)/vy)," ".join(f"x{m[int(t[1:])]} {float(c[int(t[1:])])!r} *" if t[0]=="x" and t[1:].isdigit() else t for t in L["e"].split())+f" {float(size(s,i))!r} *",L))
+    return sorted(O,key=lambda o:o[0])[:5]

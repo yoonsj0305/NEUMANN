@@ -2,7 +2,7 @@
 A network stands in for the unknown law of the parts, and for the unknown coordinate in which the whole is conservative (the potential may be a square, a fourth power ...); it is taught through the whole.
 The exact side reads what the network came to, puts it back into the whole as a formula, and the network goes on with what is left over."""
 import sys,os,time,json,itertools,numpy as np; H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H]
-from whole import *; from relation import understand,remember,where,value,say,Store,matches
+from whole import *; from relation import understand,remember,where,value,say,Store,matches,num
 class Net:
     """log resistance law: a weighted sum of logs (first guess of anybody) and a few bends"""
     def __init__(s,d,h=6): s.d,s.h=d,h; s.n=1+d+h*(d+2)
@@ -21,29 +21,39 @@ class Tied:
     def start(s,law,th): # from what the freer network has learned
         k=[0]+[j for j in range(1,s.d) if j in s.keep]; at=[law.keep.index(j) for j in k] if isinstance(law,Tied) else k; m,h=(law.net.d if isinstance(law,Tied) else law.d),s.net.h; W=th[1+m:1+m+h*(m+1)].reshape(h,m+1); return np.r_[th[0],th[1+np.array(at)],W[:,at+[m]].ravel(),th[1+m+h*(m+1):]]
 class Form:
-    """a formula in the logs or in the plain quantities, with free constants"""
+    """a formula in the logs or in the plain quantities, with free constants. open: which of them may move now"""
+    open=None
     def __init__(s,f,th0,text): s.f,s.th0,s.text,s.n=f,np.array(th0,float),text,len(th0)
     def __call__(s,X,th,jac=False):
         y=s.f(X,th); g=(s.f(X+np.eye(X.shape[-1])[0]*1e-5,th)-s.f(X-np.eye(X.shape[-1])[0]*1e-5,th))/2e-5
         if not jac: return y,g
-        return y,g,np.stack([(s.f(X,th+e)-s.f(X,th-e))/(2*np.abs(e).max()) for e in np.eye(s.n)*np.maximum(np.abs(th)*1e-5,1e-7)[:,None]],-1)
+        J=np.zeros(y.shape+(s.n,)); h=np.maximum(np.abs(th)*1e-5,1e-7)
+        for i in range(s.n) if s.open is None else np.flatnonzero(s.open): e=np.eye(s.n)[i]*h[i]; J[...,i]=(s.f(X,th+e)-s.f(X,th-e))/(2*h[i])
+        return y,g,J
     def prior(s): return np.full(s.n,1e-9)
+def straight(p): f=Form(lambda x,t:t[0]+x@t[1:],np.r_[0.,p],"power"); f.scales=np.arange(1+len(p))<1; return f
 class Said(Form):
-    """a law of parts said as a formula, wherever it was learned: from a table, or inside another whole. Free: how large the answer is, the units of what does not serve as a unit itself, and the numbers of the formula (in this order)"""
+    """a law of parts said as a formula, wherever it was learned: from a table, or inside another whole. Free: how large the answer is, the units of what does not serve as a unit itself, and by what factor each number of the formula is off (in this order)"""
     def __init__(s,e,free,size,order=None,fixed=()):
-        t=e.split(); K=[k for k in where(t) if k not in fixed]; s.K,s.fixed=K,tuple(fixed); u=t[:]; m=1+len(free); size=np.asarray(size,float); order=list(range(len(size))) if order is None else list(order); s.e,s.free,s.size,s.order=e,free,size,order; d=len(size)
-        for i,k in enumerate(K): u[k]=f"x{d+i}"
-        u=" ".join(u); s.scales=np.arange(m+len(K))<m
+        t=e.split(); s.K=[k for k in where(t) if k not in fixed and float(t[k])!=0]; s.fixed=tuple(fixed); s.v=np.array([float(t[k]) for k in s.K]); u=t[:]; m=1+len(free); size=np.asarray(size,float); order=list(range(len(size))) if order is None else list(order); s.e,s.free,s.size,s.order=e,free,size,order; d=len(size)
+        for i,k in enumerate(s.K): u[k]=f"x{d+i}"
+        u=" ".join(u); s.scales=np.arange(m+len(s.K))<m
         def f(X,th):
             q=X[...,order].reshape(-1,d).copy()
             for j,v in zip(free,th[1:m]): q[:,j]+=v
-            y=value(np.c_[np.exp(np.clip(q,-60,60))*size,np.tile(th[m:],(len(q),1))],u); return (th[0]+np.log(np.abs(np.nan_to_num(y,nan=1e30,posinf=1e30,neginf=1e30))+1e-300)).reshape(X.shape[:-1])
-        super().__init__(f,np.r_[np.zeros(m),[float(t[k]) for k in K]],"said")
+            y=value(np.c_[np.exp(np.clip(q,-60,60))*size,np.tile(s.numbers(th),(len(q),1))],u); return (th[0]+np.log(np.abs(np.nan_to_num(y,nan=1e30,posinf=1e30,neginf=1e30))+1e-300)).reshape(X.shape[:-1])
+        super().__init__(f,np.zeros(m+len(s.K)),"said")
+    def numbers(s,th): return s.v*np.exp(np.clip(th[1+len(s.free):],-5,5))
+    def tokens(s,th): t=s.e.split(); [t.__setitem__(k,repr(float(v))) for k,v in zip(s.K,s.numbers(th))]; return t
     def formula(s,th,ref):
         """in the plain quantities of a whole whose typical sizes are ref"""
-        t=s.e.split(); m=1+len(s.free); [t.__setitem__(k,repr(float(v))) for k,v in zip(s.K,th[m:])]; g=np.zeros(len(s.size)); g[list(s.free)]=th[1:m]; o=[]
-        for z in t: o+=[f"x{s.order[int(z[1:])]}",repr(float(s.size[int(z[1:])]*np.exp(g[int(z[1:])])/ref[s.order[int(z[1:])]])),"*"] if z[0]=="x" and z[1:].isdigit() else [z]
-        return " ".join(o)+f" {float(np.exp(th[0]))!r} *"
+        g=np.zeros(len(s.size)); g[list(s.free)]=th[1:1+len(s.free)]; o=[]
+        for z in s.tokens(th): o+=[f"x{s.order[int(z[1:])]}",repr(float(s.size[int(z[1:])]*np.exp(g[int(z[1:])])/ref[s.order[int(z[1:])]])),"*"] if z[0]=="x" and z[1:].isdigit() else [z]
+        o+=[repr(float(np.exp(th[0]))),"*"]; i=0
+        while i+3<len(o): # numbers that follow each other are one number
+            if num.match(o[i]) and num.match(o[i+2]) and o[i+1]==o[i+3]=="*": o[i:i+4]=[repr(float(o[i])*float(o[i+2])),"*"]
+            else: i+=1
+        return " ".join(o)
 class Rise:
     """a coordinate that only rises: psi(p) between the lowest and the highest potential seen; what is not told apart by the whole (its zero and its unit) is fixed"""
     def __init__(s,lo,hi,knots=7): s.x=np.linspace(lo,hi,knots); s.n=knots-1; s.lo,s.hi=lo,hi
@@ -80,6 +90,7 @@ class Seen:
     def fit(s,law,th,tc,its=40,cases=None,at=None,log=None,free=None):
         """Levenberg-Marquardt through the whole: the answer of the whole to a small change of the law of its parts gives the slope"""
         w=s.w; c=np.arange(len(s.y)) if cases is None else np.asarray(cases); at=np.arange(len(s.at)) if at is None else np.asarray(at); A=w.Af; pos=np.searchsorted(w.free,s.at[at]); y=s.y[c][:,at]; nt,nc,nx=len(th),s.coord.n,len(s.extra)+len(s.loose); P=np.r_[law.prior(),np.full(nc,.01 if nc>1 else 1e-9),np.r_[np.full(len(s.extra),1e-9),np.full(len(s.loose),getattr(s,'pl',1e-3))]]; mu=1e-2; f0=None; th0=np.r_[np.zeros(nt),s.begin()]
+        if isinstance(law,Form): law.open=free
         if free is not None: th0=np.where(np.r_[free,np.full(nc,bool(np.any(free))),np.ones(nx,bool)],th0,np.r_[th,tc]); P=np.where(np.r_[free,np.full(nc,bool(np.any(free))),np.ones(nx,bool)],P,1e12)
         def look(v,f0,jac=True):
             t,k=v[:nt],v[nt:nt+nc]; S=s.whole(law,t,v[nt:],c,f0=f0)
@@ -184,7 +195,7 @@ def plainer(s,o,judge,tr,ta,names,log):
         n=Said(" ".join(t),[],f.size,fixed=fixed); r=s.fit(n,np.r_[th[0],n.th0[1:]],tc,40,tr,ta); g2=judge(n,r[0],r[1]) if r else np.inf
         if g2<bar: g,f,th,tc=min(g,g2),n,r[0],r[1]; return True
         return False
-    said=lambda:(lambda t:([t.__setitem__(k,repr(float(v))) for k,v in zip(f.K,th[1:])],t)[1])(f.e.split()); again=True
+    said=lambda:f.tokens(th); again=True
     while again:
         again=False; t=said()
         for k in f.K:

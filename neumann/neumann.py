@@ -1,12 +1,90 @@
-"""NEUMANN prototype 5, one door:
-  python3 neumann.py law [frame|net] [seed]          find the law of changes on small wholes (some seconds)
-  python3 neumann.py whole water|gas|frame <seed>    see a real system from outside only: law of its parts, coordinate, mistakes of the map
-  python3 neumann.py rebuild <problem> <seconds>     rebuild a system (problems: see bench.py; power33, oberrhein, hanoi, newyork, ten, ...)"""
-import sys,time,os; H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); a=sys.argv[1:]
-if not a: print(__doc__); sys.exit()
-if a[0]=="law":
-    from law import find; from kinds import *; k=a[1] if len(a)>1 else "frame"; L=find(small_frame if k=="frame" else lambda r:small_net(r,1.),int(a[2]) if len(a)>2 else 3); print("law of changes, from",L.rows,"changes of small",k+"s:  change of anything =",L.text,"\n  k, K: stiffness of the part before and after; s: its stretch now; t: its stretch under a push where we look; R: its stretch under a push across itself\n  on wholes never seen: median miss %.0e; %.1f s, looks %d"%(L.new[0],L.cost,L.tries))
-elif a[0]=="whole":
-    from doubt import *; from cases import *; c=dict(water=water,gas=gas,frame=frame)[a[1]](int(a[2])); o=comprehend(c,int(a[2]),log=print); print("\nlaw of the parts:",o[1].text,"constants",np.round(o[2],3),"| of the whole",np.round(o[3],3),"\nwrong with the map:",[(t[0],t[-2] if len(t)>2 else t[1]) for t in c.told] or "nothing","\nthe whole is missed by %.2f times the noise -> %s"%(o[0],"settled" if o[0]<1.3 else "NOT settled"))
-elif a[0]=="rebuild":
-    from invent import *; import bench; W=bench.P[a[1]](); D=begin(W) if W.w.kind!="grid" else Draft(W,W.z0); print(W.name,"parts",W.w.E,"now",round(D.price,3)); b=rebuild(D,bench.habit("both",W),np.random.default_rng(1),float(a[2]),shake=60); print("rebuilt:",round(b.price,3),"parts",int((b.z>0).sum()),"| solved in full",W.w.solves,"times, chains of acts tried in the mind",b.tries,"\n  way there:",[(round(t,2),round(float(p),3)) for t,p in b.hist][:12]); print("  carried out on the true system:",W.true(b.z)) if hasattr(W,"true") else None
+"""NEUMANN 0.6: one thing that looks, understands, keeps what it understood, and uses it first next time.
+
+    python3 neumann.py table  <file.csv> <answer> [condition]   a table: which law gives the answer; condition: a column that says which rows belong together
+    python3 neumann.py record <file.csv> <time> [run]           a record in time: what drives each quantity; run: a column that tells one run from the next
+    python3 neumann.py whole  water|gas|frame <seed>            a network or frame seen only from outside: what its parts obey, and what is wrong with its map
+    python3 neumann.py rebuild <problem> <seconds> [seed]       a cheaper design that still does what is asked (hanoi, newyork, ten, ten2, power33, ...)
+    python3 neumann.py know | sleep                             what it knows; put what was learned into what is known
+
+What it is given may differ, what it does with it does not: everything becomes quantities and an answer; one eye reads what acts together, one map says which curve it is, one store holds what proved itself."""
+import sys,os,time,math,numpy as np
+H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H] if H not in sys.path else []
+import store as store_
+from relation import Store,understand,remember,fewrows,value,nmse,say,Look
+VERSION="0.6"
+class Answer:
+    """what was understood: it can be asked, it says how sure it is, what it cost, and whether it is a law or only a look"""
+    def __init__(s,text,ask,miss,how,cpu,law,**more): s.text,s.ask,s.miss,s.how,s.cpu,s.law=text,ask,miss,how,cpu,law; s.__dict__.update(more)
+    def __call__(s,*a): return s.ask(*a)
+    unit="hidden rows missed by {:.1e} of their spread"
+    def __str__(s): return f"{s.text}\n  {s.unit.format(s.miss)}, {'a law' if s.law else 'only a smooth look'}; {', '.join(s.how) or 'nothing recognised'}; {s.cpu:.2f} CPU s"
+def leftover(X,e,seed=0):
+    """is there anything in what is left over? a smooth look at most of it, judged on the rest"""
+    o=np.random.default_rng(seed).permutation(len(e)); h=max(4,len(e)//5); return Look(X[o[h:]],e[o[h:]],X[o[:h]],e[o[:h]],mixed=bool((X<=0).any()),seed=seed)
+class Neumann:
+    def __init__(s,home=None,dreams=2):
+        """home: the folder of what is known (None: the one it grew up with; '': nothing, and nothing is written)"""
+        s.home=store_.HOME if home is None else home; s.store=Store(s.home+"/store.json",dreams,s.home+"/map.npz") if s.home else Store(None,dreams,store_.HOME+"/map.npz" if os.path.exists(store_.HOME+"/map.npz") else None)
+    # ---- a table
+    def see(s,X,Y,names=None,group=None,sec=20.,frm="a table",keep=True,seed=0,log=None,exact=1e-12):
+        """quantities and an answer, perhaps under conditions that nobody measured"""
+        t0=time.process_time(); X=np.asarray(X,float); X=X[:,None] if X.ndim==1 else X; Y=np.asarray(Y,float); names=list(names or [f"q{j+1}" for j in range(X.shape[1])])
+        if group is not None or len(Y)<200 and X.shape[1]==1:
+            from several import several; g=np.unique(np.zeros(len(Y),int) if group is None else np.asarray(group),return_inverse=True)[1]; r=several(X[:,0],Y,g,int(g.max())+1,s.store,sec=min(sec,8.),seed=seed,log=log,names=(names[0],"condition"))
+            return Answer(r["text"] or "a smooth look, one for each condition",lambda x,c=None:r["predict"](np.asarray(x,float).ravel(),np.zeros(len(np.atleast_1d(x)),int) if c is None else np.asarray(c)),float(r["hidden"]) if r.get("hidden") is not None else float("nan"),[f"laws have {1-r['trust']['inside'][0]:.0%} of the say between the rows, {1-r['trust']['beyond'][0]:.0%} beyond them"],r["cpu"],bool(r["laws"]),differ=r["differ"],raw=r)
+        ask=lambda e:(lambda Z:value(np.asarray(Z,float).reshape(len(Z),-1),e)); K=fewrows(X,Y,names,s.store) if len(Y)<200 else []
+        if K and K[0][0]<.25: # few rows: what is known comes first, and only what it leaves unexplained is looked at
+            v,e,L=K[0]; rest=leftover(X,Y-value(X,e),seed)
+            if rest.v>.5: L["held"]+=1; return Answer(say(e,names),ask(e),v,[f"known from {L['seen'][0]}: only its scales were open, and it leaves nothing but scatter"],time.process_time()-t0,True)
+        r=understand(X,Y,names,s.store,sec=sec,seed=seed,log=log,exact=exact); law=bool(r["exact"])
+        if law and keep: remember(r,X,names,s.store,frm)
+        G=r.get("look"); v=getattr(G,"v",np.inf) if G is not None else np.inf; O=[(r["hidden"],r["text"],ask(r["e"]) if r["e"] else None,[h[0] for h in r["how"]],law),(v,"no law found: a smooth look at "+", ".join(names),lambda Z:G(np.asarray(Z,float).reshape(len(Z),-1)),[],False)]
+        if not law:
+            K=K or fewrows(X,Y,names,s.store)
+            if K and K[0][0]<.25: v,e,L=K[0]; rest=leftover(X,Y-value(X,e),seed); O.append((v*min(rest.v,1.),say(e,names)+(" and a smooth look at what it leaves" if rest.v<.5 else ""),(lambda Z:ask(e)(Z)+rest(np.asarray(Z,float).reshape(len(Z),-1))) if rest.v<.5 else ask(e),[f"known from {L['seen'][0]}: only its scales were open"],rest.v>=.5))
+        m,text,f,how,law=min((o for o in O if o[2] is not None),key=lambda o:o[0]); return Answer(text,f,m,how,time.process_time()-t0,law,raw=r)
+    # ---- a record in time
+    def record(s,t,Z,names=None,run=None,sec=20.,frm="a record",log=None):
+        """what drives each quantity. The change is read from the record; what was found is put to work again from the start of every run, and has to retell it -> {name: Answer}, share of the record not retold"""
+        from scipy.interpolate import make_interp_spline; from scipy.integrate import solve_ivp
+        t,Z=np.asarray(t,float),np.asarray(Z,float); names=list(names or [f"z{j+1}" for j in range(Z.shape[1])]); run=np.zeros(len(t),int) if run is None else np.unique(run,return_inverse=True)[1]; R=[np.flatnonzero(run==g) for g in range(run.max()+1)]; Q=[];D=[]
+        for i in R: i=i[np.argsort(t[i])]; k=make_interp_spline(t[i],Z[i],k=7).derivative(); m=slice(6,len(i)-6); Q.append(Z[i][m]); D.append(k(t[i][m]))
+        Q,D=np.concatenate(Q),np.concatenate(D); o=np.random.default_rng(0).permutation(len(Q))[:3000]; A={n:s.see(Q[o],D[o,j],names,sec=sec,frm=f"{frm}: change of {n}",log=log,exact=1e-10) for j,n in enumerate(names)}
+        f=lambda t_,z:np.array([float(A[n](z[None])[0]) for n in names]); e=[]
+        for i in R[:8]: i=i[np.argsort(t[i])]; r=solve_ivp(f,(t[i[0]],t[i[-1]]),Z[i[0]],t_eval=t[i],rtol=1e-9,atol=1e-10,max_step=np.ptp(t[i])/50); e.append(np.mean((r.y.T-Z[i])**2,0)/np.var(Z[i],0) if r.success and r.y.shape[1]==len(i) else np.ones(len(names)))
+        return A,float(np.mean(e))
+    # ---- a whole
+    def whole(s,case,frm="a whole",seed=0,log=print):
+        """seen from outside: what its parts obey; first what is known, then learning anew; and what has to be wrong with the map"""
+        from doubt import meet,formula; ok=meet(case,s.store,frm,seed,log); m,f,th,tc=case.law; z=case.s; e=formula(f,th,np.r_[z.f1,np.exp(np.log(z.X).mean(0))]); return Answer(say(e,["f"]+z.names),lambda Z:value(np.asarray(Z,float),e),m,[case.how]+[f"not as on the map: {q[0]} ({float(q[1] if len(q)<3 else q[3]):.3g})" for q in case.told],case.cpu,ok,told=case.told,unit="instruments missed by {:.2f} times their noise")
+    def changes(s,kind="frame",log=print):
+        """what one change to a whole does to the rest of it: known, or found out by asking small wholes; tried here before it is relied on"""
+        from law import trust; from kinds import small_frame,small_net; return trust(small_frame if kind=="frame" else lambda r:small_net(r,1.),s.store,"small "+kind+"s",log)
+    def rebuild(s,W,sec=10.,seed=0,relax=None):
+        """a cheaper design that still does all that is asked (relax: also when any one part fails), with the law of changes and the habits it has learned"""
+        from invent import begin,Draft,rebuild,trusty,Taste; import mind; L=s.changes("frame" if W.w.kind=="frame" else "net",log=lambda *a:None); mind.LAW=L; T=[Taste.load(f"{store_.HOME}/habit_{k}.npz") for k in("frame","net")]; D=begin(W) if W.w.kind!="grid" else Draft(W,W.z0); g=np.random.default_rng(seed); return D,(rebuild(D,T,g,sec,shake=60) if relax is None else trusty(D,"both",g,sec,relax,T))
+    # ---- what it knows
+    def know(s):
+        S=s.store; L=[l for D in S.laws.values() for l in D]; o=[f"{len(S.bank.e)} curves on the map, {len(S.curves)} of them used or learned ({sum('known' in c for c in S.curves.values())} without a formula); {len(L)} laws; facts: {', '.join(k for k in S.facts if k!='dreamt')}"]
+        for c in sorted(S.curves.values(),key=lambda c:-c["held"])[:8]: o.append(f"  curve held {c['held']:3d} times: {say(c['e'],['x'])[:60]:60s} first in {c['seen'][0]}")
+        for l in sorted(L,key=lambda l:-l["held"])[:8]: o.append(f"  law   held {l['held']:3d} times: {say(l['e'],l.get('names') or [f'x{j}' for j in range(len(l['size']))])[:60]:60s} first in {l['seen'][0]}")
+        return "\n".join(o)
+    def sleep(s): return s.store.sleep()
+    def save(s): s.store.save() if s.home else None
+def main(a):
+    import csv
+    if not a or a[0] not in("table","record","whole","rebuild","know","sleep"): print(__doc__); return
+    n=Neumann(); t=time.process_time()
+    if a[0] in("table","record"):
+        R=list(csv.reader(open(a[1]))); head,D=[h.strip() for h in R[0]],[r for r in R[1:] if r]; col=lambda h:[r[head.index(h)] for r in D]; two=a[3] if len(a)>3 else None; q=[h for h in head if h not in(a[2],two)]; X=np.array([[float(v) for v in col(h)] for h in q]).T
+        if a[0]=="table": print(n.see(X,np.array([float(v) for v in col(a[2])]),q,group=col(two) if two else None,frm=os.path.basename(a[1])))
+        else:
+            A,e=n.record(np.array([float(v) for v in col(a[2])]),X,q,run=col(two) if two else None,frm=os.path.basename(a[1])); [print(f"d{k}/d{a[2]} = {v}") for k,v in A.items()]; print(f"put to work from the start of each run, it misses the record by {e:.1e}")
+    elif a[0]=="whole":
+        sys.path.insert(0,H+"/test"); from cases import water,gas,frame; c=dict(water=water,gas=gas,frame=frame)[a[1]](int(a[2])); print("\nwhat its parts obey:",n.whole(c,f"{a[1]} {a[2]}",int(a[2])))
+    elif a[0]=="rebuild":
+        sys.path.insert(0,H+"/test"); import bench; D,b=n.rebuild(bench.P[a[1]](),float(a[2]),int(a[3]) if len(a)>3 else 0); print(f"price {D.price:.4f} -> {b.price:.4f}; {b.tries} chains of acts tried in thought, solved in full only to check: {len(b.hist)-1+b.false} drafts; breach {b.breach:.1e}")
+    elif a[0]=="sleep": print(n.sleep(),"new curves on the map")
+    else: print(n.know())
+    n.save(); print(f"[{time.process_time()-t:.1f} CPU s]")
+if __name__=="__main__": main(sys.argv[1:])

@@ -116,16 +116,16 @@ def comprehend(c,seed=0,log=print,most=3,store=None):
     if t2 and o[0]<1.3: s.rivals,s.at_step=riv; th,tc,t2,c.asked_more=settle(c,o[1],o[2],o[3],t2,log=log,sure=.999); o=(o[0],o[1],th,tc)
     c.law=o; c.cpu=time.process_time()-t; c.told=t1+t2; return o
 
-def candidates(s,store,most=60):
+def candidates(c,store,most=60):
     """laws met anywhere, in a table or inside another whole, that have as many quantities as a part has: which of them, with its quantities taken in which order, comes nearest to this whole with only its size left open? one glance each, the most proved first"""
-    d=1+s.X.shape[1]; few=np.arange(len(s.y))[:3]; pos=np.searchsorted(s.w.free,s.at); fr=s.w.fix.sum(); O=[]; n=0
+    s=c.s; d=1+s.X.shape[1]; few=np.arange(len(s.y))[:3]; pos=np.searchsorted(s.w.free,s.at); fr=s.w.fix.sum(); O=[]; n=0
     for L in sorted([l for D in store.laws.values() for l in D if l["on"] and len(l["size"])==d],key=lambda l:("part" not in l,-l["held"])):
         p=L.get("part") or {}; co=s.coord; fx=co
         if co.n and p.get("coord"): w_=Shifted(co.lo,co.hi); a_=np.array([p["coord"][0],p["coord"][1]/(co.hi-co.lo)]); fx=Fixed(lambda q,w_=w_,a_=a_:w_(q,a_))
-        ref=np.r_[s.f1,np.exp(np.log(s.X).mean(0))]
-        for order,same in itertools.product(itertools.permutations(range(d)),(True,False) if L["free"] else (True,)): # the units may be the same, or only the usual sizes
+        ref=np.r_[s.f1,np.exp(np.log(s.X).mean(0))]; nm=["f"]+s.names; ways=[tuple(nm.index(v) for v in L.get("names",[]))] if sorted(L.get("names",[]))==sorted(nm) else itertools.permutations(range(d)) # called the same: taken as the same; else in any order
+        for order,same in itertools.product(ways,(True,False) if L["free"] else (True,)): # the units may be the same, or only the usual sizes
             if n>=most: break
-            n+=1; F=Said(L["e"],L["free"],L["size"],order); keep=s.coord; s.coord=fx; tc=fx.start() if fx.n else np.zeros(0); th=F.th0.copy()
+            n+=1; F=Said(L["e"],L["free"],L["size"],order) if not L.get("powers") else straight(np.array(L["powers"])[np.argsort(order)]); keep=s.coord; s.coord=fx; tc=fx.start() if fx.n else np.zeros(0); th=F.th0.copy()
             if same: th[1:1+len(L["free"])]=[np.log(ref[order[j]]/L["size"][j]) for j in L["free"]]
             try:
                 S=s.whole(F,th,tc,few); h=s.coord(s.held[few],tc) if fx.n else s.coord(s.held[few],None); y=s.coord(s.y[few],tc if fx.n else None)
@@ -135,13 +135,17 @@ def candidates(s,store,most=60):
             hm=np.where(s.w.fix.ravel(),h,0).sum(1,keepdims=True)/fr; u=S.uf[:,pos]-hm; y=y-hm; k=np.sum(u*y)/(np.sum(u*u)+1e-300)
             if k<=0: continue
             th[0]+=np.log(k); O.append((float(np.median(np.abs(k*u-y))/s.noise),L,F,th,fx,p,order))
-    return sorted(O,key=lambda o:o[0])
+    O.sort(key=lambda o:o[0]); B=[]
+    for v,L,F,th,fx,p,order in O[:4] if len(O)>1 else []: # a closer look at the few that come nearest, with what concerns the whole left open
+        keep=s.extra,s.loose,s.res,s.coord; s.extra,s.loose,s.res,s.coord=[P for _,P in c.off],[],s.res0.copy(),fx; f=s.fit(F,th,np.zeros(fx.n+len(c.off)),12,free=F.scales); s.extra,s.loose,s.res,s.coord=keep
+        B.append((f[2] if f else np.inf,L,F,f[0] if f else th,fx,p,order))
+    return sorted(B,key=lambda o:o[0]) if B else O
 def recall(c,store,log=print,most=4,tries=2):
     """first try what is known: a law with only its scale left open. If the whole comes out, perhaps with a mistake of the map, there is little to learn anew; if it nearly does, the law is adjusted from where it stands"""
-    s=c.s; t0=time.process_time(); s.f1=float(np.abs(s.w.load).sum(-1).sum(-1).max()/np.sqrt(s.w.E)); co=s.coord; C=candidates(s,store); had=[]
+    s=c.s; t0=time.process_time(); s.f1=float(np.abs(s.w.load).sum(-1).sum(-1).max()/np.sqrt(s.w.E)); co=s.coord; C=candidates(c,store); had=[]
     for v,L,F,th,fx,p,order in C:
         if len(had)>=tries or any(L is l for l in had): continue
-        had.append(L); log(f"  known from {L['seen'][0]}: {say(L['e'],['f']+s.names) if order==tuple(range(len(order))) else L['e'][:80]}; at a glance it misses by {v:.0f} times the noise"); ok=recall_(c,L,F,th,fx,p,co,log,most)
+        had.append(L); log(f"  known from {L['seen'][0]}: {say(L['e'],[(['f']+s.names)[j] for j in order])[:120]}; at a glance it misses by {v:.0f} times the noise"); ok=recall_(c,L,F,th,fx,p,co,log,most)
         if ok: L["held"]+=1; c.known=L; c.cpu=time.process_time()-t0; return True
         s.coord=co
     c.cpu=time.process_time()-t0; return False
@@ -149,13 +153,15 @@ def recall_(c,L,F,th,fx,p,co,log,most):
     s=c.s; t0=time.process_time(); scale=F.scales; a=np.zeros(0); wide=None
     if fx is not co: wide=Shifted(co.lo,co.hi); a=np.array([p["coord"][0],p["coord"][1]/(co.hi-co.lo)])
     best=None
-    s.extra,s.loose,s.res,s.coord=[],[],s.res0.copy(),fx; f=s.fit(F,th,np.zeros(0),20,free=scale) # does it fit as it is, or with the law moved a little, and nothing wrong with the map?
+    s.extra,s.loose,s.res,s.coord=[],[],s.res0.copy(),fx; z0=fx.start() if fx.n else np.zeros(0); f=s.fit(F,th,z0,20,free=scale) # does it fit as it is, or with the law moved a little, and nothing wrong with the map?
+    if f and f[2]<1.25: c.law=(f[2],F,f[0],f[1]); c.told=[]; c.asked_more=[]; c.cpu=time.process_time()-t0; return True
     if f and f[2]<4:
         if wide is not None: s.coord=wide
-        f2=s.fit(F,f[0],a if wide is not None else np.zeros(0),40)
+        f2=s.fit(F,f[0],a if wide is not None else f[1],40)
         if f2 and f2[2]<1.25: c.law=(f2[2],F,f2[0],f2[1]); c.told=[]; c.asked_more=[]; c.cpu=time.process_time()-t0; return True
+    if sorted(L.get("names",[]))!=sorted(["f"]+s.names): return False # a law from elsewhere that does not fit is no reason to doubt the map
     for other,open_ in((0,True),(1,True),(0,False),(1,False)): # what concerns the whole stays open while its parts are suspected
-        s.extra,s.loose,s.res,s.coord=[P for _,P in c.off] if open_ else [],[],s.res0.copy(),fx; r=explain(s,F,th,np.r_[np.zeros(s.coord.n),np.zeros(len(s.extra))],[] if open_ else c.off,log=log,most=most,free=scale,other=other)
+        s.extra,s.loose,s.res,s.coord=[P for _,P in c.off] if open_ else [],[],s.res0.copy(),fx; r=explain(s,F,th,np.r_[z0,np.zeros(len(s.extra))],[] if open_ else c.off,log=log,most=most,free=scale,other=other)
         if open_ and r["told"] or open_ and r["miss"]<1.3: r["told"]=[(n,"load",None,float(r["tc"][i]),1.) for i,(n,_) in enumerate(c.off) if abs(r["tc"][i])>.02]+r["told"]
         st=(s.extra,s.loose,s.res,s.coord,s.rivals,getattr(s,"at_step",None))
         if best is None or r["miss"]<best[0]: best=(r["miss"],r,st)

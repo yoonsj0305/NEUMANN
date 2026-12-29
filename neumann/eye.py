@@ -169,7 +169,7 @@ def shifts(N,tol):
     return [n for _,n in sorted(out,key=lambda o:o[0])]
 class Basis:
     """a few smooth shapes over one quantity (over its size where it has one sign), made independent on the places at hand"""
-    def __init__(s,q,K=7): s.log=bool(np.all(q>0) and q.max()/q.min()>1.5); z=np.log(q) if s.log else q; s.lo,s.hi=z.min(),z.max()+1e-300; s.K=K; Q,s.R=np.linalg.qr(s.raw(q)); s.Q=Q*np.sqrt(len(q)); s.R=s.R/np.sqrt(len(q))
+    def __init__(s,q,K=7): s.log=bool(np.all(q>0) and q.max()/q.min()>1.5); z=np.log(q) if s.log else q; s.lo,s.hi=z.min(),z.max()+1e-300; s.K=min(K,max(2,len(q)-1)); Q,s.R=np.linalg.qr(s.raw(q)); s.Q=Q*np.sqrt(len(q)); s.R=s.R/np.sqrt(len(q))
     def raw(s,q): z=np.log(np.abs(q)+1e-300) if s.log else q; return np.polynomial.chebyshev.chebvander(np.clip(2*(z-s.lo)/(s.hi-s.lo)-1,-1.3,1.3),s.K-1)
     def __call__(s,q): return np.linalg.solve(s.R.T,s.raw(q).T).T
 class Curve1:
@@ -183,7 +183,7 @@ def standins(N,tol,K=7):
     for i,j in itertools.combinations(range(d),2):
         gi,gj=N.g[:,i]*sc[i],N.g[:,j]*sc[j]; w=1/(np.sqrt(gi**2+gj**2)+.03*np.sqrt(np.mean(gi**2+gj**2))); M=np.c_[(gi*w)[:,None]*B[j].Q,-(gj*w)[:,None]*B[i].Q]; _,s,v=np.linalg.svd(M/np.sqrt(len(M)),full_matrices=False)
         if s[-1]>tol*s[0] or s[-1]>.2*s[-2]: continue
-        cj,ci=v[-1][:K],v[-1][K:]; Pj,Pi=B[j].Q@cj/sc[j],B[i].Q@ci/sc[i]; out.append((float(s[-1]/s[0]),float(s[-1]/s[-2]),i,j,ci/sc[i],cj/sc[j],Pi,Pj,B[i],B[j]))
+        k=B[j].Q.shape[1]; cj,ci=v[-1][:k],v[-1][k:]; Pj,Pi=B[j].Q@cj/sc[j],B[i].Q@ci/sc[i]; out.append((float(s[-1]/s[0]),float(s[-1]/s[-2]),i,j,ci/sc[i],cj/sc[j],Pi,Pj,B[i],B[j]))
     return sorted(out,key=lambda o:o[0]*(1+0*o[1]))
 def differences(N,tol):
     """stand-ins of the plainest kind: only the sum or the difference of two quantities matters. Over a narrow range a power cannot be told from a line, so the line is asked for first"""
