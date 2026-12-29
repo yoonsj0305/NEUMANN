@@ -116,6 +116,12 @@ def essence_(law,J,val,s,net_,nmiss,x_,t_,c_,X,cfull,said_,even,rng,vv,sub,log,w
     for q,v in votes.items():
         t=sum(v.values()); a=max(v,key=v.get); p_=v[a]/t; law.held[q]=(a,float(p_)); 
         if p_<.9: law.open[q]={k:round(float(z/t),2) for k,z in sorted(v.items(),key=lambda z:-z[1])[:3]}
+    try: # a witness that knows no formulas: a smooth curve through the same rows. what it denies is not called certain
+        from compare import gp
+        w_=traits(np.asarray(gp(Z,T,c,G,XG,cg,0)[0]).reshape(len(gs),-1),x)
+        for q,(a,p_) in list(law.held.items()):
+            if p_>=.9 and w_.get(q) not in(None,a): law.held[q]=(a,.5); law.open[q]={a:round(.5*p_,2),w_[q]+" (says a smooth curve without formula)":.5}
+    except Exception as e_: log(f"  (no witness: {e_!r})")
     if G>1: # what differs between conditions: asked of the exact readings, in the words the network brought
         W={}; rngs=[(Z[c==g,0].min(),Z[c==g,0].max()) if np.any(c==g) else (lo,hi) for g in range(G)]; xs=lambda g:grid(*rngs[g],m=25)
         for r in np.argsort(-wi[:-1])[:5]:
