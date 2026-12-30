@@ -24,14 +24,17 @@ class Law:
 def known(store=None): r=store.facts.get("changes") if store else fact("changes"); return Law(r["text"],r["used"],r["cost"]) if r and r["on"] else None
 def look(make,store,seed=1,wholes=100,sec=20.,log=print):
     """small wholes are asked: first everything of one kind is turned at once, to see what can only enter together; the rest is read like any other table"""
-    from relation import understand; from changes import table,together,units,bare,NAMES; import sympy as sp
+    from relation import understand,obeys; from changes import table,together,units,bare,NAMES; import sympy as sp
     t=time.process_time(); piv,E=units(together(make,seed)); X,Y,G=table(make,seed,wholes); Z,T,rest=bare(X,Y,piv,E); g=np.all(np.isfinite(Z),1)&np.isfinite(T)&(np.abs(X[:,3])>1e-9)&(np.abs(X[:,2])>1e-9); g&=np.abs(T)<1e4*np.quantile(np.abs(T[g]),.9); un=lambda j:"*".join([f"{NAMES[p]}**({E[j][i]:g})" for i,p in enumerate(piv) if E[j][i]]) or "1"
-    names=["q%d"%i for i in range(len(rest))]; r=understand(Z[g],T[g],names,store,sec=sec,seed=seed); best=None
-    for near in (1e-2,1e-3,1e-5): # numbers within reach of a plain one are tried as plain; other wholes say whether that is right
-        text=str(clean(r["e"],names,near))
-        for i,j in enumerate(rest): text=re.sub(rf"\b{names[i]}\b",f"({NAMES[j]}/({un(j)}))",text)
-        text=str(sp.factor(sp.simplify(sp.sympify(f"({un(X.shape[1])})*({text})")))); L=Law(text,sorted(str(v) for v in sp.sympify(text).free_symbols)); L.new=L.check(make,seed+1000,20); best=L if best is None or L.new<best.new else best
-        if best.new<1e-9: break
+    names=["q%d"%i for i in range(len(rest))]; o=np.random.default_rng(seed).permutation(int(g.sum()))[:400]; best=None
+    for see in (lambda:dict(e=obeys(Z[g][o],T[g][o],4,1e-7),how=[("a relation",)]),lambda:understand(Z[g],T[g],names,store,sec=sec,seed=seed)): # seen at once, or else looked at like any other table
+        t1=time.process_time(); r=see(); r["cpu"]=time.process_time()-t1
+        for near in (1e-2,1e-3,1e-5) if r["e"] else (): # numbers within reach of a plain one are tried as plain; other wholes say whether that is right
+            text=str(clean(r["e"],names,near))
+            for i,j in enumerate(rest): text=re.sub(rf"\b{names[i]}\b",f"({NAMES[j]}/({un(j)}))",text)
+            text=str(sp.factor(sp.simplify(sp.sympify(f"({un(X.shape[1])})*({text})")))); L=Law(text,sorted(str(v) for v in sp.sympify(text).free_symbols)); L.new=L.check(make,seed+1000,20); best=L if best is None or L.new<best.new else best
+            if best.new<1e-9: break
+        if best and best.new<1e-6: break
     L=best; L.new=L.check(make,seed+2000); L.cost=time.process_time()-t; L.rows=len(Y); log(f"  units: {', '.join(NAMES[p] for p in piv)}; read in {r['cpu']:.1f} s ({', '.join(h[0] for h in r['how'])}): change = {L.text[:90]}   missed on new wholes by {L.new:.0e}"); return L
 def find(make,store,frm="small wholes",seed=1,tries=6,want=1e-6,log=print):
     """look again with other wholes until what was found holds on wholes it did not see; what the failures cost is counted -> Law or None (then every change is solved in full)"""

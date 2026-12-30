@@ -3,9 +3,11 @@ import sys,os,json,glob,numpy as np; R=sys.argv[1] if len(sys.argv)>1 else os.pa
 print("published laws: exact = unseen rows missed by < 1e-12 of their spread; beyond = rows up to 30 % outside the bounds, < 1e-9")
 for f in sorted(glob.glob(f"{R}/laws_*.json")):
     O=json.load(open(f)); e=[o["unseen"]<1e-12 for o in O]; c=[o["cpu"] for o in O]; S={"found","searched","surface","new curve"}; print(f"  {os.path.basename(f)[5:-5]:18s} exact {sum(e):2d} of {len(O)}, beyond {sum(o['beyond']<1e-9 for o in O):2d}, CPU {sum(c):7.1f} s (median {med(c):5.2f}), of it for the exact ones {sum(a for a,b in zip(c,e) if b):6.1f} s; without any search {sum(b and not S&set(o['how']) for b,o in zip(e,O))}; whole law recalled {sum('law known' in o['how'] for o in O)}")
-O=J("changes")
-if O: ok=[o for o in O if o["text"]]; print(f"law of changes: found {len(ok)} of {len(O)} times, always {set(o['text'] for o in ok)}; CPU median {med([o['cpu'] for o in O]):.1f} s, all {sum(o['cpu'] for o in O):.0f} s; missed on unseen wholes at most {max(o['missed'][k] for o in ok for k in('frames','nets')):.0e}, on nets that bend {med([o['missed']['curved nets'] for o in ok]):.2f}")
-for name in("wholes","wholes_061","wholes_061_grown","wholes_061_anew","wholes_062_anew","wholes_062_grown"):
+for f_ in("changes","changes_062","changes_063"):
+    O=J(f_)
+    if not O: continue
+    ok=[o for o in O if o["text"]]; print(f"law of changes ({f_}): found {len(ok)} of {len(O)} times, always {set(o['text'] for o in ok)}; CPU median {med([o['cpu'] for o in O]):.1f} s, all {sum(o['cpu'] for o in O):.0f} s; missed on unseen wholes at most {max(o['missed'][k] for o in ok for k in('frames','nets')):.0e}, on nets that bend {med([o['missed']['curved nets'] for o in ok]):.2f}")
+for name in("wholes","wholes_061","wholes_061_grown","wholes_061_anew","wholes_062_anew","wholes_062_grown","wholes_063_grown"):
     O=J(name)
     if not O: continue
     print(name)
@@ -26,6 +28,6 @@ if O:
 O=J("known")
 if O: [print("  map",{k:(round(v,3) if isinstance(v,float) else v) for k,v in o.items()}) for o in O["curves"]]; [print("  laws",{k:(round(v,1) if isinstance(v,float) else v) for k,v in o.items()}) for o in O["laws"]]
 for f in sorted(glob.glob(f"{R}/bench_*.json")): n=os.path.basename(f); q=f"{R}/../../prototype5/run/{n.replace('_061','').replace('_062','')}"; a,b=json.load(open(f)),json.load(open(q)); print(f"  {n[6:-5]:9s}",{k:round(v["price"],4) for k,v in a.items()},"prototype 5",{k:round(b[k]["price"],4) for k in a if k in b},"rivals",{w:round(min(v["price"] for k,v in b.items() if k.startswith(w+" ")),4) for w in("hand","genes","anneal") if any(k.startswith(w+" ") for k in b)})
-for f in("records_dev","records_later","records_062_dev","records_062_later","records_last"):
+for f in("records_dev","records_later","records_062_dev","records_062_later","records_last","records_063_dev","records_063_later","records_063_last","records_final"):
     O=J(f)
     if O: print(f"{f}: {len(O)} systems, one record each: called a law and retold {sum(o['law'] and o['retold']<1e-9 for o in O)}, also right on another run {sum(o['law'] and o['elsewhere']<1e-9 for o in O)}, CPU {sum(o['cpu'] for o in O):.1f} s (median {med([o['cpu'] for o in O]):.1f}); others: {[(o['what'],o['law'],float('%.0e'%o['retold']),float('%.0e'%o['elsewhere'])) for o in O if not(o['law'] and o['elsewhere']<1e-9)]}")
