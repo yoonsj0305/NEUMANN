@@ -1,4 +1,4 @@
-"""NEUMANN 0.7.1: one thing that looks, understands, keeps what it understood, and uses it first next time.
+"""NEUMANN 0.7.2: one thing that looks, understands, keeps what it understood, and uses it first next time.
 
     python3 neumann.py table  <file.csv> <answer> [condition]   a table: which law gives the answer; condition: a column that says which rows belong together
     python3 neumann.py record <file.csv> <time> [run]           a record in time: what drives each quantity; run: a column that tells one run from the next
@@ -13,7 +13,7 @@ import sys,os,time,math,json,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H] if H not in sys.path else []
 import store as store_
 from relation import Store,understand,remember,rooted,fewrows,value,nmse,say,Look,fit,path
-VERSION="0.7.1"
+VERSION="0.7.2"
 class Answer:
     """what was understood: it can be asked, it says how sure it is, what it cost, and whether it is a law or only a look"""
     def __init__(s,text,ask,miss,how,cpu,law,**more): s.text,s.ask,s.miss,s.how,s.cpu,s.law=text,ask,miss,how,cpu,law; s.__dict__.update(more)

@@ -46,6 +46,16 @@ class Stretches:
             if done: r=q; break
             r,Jt,Ju=run(th,U0,True)
         s.C=np.linalg.pinv(A+1e-12*np.diag(np.diag(A)+1e-12),hermitian=True)[:P,:P] if np.all(np.isfinite(A)) else None; return f,th,U0,run(th,U0)
+class Alone(Stretches):
+    """one quantity told again by itself, while the others go as the record says: then a wrong law for one does not spoil the judgement of another"""
+    def __init__(s,runs,S,K,j):
+        super().__init__(runs,K); q=Stretches([(t,z) for (t,_),z in zip(runs,S)],K); s.S,s.j=q.Z,j; s.Z=s.Z[:,:,j:j+1]; s.d=1
+    def tell(s,F,th,U0,sub=1):
+        n=len(U0)//len(s.h); H=np.tile(s.h,(n,1)); S=np.tile(s.S,(n,1,1)); u=U0.copy(); O=[u]
+        def f(u,a): q=a.copy(); q[:,s.j]=u[:,0]; return value(np.c_[q,th],F[0])[:,None]
+        for k in range(s.m-1):
+            h=H[:,k:k+1]; A,B=S[:,k],S[:,k+1]; M=(A+B)/2 if k==0 or k+2>=s.m else (9*(A+B)-S[:,k-1]-S[:,k+2])/16; a=f(u,A); b=f(u+h/2*a,M); c=f(u+h/2*b,M); e=f(u+h*c,B); u=u+h/6*(a+2*b+2*c+e); u=np.where(np.isfinite(u)&(np.abs(u)<1e9),u,1e9); O.append(u)
+        return np.stack(O,1)
 def smooth(t,z,pieces=9):
     """the record without its scatter, and its change; every part as smooth as that part asks for"""
     from scipy.interpolate import make_smoothing_spline; m,s=z.mean(),z.std()+1e-300; y=(z-m)/s; n=len(t); L=max(40,int(1.6*n/pieces)); C=np.linspace(0,n-1,pieces if n>160 else 1); a=np.zeros(n); b=np.zeros(n); w=np.zeros(n)
@@ -81,6 +91,25 @@ def moving(runs,words,sec=30.,log=None):
             if num.match(t) and t not in("1.0","-1.0"): o.append(f"x{k0+len(th)}"); th.append(float(t))
             else: o.append(t)
         return " ".join(o),th
+    for j in range(d): # each by itself first, and what nobody misses there goes
+        A=Alone(runs,S,K,j); m=A.Z.size; done={}
+        def own(c):
+            key=str((c.get("T"),c.get("e")))
+            if key not in done:
+                e,q=said(c,d); f,th,_,_=A.settle([e],np.array(q,float),sig[j:j+1],its=5)
+                if c["kind"]=="sum": c=dict(c,b=np.array(th))
+                done[key]=(f/2/max(1.,own.c)+.75*math.log(m)*len(th)+.35*len(e.split()),f/m,c)
+            return done[key]
+        own.c=1.; q=sorted([own(c) for c in F[j]],key=lambda z:z[0]); own.c=max(1.,min(q[0][1],3.)); done.clear(); q=sorted([own(c) for _,_,c in q],key=lambda z:z[0]) # the scatter may be larger than it looked
+        q+=[own(dict(kind="sum",T=list(c["top"][0]),b=c["top"][1])) for _,_,c in q[:4] if c["kind"]=="share"]; q.sort(key=lambda z:z[0]) # is anything below the line needed at all?
+        for i in range(min(2,len(q))):
+            b=q[i]
+            while b[2]["kind"]=="sum" and len(b[2]["T"])>1:
+                c=b[2]; z=min((own(dict(kind="sum",T=c["T"][:i_]+c["T"][i_+1:],b=np.delete(c["b"],i_))) for i_ in range(len(c["T"]))),key=lambda z:z[0])
+                if z[0]>=b[0]: break
+                b=z
+            q.append(b)
+        q.sort(key=lambda z:z[0]); seen=set(); F[j]=[c for _,_,c in q if not(str((c.get("T"),c.get("e"))) in seen or seen.add(str((c.get("T"),c.get("e")))))][:5]
     memo={}; C_={}; fine=[1]
     def judge(P,its=6): # one candidate for each quantity, put to work
         key=str([(c.get("T"),c.get("e")) for c in P])
@@ -94,7 +123,7 @@ def moving(runs,words,sec=30.,log=None):
         if off>.05: fine[0]=2 if off<.8 else 3; memo.clear(); best=judge(now)
     for turn in range(4): # change one of them at a time as long as it helps
         c=best[1]/n
-        if turn and 1.02<c<1.6: sig=sig*math.sqrt(c); memo.clear(); best=judge(now) # the scatter is a little larger than it looked
+        if turn and (1.02<c<1.6 or .5<c<.97): sig=sig*math.sqrt(c); memo.clear(); best=judge(now) # the scatter is a little larger than it looked
         was=best[0]
         for j in range(d):
             for c in F[j]:
@@ -102,7 +131,9 @@ def moving(runs,words,sec=30.,log=None):
                 q=judge(now[:j]+[c]+now[j+1:]); 
                 if q[0]<best[0]-.5: best,now=q,now[:j]+[c]+now[j+1:]
         for j in range(d): # and leave out what nobody misses
-            c=now[j]; go=c["kind"]=="sum" and len(c["T"])>1
+            c=now[j]
+            if c["kind"]=="share": z=dict(kind="sum",T=list(c["top"][0]),b=c["top"][1]); q=judge(now[:j]+[z]+now[j+1:]); best,now,c=(q,now[:j]+[z]+now[j+1:],z) if q[0]<best[0]+2 else (best,now,c)
+            go=c["kind"]=="sum" and len(c["T"])>1
             while go and time.process_time()-t0<sec:
                 go=False; Q=[(judge(now[:j]+[dict(kind="sum",T=c["T"][:i]+c["T"][i+1:],b=np.delete(c["b"],i))]+now[j+1:]),i) for i in range(len(c["T"]))]; q,i=min(Q,key=lambda q:q[0][0])
                 if q[0]<best[0]: best=q; c=dict(kind="sum",T=c["T"][:i]+c["T"][i+1:],b=np.delete(c["b"],i)); now[j]=c; go=len(c["T"])>1

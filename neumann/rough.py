@@ -56,7 +56,7 @@ def shares(X,Y,L,most=4):
                 if np.median(q)<=0: continue
                 r=np.abs(N/np.where(q==0,1e-9,q)-y); D.append((float(np.mean(np.minimum(r,1)**2)),i)) # judged on the answer itself, not on the answer times what stands below it
             for f,i in sorted(D)[:2]: O.append((len(y)/8*math.log(f+1e-7)+1.5*(nn+nd)+.3*sum(L[j%m][2] for j in sets[i]),[(L[j][0],float(c*np.std(Y))) for j,c in zip(sets[i][:nn],b[i][:nn])],[(L[j-m][0],float(c)) for j,c in zip(sets[i][nn:],b[i][nn:])]))
-    plus=lambda T:" ".join(f"{t} {c!r} *"+(" +" if j else "") for j,(t,c) in enumerate(T)); return [dict(kind="share",e=f"{plus(N)} {plus(D)} 1.0 + inv *") for _,N,D in sorted(O,key=lambda o:o[0])]
+    plus=lambda T:" ".join(f"{t} {c!r} *"+(" +" if j else "") for j,(t,c) in enumerate(T)); return [dict(kind="share",e=f"{plus(N)} {plus(D)} 1.0 + inv *",top=([t for t,_ in N],np.array([c for _,c in N]))) for _,N,D in sorted(O,key=lambda o:o[0])]
 def ways(Y,big):
     """how the answer may be said: itself, squared, turned over, as a size -> (T, slope, how to say it back)"""
     s=float(np.sign(np.median(Y))); a=np.abs(Y)+1e-300; s=float(np.sign(np.median(Y[big]))); one=np.mean(np.sign(Y[big])==s)>.98; o=[("as it is",Y,np.ones(len(Y)),lambda e:e,1)]
