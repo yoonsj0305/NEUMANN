@@ -17,7 +17,7 @@ if __name__=="__main__":
     which,who,out=sys.argv[1:4]; home=sys.argv[4] if len(sys.argv)>4 else ""; sec=float(sys.argv[5]) if len(sys.argv)>5 else 20.; T=tables(which); a=sys.argv[6].split(":") if len(sys.argv)>6 else ["",""]; T=T[slice(*[int(v) if v else None for v in a])]; O=[]
     if who=="ours": from neumann import Neumann; n=Neumann(home)
     for q,(key,nm,v,R,f) in enumerate(T):
-        s0=1000+int(key[1:]) if which=="new" else {"A":0,"B":100,"C":200}[key[0]]+1000+int(key[1:])+(5000 if "turned" in sys.argv else 0); X,Y=rows(R,f,s0); U,V=rows(R,f,s0+500000); W,Z=rows(R,f,s0+700000,wide=.3); names=v.split()
+        s0=1000+int(key[1:]) if which=="new" else {"A":0,"B":100,"C":200,"L":300}[key[0]]+1000+int(key[1:])+(5000 if "turned" in sys.argv else 0); X,Y=rows(R,f,s0); U,V=rows(R,f,s0+500000); W,Z=rows(R,f,s0+700000,wide=.3); names=v.split()
         if "turned" in sys.argv: r=np.random.default_rng(q); k=np.exp(r.uniform(-4,4,X.shape[1]+1)); X,U,W=[(z*k[1:])[:,::-1] for z in(X,U,W)]; Y,V,Z=Y*k[0],V*k[0],Z*k[0]; names=[f"n{j}" for j in range(X.shape[1])] # met again: other rows, other units, other names in another order
         if who=="ours": a=n.see(X,Y,names,sec=sec,frm=nm); P,text,cpu,how=a.ask,a.text,a.cpu,a.how; kept=a.law
         elif who=="p22": from neumann2 import solve; t=time.process_time(); z=solve(X,Y,names,None,sec,0,log=lambda s:None); P,text,cpu,how,kept=z["predict"],z["text"],time.process_time()-t,[str(z["by"])],None
