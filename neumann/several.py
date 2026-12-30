@@ -110,7 +110,7 @@ def several(x,y,c,G,store,sec=8.,seed=0,log=None,names=("x","condition")):
     loo=S.without(); win=share([loo]+P,y); T=Shared(x[a],y[a],c[a],like=S); g_=float(np.mean((T(x[end],c[end])-y[end])**2)) if end.any() else 1.
     B=[(S,marks(S,x,y,c,G,g_,0,0,0,True))]+[(L,marks(L,x,y,c,G,L.out,len(where(L.t)),len(L.vary),L.b-every[0].b,False)) for L in every]; z=np.stack([f for _,f in B])@sense(store); wout=np.exp(-2*(z-z.min())); wout[wout<.02*wout.max()]=0; wout/=wout.sum(); ends=np.array([[x[i].min(),x[i].max()] if len(i) else [np.inf,-np.inf] for i in ids]); every_=[P_ for P_,_ in B]
     def predict(xt,ct):
-        xt,ct=np.asarray(xt,float),np.asarray(ct); o=np.zeros(len(xt)); wd=ends[ct,1]-ends[ct,0]; wd=np.where(np.isfinite(wd)&(wd>0),wd,1e-300); far=np.clip(np.maximum(xt-ends[ct,1],ends[ct,0]-xt)/(.15*wd),0,1); q=far>0; mix=lambda Ps,w,i:sum(v*np.nan_to_num(P_(xt[i],ct[i]),nan=float(np.mean(y))) for P_,v in zip(Ps,w) if v>0)
+        xt,ct=np.asarray(xt,float),np.asarray(ct); o=np.zeros(len(xt)); wd=ends[ct,1]-ends[ct,0]; wd=np.where(np.isfinite(wd)&(wd>0),wd,1e-300); far=np.clip(np.maximum(xt-ends[ct,1],ends[ct,0]-xt)/(.15*wd),0,1); q=far>0; safe=lambda v,i:(lambda g:np.where(np.isfinite(v)&(np.abs(v-np.median(y))<4*np.ptp(y)),v,g))(S(xt[i],ct[i])); mix=lambda Ps,w,i:sum(v*(safe(P_(xt[i],ct[i]),i)) for P_,v in zip(Ps,w) if v>0) # what is far from anything ever seen is not believed
         if (far<1).any(): o[far<1]=((1-far)*1.)[far<1]*mix([S]+laws,win,far<1)
         if q.any(): o[q]+=far[q]*mix(every_,wout,q) # a little beyond is still almost inside
         return o
