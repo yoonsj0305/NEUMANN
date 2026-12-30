@@ -4,7 +4,7 @@ import time,math,itertools,numpy as np
 from store import value,fit,num,nmse
 from words import dress,taken,places,foretold
 from terms import few,hopeful,nudged,sharpened,missed,bare,told
-from sayings import vocabulary,learned,Tongue
+from sayings import vocabulary,learned,Tongue,simpler
 def library(X,words,most=1400):
     """terms: products of powers of up to three quantities, and a word about one or two of them times something plain"""
     d=X.shape[1]; deep=4 if d<4 else 3 if d<6 else 2; o=[]
@@ -87,15 +87,23 @@ def overlaid(X,Y,tongue,sec=6.,seed=0,log=None):
             w=np.minimum(w,20*np.median(w)); w=w/np.sqrt(np.mean((T*w)**2))*1e7 # how large the scatter is nobody knows: only shares of it count
             y=T*w; A=A0*w[:,None]; B=N_*w[:,None]
             q=few(A,y,cost,shape,most=5)+hopeful(A,B,own_,W_,y,cost,shape); q=sharpened(q,V,d,lambda U,th:np.stack([value(np.c_[Xt,np.tile(th,(len(Xt),1))] if len(th) else Xt,u) for u in U],1)*w[:,None],y,cost)
-            for z in q[:7]:
-                if not z[2]: continue
-                e=back_(" ".join(f"{t} {b!r} *"+(" +" if i else "") for i,(t,b) in enumerate(z[2]))); f,g=fit(Xt,Yt,e,80); f=miss(g); k=sum(1 for t in g.split() if num.match(t) and t not in("1.0","-1.0")); C.append((len(Yt)/2*math.log(f+1e-28*vy)+more+ln*k+sum(cost_of(t,V) for t,_ in z[2]),f,g)) if np.isfinite(f) else None
+            def weigh(c): # a candidate, its numbers settled on the rows themselves, and all it costs to say
+                e=back_(" ".join(f"{t} {b!r} *"+(" +" if i else "") for i,(t,b) in enumerate(c))); f,g=fit(Xt,Yt,e,80); f=miss(g); k=sum(1 for t in e.split() if num.match(t) and t not in("1.0","-1.0")); return (len(Yt)/2*math.log(f+1e-28*vy)+more+ln*k+sum(cost_of(t,V) for t,_ in c) if np.isfinite(f) else np.inf,f,g,c)
+            R=sorted([weigh(z[2]) for z in q[:7] if z[2]],key=lambda z:z[0])
+            for z in R[:3]: # nothing stays that nobody misses: whole terms, and numbers that may as well be plain
+                while not late():
+                    c=z[3]; O=[weigh(c[:i]+c[i+1:]) for i in range(len(c)) if len(c)>1]+[weigh(c[:i]+[(a_,b*v) for a_,v in s_]+c[i+1:]) for i,(t,b) in enumerate(c) for s_ in simpler(t)]; O=[o_ for o_ in O if o_[0]<z[0]]
+                    if not O: break
+                    z=min(O,key=lambda o_:o_[0])
+                R.append(z)
+            if not R: continue
+            C+=[z[:3] for z in R if np.isfinite(z[0])]
             if C:
                 b=min(C); 
                 if log: log(f"    {step} {more} {b[0]:.0f} {b[1]/vy:.1e} {b[2][:150]}")
                 if (best is None or b[2]!=best) and left(X,Y,b[2])<.045: best=b[2]; done=True
                 else: done=best==b[2]
-                if done and more>=0 and (T is not Yt or len(W)<3 or True): break
+                if done and min(R,key=lambda z:z[0])[2]==b[2] and len(min(R,key=lambda z:z[0])[3])<2: break # one plain thing: enough. Several may be the beginning of one thing said another way
         if best or late(.6): break
     o=[]
     for s_,f,e in sorted(C)[:3]:
@@ -103,7 +111,7 @@ def overlaid(X,Y,tongue,sec=6.,seed=0,log=None):
     return o
 def cost_of(t,V):
     D=cost_of.__dict__.setdefault("memo",{}); 
-    if D.get("id")!=id(V): D.clear(); D["id"]=id(V); D["c"]={}; [D["c"].setdefault(bare(e),v) for e,_,v,_ in V]
+    if D.get("V") is not V: D.clear(); D["V"]=V; D["c"]={}; [D["c"].setdefault(bare(e),v) for e,_,v,_ in V]
     return D["c"].get(bare(t),8.)
 def rough(X,Y,words,sec=6.,seed=0,log=None):
     """-> [(hidden rows missed, formula, whether anything is left in what it leaves)], plainest good one first"""

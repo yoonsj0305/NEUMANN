@@ -154,6 +154,7 @@ def moving(runs,store=None,sec=30.,log=None,floor=0.,tongue=None):
         if chi>1.4 or white>.25:
             if wide>1: break
             wide+=1; looks=singly(better_,runs,looks,K); continue # not said yet: more words, and what each law says of its own quantity is a better look already
+        if not wide and max(sum(tongue_cost(t,tongue) for t,_ in c) for c in best["c"])>max(10.,1.2*tongue.odd): wide=1; looks=retold(best,runs,looks,K,sub) or looks; continue # it can be said, but not as laws are said: perhaps a word is missing
         idle=0 if better or not round_ else idle+1
         if idle>1: break
         looks=retold(best,runs,looks,K,sub) or looks
@@ -221,14 +222,15 @@ def unsure(r,starts=60,seed=0):
     words: no law retells it; scatter: here, but with less scatter, they could be told apart; elsewhere: only from another start; nothing: they say the same wherever one looks"""
     if r["chi"]>1.4 or r["white"]>.3: return dict(why="words",start=None,tells=0.)
     _,_,R=doubt(r); R=[(w,q) for w,o,q in R if w>1e-4]
-    if len(R)<2: return dict(why="scatter",start=None,tells=0.)
+    if len(R)<2: R=[(w,q) for w,o,q in doubt(r)[2]]
+    if len(R)<2: R=R*2 # nobody else is in the race: anywhere far from here
     G=r["G"]; D=np.concatenate([f(t) for (t,_),f in zip(r["runs"],r["looks"])]); lo,hi=D.min(0),D.max(0); one=(lo>0)|(hi<0); g=np.random.default_rng(seed); t=r["runs"][0][0]; h=np.tile(np.diff(t),(starts+1,1)); w=hi-lo; z=g.random((starts,r["d"])); U=np.where(one,np.sign(hi)*np.exp(np.log(np.minimum(abs(lo),abs(hi))*.2+1e-300)+z*np.log((np.maximum(abs(lo),abs(hi))*2.5+1e-300)/(np.minimum(abs(lo),abs(hi))*.2+1e-300))),lo-w+3*w*z); U=np.r_[r["runs"][0][1][:1]*0+r["looks"][0](t[:1]),U]
     T=[walk(q["E"],U,np.tile(q["th"],(len(U),1)),h,G.sub) for _,q in R]; s=np.concatenate(r["sig"]); Z=np.abs(np.concatenate([z for _,z in r["runs"]]))+1e-300; k=np.median(s/Z,0); grows=np.std(np.log(s),0)>.05; sg=np.where(grows,np.maximum(np.abs(T[0])*k,1e-3*np.abs(T[0]).max((0,1))*k+1e-300),np.median(s,0)) # what the scatter would be there
-    ok=np.abs(T[0]).max((1,2))<30*np.abs(D).max(); d=[np.minimum((((q-T[0])/sg)**2).sum((1,2))/2,60.) for q in T[1:]]; gain=sum(w*x for (w,_),x in zip(R[1:],d))/sum(w for w,_ in R[1:]); gain=np.where(ok,gain,-1); i=int(np.argmax(gain[1:]))+1; here=sum(w*min(100*x[0],60.) for (w,_),x in zip(R[1:],d))/sum(w for w,_ in R[1:])
+    ok=np.abs(T[0]).max((1,2))<30*np.abs(D).max(); d=[np.minimum((((q-T[0])/sg)**2).sum((1,2))/2,60.) for q in T[1:]]; gain=sum(w*x for (w,_),x in zip(R[1:],d))/sum(w for w,_ in R[1:]); gain=np.where(ok,gain,-1); far=np.log1p((np.abs(U-D.mean(0))/(D.std(0)+1e-300)).max(1)); i=int(np.argmax(np.where(ok,gain+1e-3*far,-1)[1:]))+1; here=sum(w*min(100*x[0],60.) for (w,_),x in zip(R[1:],d))/sum(w for w,_ in R[1:])
     return dict(why="elsewhere" if gain[i]>6 else "scatter" if here>6 else "nothing",start=U[i],tells=float(gain[i]),cleaner=float(here))
 def worth(c,V,tongue):
-    D=worth.__dict__.setdefault("memo",{}); k=id(V)
-    if D.get("id")!=k: D.clear(); D["id"]=k; D["c"]={}; [D["c"].setdefault(bare(e),v) for e,_,v,_ in V]
+    D=worth.__dict__.setdefault("memo",{})
+    if D.get("V") is not V: D.clear(); D["V"]=V; D["c"]={}; [D["c"].setdefault(bare(e),v) for e,_,v,_ in V]
     return sum(D["c"].get(bare(t),8.) for t,_ in c)
 def together(P,V,tongue):
     """what all the laws cost to say together: a term that was said once already, in the law of another quantity, is only pointed at"""

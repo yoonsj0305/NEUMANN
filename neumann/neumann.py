@@ -1,4 +1,4 @@
-"""NEUMANN 0.8.0: one thing that looks, understands, keeps what it understood, and uses it first next time.
+"""NEUMANN 0.8.1: one thing that looks, understands, keeps what it understood, and uses it first next time.
 
     python3 neumann.py table  <file.csv> <answer> [condition]   a table: which law gives the answer; condition: a column that says which rows belong together
     python3 neumann.py record <file.csv> <time> [run]           a record in time: what drives each quantity; run: a column that tells one run from the next
@@ -13,7 +13,7 @@ import sys,os,time,math,json,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H] if H not in sys.path else []
 import store as store_
 from relation import Store,understand,remember,rooted,fewrows,value,nmse,say,Look,fit,path
-VERSION="0.8.0"
+VERSION="0.8.1"
 class Answer:
     """what was understood: it can be asked, it says how sure it is, what it cost, and whether it is a law or only a look"""
     def __init__(s,text,ask,miss,how,cpu,law,**more): s.text,s.ask,s.miss,s.how,s.cpu,s.law=text,ask,miss,how,cpu,law; s.__dict__.update(more)
@@ -110,19 +110,20 @@ class Neumann:
         if ok and keep: heard(s.store,e,frm)
         if not ok and keep and len(s.open)<24: s.open[:]=[q for q in s.open if q["frm"]!=frm]+[dict(frm=frm,kind="record",names=names,X=np.c_[np.concatenate([np.full(len(i),float(k)) for k,i in enumerate(R)]),np.concatenate([t[i] for i in R]),np.concatenate([Z[i] for i in R])],Y=np.zeros(1),tried=1,words=len(s.store.facts.get("sayings",[])))] # a question to come back to, when more has been heard
         return A,max(r["chi"]-1,0.) if rough else r["sharp"]**2
-    def explore(s,lab,start,names=None,most=4,sec=20.,frm="a system",keep=True,log=None):
-        """a system that can be asked: lab(start) gives a record (times, numbers) from any start. As long as several laws retell all that was seen, the next record begins where they part the most; it ends when one is left, or when nothing would tell -> ({name: Answer}, starts asked)"""
-        T,Z,G,asked=[],[],[],[]; u=np.asarray(start,float)
+    def explore(s,lab,start,names=None,most=4,sec=20.,frm="a system",keep=True,log=None,proof=False):
+        """a system that can be asked: lab(start) gives a record (times, numbers) from any start. The next record begins where the laws still in the race part the most. proof: a law is believed only when it still stands with one more record that it had not seen; it errs less and asks more -> ({name: Answer}, starts asked)"""
+        from moving import unsure; from sayings import heard; T,Z,G,asked=[],[],[],[]; u=np.asarray(start,float); was=False; A=None
         for k in range(most):
             q=lab(u)
-            if q is not None: T.append(q[0]); Z.append(q[1]); G.append(np.full(len(q[0]),k)); asked.append(u)
-            elif not T: return None,asked
-            A,e=s.record(np.concatenate(T),np.concatenate(Z),names,run=np.concatenate(G),sec=sec,frm=frm,log=log,keep=keep and k==most-1); w=getattr(list(A.values())[0],"wanted",None)
-            if all(a.law for a in A.values()) or not w or w["start"] is None: break
-            if log: log(f"  still {w['why']}: ask from {w['start']}")
+            if q is None: break
+            T.append(q[0]); Z.append(q[1]); G.append(np.full(len(q[0]),k)); asked.append(u); A,e=s.record(np.concatenate(T),np.concatenate(Z),names,run=np.concatenate(G),sec=sec,frm=frm,log=log,keep=False); one=list(A.values())[0]; now=all(a.law for a in A.values())
+            if now and (was or not proof): break
+            was=now; w=getattr(one,"wanted",None) or (unsure(one.raw) if "runs" in (one.raw or {}) else None)
+            if not w or w["start"] is None: break
+            if log: log(f"  {'to be sure' if now else 'still '+w['why']}: ask from {w['start']}")
             u=w["start"]
-        if keep and all(a.law for a in A.values()): 
-            from sayings import heard; heard(s.store,spoken(A),frm)
+        if A and all(a.law for a in A.values()) and len(asked)<2: [a.how.append("found from one record, and not tried on another") for a in A.values()]
+        if A and keep and all(a.law for a in A.values()): heard(s.store,spoken(A),frm)
         return A,asked
     def glance(s,t,Z,names,R,sec,frm,log,keep=True):
         """a clean record: the change is read from it like any table, and what was found is put to work again from the start of every run"""

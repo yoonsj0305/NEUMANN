@@ -19,6 +19,10 @@ try:
 except Exception as e: print("\n(networks left out:",repr(e)[:90],")")
 q=time.process_time(); r=np.random.default_rng(3); X=np.stack([r.uniform(1,5,3000),r.uniform(1,5,3000),r.uniform(0,6.28,3000)],1); a=n.see(X,(lambda y:y+.03*np.std(y)*r.normal(size=3000))(np.sqrt(X[:,0]**2+X[:,1]**2-2*X[:,0]*X[:,1]*np.cos(X[:,2]))),["side","other","angle"],frm="triangles measured with 3 % scatter"); print("\n■ rows with 3 % scatter:",a)
 from scipy.integrate import solve_ivp; t=np.linspace(0,25,900); U=solve_ivp(lambda t,u:[10*(u[1]-u[0]),u[0]*(28-u[2])-u[1],u[0]*u[1]-8/3*u[2]],(0,25),[1.,1.,1.],t_eval=t,rtol=1e-10,atol=1e-10).y.T; A,_=n.record(t,U+.02*U.std(0)*r.normal(size=U.shape),["x","y","z"],frm="rolls of air, 2 % scatter"); print("\n■ a record in time with 2 % scatter:"); [print(f"  d{k}/dt = {v.text}  {'a law' if v.law else 'not sure'}") for k,v in A.items()]
+q=time.process_time(); r=np.random.default_rng(4); sys_=lambda t,u:[.8*u[0]*(1-u[0]/6)-1.1*u[0]**2/(1+u[0]**2)]; t=np.linspace(0,12,150) # insects on trees, eaten by birds: a laboratory that may be asked for records from any start
+def lab(u0): U=solve_ivp(sys_,(0,12),np.asarray(u0,float),t_eval=t,rtol=1e-10,atol=1e-10).y.T; return t,U*(1+.01*r.normal(size=U.shape))
+print("\n■ insects on trees, eaten by birds: a laboratory that may be asked for records from any start, 1 % scatter")
+r=np.random.default_rng(4); q=time.process_time(); A,asked=n.explore(lab,[.4],["insects"],most=6,proof=True,keep=False); a=A["insects"]; print(f"  {len(asked)} records asked for, from {', '.join(f'{u[0]:.2g}' for u in asked)}; d insects/dt = {a.text[:170]} ({'a law' if a.law else 'not sure'}); {time.process_time()-q:.1f} CPU s")
 from processes import trace,P,NEW
 for nm,v,f,stop,start in (P[2],NEW[0]): g=np.random.default_rng(1); R=[trace(f,stop,start(g,60)) for _ in range(12 if nm==P[2][0] else 2)]; p=n.process(R,v.split(),nm); print(f"\n■ {nm}, from {len(R)} small runs: {p} ({p.how})")
 print("  7 to the 1000 by it:",str(p.run([1,7,1000])[0])[:20]+"...","right" if p.run([1,7,1000])[0]==7**1000 else "wrong")

@@ -108,14 +108,14 @@ def nudged(V,X,most=420):
             if num.match(z) and z not in("1.0","-1.0"): u=t[:]; u[k]=repr(float(z)*1.001); d=(value(X," ".join(u))-V[i][1])*1e3; D.append(np.where(np.isfinite(d),d,0)); own.append(i)
     return W,(np.stack(D,1) if D else np.zeros((len(X),0))),np.array(own,int)
 def hopeful(A,B,own,W,y,cost,shape,keep=26):
-    """one term whose numbers are only roughly right, with up to two plain ones beside it: what could it miss at best, once its numbers are settled?"""
+    """one term whose numbers are only roughly right, with up to three plain ones beside it: what could it miss at best, once its numbers are settled?"""
     if not len(W): return []
-    n=len(y); C=np.c_[A,B]; z=np.linalg.norm(C,axis=0)+1e-300; C=C/z; G=C.T@C; g=C.T@y; yy=float(y@y); m=A.shape[1]; P=[i for i in np.argsort(cost,kind="stable") if i not in set(W)][:18]; sets=[()]+[(i,) for i in P]+list(itertools.combinations(P,2)); best={}
+    n=len(y); C=np.c_[A,B]; z=np.linalg.norm(C,axis=0)+1e-300; C=C/z; G=C.T@C; g=C.T@y; yy=float(y@y); m=A.shape[1]; P=[i for i in np.argsort(cost,kind="stable") if i not in set(W)][:18]; sets=[()]+[(i,) for i in P]+list(itertools.combinations(P,2))+list(itertools.combinations(P[:11],3)); best={}
     for q in (1,2):
         T=[i for i in W if (own==i).sum()==q]
         if not T: continue
         J=np.array([[i]+[m+k for k in np.flatnonzero(own==i)] for i in T])
-        for k in (0,1,2):
+        for k in (0,1,2,3):
             S=np.array([s for s in sets if len(s)==k]).reshape(len([s for s in sets if len(s)==k]),k).astype(int); a=np.repeat(np.arange(len(T)),len(S)); I=np.c_[J[a],np.tile(S,(len(T),1))]; H=G[I[:,:,None],I[:,None,:]]+1e-9*np.eye(I.shape[1]); h=g[I]; b=np.linalg.solve(H,h[...,None])[...,0]; r=np.maximum(yy-(h*b).sum(1),1e-12)/n; c=cost[np.array(T)[a]]+(cost[np.tile(S,(len(T),1))].sum(1) if k else 0); v=n*np.where(r<=1,.5*r,.5*(1+np.log(np.maximum(r,1e-30))))+c
             for i in np.argsort(v)[:200]:
                 s=(T[a[i]],)+tuple(int(j) for j in I[i][1+q:]); key=tuple(sorted(shape[j] for j in s))

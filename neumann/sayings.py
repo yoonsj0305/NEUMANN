@@ -187,9 +187,10 @@ def filled(p,cols,names,fine=1):
                     if not len(v_): continue
                     s=1. if c=="+" else -1.; big=float(np.max(v_))+1e-300
                     if "exp" in t: K=[1/max(float(np.quantile(v_,q)),1e-300) for q in(.05,.25,.5,.75,.95)]
-                    elif w=="exp": K=[q/(float(np.std(v))+1e-3*big+1e-300) for q in(.3,1.,3.,8.)]
+                    elif w=="exp": K=[q/(float(np.std(v))+1e-3*big+1e-300) for q in(.3,1.,3.,8.)]+([1/max(float(np.quantile(v_,.2)),1e-300)] if np.quantile(v_,.2)<.02*big else [])
                     elif w in("sin","cos"): K=[1.]+[q/big for q in(1.5,3.,6.,12.)]
-                    else: K=[q/big for q in ((.3,1.,3.,10.,40.) if s>0 else (.3,.7,.9))]
+                    elif s<0: K=[q/big for q in (.3,.7,.9)]
+                    else: low=float(np.quantile(v_,.04))+1e-300; top=max(40./big,min(3./low,1e5/big)); K=list(np.geomspace(.3/big,top,5 if top<=41./big else min(9,3+int(np.log2(top*big/.3)/1.6)))) # it may matter anywhere in the range that was seen
                     T+=[(f"{t} {float(s*k)!r} *",s*k*v) for k in K]
             o=[(f"{t} {u} +" if t else u,v+x) for t,v in o for u,x in T][:160]
         if w=="S": return o

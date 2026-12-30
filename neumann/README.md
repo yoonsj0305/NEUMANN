@@ -1,6 +1,6 @@
-# NEUMANN 0.7.2
+# NEUMANN 0.8.1
 
-프로토타입 1–5를 잇는 **하나의 NEUMANN**이다. 새 프로토타입을 만들지 않고 이 폴더를 판올림한다. 지난 판은 커밋으로 보존한다(P1 `01eea73c`, P2 `983bf713`, P3 `26ed17d3`, P4 `887b0f4d`, P5 `53a74988`, 0.6 `e25bbdac`, 0.6.1 `eb75da8d`, 0.6.2 `515b6e1b`, 0.6.3 `6906a76d`, 0.6.4 `83b25e0a`, 0.6.5 `67f25a7e`, 0.7 `16bc261e`).
+프로토타입 1–5를 잇는 **하나의 NEUMANN**이다. 새 프로토타입을 만들지 않고 이 폴더를 판올림한다. 지난 판은 커밋으로 보존한다(P1 `01eea73c`, P2 `983bf713`, P3 `26ed17d3`, P4 `887b0f4d`, P5 `53a74988`, 0.6 `e25bbdac`, 0.6.1 `eb75da8d`, 0.6.2 `515b6e1b`, 0.6.3 `6906a76d`, 0.6.4 `83b25e0a`, 0.6.5 `67f25a7e`, 0.7 `16bc261e`, 0.7.2 `ee24b315`, 0.8.0 `54123e8d`).
 
 외부 LLM을 쓰지 않는다. 인터넷 없이 코어 하나와 메모리 350 MB 안팎으로 돈다.
 
@@ -17,9 +17,11 @@ python3 neumann.py know                                 지금 아는 것과 아
 python3 neumann.py sleep                                배운 것을 조합하고, 공식 없는 곡선이 지키는 규칙을 찾고, 못 푼 질문을 새 낱말로 다시 본다. 새것이 나오는 동안 되풀이한다
 ```
 
+스스로 실험하게 하려면 `n.explore(실험실, 시작점, 이름들)`이다. 실험실은 시작점을 받아 `(시각, 숫자들)`을 돌려주는 함수다. 법칙이 여럿 남으면 가장 크게 갈리는 곳에서 다음 기록을 청한다.
+
 파이썬에서는 `from neumann import Neumann; n=Neumann(); a=n.see(X,Y,names); a(새 X)`이다. `a.text`는 법칙, `a.miss`는 가린 행에서의 오차, `a.law`는 법칙인지 매끈한 눈대중인지를 말한다. 못 푼 문제는 1,200행까지 `knowledge/open.npz`에 남으므로, 남기고 싶지 않은 자료는 `see(…, keep=False)`로 본다.
 
-처음부터 끝까지 한 번에 보려면 `python3 demo.py`(아무것도 모르는 데서 시작해 약 1분).
+처음부터 끝까지 한 번에 보려면 `python3 demo.py`(아무것도 모르는 데서 시작해 CPU 2–3분).
 
 ## 어떻게 하나로 묶였나
 
@@ -33,7 +35,9 @@ python3 neumann.py sleep                                배운 것을 조합하�
 | 지도 | 곡선을 단위와 무관한 지문으로 바꿔 지도에 찍어 둔다. 알아보는 것은 비교가 아니라 찾아보기다 | `bank.py` |
 | 저장소 | 곡선, 공식이 없는 곡선(새 낱말 F), 법칙, 사실, 열린 질문을 이력과 함께 둔다 | `store.py`, `knowledge/` |
 | 낱말 | 큰 척도를 먼저 벗기고, 관계 안에 낱말 하나를 넣어 읽고, 남은 것이 반올림뿐인지 묻고, 아니면 이어 읽는다 | `words.py` |
-| 흩어짐 | 닫히는 관계가 없을 때 가장 적은 항으로 말한다. 시간 기록은 짧은 구간들을 다시 돌려 판정한다 | `rough.py`, `moving.py` |
+| 말버릇 | 이해한 법칙에서 말의 조각과 그 값을 배운다. 잡음 속의 후보를 가르고, 말이 모자라면 아는 조각에서 새 말을 만든다 | `sayings.py` |
+| 항 고르기 | 아주 많은 항 가운데 몇 개. 제 안에 수가 든 항은 그 수가 맞춰졌을 때 될 수 있는 것으로 본다 | `terms.py` |
+| 흩어짐 | 닫히는 관계가 없을 때 법칙답게 말한다. 시간 기록은 눈과 법칙이 서로를 고치며 읽고, 다시 돌려 판정한다. 모르면 까닭과 다음에 볼 곳을 말한다 | `rough.py`, `moving.py` |
 | 과정 | 정수 상태의 단계 법칙과 갈림, 그리고 다른 연산으로의 전이 | `steps.py` |
 | 조건 | 아무도 재지 않은 조건은 "가만히 둔 양인데 크기를 모르는 것"으로 다룬다 | `several.py` |
 | 전체 | 보존 법칙이 있는 전체 안에서 신경망이 부품의 법칙을 배우고, 같은 눈과 지도가 그것을 읽고, 전체에 도로 넣어 판정한다 | `whole.py`, `inside.py` |
@@ -65,8 +69,8 @@ python3 test/grow.py 폴더                                                     
 python3 test/summary.py                                                            # run/의 원자료를 한 장으로
 ```
 
-`test/` 안의 나머지: `measured.py`(실측 표), `cross.py`(표와 전체 사이의 지식 이동), `changes.py`(변화의 법칙 다시 찾기), `known.py`(아는 것이 늘 때의 비용), `wrong.py`(틀린 지식), `words.py`(공식이 없는 곡선), `bench.py`(설계 문제), `plain.py`(조건이 없는 실측 표), `feynman.py`(SRSD-Feynman, 공개 저장소를 따로 받아 `SRSD`로 가리킨다), `idle.py`(잠이 뒤의 문제를 돕는가), `repair.py`(좁은 법칙 고치기), `processes.py`(과정). 모든 실행은 `run.sh`를 거치고 `ledger.txt`에 CPU초가 남는다.
+`test/` 안의 나머지: `measured.py`(실측 표), `cross.py`(표와 전체 사이의 지식 이동), `changes.py`(변화의 법칙 다시 찾기), `known.py`(아는 것이 늘 때의 비용), `wrong.py`(틀린 지식), `words.py`(공식이 없는 곡선), `bench.py`(설계 문제), `plain.py`(조건이 없는 실측 표), `feynman.py`(SRSD-Feynman, 공개 저장소를 따로 받아 `SRSD`로 가리킨다), `idle.py`(잠이 뒤의 문제를 돕는가), `repair.py`(좁은 법칙 고치기), `processes.py`(과정), `odebench.py`·`ask.py`·`grown.py`(ODEBench, 공개 저장소를 받아 `ODEBENCH`로 가리킨다), `nested.py`(식 모음, `NESTED`), `taught.py`(아는 것이 잡음 속에서 하는 일), `older.py`(안전 설계, 선 교환, 964마디 망). 모든 실행은 `run.sh`를 거치고 `ledger.txt`에 CPU초가 남는다.
 
 수도·가스·골조 시험은 WNTR, pandapipes, OpenSees가 설치된 파이썬이 필요하다(`NETPY`). 실측 표는 Rdatasets의 공개 자료이며 저장소에 넣지 않는다(`RDATA`).
 
-결과는 [RESULT.md](RESULT.md)에, 0.6.5까지는 [RESULT_0.6.5.md](RESULT_0.6.5.md)에 있다.
+결과는 [RESULT.md](RESULT.md)에, 0.7–0.7.2는 [RESULT_0.7.2.md](RESULT_0.7.2.md)에, 0.6.5까지는 [RESULT_0.6.5.md](RESULT_0.6.5.md)에 있다.

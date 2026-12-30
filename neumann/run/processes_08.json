@@ -1,0 +1,136 @@
+[
+{
+"what": "greatest common measure, by remainders",
+"from 12 runs": {
+"said": "until (b < 1): a becomes b; b becomes (a % b)",
+"far": 20,
+"cpu": 0.029297221
+}
+},
+{
+"what": "greatest common measure, by taking away",
+"from 12 runs": {
+"said": "until (a == b): a becomes a if (a < b), else (a - b); b becomes (b - a) if (a < b), else b",
+"far": 20,
+"cpu": 0.596616905
+}
+},
+{
+"what": "product by halving and doubling",
+"from 12 runs": {
+"said": "until (n < 1): a becomes (a + a); n becomes (n // 2); t becomes (((n % 2) * a) + t)",
+"far": 20,
+"cpu": 0.08089226000000005
+}
+},
+{
+"what": "sharing out",
+"from 12 runs": {
+"said": "until (r < d): r becomes (r - d); d becomes d; q becomes (1 + q)",
+"far": 20,
+"cpu": 0.03495165499999997
+}
+},
+{
+"what": "root by going back and forth",
+"from 12 runs": {
+"said": "until (x <= (n // x)): n becomes n; x becomes (((n // x) + x) // 2)",
+"far": 20,
+"cpu": 0.024727573000000058
+}
+},
+{
+"what": "halve or triple",
+"from 12 runs": {
+"said": "until (n < 2): n becomes ((3 * n) + 1) if (0 < (n % 2)), else (n // 2)",
+"far": 20,
+"cpu": 0.04513851499999988
+}
+},
+{
+"what": "factorial",
+"from 12 runs": {
+"said": "until (n < 1): n becomes (n - 1); t becomes (n * t)",
+"far": 20,
+"cpu": 0.0181511889999999
+}
+},
+{
+"what": "rabbits",
+"from 12 runs": {
+"said": "until (n < 1): n becomes (n - 1); a becomes b; b becomes (a + b)",
+"far": 20,
+"cpu": 0.04114455600000011
+}
+},
+{
+"what": "counting digits in twos",
+"from 12 runs": {
+"said": "until (n < 1): n becomes (n // 2); c becomes (1 + c)",
+"far": 20,
+"cpu": 0.019951381999999906
+}
+},
+{
+"what": "turning a number round",
+"from 12 runs": {
+"said": "until (n < 1): n becomes (n // 2); m becomes (((n % 2) + m) + m)",
+"far": 20,
+"cpu": 0.03260759499999999
+}
+},
+{
+"what": "power by halving and squaring",
+"recognised from 2 runs": {
+"said": "until (e < 1): t becomes ((b ** (e % 2)) * t); b becomes (b * b); e becomes (e // 2)",
+"far": 20,
+"cpu": 0.0004086199999999707
+},
+"learned from the same 2 runs": {
+"said": "until (e < t): t becomes (b // e); b becomes (b * b); e becomes (t % e)",
+"far": 0,
+"cpu": 0.016414892999999875
+},
+"learned from 12 runs": {
+"said": "until (e < 1): t becomes (t * b) if (0 < (e % 2)), else t; b becomes (b * b); e becomes (e // 2)",
+"far": 20,
+"cpu": 0.7147543040000002
+}
+},
+{
+"what": "power around a clock",
+"recognised from 2 runs": {
+"said": "until (e < 1): m becomes m; b becomes ((b * b) % m); e becomes (e // 2); t becomes ((((b ** (e % 2)) % m) * t) % m)",
+"far": 20,
+"cpu": 0.00014635099999971146
+},
+"learned from the same 2 runs": {
+"said": "until (e < 1): m becomes m; b becomes ((b * b) % m); e becomes (e // 2); t becomes ((b * t) % m) if (0 < (e % 2)), else t",
+"far": 20,
+"cpu": 0.7817756810000001
+},
+"learned from 12 runs": {
+"said": "until (e < 1): m becomes m; b becomes ((b * b) % m); e becomes (e // 2); t becomes ((b * t) % m) if (0 < (e % 2)), else t",
+"far": 20,
+"cpu": 2.2234182929999995
+}
+},
+{
+"what": "product, other names and order",
+"recognised from 2 runs": {
+"said": "until (left < 1): left becomes (left // 2); sum becomes (((left % 2) * each) + sum); each becomes (each + each)",
+"far": 20,
+"cpu": 0.000348970000000115
+},
+"learned from the same 2 runs": {
+"said": "until (left < 1): left becomes (left // 2); sum becomes (((left % 2) * each) + sum); each becomes (each + each)",
+"far": 20,
+"cpu": 0.053721817999999644
+},
+"learned from 12 runs": {
+"said": "until (left < 1): left becomes (left // 2); sum becomes (((left % 2) * each) + sum); each becomes (each + each)",
+"far": 20,
+"cpu": 0.059071473000000374
+}
+}
+]
