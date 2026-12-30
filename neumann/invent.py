@@ -216,3 +216,15 @@ def trusty(D,way,rng,sec,relax=2.,T=None):
     D.W.relax=relax
     if weakest(D,relax)[1]>1e-6: return None
     b=steep(D,rng,sec,relax=relax) if way=="hand" else anneal(D,rng,sec,relax=relax) if way=="anneal" else rebuild(D,T,rng,sec,shake=60,relax=relax); b.minded=len(b.scen)-1; return b
+def rethink(W,T,rng,sec=10.,top=5):
+    """the question itself looked at again: which of the things asked decide the design at all, what does each of them cost, and does the design stay right when only those are kept in mind?"""
+    import copy
+    def loosened(keep,soft): # keep: which demands stay; soft: factor on the room of each
+        V=copy.copy(W); V.M=W.M[keep]; s=soft[keep]
+        if np.isscalar(W.hi): V.M=V.M/s[:,None]; V.own=None if W.own is None else W.own[keep]
+        else: V.lo=(W.mid-(W.mid-W.lo[keep])*s); V.hi=W.hi[keep]
+        return V
+    best=lambda D,t:min(steep(D,np.random.default_rng(2),t).price,rebuild(D,T,np.random.default_rng(2),t,shake=60).price)
+    b=steep(rebuild(begin(W),T,rng,3*sec,shake=60),rng,sec); u=b.use(b.m[0].v); on=np.ones(u.shape[1],bool) if W.own is None else (W.own<0)|(b.z>0)[np.maximum(W.own,0)]; u=np.where(on,u,0).max(0); order=np.argsort(-u); tight=int((u>.97).sum()); base=best(Draft(W,b.z),sec); every=np.arange(len(u)); R=dict(price=b.price,asked=len(u),tight=tight,each=[])
+    for i in order[:top]: s=np.ones(len(u)); s[i]=1.1; R["each"].append((f"joint {W.w.joints[W.w.free[i]//W.w.d]+1}" if W.own is None or W.own[i]<0 else f"strength of part {W.own[i]+1}",float(u[i]),1-best(Draft(loosened(every,s),b.z),sec)/base))
+    keep=order[:max(tight,3)]; d=rebuild(begin(loosened(keep,np.ones(len(u)))),T,rng,2*sec,shake=60); f=Draft(W,d.z); return dict(R,kept=len(keep),price_of_few=d.price,breach_of_all=f.breach,design=b)

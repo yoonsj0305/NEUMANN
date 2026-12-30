@@ -50,6 +50,53 @@ def thin(X,Y,e,tol=1e-20): # numbers that are not needed go, plain numbers stay 
             if np.mean((y-Y)**2)<=4*f0: t=u; break
     return " ".join(t)
 where=lambda t:[k for k,z in enumerate(t) if num.match(z)]
+def natural(e,X):
+    """the same formula said plainly: sums of sizes under exp become products of powers, powers of powers one power, and whole powers keep the sign of what they act on, so that the formula also holds on the other side of zero"""
+    plain_=lambda p:round(2*p)/2 if abs(p-round(2*p)/2)<1e-7*max(1,abs(p)) else p; sign=lambda n:(lambda v:1 if np.all(v>0) else -1 if np.all(v<0) else 0)(value(X,post(n)))
+    def base(n): # one thing that is not a product: taken positive where it has one sign
+        g=sign(n); return (1.,{post(n):1.}) if g>=0 else (-1.,{post(neg(n)):1.})
+    def neg(n): return ("+",neg(n[1]),neg(n[2])) if n[0]=="+" else float(-n) if isinstance(n,float) else ("*",n[1],-n[2]) if n[0]=="*" and isinstance(n[2],float) else ("*",n,-1.)
+    def raised(c,P,p): return abs(c)**p*(1 if c>0 or p!=round(p) or p%2==0 else -1),{k:v*p for k,v in P.items()}
+    def fac(n):
+        if isinstance(n,float): return n,{}
+        if isinstance(n,str): return base(n)
+        o=n[0]
+        if o=="*": (a,P),(b,Q)=fac(n[1]),fac(n[2]); P=dict(P); [P.__setitem__(k,P.get(k,0)+v) for k,v in Q.items()]; return a*b,P
+        if o in("inv","sq","cube"): return raised(*fac(n[1]),dict(inv=-1.,sq=2.,cube=3.)[o])
+        if o in("sqrt","abs") or o=="^" and isinstance(n[2],float):
+            p=dict(sqrt=.5,abs=1.).get(o) or plain_(n[2]); g=sign(n[1]); 
+            if g or p%2==0: c,P=fac(n[1]); q=raised(c,P,p); return abs(q[0]),q[1]
+            return 1.,{post(("abs",go(n[1]))):p}
+        if o=="exp":
+            k,L=lin(n[1]); c,P=math.exp(k) if abs(k)<600 else 1.,{}; rest=[("*",("exp",0),k)] if abs(k)>=600 else []
+            for w,m in L:
+                if m[0]=="log" and sign(m[1]): d,Q=raised(*fac(m[1]),w); c*=abs(d); [P.__setitem__(z,P.get(z,0)+v) for z,v in Q.items()]
+                else: rest.append((w,m))
+            if rest: r=None; 
+            for w,m in rest: r=("*",go(m),w) if r is None else ("+",r,("*",go(m),w))
+            if rest: P[post(("exp",r))]=1.
+            return c,P
+        return base(tuple([o]+[go(z) for z in n[1:]]))
+    def lin(n): # a sum as numbers times things
+        if isinstance(n,float): return n,[]
+        if n[0]=="+": (a,L),(b,M)=lin(n[1]),lin(n[2]); return a+b,L+M
+        if n[0]=="*":
+            for i,j in((1,2),(2,1)):
+                if isinstance(n[j],float): k,L=lin(n[i]); return k*n[j],[(w*n[j],m) for w,m in L]
+        return 0.,[(1.,n)]
+    def go(n):
+        if isinstance(n,(float,str)): return n
+        if n[0]=="+":
+            a,b=go(n[1]),go(n[2])
+            return a+b if isinstance(a,float) and isinstance(b,float) else a if b==0. else b if a==0. else ("+",a,b)
+        c,P=fac(n); o=None
+        for k,p in P.items():
+            p=plain_(p); t=tree(k)
+            if p==0: continue
+            t=t if p==1 else (dict([(-1.,"inv"),(2.,"sq"),(3.,"cube"),(.5,"sqrt")]).get(p),t) if p in(-1.,2.,3.,.5) else ("inv",("sq",t)) if p==-2 else ("inv",("sqrt",t)) if p==-.5 else ("^",t,float(p)); o=t if o is None else ("*",o,t)
+        return float(c) if o is None else o if abs(c-1)<1e-9 else ("*",o,float(c))
+    try: n=post(go(tree(e))); v,w=value(X,n),value(X,e); return n if np.all(np.isfinite(v)) and nmse(v,w)<1e-20 and len(n.split())<=len(e.split())+4 else e
+    except (ValueError,OverflowError,ZeroDivisionError,TypeError,IndexError): return e
 def isfunction(q,A): # do rows with nearly the same q have nearly the same answer?
     o=np.argsort(q); q,A=q[o],A[o]; m=len(q)
     if q[0]==q[-1]: return 9.
@@ -79,7 +126,14 @@ def numbers(e,free,xs,cs,start=None,ws=None,warm=None):
             if best and best[0]<1e-3*np.var(c): break
         if best is None: T.append([np.nan]*len(free)); miss.append(np.nan); continue
         T.append(best[1]); miss.append(math.sqrt(max(best[0],0))); old.append(best[1])
-    return np.array(T,float),np.array(miss)
+    T=np.array(T,float); I=np.flatnonzero(np.isfinite(T).all(1)) if len(T) else []; m=len(free)
+    if len(I)>2 and 0<m<5: # the same curve may be said with some of its numbers turned round: then all places say it the same way
+        def at(i,th): u=t[:]; [u.__setitem__(k,repr(float(v))) for k,v in zip(free,th)]; return value(xs[i]," ".join(u))
+        for S in (q for n in range(1,m+1) for q in itertools.combinations(range(m),n)):
+            g=np.where(np.isin(np.arange(m),S),-1.,1.); j=S[int(np.argmax(np.median(np.abs(T[I][:,S]),0)))]; w=np.sign(T[I,j]); 
+            if np.all(w==w[0]): continue
+            if all((lambda p,q:np.all(np.isfinite(p)) and np.abs(p-q).max()<1e-9*np.abs(p).max())(at(i,T[i]),at(i,T[i]*g)) for i in I[:3]): k=I[w!=(1. if (w>0).mean()>=.5 else -1.)]; T[k]=T[k]*g
+    return T,np.array(miss)
 def goalong(e,xs,cs,eG,rel,d):
     """does one curve hold at all places if only some of its numbers change? -> (curve, which numbers, their values at every place, misses) with as few changing numbers as will do"""
     fr=apart(e,xs[0]); 
@@ -103,7 +157,7 @@ def goalong(e,xs,cs,eG,rel,d):
     return e,fr,T,ms
 def follow(e,fr,x,y,A,yT,T,frames=(None,(1,3e-2),(-1,3e-2),(1,1e-3),(-1,1e-3)),Ks=(4,7,11,16,24,34)):
     """every changing number of a curve becomes itself some curve of the quantity held, fitted to the rows themselves: what was only roughly seen in the look becomes exact -> (misses, values of the numbers at the rows, how far off each may be)"""
-    t=e.split(); h=[f"x{1+fr.index(k)}" if k in fr else z for k,z in enumerate(t)]; f_=" ".join(h); m=len(fr); vy=np.var(A)+1e-300; best=None; C=np.polynomial.chebyshev.chebvander; at=lambda th:value(np.c_[x,th]," ".join(h)); lo,r=y.min(),np.ptp(y); pos=lo>0 and y.max()/lo>3
+    t=e.split(); h=[f"x{1+fr.index(k)}" if k in fr else z for k,z in enumerate(t)]; f_=" ".join(h); m=len(fr); A0=A; w_=1/(np.abs(A)+np.median(np.abs(A))+1e-300); w_=w_/np.sqrt(np.mean(w_**2)) if np.abs(A).max()>12*np.median(np.abs(A)) else np.ones(len(A)); A=A*w_; vy=np.var(A)+1e-300; best=None; C=np.polynomial.chebyshev.chebvander; at=lambda th:value(np.c_[x,th]," ".join(h))*w_; lo,r=y.min(),np.ptp(y); pos=lo>0 and y.max()/lo>3
     for d in frames:
         z=lambda q:(np.log(q) if pos else q) if d is None else np.log(q-lo+r*d[1]) if d[0]>0 else np.log(lo+r-q+r*d[1]); a,b=z(y).min(),z(y).max(); S=lambda q,K:C(np.clip(2*(z(np.clip(q,lo,lo+r))-a)/(b-a)-1,-1,1),K-1); W=None
         for K in Ks:
@@ -131,11 +185,11 @@ def follow(e,fr,x,y,A,yT,T,frames=(None,(1,3e-2),(-1,3e-2),(1,1e-3),(-1,1e-3)),K
             if f<1e-20 or f>1e-2 or K>=16 and f>1e-6: break
         if best and best[0]<1e-16: break
     if best is None: return 9.,None,None
-    f,th,J,K,B=best; l,V=np.linalg.eigh(J.T@J); g=l>1e-13*l[-1]; Cv=(V[:,g]/l[g])@V[:,g].T*(f*vy+1e-300); return f,th,[np.einsum("ij,jk,ik->i",B,Cv[j*K:(j+1)*K,j*K:(j+1)*K],B) for j in range(m)]
+    f,th,J,K,B=best; l,V=np.linalg.eigh(J.T@J);  g=l>1e-13*l[-1]; Cv=(V[:,g]/l[g])@V[:,g].T*(f*vy+1e-300); return f,th,[np.einsum("ij,jk,ik->i",B,Cv[j*K:(j+1)*K,j*K:(j+1)*K],B) for j in range(m)]
 def still(N,X,rows,every,store,left,led,offer,sub,log,seed=0):
     """hold all quantities but one still and a curve is left; its numbers are laws of the quantities that were held. The held values come from the look, so nothing new has to be measured"""
     G,F=N.look,N.look.F; d=N.d; off=lambda c:min(G.off,G.rel*float(np.median(np.abs(c))))+1e-14*np.std(N.A); r=np.random.default_rng(seed); U=N.U[rows]; near=lambda P:(lambda A:np.concatenate([((a**2).sum(1)[:,None]+(F.Z**2).sum(1)[None]-2*a@F.Z.T).min(1) for a in np.array_split(A,max(1,len(A)//2000))]))((F.U(P)-F.m)/F.s*F.l)<.7
-    mid=np.median(U,0); sc=np.std(U,0)+1e-300; o=np.argsort((((U-mid)/sc)**2).sum(1)); pl=np.r_[o[:1],r.choice(o[1:],min(50 if d==2 else 220,len(o)-1),replace=False)]; pl=pl[np.argsort((((U[pl]-U[o[0]])/sc)**2).sum(1))]; cases=[]; unknown=[]; tolerance=lambda z,e:max((6*e)**2/(np.var(z)+1e-300),1e-11)
+    mid=np.median(U,0); sc=np.std(U,0)+1e-300; o=np.argsort((((U-mid)/sc)**2).sum(1)); inn=np.all((U>=np.quantile(U,.05,0))&(U<=np.quantile(U,.95,0)),1) if d>2 else np.ones(len(U),bool); o=o[inn[o]] if inn.sum()>150 else o; pl=np.r_[o[:1],r.choice(o[1:],min(50 if d==2 else 220,len(o)-1),replace=False)]; pl=pl[np.argsort((((U[pl]-U[o[0]])/sc)**2).sum(1))]; cases=[]; unknown=[]; tolerance=lambda z,e:max((6*e)**2/(np.var(z)+1e-300),1e-11)
     for i in range(d):
         rest=[j for j in range(d) if j!=i]; q=np.quantile(U[:,i],np.linspace(.03,.97,30)); P=np.repeat(U[pl],len(q),0); P[:,i]=np.tile(q,len(pl)); ok=near(P).reshape(len(pl),-1); C=G(P).reshape(len(pl),-1); xs=[q[k][:,None] for k in ok]; cs=[c[k] for c,k in zip(C,ok)]
         if ok[0].sum()<12: continue
@@ -266,11 +320,11 @@ class Reader:
                 r,how=s.store.read(x,y,min(1e-4,max(tol,30*W.doubt(c,k)/(np.var(y)+1e-300))),wide=False,sec=sec,led=s.led,rough=1e-7,coin=W.f<1e-10); o+=[Piece(drop(e),a,cv) for _,e,cv in r]
             side.append(o)
         return [Sum(a,b) for i,a in enumerate(side[0][:3]) for j,b in enumerate(side[1][:3])]
-def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep=2):
+def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep=2,blur=0.):
     """-> dict(e, text, hidden, pieces, how, cpu). exact: how well the hidden rows must be foretold for the law to be believed as it stands. deep 0: only what the slopes say; 1: hold quantities still; 2: look again with other eyes, then search"""
     t0=time.process_time(); left=lambda:sec-(time.process_time()-t0); best=None; led=[] if led is None else led; d=X.shape[1]
     for k in range(3 if deep>1 else 1):
-        r=once(X,Y,names,store,sec if deep<2 else min(left(),.45*sec),seed+k,led,log,exact,min(deep,1))
+        r=once(X,Y,names,store,sec if deep<2 else min(left(),.45*sec),seed+k,led,log,exact,min(deep,1),blur)
         if best is None or r["hidden"]<best["hidden"]: best=r
         if best["exact"] or left()<.4*sec or d==1: break
     if deep>1 and not best["exact"] and left()>1:
@@ -286,7 +340,7 @@ def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep
             from neumann2 import solve; t1=time.process_time(); sx=np.sqrt(np.mean(X[tr]**2,0))+1e-300; r=solve(X[tr],Y[tr],names,None,left(),seed,log=lambda s:None); e=" ".join(f"{t} {float(1/sx[int(t[1:])])!r} *" if t[0]=="x" and t[1:].isdigit() else t for t in r["e"].split())+f" {float(np.std(Y[tr]))!r} *"; f,e=fit(X[tr[:400]],Y[tr[:400]],e,100); v=judge(e); led.append(("searched",0.,time.process_time()-t1))
             if v<best["hidden"]: best=dict(best,e=e,hidden=v,text=say(e,names),pieces=None,how=[("searched",)],exact=v<exact)
     best["cpu"]=time.process_time()-t0; return best
-def once(X,Y,names,store,sec,seed,led,log,exact,deep):
+def once(X,Y,names,store,sec,seed,led,log,exact,deep,blur=0.):
     t0=time.process_time(); left=lambda:sec-(time.process_time()-t0); say_=log; log=log or (lambda s:None); r=np.random.default_rng(seed); n,d=X.shape; o=r.permutation(n); cut=int(.8*n); tr,hi=o[:cut],o[cut:]; few=tr[:400]; led=led if led is not None else []; best=[np.inf,None,None,[]]; tried=0; tops=[]
     def judge(e):
         p=value(X[hi],e); k=inside(e,X[hi],store.shapes) if " F" in e else slice(None)
@@ -298,7 +352,7 @@ def once(X,Y,names,store,sec,seed,led,log,exact,deep):
         if exact<v<1e-5: f,e=refit(p,wrap,X[few_],Y[few_],600); v=min(v,judge(e)) # near: give it time to settle
         if v<best[0]: best[:]=[v,e,p,how]
         tops.append((v,e,p)); log(f"      tried: hidden {v:.0e}  {say(e,names)[:150]}") if VERBOSE else None; return v<exact
-    def done(): e=best[1] and (best[1] if " F" in best[1] else thin(X[few],Y[few],best[1])); v=judge(e) if e else np.inf; e,v=(e,v) if v<=max(exact,2*best[0]) else (best[1],best[0]); return dict(e=e,hidden=v,text=say(e,names) if e else None,pieces=best[2],how=best[3],cpu=time.process_time()-t0,exact=v<exact,led=led,tried=tried,tops=sorted(tops,key=lambda t:t[0])[:4])
+    def done(): e=best[1] and (best[1] if " F" in best[1] else natural(thin(X[few],Y[few],best[1]),X[few])); v=judge(e) if e else np.inf; e,v=(e,v) if v<=max(1e-3*exact,3*best[0]) else (best[1],best[0]); return dict(e=e,hidden=v,text=say(e,names) if e else None,pieces=best[2],how=best[3],cpu=time.process_time()-t0,exact=v<exact,led=led,tried=tried,tops=sorted(tops,key=lambda t:t[0])[:4])
     if np.all(X>0) and (np.all(Y>0) or np.all(Y<0)): # a mere product of powers is seen without looking
         A=np.c_[np.ones(cut),np.log(X[tr])]; b=np.linalg.lstsq(A,np.log(np.abs(Y[tr])),rcond=None)[0]
         if np.std(A@b-np.log(np.abs(Y[tr])))<max(1e-7,math.sqrt(exact)*.1): e=times([simple(v,max(1e-5,math.sqrt(exact)),12) or float(v) for v in b[1:]],[f"x{j}" for j in range(d)]); offer(Raw(f"1.0 {float(np.sign(Y[0])*np.exp(b[0]))!r} *"),lambda q:f"{q} {e} *",[("powers",)]); 
@@ -322,7 +376,7 @@ def once(X,Y,names,store,sec,seed,led,log,exact,deep):
         return G
     root=Node([f"x{j}" for j in range(d)],X,Y,None,None,None,lambda e:e) if d>1 else Node(["x0"],X,Y,X[:400],Y[:400],np.ones((min(n,400),1)),lambda e:e); F=look1(root) if d>1 else None; log(f"  looked: hidden rows foretold to {F.v if F else 0:.0e}   ({time.process_time()-t0:.2f} s)"); fv=F.v if F else 1e-20
     if F and exact>1e-9: g=np.abs(Y-F(X)); g=g<8*np.median(g)+1e-12*np.std(Y); tr,hi=tr[g[tr]],hi[g[hi]]; few=tr[:400] # a rough table may hold a few rows that are simply wrong
-    seen=set(); R=Reader(store,X,led); ends=[]; root.first=[]; root.err=fv**.5
+    seen=set(); R=Reader(store,X,led); ends=[]; root.first=[]; root.err=max(fv**.5,blur)
     def curve(N,V): # one quantity is left
         q=N.U[:,0]; rough=any("~" in h[0] for h in N.how); sharp=exact<1e-9 and not rough
         if sharp and any("stand" in h[0] for h in N.how) and where(V.split()): # its numbers are only roughly known: the answer has to become a function of it
@@ -331,7 +385,7 @@ def once(X,Y,names,store,sec,seed,led,log,exact,deep):
             q=value(X,V)
         f=isfunction(q[tr],N.A[tr]) if np.all(np.isfinite(q)) else 9.
         if f>(3e-4 if sharp else max(.02,3*N.err)): return False
-        c,how=store.read(q[tr],N.A[tr],1e-11 if sharp else 1e-4 if exact<1e-9 else 3*exact,sec=min(1.5,left()*.4) if deep and (f<3e-5 or not sharp) else 0.,led=led,coin=sharp)
+        c,how=store.read(q[tr],N.A[tr],1e-11 if sharp else 1e-4 if exact<1e-9 else max(3*exact,3*blur**2),sec=min(1.5,left()*.4) if deep and (f<3e-5 or not sharp) else 0.,led=led,coin=sharp)
         for v,e,cv in c:
             if offer(Piece(e,Raw(V),cv),N.wrap,N.how+[(how,)]):
                 if store.fresh(cv) and how=="new curve": # it holds: now it may be learned from all rows
@@ -361,7 +415,9 @@ def once(X,Y,names,store,sec,seed,led,log,exact,deep):
                 if tol<f*f*1e-2: continue
                 o+=[Piece(e,Raw(V[0]),cv) for _,e,cv in store.read(q,y,tol,sec=.7 if tol==1e-4 and deep else 0.,led=led)[0][:2] if not any(len(e.split())==len(p.h) and all(a==b or num.match(a) and num.match(b) for a,b in zip(e.split(),p.h)) for p in o)]
             return sorted(o,key=lambda p:len(p.h))[:4]
-        z=understand(H,y,[f"q{k}" for k in range(H.shape[1])],store,sec=min(4.,left()*.3),seed=seed,led=led,exact=1e-7,deep=1 if deep else 0); return [Over(e,[Raw(v) for v in V]) for v,e,_ in z["tops"] if v<1e-3][:2]
+        z=understand(H,y,[f"q{k}" for k in range(H.shape[1])],store,sec=min(4.,left()*.3),seed=seed,led=led,exact=1e-7,deep=1 if deep else 0,blur=2e-3)
+        if VERBOSE: log(f"        a number as a law of {len(V)}: {len(y)} places, {z['cpu']:.1f} s, {z['hidden']:.0e} {[h[0] for h in z['how']]} {(z['text'] or '')[:90]}")
+        return [Over(e,[Raw(v) for v in V]) for v,e,_ in z["tops"] if v<1e-3][:2]
     def go(N,depth=0):
         """True: solved. None: this way of seeing is right, but it could not be finished. False: nothing"""
         if left()<.05*sec or depth>8: return False
@@ -387,10 +443,10 @@ def once(X,Y,names,store,sec,seed,led,log,exact,deep):
         if N.d==1 or not clear or N.sized: return False
         right=False
         if N.look is None: # fewer quantities than when it was looked at: look again, only at them
-            G=look(N); e0,N.err=N.err,G.v**.5; log(f"  looked again at {N.d}: {G.v:.0e}   ({time.process_time()-t0:.2f} s)")
+            G=look(N); e0,N.err=N.err,max(G.v**.5,blur); log(f"  looked again at {N.d}: {G.v:.0e}   ({time.process_time()-t0:.2f} s)")
             if G.v>(3e-2 if getattr(N,"loose",False) else max(30*e0**2,1e-7)): ends.append((N.d+.5,N)); return False
             seen.discard(key[:2]+(True,False)); return go(N,depth)
-        if not U and deep and isinstance(N.look,Turned): N.err=look(N).v**.5 # places have to be judged near or far: for that the plain look is needed
+        if not U and deep and isinstance(N.look,Turned): N.err=max(look(N).v**.5,blur) # places have to be judged near or far: for that the plain look is needed
         if not U and deep and G_ok(N) and still(N,X,tr[:900],tr,store,left,led,offer,sub,log,seed): return True
         if not U: ends.append((N.d,N)); return None if depth else False
         return False
@@ -412,11 +468,11 @@ def remember(r,X,names,store,frm):
     if U and not any(h[0]=="law known" for h in r["how"]): kept.append(store.keep(r["e"],U[0],X,frm,r["cpu"],names))
     elif not U and not kept and np.all(X!=0): kept.append(store.product(r["e"],X,frm,r["cpu"],names))
     store.log.append(dict(frm=frm,cpu=round(r["cpu"],3),how=[h[0] for h in r["how"]])); return kept
-def fewrows(X,Y,names,store,most=60):
+def fewrows(X,Y,names,store,most=60,only=None):
     """rows too few or too rough to read a law from can still say which of the known laws it is, for only the scales of a known law are open: every law with as many quantities, judged on rows it did not see -> [(share missed, formula, law)]"""
     from scipy.optimize import least_squares
     d=X.shape[1]; n=len(Y); fold=np.random.default_rng(0).permutation(n)%5; med=np.median(np.abs(X),0); vy=np.var(Y)+1e-300; O=[]; k=0; same=lambda l:sorted(l.get("names",[]))==sorted(names)
-    for L in sorted((l for D in store.laws.values() for l in D if l["on"] and len(l["size"])==d),key=lambda l:(not same(l),-l["held"])):
+    for L in only or sorted((l for D in store.laws.values() for l in D if l["on"] and len(l["size"])==d),key=lambda l:(not same(l),-l["held"])):
         F=list(L["free"]); S=np.array(L["size"])
         for m in [[names.index(v) for v in L["names"]]] if same(L) else itertools.permutations(range(d)): # quantity i of the law is quantity m[i] here
             if k>=most: break

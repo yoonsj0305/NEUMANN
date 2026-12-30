@@ -4,13 +4,14 @@
     python3 neumann.py record <file.csv> <time> [run]           a record in time: what drives each quantity; run: a column that tells one run from the next
     python3 neumann.py whole  water|gas|frame <seed>            a network or frame seen only from outside: what its parts obey, and what is wrong with its map
     python3 neumann.py rebuild <problem> <seconds> [seed]       a cheaper design that still does what is asked (hanoi, newyork, ten, ten2, power33, ...)
+    python3 neumann.py rethink <problem> <seconds>              which demand makes it cost what it costs, and what a little more room there would save
     python3 neumann.py know | sleep                             what it knows; put what was learned into what is known
 
 What it is given may differ, what it does with it does not: everything becomes quantities and an answer; one eye reads what acts together, one map says which curve it is, one store holds what proved itself."""
 import sys,os,time,math,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H] if H not in sys.path else []
 import store as store_
-from relation import Store,understand,remember,fewrows,value,nmse,say,Look
+from relation import Store,understand,remember,fewrows,value,nmse,say,Look,fit
 VERSION="0.6"
 class Answer:
     """what was understood: it can be asked, it says how sure it is, what it cost, and whether it is a law or only a look"""
@@ -21,6 +22,11 @@ class Answer:
 def leftover(X,e,seed=0):
     """is there anything in what is left over? a smooth look at most of it, judged on the rest"""
     o=np.random.default_rng(seed).permutation(len(e)); h=max(4,len(e)//5); return Look(X[o[h:]],e[o[h:]],X[o[:h]],e[o[:h]],mixed=bool((X<=0).any()),seed=seed)
+def crossed(make,X,Y,k=5):
+    """share of the spread missed on rows left out, a fifth at a time"""
+    o=np.random.default_rng(0).permutation(len(Y))%k; p=np.empty(len(Y))
+    for f in range(k): p[o==f]=make(np.flatnonzero(o!=f))(X[o==f])
+    return nmse(p,Y) if np.all(np.isfinite(p)) else 9e9
 class Neumann:
     def __init__(s,home=None,dreams=2):
         """home: the folder of what is known (None: the one it grew up with; '': nothing, and nothing is written)"""
@@ -32,17 +38,21 @@ class Neumann:
         if group is not None or len(Y)<200 and X.shape[1]==1:
             from several import several; g=np.unique(np.zeros(len(Y),int) if group is None else np.asarray(group),return_inverse=True)[1]; r=several(X[:,0],Y,g,int(g.max())+1,s.store,sec=min(sec,8.),seed=seed,log=log,names=(names[0],"condition"))
             return Answer(r["text"] or "a smooth look, one for each condition",lambda x,c=None:r["predict"](np.asarray(x,float).ravel(),np.zeros(len(np.atleast_1d(x)),int) if c is None else np.asarray(c)),float(r["hidden"]) if r.get("hidden") is not None else float("nan"),[f"laws have {1-r['trust']['inside'][0]:.0%} of the say between the rows, {1-r['trust']['beyond'][0]:.0%} beyond them"],r["cpu"],bool(r["laws"]),differ=r["differ"],raw=r)
-        ask=lambda e:(lambda Z:value(np.asarray(Z,float).reshape(len(Z),-1),e)); K=fewrows(X,Y,names,s.store) if len(Y)<200 else []
-        if K and K[0][0]<.25: # few rows: what is known comes first, and only what it leaves unexplained is looked at
-            v,e,L=K[0]; rest=leftover(X,Y-value(X,e),seed)
-            if rest.v>.5: L["held"]+=1; return Answer(say(e,names),ask(e),v,[f"known from {L['seen'][0]}: only its scales were open, and it leaves nothing but scatter"],time.process_time()-t0,True)
+        ask=lambda e:(lambda Z:value(np.asarray(Z,float).reshape(len(Z),-1),e)); few=len(Y)<200; K=fewrows(X,Y,names,s.store) if few else []; cv=None
+        if K and K[0][0]<.25: # few rows: what is known comes first, if it foretells hidden rows better than a smooth look does; and only what it leaves unexplained is looked at
+            v,e,L=K[0]; E=Y-value(X,e); cv=crossed(lambda a:leftover(X[a],Y[a],seed),X,Y); left=crossed(lambda a:leftover(X[a],E[a],seed),X,E) if v<.7*cv else 0.
+            if left>.8: L["held"]+=keep; return Answer(say(e,names),ask(e),v,[f"known from {L['seen'][0]}: only its scales were open, and it leaves nothing but scatter"],time.process_time()-t0,True)
         r=understand(X,Y,names,s.store,sec=sec,seed=seed,log=log,exact=exact); law=bool(r["exact"])
-        if law and keep: remember(r,X,names,s.store,frm)
-        G=r.get("look"); v=getattr(G,"v",np.inf) if G is not None else np.inf; O=[(r["hidden"],r["text"],ask(r["e"]) if r["e"] else None,[h[0] for h in r["how"]],law),(v,"no law found: a smooth look at "+", ".join(names),lambda Z:G(np.asarray(Z,float).reshape(len(Z),-1)),[],False)]
-        if not law:
-            K=K or fewrows(X,Y,names,s.store)
-            if K and K[0][0]<.25: v,e,L=K[0]; rest=leftover(X,Y-value(X,e),seed); O.append((v*min(rest.v,1.),say(e,names)+(" and a smooth look at what it leaves" if rest.v<.5 else ""),(lambda Z:ask(e)(Z)+rest(np.asarray(Z,float).reshape(len(Z),-1))) if rest.v<.5 else ask(e),[f"known from {L['seen'][0]}: only its scales were open"],rest.v>=.5))
-        m,text,f,how,law=min((o for o in O if o[2] is not None),key=lambda o:o[0]); return Answer(text,f,m,how,time.process_time()-t0,law,raw=r)
+        if law and keep:
+            for L in [l for D in s.store.laws.values() for l in D if l["on"] and sorted(l.get("names",[]))==sorted(names) and l["pattern"] is not None]: # called the same, but does it say the same?
+                q=fewrows(X[:120],Y[:120],names,s.store,1,[L])
+                if q and q[0][0]>1e-6: L["failed"]+=1; L["on"]=L["failed"]<=L["held"]
+            remember(r,X,names,s.store,frm)
+        if law: return Answer(r["text"],ask(r["e"]),r["hidden"],[h[0] for h in r["how"]],time.process_time()-t0,True,raw=r)
+        G=leftover(X,Y,seed) if few else r["look"]; K=K or fewrows(X,Y,names,s.store); O=[((cv or crossed(lambda a:leftover(X[a],Y[a],seed),X,Y)) if few else G.v,"no law found: a smooth look at "+", ".join(names),lambda Z:G(np.asarray(Z,float).reshape(len(Z),-1)),[],False)]
+        if r["e"]: O.append((crossed(lambda a:ask(fit(X[a],Y[a],r["e"],100)[1]),X,Y) if few else r["hidden"],r["text"],ask(r["e"]),[h[0] for h in r["how"]],False))
+        if K and K[0][0]<.25: v,e,L=K[0]; E=Y-value(X,e); rest=leftover(X,E,seed); left=crossed(lambda a:leftover(X[a],E[a],seed),X,E) if few else rest.v; more=left<.8; O.append((v*min(left,1.),say(e,names)+(" and a smooth look at what it leaves" if more else ""),(lambda Z:ask(e)(Z)+rest(np.asarray(Z,float).reshape(len(Z),-1))) if more else ask(e),[f"known from {L['seen'][0]}: only its scales were open"],not more))
+        m,text,f,how,law=min(O,key=lambda o:o[0]); return Answer(text,f,m,how,time.process_time()-t0,law,raw=r)
     # ---- a record in time
     def record(s,t,Z,names=None,run=None,sec=20.,frm="a record",log=None):
         """what drives each quantity. The change is read from the record; what was found is put to work again from the start of every run, and has to retell it -> {name: Answer}, share of the record not retold"""
@@ -63,6 +73,9 @@ class Neumann:
     def rebuild(s,W,sec=10.,seed=0,relax=None):
         """a cheaper design that still does all that is asked (relax: also when any one part fails), with the law of changes and the habits it has learned"""
         from invent import begin,Draft,rebuild,trusty,Taste; import mind; L=s.changes("frame" if W.w.kind=="frame" else "net",log=lambda *a:None); mind.LAW=L; T=[Taste.load(f"{store_.HOME}/habit_{k}.npz") for k in("frame","net")]; D=begin(W) if W.w.kind!="grid" else Draft(W,W.z0); g=np.random.default_rng(seed); return D,(rebuild(D,T,g,sec,shake=60) if relax is None else trusty(D,"both",g,sec,relax,T))
+    def rethink(s,W,sec=5.,seed=1):
+        """which demand makes the design cost what it costs, and what a little more room there would save"""
+        from invent import rethink,Taste; import mind; mind.LAW=s.changes("frame" if W.w.kind=="frame" else "net",log=lambda *a:None); return rethink(W,[Taste.load(f"{store_.HOME}/habit_{k}.npz") for k in("frame","net")],np.random.default_rng(seed),sec)
     # ---- what it knows
     def know(s):
         S=s.store; L=[l for D in S.laws.values() for l in D]; o=[f"{len(S.bank.e)} curves on the map, {len(S.curves)} of them used or learned ({sum('known' in c for c in S.curves.values())} without a formula); {len(L)} laws; facts: {', '.join(k for k in S.facts if k!='dreamt')}"]
@@ -73,7 +86,7 @@ class Neumann:
     def save(s): s.store.save() if s.home else None
 def main(a):
     import csv
-    if not a or a[0] not in("table","record","whole","rebuild","know","sleep"): print(__doc__); return
+    if not a or a[0] not in("table","record","whole","rebuild","rethink","know","sleep"): print(__doc__); return
     n=Neumann(); t=time.process_time()
     if a[0] in("table","record"):
         R=list(csv.reader(open(a[1]))); head,D=[h.strip() for h in R[0]],[r for r in R[1:] if r]; col=lambda h:[r[head.index(h)] for r in D]; two=a[3] if len(a)>3 else None; q=[h for h in head if h not in(a[2],two)]; X=np.array([[float(v) for v in col(h)] for h in q]).T
@@ -84,6 +97,8 @@ def main(a):
         sys.path.insert(0,H+"/test"); from cases import water,gas,frame; c=dict(water=water,gas=gas,frame=frame)[a[1]](int(a[2])); print("\nwhat its parts obey:",n.whole(c,f"{a[1]} {a[2]}",int(a[2])))
     elif a[0]=="rebuild":
         sys.path.insert(0,H+"/test"); import bench; D,b=n.rebuild(bench.P[a[1]](),float(a[2]),int(a[3]) if len(a)>3 else 0); print(f"price {D.price:.4f} -> {b.price:.4f}; {b.tries} chains of acts tried in thought, solved in full only to check: {len(b.hist)-1+b.false} drafts; breach {b.breach:.1e}")
+    elif a[0]=="rethink":
+        sys.path.insert(0,H+"/test"); import bench; r=n.rethink(bench.P[a[1]](),float(a[2])); print(f"price {r['price']:.4f}; {r['asked']} things asked, {r['tight']} at their limit"); [print(f"  a tenth more room for {k} (now {u:.0%} used) saves {v:.2%}") for k,u,v in r["each"]]; print(f"  designed with only {r['kept']} of them in mind: price {r['price_of_few']:.4f}, the others broken by {r['breach_of_all']:.2g}")
     elif a[0]=="sleep": print(n.sleep(),"new curves on the map")
     else: print(n.know())
     n.save(); print(f"[{time.process_time()-t:.1f} CPU s]")
