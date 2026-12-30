@@ -10,7 +10,7 @@ def fresh():
 if __name__=="__main__" and sys.argv[1]!="sum":
     if who=="ours": from neumann import Neumann; n=Neumann(sys.argv[5] if len(sys.argv)>5 else "")
     import data; from compare import hide,edge,gp; from shared import nmse; which,_,seeds,out=sys.argv[1:5]; D=dict(old=data.T,new=data.NEW).get(which) or fresh(); O=[]
-    if who=="p4": from principle import *; from compare import *
+    if who=="p4": from principle import understand,foresee
     for nm in D:
         d=D[nm](); X,y,c,G=d["X"],d["y"],d["c"],d["G"]
         for sd in map(int,seeds.split(",")):
