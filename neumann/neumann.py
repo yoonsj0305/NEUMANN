@@ -1,4 +1,4 @@
-"""NEUMANN 0.7.2: one thing that looks, understands, keeps what it understood, and uses it first next time.
+"""NEUMANN 0.8.0: one thing that looks, understands, keeps what it understood, and uses it first next time.
 
     python3 neumann.py table  <file.csv> <answer> [condition]   a table: which law gives the answer; condition: a column that says which rows belong together
     python3 neumann.py record <file.csv> <time> [run]           a record in time: what drives each quantity; run: a column that tells one run from the next
@@ -13,7 +13,7 @@ import sys,os,time,math,json,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H] if H not in sys.path else []
 import store as store_
 from relation import Store,understand,remember,rooted,fewrows,value,nmse,say,Look,fit,path
-VERSION="0.7.2"
+VERSION="0.8.0"
 class Answer:
     """what was understood: it can be asked, it says how sure it is, what it cost, and whether it is a law or only a look"""
     def __init__(s,text,ask,miss,how,cpu,law,**more): s.text,s.ask,s.miss,s.how,s.cpu,s.law=text,ask,miss,how,cpu,law; s.__dict__.update(more)
@@ -33,6 +33,7 @@ def crossed(make,X,Y,k=5):
     o=np.random.default_rng(0).permutation(len(Y))%k; p=np.empty(len(Y))
     for f in range(k): p[o==f]=make(np.flatnonzero(o!=f))(X[o==f])
     return nmse(p,Y) if np.all(np.isfinite(p)) else 9e9
+def spoken(A): return [(getattr(a,"raw",None) or {}).get("e") for a in A.values()]
 class Neumann:
     def __init__(s,home=None,dreams=2):
         """home: the folder of what is known (None: the one it grew up with; '': nothing, and nothing is written)"""
@@ -51,7 +52,7 @@ class Neumann:
             from rough import plain; plain_=plain(X,Y); K=[k for k in K if k[0]<(1+20/len(Y))*plain_[0]] # what is known has to do better than the plainest thing the rows could be saying
         if K and K[0][0]<.25: # few rows: what is known comes first, if it foretells hidden rows better than a smooth look does; and only what it leaves unexplained is looked at
             v,e,L=K[0]; E=Y-value(X,e); cv=crossed(lambda a:leftover(X[a],Y[a],seed),X,Y); left=crossed(lambda a:leftover(X[a],E[a],seed),X,E) if v<.7*cv else 0.
-            if left>.8: L["held"]+=keep; return Answer(say(e,names),ask(e),v,[f"known from {L['seen'][0]}: only its scales were open, and it leaves nothing but scatter"],time.process_time()-t0,True)
+            if left>.8: L["held"]+=keep; return Answer(say(e,names),ask(e),v,[f"known from {L['seen'][0]}: only its scales were open, and it leaves nothing but scatter"],time.process_time()-t0,True,raw=dict(e=e))
         try: r=understand(X,Y,names,s.store,sec=sec,seed=seed,log=log,exact=exact,bends=bends,noise=1e-7 if bends else 1e-12)
         except (np.linalg.LinAlgError,ValueError,ZeroDivisionError,FloatingPointError) as q: r=dict(e=None,text=None,hidden=9e9,exact=False,how=[(f"gave up looking for a law ({q!r:.60})",)],look=None,led=[]) # a table that breaks the reading is still answered with a look
         law=bool(r["exact"]); r["how"]=list(r["how"])
@@ -86,35 +87,65 @@ class Neumann:
         if not law: text=text if F is None or F[1] in text else f"{text}; beyond the rows {F[1]}"; f=parted(X,Y,f,F[2] if F else f)
         return Answer(text,f,m,how,time.process_time()-t0,law,raw=r)
     # ---- a record in time
-    def record(s,t,Z,names=None,run=None,sec=20.,frm="a record",log=None):
-        """what drives each quantity. The change is read from the record; what was found is put to work again from the start of every run, and has to retell it -> {name: Answer}, share of the record not retold"""
-        from scipy.interpolate import make_interp_spline; from scipy.integrate import solve_ivp
-        t,Z=np.asarray(t,float),np.asarray(Z,float); names=list(names or [f"z{j+1}" for j in range(Z.shape[1])]); run=np.zeros(len(t),int) if run is None else np.unique(run,return_inverse=True)[1]; R=[np.flatnonzero(run==g) for g in range(run.max()+1)]; Q=[];D=[]
+    def record(s,t,Z,names=None,run=None,sec=20.,frm="a record",log=None,keep=True):
+        """what drives each quantity -> {name: Answer}, share of the record not retold. A clean record is first read at a glance, from the change itself; what is not plain at once is read from what the change adds up to, which stands scatter too. Only a law that says itself as laws do, and retells the record, is one"""
+        from moving import moving,sure,formulas,unsure,oddly; from sayings import heard,learned
+        t,Z=np.asarray(t,float),np.asarray(Z,float); names=list(names or [f"z{j+1}" for j in range(Z.shape[1])]); run=np.zeros(len(t),int) if run is None else np.unique(run,return_inverse=True)[1]; R=[(lambda i:i[np.argsort(t[i])])(np.flatnonzero(run==g)) for g in range(run.max()+1)]
         def shaky(z): # numbers with scatter grow when they are subtracted from each other again and again; smooth ones shrink
             a,b=np.std(np.diff(z,5,axis=0),0),np.std(np.diff(z,6,axis=0),0); return np.any((b>1.5*a)&(b/30>1e-6*(np.std(z,0)+1e-300)))
-        if min(map(len,R))>60 and shaky(Z[R[0][np.argsort(t[R[0]])]]):
-            from moving import moving; q=time.process_time(); r=moving([(t[i],Z[i]) for i in (i[np.argsort(t[i])] for i in R)],s.store.words(),sec=1.5*sec,log=log); good=r["chi"]<1.35 and r["white"]<.12; sure=good and r["others"]<.045; ask=lambda e:lambda z:value(np.asarray(z,float).reshape(len(z),-1),e); A={}
-            for j,n in enumerate(names): A[n]=Answer(say(r["e"][j],names),ask(r["e"][j]),r["chi"],["read through scatter: put to work on stretches of the record it retells it up to its scatter"]+([] if sure else ["but another law retells this record as well and says something else beside it" if good else "what it leaves is more than scatter"]),r["cpu"]/len(names),bool(sure),unit="retold to {:.2f} scatters squared for each number written down",raw=r)
-            return A,max(r["chi"]-1,0.)
-        for i in R: i=i[np.argsort(t[i])]; k=make_interp_spline(t[i],Z[i],k=7).derivative(); m=slice(6,len(i)-6); Q.append(Z[i][m]); D.append(k(t[i][m]))
-        Q,D=np.concatenate(Q),np.concatenate(D); o=np.random.default_rng(0).permutation(len(Q))[:3000]; keep=list(range(len(names))); same=[]
-        while len(keep)>1: # does a sum of the quantities never change in this record? then one of them tells nothing of its own, and what holds for another sum cannot be known from here
-            z=np.abs(Q[:,keep]).max(0)+1e-300; u,v=np.linalg.svd(np.c_[np.ones(len(o)),Q[o][:,keep]/z],full_matrices=False)[1:]
+        rough=shaky(Z[R[0]]); T=learned(s.store,True); plainly=lambda A:oddly(spoken(A),T)<=max(12.,1.2*T.odd); first=None
+        if not rough:
+            first=s.glance(t,Z,names,R,1.5,frm,log,keep=False)
+            if first[1]<1e-10 and all(a.law for a in first[0].values()) and plainly(first[0]): keep and heard(s.store,spoken(first[0]),frm); return first
+        r=moving([(t[i],Z[i]) for i in R],s.store,sec=sec,log=log,floor=0. if rough else 1e-3) if min(map(len,R))>40 else None; ok=r is not None and sure(r)
+        if not ok and not rough:
+            A,e=s.glance(t,Z,names,R,sec,frm,log,keep=keep)
+            if e<1e-9 and all(a.law for a in A.values()) and (plainly(A) or any(" F" in e_ for e_ in spoken(A) if e_) or oddly(spoken(A),T)<45 and max(a.miss for a in A.values())<1e-16): # what is said oddly has to be right to many more places
+                 keep and heard(s.store,spoken(A),frm); return A,e
+            [setattr(a,"law",False) for a in A.values()]
+            if r is None or r["chi"]>1.4 or r["odd"]>20: return A,e
+        if r is None: raise ValueError("too few numbers to say anything")
+        e=formulas(r); A={}; w=[] if ok else [unsure(r)]; ask=lambda e:lambda z:value(np.asarray(z,float).reshape(len(z),-1),e); why=dict(words="no law that I can say retells it",scatter="the laws that retell it differ by less than the scatter",elsewhere="other laws retell this record as well and part elsewhere",nothing="other laws retell this record as well")
+        for j,n in enumerate(names): A[n]=Answer(say(e[j],names),ask(e[j]),r["chi"],["put to work from the start of every stretch it retells the record "+("up to its scatter" if rough else f"to {r['sharp']:.0e} of its spread")]+[why[u["why"]]+("" if u["start"] is None else "; a record that starts at "+", ".join(f"{m}={v:.3g}" for m,v in zip(names,u["start"]))+" would tell") for u in w],r["cpu"]/len(names),ok,unit="retold to {:.2f} scatters squared for each number written down",raw=dict(r,e=e[j]),wanted=w[0] if w else None)
+        if ok and keep: heard(s.store,e,frm)
+        if not ok and keep and len(s.open)<24: s.open[:]=[q for q in s.open if q["frm"]!=frm]+[dict(frm=frm,kind="record",names=names,X=np.c_[np.concatenate([np.full(len(i),float(k)) for k,i in enumerate(R)]),np.concatenate([t[i] for i in R]),np.concatenate([Z[i] for i in R])],Y=np.zeros(1),tried=1,words=len(s.store.facts.get("sayings",[])))] # a question to come back to, when more has been heard
+        return A,max(r["chi"]-1,0.) if rough else r["sharp"]**2
+    def explore(s,lab,start,names=None,most=4,sec=20.,frm="a system",keep=True,log=None):
+        """a system that can be asked: lab(start) gives a record (times, numbers) from any start. As long as several laws retell all that was seen, the next record begins where they part the most; it ends when one is left, or when nothing would tell -> ({name: Answer}, starts asked)"""
+        T,Z,G,asked=[],[],[],[]; u=np.asarray(start,float)
+        for k in range(most):
+            q=lab(u)
+            if q is not None: T.append(q[0]); Z.append(q[1]); G.append(np.full(len(q[0]),k)); asked.append(u)
+            elif not T: return None,asked
+            A,e=s.record(np.concatenate(T),np.concatenate(Z),names,run=np.concatenate(G),sec=sec,frm=frm,log=log,keep=keep and k==most-1); w=getattr(list(A.values())[0],"wanted",None)
+            if all(a.law for a in A.values()) or not w or w["start"] is None: break
+            if log: log(f"  still {w['why']}: ask from {w['start']}")
+            u=w["start"]
+        if keep and all(a.law for a in A.values()): 
+            from sayings import heard; heard(s.store,spoken(A),frm)
+        return A,asked
+    def glance(s,t,Z,names,R,sec,frm,log,keep=True):
+        """a clean record: the change is read from it like any table, and what was found is put to work again from the start of every run"""
+        from scipy.interpolate import make_interp_spline; from scipy.integrate import solve_ivp; Q=[];D=[]
+        for i in R: k=make_interp_spline(t[i],Z[i],k=7).derivative(); m=slice(6,len(i)-6); Q.append(Z[i][m]); D.append(k(t[i][m]))
+        Q,D=np.concatenate(Q),np.concatenate(D); o=np.random.default_rng(0).permutation(len(Q))[:3000]; own=list(range(len(names))); same=[]
+        while len(own)>1: # does a sum of the quantities never change in this record? then one of them tells nothing of its own, and what holds for another sum cannot be known from here
+            z=np.abs(Q[:,own]).max(0)+1e-300; u,v=np.linalg.svd(np.c_[np.ones(len(o)),Q[o][:,own]/z],full_matrices=False)[1:]
             if u[-1]>1e-9*u[0]: break
-            w=v[-1][1:]/z; k=int(np.flatnonzero(np.abs(w*z)>1e-6*np.abs(w*z).max())[-1]); w=w/w[k]; same.append(" + ".join(("" if abs(q-1)<1e-6 else f"{q:.4g}·")+names[i] for i,q in zip(keep,w) if abs(q)>1e-6)+f" = {float(np.median(Q[:,keep]@w)):.4g}"); keep.pop(k)
-        ask=lambda a:lambda z:a(np.asarray(z,float)[:,keep]); A={}
-        for j,n in enumerate(names): a=s.see(Q[o][:,keep],D[o,j],[names[i] for i in keep],sec=sec,frm=f"{frm}: change of {n}",log=log,exact=1e-10,bends=True,of=f"change of {n}"); a.ask=ask(a.ask); a.how=list(a.how)+[f"known only where {q}, which never changed here" for q in same]; a.same=same; A[n]=a
+            w=v[-1][1:]/z; k=int(np.flatnonzero(np.abs(w*z)>1e-6*np.abs(w*z).max())[-1]); w=w/w[k]; same.append(" + ".join(("" if abs(q-1)<1e-6 else f"{q:.4g}·")+names[i] for i,q in zip(own,w) if abs(q)>1e-6)+f" = {float(np.median(Q[:,own]@w)):.4g}"); own.pop(k)
+        ask=lambda a:lambda z:a(np.asarray(z,float)[:,own]); A={}
+        for j,n in enumerate(names): a=s.see(Q[o][:,own],D[o,j],[names[i] for i in own],sec=sec,frm=f"{frm}: change of {n}",log=log,exact=1e-10,bends=True,of=f"{frm}: change of {n}",keep=keep); a.ask=ask(a.ask); a.how=list(a.how)+[f"known only where {q}, which never changed here" for q in same]; a.same=same; A[n]=a
         e=[]; asked=0
         def f(t_,z):
             nonlocal asked; asked+=1
             if asked>20000: raise OverflowError # runs away: it does not retell the record
             return np.array([float(A[n](z[None])[0]) for n in names])
         for i in R[:8]:
-            i=i[np.argsort(t[i])]; asked=0
+            asked=0
             try: r=solve_ivp(f,(t[i[0]],t[i[-1]]),Z[i[0]],t_eval=t[i],rtol=1e-9,atol=1e-10,max_step=np.ptp(t[i])/50); e.append(np.mean((r.y.T-Z[i])**2,0)/np.var(Z[i],0) if r.success and r.y.shape[1]==len(i) else np.ones(len(names)))
             except (OverflowError,ValueError): e.append(np.ones(len(names)))
         e=float(np.mean(e))
-        if e>1e-3: [(setattr(a,"law",False),a.how.append("put to work it does not retell the record")) for a in A.values()]
+        if e>1e-6: [(setattr(a,"law",False),a.how.append("put to work it does not retell the record")) for a in A.values()]
         return A,e
     # ---- a process in steps
     def process(s,runs,names,frm="a process",keep=True):
@@ -157,6 +188,12 @@ class Neumann:
             if not got and not first: break
             new+=got; first=False; W=len(s.store.words()); left=[]
             for q in list(s.open):
+                if q.get("kind")=="record":
+                    h=len(s.store.facts.get("sayings",[]))
+                    if q["words"]==h: continue
+                    A,_=s.record(q["X"][:,1],q["X"][:,2:],q["names"],run=q["X"][:,0],sec=sec,frm=q["frm"])
+                    if all(a.law for a in A.values()): s.open[:]=[o for o in s.open if o["frm"]!=q["frm"]]; done.append((q["frm"],list(A.values())[0]))
+                    continue
                 if q.get("words")==W and q["tried"]>2: continue # nothing new to look at it with
                 s.open.remove(q); a=s.see(q["X"],q["Y"],q["names"],sec=sec,frm=q["frm"],seed=q["tried"]+10)
                 if a.law: done.append((q["frm"],a))

@@ -210,7 +210,8 @@ def weakest(D,relax):
     """which part, if it failed, would break what is asked (loosened by relax) the most? all of them foreseen at once with the law, nothing solved -> (part, breach)"""
     m=D.m[0]; e=np.flatnonzero(D.z>0); V=m.one(e,np.full(len(e),np.inf)); on=np.repeat((D.z>0)[None],len(e),0); on[np.arange(len(e)),e]=False; u=D.use(V); own=D.W.own
     if own is not None: g=on[:,own]|(own<0); u=np.where(g[:,None,:],u,0.)
-    b=np.minimum(np.maximum(u/relax-1-1e-9,0),20.).sum((1,2)); i=int(np.argmax(b)); return int(e[i]),float(b[i])
+    b=np.minimum(np.maximum(u/relax-1-1e-9,0),20.).sum((1,2)); b=np.where(np.min(1-m.k[:,e]*m.C[:,e,e],0)<1e-6,20.,b) # a part that alone carries its stretch: without it something hangs loose, though no limit may tell
+    i=int(np.argmax(b)); return int(e[i]),float(b[i])
 def trusty(D,way,rng,sec,relax=2.,T=None):
     """rebuild so that what is asked still holds, loosened, when any one part fails"""
     D.W.relax=relax

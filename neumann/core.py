@@ -3,6 +3,7 @@ import ctypes as ct,numpy as np,os,json,sys,time,math; H=os.path.dirname(os.path
 L.cpu_.restype=D; L.search.restype=ct.c_long; L.fit.restype=D; L.concept_add.argtypes=[D,D,ct.c_int,DP,DP]
 L.search.argtypes=[ct.c_int,ct.c_int,DP,DP,DP,ct.c_int,DP,DP,DP,ct.POINTER(ct.c_int),ct.c_int,ct.c_char_p,ct.c_char_p,D,D,ct.c_int,ct.c_int,ct.c_char_p,ct.c_int]
 L.fit.argtypes=[ct.c_int,ct.c_int,DP,DP,DP,ct.c_char_p,ct.c_int,ct.c_char_p,ct.c_int]; L.value.argtypes=[ct.c_int,ct.c_int,DP,ct.c_char_p,DP]
+L.walk.argtypes=[ct.c_int]*6+[DP]*3+[ct.c_char_p,ct.c_int,DP,ct.c_int,DP]
 OPS=dict(sq=10,cube=11,sqrt=12,exp=13,log=14,sin=15,cos=16,tanh=17,abs=18,inv=19); CAP=1<<20
 def arr(a): return np.ascontiguousarray(a,dtype=np.float64)
 def p(a): return None if a is None else a.ctypes.data_as(DP)
@@ -15,6 +16,9 @@ def search(x,y,xv,yv,ops,sec,seeds=(),parts=(),w=None,wv=None,floor=1e-20,maxl=3
     return F,n
 def fit(x,y,e,its=100,w=None): x,y=arr(x),arr(y); w=None if w is None else arr(w); b=ct.create_string_buffer(CAP); f=L.fit(len(y),x.shape[1],p(x),p(y),p(w),e.encode(),its,b,CAP); return f,b.value.decode().strip()
 def value(x,e): x=arr(x); o=np.zeros(len(x)); return o if L.value(len(x),x.shape[1],p(x),e.encode(),p(o)) else np.full(len(x),np.nan)
+def walk(F,U0,th,h,sub=1,j=None,S=None):
+    """laws F put to work on many rows at once -> (rows, moments, quantities)"""
+    n,d=U0.shape; m=h.shape[1]+1; h,U0,th=arr(h),arr(U0),arr(th.reshape(n,-1)); S=None if S is None else arr(S); o=np.zeros((n,m,d)); return o if L.walk(n,d,th.shape[1],m,sub,len(h),p(h),p(U0),p(th),"\n".join(F).encode(),-1 if j is None else j,p(S),0 if S is None else S.shape[2],p(o)) else np.full((n,m,d),1e9)
 def nmse(a,b): return float(np.mean((a-b)**2)/np.var(b))
 U1=set(OPS)
 def tree(e):

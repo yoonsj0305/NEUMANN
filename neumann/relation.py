@@ -340,7 +340,8 @@ def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep
     """-> dict(e, text, hidden, pieces, how, cpu). exact: how well the hidden rows must be foretold for the law to be believed as it stands. deep 0: only what the slopes say; 1: hold quantities still; 2: look again with other eyes, then search"""
     t0=time.process_time(); left=lambda:sec-(time.process_time()-t0); best=None; led=[] if led is None else led; d=X.shape[1]
     def scattered(r): # the rows may carry scatter: then a law is what leaves nothing that can be foretold
-        from rough import rough; g=[z for z in rough(X,Y,store.words(),.3*sec,seed) if np.isfinite(z[0])]; led.append(("read through scatter",0.,0.)); lk=r["look"]; h_=np.random.default_rng(seed).permutation(len(Y))[:max(40,len(Y)//5)]; v_=nmse(np.nan_to_num(lk(X[h_])),Y[h_]) if lk is not None and d>1 else np.inf
+        from rough import rough,overlaid; from sayings import learned; from moving import oddly; T=learned(store); g=[z for z in overlaid(X,Y,T,.2*sec,seed) if np.isfinite(z[0]) and z[2]<.045 and oddly([z[1]],T)<16][:1] # what is said as laws are said is seen at once
+        g=g or [z for z in rough(X,Y,store.words(),.3*sec,seed) if np.isfinite(z[0])]; led.append(("read through scatter",0.,0.)); lk=r["look"]; h_=np.random.default_rng(seed).permutation(len(Y))[:max(40,len(Y)//5)]; v_=nmse(np.nan_to_num(lk(X[h_])),Y[h_]) if lk is not None and d>1 else np.inf
         if not g: return r
         v,e,more=g[0]; z=dict(r,e=e,hidden=v,text=say(e,names),pieces=None,how=[("read through scatter",)],exact=False)
         return dict(z,exact=True,pieces=Raw(e),rough=v,cpu=time.process_time()-t0) if more<.045 and v<1.2*max(v_,1e-30) and v<.9 and v>1e-9 else z if v<r["hidden"] else r

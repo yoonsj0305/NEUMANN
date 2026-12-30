@@ -3,6 +3,8 @@ Sizes first, then the answer said in several ways (as it is, squared, turned ove
 import time,math,itertools,numpy as np
 from store import value,fit,num,nmse
 from words import dress,taken,places,foretold
+from terms import few,hopeful,nudged,sharpened,missed,bare,told
+from sayings import vocabulary,learned,Tongue
 def library(X,words,most=1400):
     """terms: products of powers of up to three quantities, and a word about one or two of them times something plain"""
     d=X.shape[1]; deep=4 if d<4 else 3 if d<6 else 2; o=[]
@@ -73,6 +75,36 @@ def above(X,Y,fine):
     above.scatter=float(s0)
     if k.sum()>=150: o.append(k)
     k2=fine&(p>=np.quantile(p[fine],.97 if fine.sum()>6000 else .9)); return o+([k2] if k2.sum()>=150 else [])
+def overlaid(X,Y,tongue,sec=6.,seed=0,log=None):
+    """several things said at once, as laws say them (sayings.py): of the answer itself, of its size, turned over, squared, or of what it is the size of. The plainest that leaves nothing wins, and as soon as nothing is left the looking ends -> [(hidden rows missed, formula, what is left)]"""
+    t0=time.process_time(); late=lambda q=1.:time.process_time()-t0>q*sec; g_=np.random.default_rng(seed); n,d=X.shape; o=g_.permutation(n); hi,tr=o[:max(40,n//5)],o[max(40,n//5):][:1600]; Xt,Yt=X[tr],Y[tr]; vy=float(np.var(Y[hi]))+1e-300; ln=3.8; C=[]; s=float(np.sign(np.median(Yt))); one=np.mean(np.sign(Yt)==s)>.995; a=np.abs(Yt)+1e-300
+    W=[(Yt,np.ones(len(Yt)),lambda e:e,0.)]+([(np.log(a),a,lambda e:f"{e} exp {s!r} *",2.),(1/Yt,a*a,lambda e:f"{e} inv",2.),(a*a,.5/a,lambda e:f"{e} abs sqrt {s!r} *",2.)] if one else [])+([(np.exp(Yt-Yt.max()),np.exp(-np.maximum(Yt-Yt.max(),-12.)),lambda e,k=float(Yt.max()):f"{e} abs log {k!r} +",3.)] if np.ptp(Yt)<14 else [])
+    wide=[dict(most=1100,dear=15.5),dict(most=2000,dear=19.,new=True)]; best=None; miss=lambda e:(lambda p:float(np.mean((p-Yt)**2)) if np.all(np.isfinite(p)) else np.inf)(value(Xt,e))
+    for step in range(2):
+        V=vocabulary(Xt,tongue,**wide[step]); A0=np.stack([v for _,v,_,_ in V],1); cost=np.array([c+ln*(1+k) for _,_,c,k in V]); sh={}; shape=[sh.setdefault(bare(e),len(sh)) for e,_,_,_ in V]; W_,N_,own_=nudged(V,Xt)
+        for T,w,back_,more in W:
+            if late(): break
+            w=np.minimum(w,20*np.median(w)); w=w/np.sqrt(np.mean((T*w)**2))*1e7 # how large the scatter is nobody knows: only shares of it count
+            y=T*w; A=A0*w[:,None]; B=N_*w[:,None]
+            q=few(A,y,cost,shape,most=5)+hopeful(A,B,own_,W_,y,cost,shape); q=sharpened(q,V,d,lambda U,th:np.stack([value(np.c_[Xt,np.tile(th,(len(Xt),1))] if len(th) else Xt,u) for u in U],1)*w[:,None],y,cost)
+            for z in q[:7]:
+                if not z[2]: continue
+                e=back_(" ".join(f"{t} {b!r} *"+(" +" if i else "") for i,(t,b) in enumerate(z[2]))); f,g=fit(Xt,Yt,e,80); f=miss(g); k=sum(1 for t in g.split() if num.match(t) and t not in("1.0","-1.0")); C.append((len(Yt)/2*math.log(f+1e-28*vy)+more+ln*k+sum(cost_of(t,V) for t,_ in z[2]),f,g)) if np.isfinite(f) else None
+            if C:
+                b=min(C); 
+                if log: log(f"    {step} {more} {b[0]:.0f} {b[1]/vy:.1e} {b[2][:150]}")
+                if (best is None or b[2]!=best) and left(X,Y,b[2])<.045: best=b[2]; done=True
+                else: done=best==b[2]
+                if done and more>=0 and (T is not Yt or len(W)<3 or True): break
+        if best or late(.6): break
+    o=[]
+    for s_,f,e in sorted(C)[:3]:
+        e=plainer(e,Xt,Yt); p=value(X[hi],e); v=float(np.mean((p-Y[hi])**2)) if np.all(np.isfinite(p)) else np.inf; o.append((v/vy,e,left(X,Y,e)))
+    return o
+def cost_of(t,V):
+    D=cost_of.__dict__.setdefault("memo",{}); 
+    if D.get("id")!=id(V): D.clear(); D["id"]=id(V); D["c"]={}; [D["c"].setdefault(bare(e),v) for e,_,v,_ in V]
+    return D["c"].get(bare(t),8.)
 def rough(X,Y,words,sec=6.,seed=0,log=None):
     """-> [(hidden rows missed, formula, whether anything is left in what it leaves)], plainest good one first"""
     t0=time.process_time(); r_=np.random.default_rng(seed); n,d=X.shape; o=r_.permutation(n); hi,tr=o[:max(40,n//5)],o[max(40,n//5):]; z_=np.argsort(-np.abs(Y[tr])); tr=np.unique(np.r_[tr[:2400],tr[z_[:600]]]); Xt,Yt=X[tr],Y[tr]; vy=float(np.var(Y[hi]))+1e-300; C={}; k=np.abs(Yt)>=np.quantile(np.abs(Yt),.4); sig=None
