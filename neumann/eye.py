@@ -169,7 +169,7 @@ def shifts(N,tol):
     return [n for _,n in sorted(out,key=lambda o:o[0])]
 class Basis:
     """a few smooth shapes over one quantity (over its size where it has one sign), made independent on the places at hand"""
-    def __init__(s,q,K=7): s.log=bool(np.all(q>0) and q.max()/q.min()>1.5); z=np.log(q) if s.log else q; s.lo,s.hi=z.min(),z.max()+1e-300; s.K=min(K,max(2,len(q)-1)); Q,s.R=np.linalg.qr(s.raw(q)); s.Q=Q*np.sqrt(len(q)); s.R=s.R/np.sqrt(len(q))
+    def __init__(s,q,K=7): s.log=bool(np.all(q>0) and q.max()/q.min()>1.5); z=np.log(q) if s.log else q; s.lo,s.hi=z.min(),z.max()+1e-300; s.K=min(K,max(2,len(np.unique(q))-1)); Q,s.R=np.linalg.qr(s.raw(q)); s.Q=Q*np.sqrt(len(q)); s.R=s.R/np.sqrt(len(q))
     def raw(s,q): z=np.log(np.abs(q)+1e-300) if s.log else q; return np.polynomial.chebyshev.chebvander(np.clip(2*(z-s.lo)/(s.hi-s.lo)-1,-1.3,1.3),s.K-1)
     def __call__(s,q): return np.linalg.solve(s.R.T,s.raw(q).T).T
 class Curve1:

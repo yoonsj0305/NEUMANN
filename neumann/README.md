@@ -1,6 +1,6 @@
 # NEUMANN 0.6.5
 
-프로토타입 1–5를 잇는 **하나의 NEUMANN**이다. 새 프로토타입을 만들지 않고 이 폴더를 판올림한다. 지난 판은 커밋으로 보존한다(P1 `01eea73c`, P2 `983bf713`, P3 `26ed17d3`, P4 `887b0f4d`, P5 `53a74988`, 0.6 `e25bbdac`, 0.6.1 `eb75da8d`, 0.6.2 `515b6e1b`).
+프로토타입 1–5를 잇는 **하나의 NEUMANN**이다. 새 프로토타입을 만들지 않고 이 폴더를 판올림한다. 지난 판은 커밋으로 보존한다(P1 `01eea73c`, P2 `983bf713`, P3 `26ed17d3`, P4 `887b0f4d`, P5 `53a74988`, 0.6 `e25bbdac`, 0.6.1 `eb75da8d`, 0.6.2 `515b6e1b`, 0.6.3 `6906a76d`, 0.6.4 `83b25e0a`, 0.6.5 `78ffa0a5`).
 
 외부 LLM을 쓰지 않는다. 인터넷 없이 코어 하나와 메모리 350 MB 안팎으로 돈다.
 
@@ -17,6 +17,8 @@ python3 neumann.py sleep                                배운 것을 아는 것
 ```
 
 파이썬에서는 `from neumann import Neumann; n=Neumann(); a=n.see(X,Y,names); a(새 X)`이다. `a.text`는 법칙, `a.miss`는 가린 행에서의 오차, `a.law`는 법칙인지 매끈한 눈대중인지를 말한다. 못 푼 문제는 1,200행까지 `knowledge/open.npz`에 남으므로, 남기고 싶지 않은 자료는 `see(…, keep=False)`로 본다.
+
+처음부터 끝까지 한 번에 보려면 `python3 demo.py`(아무것도 모르는 데서 시작해 약 1분).
 
 ## 어떻게 하나로 묶였나
 
@@ -53,13 +55,13 @@ python3 neumann.py sleep                                배운 것을 아는 것
 
 ```
 ./run.sh 이름 python3 test/published.py dev|new|later|last ours run/x.json "" 20   # 공식 160개
-./run.sh 이름 python3 test/records.py dev|later|last run/x.json                    # 시간 기록 32개
+./run.sh 이름 python3 test/records.py dev|later|last|final run/x.json              # 시간 기록 44개
 ./run.sh 이름 python3 test/wholes.py run/x.json water1,gas2,frame3 -anew           # 밖에서만 본 전체, 아무것도 모르고
 python3 test/grow.py 폴더                                                          # 지금의 지식을 아무것도 없는 데서 다시 만든다
 python3 test/summary.py                                                            # run/의 원자료를 한 장으로
 ```
 
-`test/` 안의 나머지: `measured.py`(실측 표), `cross.py`(표와 전체 사이의 지식 이동), `changes.py`(변화의 법칙 다시 찾기), `known.py`(아는 것이 늘 때의 비용), `wrong.py`(틀린 지식), `words.py`(공식이 없는 곡선), `bench.py`(설계 문제). 모든 실행은 `run.sh`를 거치고 `ledger.txt`에 CPU초가 남는다.
+`test/` 안의 나머지: `measured.py`(실측 표), `cross.py`(표와 전체 사이의 지식 이동), `changes.py`(변화의 법칙 다시 찾기), `known.py`(아는 것이 늘 때의 비용), `wrong.py`(틀린 지식), `words.py`(공식이 없는 곡선), `bench.py`(설계 문제), `plain.py`(조건이 없는 실측 표). 모든 실행은 `run.sh`를 거치고 `ledger.txt`에 CPU초가 남는다.
 
 수도·가스·골조 시험은 WNTR, pandapipes, OpenSees가 설치된 파이썬이 필요하다(`NETPY`). 실측 표는 Rdatasets의 공개 자료이며 저장소에 넣지 않는다(`RDATA`).
 
