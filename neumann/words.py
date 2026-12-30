@@ -8,7 +8,9 @@ def rows_ok(V): return np.isfinite(V).all(1)
 # ---------------------------------------------------------------- what is left
 def foretold(X,r,k=8,m=900,seed=0):
     """share of what is left that the neighbours already tell (0: scatter)"""
-    from scipy.spatial import cKDTree; X=X[:m]; r=r[:m]; o=np.argsort(np.argsort(r))/len(r); best=0.; U=np.stack([np.log(np.abs(x)+1e-300)*1. if np.all(x>0) and x.max()/x.min()>5 else x for x in X.T],1); U=(U-U.mean(0))/(U.std(0)+1e-300); d=U.shape[1]
+    from scipy.spatial import cKDTree; X=X[:m]; r=r[:m]; k=min(k,len(r)//4)
+    if k<2: return 0.
+    o=np.argsort(np.argsort(r))/len(r); best=0.; U=np.stack([np.log(np.abs(x)+1e-300)*1. if np.all(x>0) and x.max()/x.min()>5 else x for x in X.T],1); U=(U-U.mean(0))/(U.std(0)+1e-300); d=U.shape[1]
     for S in [list(range(d))]+[[j] for j in range(d) if d>1]+[list(c) for c in itertools.combinations(range(d),2) if 2<d<6]:
         p=o[cKDTree(U[:,S]).query(U[:,S],k+1)[1][:,1:]].mean(1); best=max(best,1-float(np.mean((p-o)**2)/np.var(o)))
     return best
@@ -39,6 +41,7 @@ def remains(e,X,Y):
     if not np.all(np.isfinite(r)): return 9.,True,e
     if r[0]<1e-11 and r[1]<1e-10: return float(r[0]),False,e
     own=rounding(e,X,P)
+    if " F" in e: own=np.maximum(own,[3e-8,1e-6]) # a word without a formula is known no better than that
     if np.all(r<own): return float(r[0]),False,e
     if " F" not in e: g=polish(e,X,Y); q=both(value(X,g)); e,r=(g,q) if q[0]<r[0] or q[0]==r[0] and q[1]<r[1] else (e,r); P=value(X,e)
     if np.all(r<own): return float(r[0]),False,e
@@ -123,9 +126,9 @@ def signed(X,Y,e):
     if n[0]=="*" and isinstance(n[2],tuple) and n[2][0]=="inv": D=post(n[2][1])
     if D is None: return None
     q=value(X,D); g=obeys(X,Y*np.sqrt(np.abs(q)),4,1e-12,True); return f"{g} {D} abs sqrt inv *" if g else None
-def spoken(X,Y,words,sec,noise=2e-14,log=None):
+def spoken(X,Y,words,sec,noise=2e-14,log=None,own_places=None):
     """-> a formula, or None"""
-    from relation import obeys; t0=time.process_time(); d=X.shape[1]; n=min(len(Y),1000); X,Y=X[:n],Y[:n]; Pl=places(X); Pl.sort(key=lambda p:len(p[0].split()))
+    from relation import obeys; t0=time.process_time(); d=X.shape[1]; n=min(len(Y),1000); X,Y=X[:n],Y[:n]; Pl=own_places or places(X); Pl.sort(key=lambda p:len(p[0].split()))
     A=answers(X,Y); 
     for Z,back in A: # as it is and by its square, without any word
         for own in (True,False):
@@ -140,7 +143,7 @@ def spoken(X,Y,words,sec,noise=2e-14,log=None):
             wq=value(q[:,None],w.replace("{}","x0"))
             if not np.all(np.isfinite(wq)) or np.ptp(wq)<1e-9*np.abs(wq).max() or np.median(np.abs(wq))==0 or np.abs(wq).max()>1e12*np.median(np.abs(wq)): continue
             for Z,back in A:
-                e=obeys(np.c_[X,wq],Z,min(deep,top),noise,True)
+                e=obeys(np.c_[X,wq],Z,min(deep,top),max(noise,3e-9) if " F" in w else noise,True)
                 if e and f"x{d}" in e.split(): return back(" ".join(w.replace("{}",h) if t==f"x{d}" else t for t in e.split()))
     return None
 def bent(X,Y,sec,noise=1e-13,log=None):

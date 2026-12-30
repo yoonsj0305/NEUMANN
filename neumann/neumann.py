@@ -1,7 +1,8 @@
-"""NEUMANN 0.6.5: one thing that looks, understands, keeps what it understood, and uses it first next time.
+"""NEUMANN 0.7: one thing that looks, understands, keeps what it understood, and uses it first next time.
 
     python3 neumann.py table  <file.csv> <answer> [condition]   a table: which law gives the answer; condition: a column that says which rows belong together
     python3 neumann.py record <file.csv> <time> [run]           a record in time: what drives each quantity; run: a column that tells one run from the next
+    python3 neumann.py process <file.csv> <run>                 a process in whole numbers, step by step: what is done, when otherwise, and when it stops
     python3 neumann.py whole  water|gas|frame <seed>            a network or frame seen only from outside: what its parts obey, and what is wrong with its map
     python3 neumann.py rebuild <problem> <seconds> [seed]       a cheaper design that still does what is asked (hanoi, newyork, ten, ten2, power33, ...)
     python3 neumann.py rethink <problem> <seconds>              which demand makes it cost what it costs, and what a little more room there would save
@@ -11,8 +12,8 @@ What it is given may differ, what it does with it does not: everything becomes q
 import sys,os,time,math,json,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H] if H not in sys.path else []
 import store as store_
-from relation import Store,understand,remember,fewrows,value,nmse,say,Look,fit,path
-VERSION="0.7-dev"
+from relation import Store,understand,remember,rooted,fewrows,value,nmse,say,Look,fit,path
+VERSION="0.7"
 class Answer:
     """what was understood: it can be asked, it says how sure it is, what it cost, and whether it is a law or only a look"""
     def __init__(s,text,ask,miss,how,cpu,law,**more): s.text,s.ask,s.miss,s.how,s.cpu,s.law=text,ask,miss,how,cpu,law; s.__dict__.update(more)
@@ -39,13 +40,15 @@ class Neumann:
         f=s.home+"/open.npz"
         if s.home and os.path.exists(f): z=np.load(f); s.open=[dict(q,X=z[f"X{i}"],Y=z[f"Y{i}"]) for i,q in enumerate(json.loads(str(z["what"])))]
     # ---- a table
-    def see(s,X,Y,names=None,group=None,sec=20.,frm="a table",keep=True,seed=0,log=None,exact=1e-12,bends=None):
+    def see(s,X,Y,names=None,group=None,sec=20.,frm="a table",keep=True,seed=0,log=None,exact=1e-12,bends=None,of=None):
         """quantities and an answer, perhaps under conditions that nobody measured"""
         t0=time.process_time(); X=np.asarray(X,float); X=X[:,None] if X.ndim==1 else X; Y=np.asarray(Y,float); names=list(names or [f"q{j+1}" for j in range(X.shape[1])])
         if group is not None or len(Y)<200 and X.shape[1]==1:
             from several import several; g=np.unique(np.zeros(len(Y),int) if group is None else np.asarray(group),return_inverse=True)[1]; r=several(X[:,0],Y,g,int(g.max())+1,s.store,sec=min(sec,8.),seed=seed,log=log,names=(names[0],"condition"))
             return Answer(r["text"] or "a smooth look, one for each condition",lambda x,c=None:r["predict"](np.asarray(x,float).ravel(),np.zeros(len(np.atleast_1d(x)),int) if c is None else np.asarray(c)),float(r["hidden"]) if r.get("hidden") is not None else float("nan"),[f"laws have {1-r['trust']['inside'][0]:.0%} of the say between the rows, {1-r['trust']['beyond'][0]:.0%} beyond them"],r["cpu"],bool(r["laws"]),differ=r["differ"],raw=r)
-        ask=lambda e:(lambda Z:value(np.asarray(Z,float).reshape(len(Z),-1),e)); few=len(Y)<200; K=fewrows(X,Y,names,s.store) if few else []; cv=None
+        ask=lambda e:(lambda Z:value(np.asarray(Z,float).reshape(len(Z),-1),e)); few=len(Y)<200; K=fewrows(X,Y,names,s.store) if few else []; cv=None; plain_=(9.,None)
+        if few and len(Y)>=15 and X.shape[1]>1 and np.std(Y)>0:
+            from rough import plain; plain_=plain(X,Y); K=[k for k in K if k[0]<(1+20/len(Y))*plain_[0]] # what is known has to do better than the plainest thing the rows could be saying
         if K and K[0][0]<.25: # few rows: what is known comes first, if it foretells hidden rows better than a smooth look does; and only what it leaves unexplained is looked at
             v,e,L=K[0]; E=Y-value(X,e); cv=crossed(lambda a:leftover(X[a],Y[a],seed),X,Y); left=crossed(lambda a:leftover(X[a],E[a],seed),X,E) if v<.7*cv else 0.
             if left>.8: L["held"]+=keep; return Answer(say(e,names),ask(e),v,[f"known from {L['seen'][0]}: only its scales were open, and it leaves nothing but scatter"],time.process_time()-t0,True)
@@ -53,15 +56,26 @@ class Neumann:
         except (np.linalg.LinAlgError,ValueError,ZeroDivisionError,FloatingPointError) as q: r=dict(e=None,text=None,hidden=9e9,exact=False,how=[(f"gave up looking for a law ({q!r:.60})",)],look=None,led=[]) # a table that breaks the reading is still answered with a look
         law=bool(r["exact"]); r["how"]=list(r["how"])
         if law and " F" in r["e"] and path(X): law=False; r["how"].append(("the rows are a mere path, and across it this may be anything",))
-        if law and r.get("rough"): return Answer(r["text"],ask(r["e"]),r["hidden"],["read through scatter: its numbers are known no better than that, and what it leaves tells nothing more"],time.process_time()-t0,True,raw=r)
         if law and keep:
-            for L in [l for D in s.store.laws.values() for l in D if l["on"] and sorted(l.get("names",[]))==sorted(names) and l["pattern"] is not None]: # called the same, but does it say the same?
-                q=fewrows(X[:120],Y[:120],names,s.store,1,[L])
-                if q and q[0][0]>1e-6: L["failed"]+=1; L["on"]=L["failed"]<=L["held"]
-            remember(r,X,names,s.store,frm)
+            for L in [l for D in s.store.laws.values() for l in D if l["on"] and sorted(l.get("names",[]))==sorted(names) and l.get("of")==of]: # called the same, but does it say the same?
+                i=[L["names"].index(v) for v in names]; m=[names.index(v) for v in L["names"]]; old=" ".join(f"x{m[int(t[1:])]}" if t[0]=="x" and t[1:].isdigit() else t for t in L["e"].split()); off=nmse(value(X,old),Y) if np.all(np.isfinite(value(X,old))) else 9.
+                if off<=max(1e-6,3*r["hidden"]): continue
+                if L["pattern"] is not None and not r.get("rough"): # perhaps only in other units
+                    q=fewrows(X[:120],Y[:120],names,s.store,1,[L])
+                    if q and q[0][0]<=1e-6: continue
+                if "lo" in L: # where the old law was found, does the new one say the same? Then it was not wrong but narrow: it keeps its place there, and nowhere else
+                    lo,hi=np.array(L["lo"])[i],np.array(L["hi"])[i]; Z=np.random.default_rng(0).uniform(lo,hi,(600,len(names))); p,q=value(Z,old),value(Z,r["e"]); near=nmse(q,p) if np.all(np.isfinite(p))and np.all(np.isfinite(q)) else 9.; wide=bool(np.any(X.min(0)<lo-.1*(hi-lo)) or np.any(X.max(0)>hi+.1*(hi-lo)))
+                    if near<max(3*L.get("scatter",0.),1e-3) and wide: L["only"]=True; L["wider"]=r["e"]; r["how"].append((f"the law from {L['seen'][0]} is this one where it was seen, and only there",)); continue
+                L["failed"]+=1; L["on"]=L["failed"]<=L["held"]; r["how"].append((f"it contradicts what was known from {L['seen'][0]}",))
+            if r.get("rough"): r["root"]=rooted(X,Y,r["e"])
+            K_=remember(r,X,names,s.store,frm)
+            [L.update(of=of) for L in K_ if isinstance(L,dict) and "names" in L and "of" not in L]
+            if r.get("rough"): [L.update(scatter=float(r["hidden"])) for L in K_ if isinstance(L,dict)]
+        if law and r.get("rough"): return Answer(r["text"],ask(r["e"]),r["hidden"],["read through scatter: its numbers are known no better than that, and what it leaves tells nothing more"]+[h[0] for h in r["how"][1:]],time.process_time()-t0,True,raw=r)
         if law: return Answer(r["text"],ask(r["e"]),r["hidden"],[h[0] for h in r["how"]],time.process_time()-t0,True,raw=r)
         if keep and not few and len(s.open)<12 and not any(q["frm"]==frm for q in s.open): i=np.random.default_rng(0).permutation(len(Y))[:1200]; s.open.append(dict(frm=frm,names=names,X=X[i],Y=Y[i],tried=1)) # not understood: a question to come back to
         G=leftover(X,Y,seed) if few or r["look"] is None else r["look"]; K=K or fewrows(X,Y,names,s.store); O=[((cv or crossed(lambda a:leftover(X[a],Y[a],seed),X,Y)) if few else G.v,"no law found: a smooth look at "+", ".join(names),lambda Z:G(np.asarray(Z,float).reshape(len(Z),-1)),[],False)]
+        if plain_[1]: O.append((plain_[0],say(plain_[1],names)+" (the plainest that the few rows allow)",ask(plain_[1]),["read from few rows"],False))
         if r["e"]: O.append((crossed(lambda a:ask(fit(X[a],Y[a],r["e"],100)[1]),X,Y) if few else r["hidden"],r["text"],ask(r["e"]),[h[0] for h in r["how"]],False))
         if r["e"] and not few and r["hidden"]<.9: # a formula that is nearly right, and a smooth look at what it leaves: between the rows the look corrects it, beyond them the formula goes on alone
             E=Y-value(X,r["e"]); 
@@ -89,7 +103,7 @@ class Neumann:
             if u[-1]>1e-9*u[0]: break
             w=v[-1][1:]/z; k=int(np.flatnonzero(np.abs(w*z)>1e-6*np.abs(w*z).max())[-1]); w=w/w[k]; same.append(" + ".join(("" if abs(q-1)<1e-6 else f"{q:.4g}·")+names[i] for i,q in zip(keep,w) if abs(q)>1e-6)+f" = {float(np.median(Q[:,keep]@w)):.4g}"); keep.pop(k)
         ask=lambda a:lambda z:a(np.asarray(z,float)[:,keep]); A={}
-        for j,n in enumerate(names): a=s.see(Q[o][:,keep],D[o,j],[names[i] for i in keep],sec=sec,frm=f"{frm}: change of {n}",log=log,exact=1e-10,bends=True); a.ask=ask(a.ask); a.how=list(a.how)+[f"known only where {q}, which never changed here" for q in same]; a.same=same; A[n]=a
+        for j,n in enumerate(names): a=s.see(Q[o][:,keep],D[o,j],[names[i] for i in keep],sec=sec,frm=f"{frm}: change of {n}",log=log,exact=1e-10,bends=True,of=f"change of {n}"); a.ask=ask(a.ask); a.how=list(a.how)+[f"known only where {q}, which never changed here" for q in same]; a.same=same; A[n]=a
         e=[]; asked=0
         def f(t_,z):
             nonlocal asked; asked+=1
@@ -102,6 +116,15 @@ class Neumann:
         e=float(np.mean(e))
         if e>1e-3: [(setattr(a,"law",False),a.how.append("put to work it does not retell the record")) for a in A.values()]
         return A,e
+    # ---- a process in steps
+    def process(s,runs,names,frm="a process",keep=True):
+        """what is done at each step, read from a few small runs (states in whole numbers, one after another, up to where it stopped): first what is known, perhaps with another operation in the same places, then learning -> a Process that can be run on any numbers, or None"""
+        from steps import recognise,learn,again,kept; K=s.store.facts.setdefault("processes",[]); p=recognise(runs,names,[again(z["p"]) for z in sorted(K,key=lambda z:-z["held"])]); 
+        if p is None:
+            p=learn(runs,names)
+            if p and keep: K.append(dict(p=kept(p),seen=frm,held=1))
+        elif keep: [z.update(held=z["held"]+1) for z in K if ", ".join(z["p"]["names"])==p.how.split("process of ")[-1].split(", where")[0]]
+        return p
     # ---- a whole
     def whole(s,case,frm="a whole",seed=0,log=print):
         """seen from outside: what its parts obey; first what is known, then learning anew; and what has to be wrong with the map"""
@@ -117,36 +140,48 @@ class Neumann:
         from invent import rethink,Taste; import mind; mind.LAW=s.changes("frame" if W.w.kind=="frame" else "net",log=lambda *a:None); return rethink(W,[Taste.load(f"{store_.HOME}/habit_{k}.npz") for k in("frame","net")],np.random.default_rng(seed),sec)
     # ---- what it knows
     def know(s):
-        S=s.store; L=[l for D in S.laws.values() for l in D]; o=[f"{len(S.bank.e)} curves on the map, {len(S.curves)} of them used or learned ({sum('known' in c for c in S.curves.values())} without a formula); {len(L)} laws; facts: {', '.join(k for k in S.facts if k!='dreamt')}; {len(s.open)} questions still open"]
+        S=s.store; L=[l for D in S.laws.values() for l in D]; o=[f"{len(S.bank.e)} curves on the map, {len(S.curves)} of them used or learned ({sum('known' in c for c in S.curves.values())} without a formula); {len(L)} laws; facts: {', '.join(k for k in S.facts if k not in('dreamt','processes'))}; {len(S.facts.get('processes',[]))} processes; {len(s.open)} questions still open"]
         for c in sorted(S.curves.values(),key=lambda c:-c["held"])[:8]: o.append(f"  curve held {c['held']:3d} times: {say(c['e'],['x'])[:60]:60s} first in {c['seen'][0]}")
         for l in sorted(L,key=lambda l:-l["held"])[:8]: o.append(f"  law   held {l['held']:3d} times: {say(l['e'],l.get('names') or [f'x{j}' for j in range(len(l['size']))])[:60]:60s} first in {l['seen'][0]}")
         return "\n".join(o)
-    def sleep(s,sec=20.):
-        """between problems: what was learned is put into what is known; then the questions that stayed open are looked at again, with other eyes and with what has been learned since -> (new curves on the map, what is understood now)"""
-        n=s.store.sleep(); done=[]
-        for q in list(s.open):
-            s.open.remove(q); a=s.see(q["X"],q["Y"],q["names"],sec=sec,frm=q["frm"],seed=q["tried"]+10)
-            if a.law: done.append((q["frm"],a))
-            elif s.open and s.open[-1]["frm"]==q["frm"]: s.open[-1]["tried"]=q["tried"]+1; q["tried"]>3 and s.open.pop()
-        return n+(s.store.sleep() if done else 0),done
+    def sleep(s,sec=20.,most=300.):
+        """between problems, one thing leads to the next: what was learned is put into what is known; words without a formula look for the law they obey and for one another; then the questions that stayed open are looked at again, with whatever is new. As long as something new comes of it, it goes round again -> (what is new, what is understood now)"""
+        t0=time.process_time(); new=[]; done=[]; first=True
+        while time.process_time()-t0<most:
+            n=s.store.sleep(); got=[f"{n} new curves on the map"] if n else []
+            for k,c in list(s.store.curves.items()):
+                if "known" in c and not c.get("rule") and not c.get("thought"): 
+                    c["thought"]=True; z=s.store.rule(k)
+                    if z: got.append(f"the word first met in {c['seen'][0]} obeys a law of its own, {'its slope' if c['rule']['order']==1 else 'its bend' if c['rule']['order']==2 else 'the change of its bend'} = {z[0]}: known from {z[1][0]:.3g} to {z[1][1]:.3g}, seen from {c['rule']['seen'][0]:.3g} to {c['rule']['seen'][1]:.3g}")
+            m=s.store.merge(); got+=[f"{m} words said by others"] if m else []
+            if not got and not first: break
+            new+=got; first=False; W=len(s.store.words()); left=[]
+            for q in list(s.open):
+                if q.get("words")==W and q["tried"]>2: continue # nothing new to look at it with
+                s.open.remove(q); a=s.see(q["X"],q["Y"],q["names"],sec=sec,frm=q["frm"],seed=q["tried"]+10)
+                if a.law: done.append((q["frm"],a))
+                else: s.open[:]=[o for o in s.open if o["frm"]!=q["frm"]]+[dict(q,tried=q["tried"]+1,words=W)]
+            if not any(True for _ in done[len(new):]) and not got: break
+        return new,done
     def save(s):
         if s.home: s.store.save(); np.savez_compressed(s.home+"/open.npz",what=json.dumps([{k:v for k,v in q.items() if k not in("X","Y")} for q in s.open]),**{f"{c}{i}":q[c] for i,q in enumerate(s.open) for c in("X","Y")})
 def main(a):
     import csv
-    if not a or a[0] not in("table","record","whole","rebuild","rethink","know","sleep"): print(__doc__); return
+    if not a or a[0] not in("process","table","record","whole","rebuild","rethink","know","sleep"): print(__doc__); return
     n=Neumann(); t=time.process_time()
     if a[0] in("table","record"):
         R=list(csv.reader(open(a[1]))); head,D=[h.strip() for h in R[0]],[r for r in R[1:] if r]; col=lambda h:[r[head.index(h)] for r in D]; two=a[3] if len(a)>3 else None; q=[h for h in head if h not in(a[2],two)]; X=np.array([[float(v) for v in col(h)] for h in q]).T
-        if a[0]=="table": print(n.see(X,np.array([float(v) for v in col(a[2])]),q,group=col(two) if two else None,frm=os.path.basename(a[1])))
+        if a[0]=="table": print(n.see(X,np.array([float(v) for v in col(a[2])]),q,group=col(two) if two else None,frm=os.path.basename(a[1]),of=a[2]))
         else:
             A,e=n.record(np.array([float(v) for v in col(a[2])]),X,q,run=col(two) if two else None,frm=os.path.basename(a[1])); [print(f"d{k}/d{a[2]} = {v}") for k,v in A.items()]; print(f"put to work from the start of each run, it misses the record by {e:.1e}")
+    elif a[0]=="process": R=list(csv.reader(open(a[1]))); h=[v.strip() for v in R[0]]; i=h.index(a[2]); G={}; [G.setdefault(r[i],[]).append([int(v) for j,v in enumerate(r) if j!=i]) for r in R[1:] if r]; p=n.process(list(G.values()),[v for v in h if v!=a[2]],os.path.basename(a[1])); print(p or "not understood",f"({p.how})" if p else "")
     elif a[0]=="whole":
         sys.path.insert(0,H+"/test"); from cases import water,gas,frame; c=dict(water=water,gas=gas,frame=frame)[a[1]](int(a[2])); print("\nwhat its parts obey:",n.whole(c,f"{a[1]} {a[2]}",int(a[2])))
     elif a[0]=="rebuild":
         sys.path.insert(0,H+"/test"); import bench; D,b=n.rebuild(bench.P[a[1]](),float(a[2]),int(a[3]) if len(a)>3 else 0); print(f"price {D.price:.4f} -> {b.price:.4f}; {b.tries} chains of acts tried in thought, solved in full only to check: {len(b.hist)-1+b.false} drafts; breach {b.breach:.1e}")
     elif a[0]=="rethink":
         sys.path.insert(0,H+"/test"); import bench; r=n.rethink(bench.P[a[1]](),float(a[2])); print(f"price {r['price']:.4f}; {r['asked']} things asked, {r['tight']} at their limit"); [print(f"  a tenth more room for {k} (now {u:.0%} used) saves {v:.2%}") for k,u,v in r["each"]]; print(f"  designed with only {r['kept']} of them in mind: price {r['price_of_few']:.4f}, the others broken by {r['breach_of_all']:.2g}")
-    elif a[0]=="sleep": k,done=n.sleep(); print(k,"new curves on the map;",len(done),"open questions understood now,",len(n.open),"still open"); [print(f"  {q}: {v.text[:120]}") for q,v in done]
+    elif a[0]=="sleep": new,done=n.sleep(); [print("  new:",z) for z in new]; print(len(done),"open questions understood now,",len(n.open),"still open"); [print(f"  {q}: {v.text[:120]}") for q,v in done]
     else: print(n.know())
     n.save(); print(f"[{time.process_time()-t:.1f} CPU s]")
 if __name__=="__main__": main(sys.argv[1:])

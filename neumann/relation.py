@@ -362,7 +362,7 @@ def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep
                     p=Over(e,[Raw(q) for q in N.V]); f,e=refit(p,N.wrap,X[tr[:400]],Y[tr[:400]],200); v=judge(e)
                     if v<best["hidden"]: best=dict(best,e=e,hidden=v,text=say(e,names),pieces=p,how=N.how+[("surface",)],exact=v<exact and (noise>1e-11 or exact>1e-9 or not remains(e,X[tr[:900]],Y[tr[:900]])[1]))
                     if v<exact: break
-        if not best["exact"] and best["seen"]>1e-6 and not tried_ and noise<1e-11 and left()>1: z=scattered(best); best=z if z["exact"] or z["hidden"]<best["hidden"] else best
+        if not best["exact"] and best["seen"]>1e-6 and not tried_ and noise<1e-11 and left()>1 and len(Y)>=150: z=scattered(best); best=z if z["exact"] or z["hidden"]<best["hidden"] else best
         if best.get("rough"): return best
         if not best["exact"] and left()>.6*sec: # the old way: search over everything at once
             from neumann2 import solve; t1=time.process_time(); sx=np.sqrt(np.mean(X[tr]**2,0))+1e-300; r=solve(X[tr],Y[tr],names,None,min(left(),4. if best["seen"]<.01 else 10.),seed,log=lambda s:None); e=" ".join(f"{t} {float(1/sx[int(t[1:])])!r} *" if t[0]=="x" and t[1:].isdigit() else t for t in r["e"].split())+f" {float(np.std(Y[tr]))!r} *"; f,e=fit(X[tr[:400]],Y[tr[:400]],e,100); v=judge(e); led.append(("searched",0.,time.process_time()-t1))
@@ -452,9 +452,9 @@ def obeys(X,Y,most=4,noise=1e-12,own=False):
         if s[-2]<1e2*max(s[-1],1e-15*s[0]):
             if not own: return None # more than one: the quantities are tied among themselves, or it is simpler than this
             from scipy.linalg import qr as qr_; o_=[i for i,(e,_) in enumerate(M) if e[-1]==0]; R_,p_=qr_(A[:,o_]/z[o_],mode="r",pivoting=True); R_=np.abs(np.diag(R_)); gone={o_[i] for i in p_[:len(R_)][R_<1e-13*R_[0]]} # what the quantities say among themselves is not said twice
-            if not gone: return None
-            keep_=[i for i in range(len(M)) if i not in gone]; M=[M[i] for i in keep_]; last=[l for l in last if any(l[0]==m[0] for m in M)]; A=A[:,keep_]; z=z[keep_]; s,v=np.linalg.svd(A/z,full_matrices=False)[1:]
-            if s[-1]>noise*s[0]: continue
+            if gone:
+                keep_=[i for i in range(len(M)) if i not in gone]; M=[M[i] for i in keep_]; last=[l for l in last if any(l[0]==m[0] for m in M)]; A=A[:,keep_]; z=z[keep_]; s,v=np.linalg.svd(A/z,full_matrices=False)[1:]
+                if s[-1]>noise*s[0]: continue
             q_=int(np.sum(s<1e2*max(s[-1],1e-15*s[0])))
             if q_>1: # several things hold at once: the plainest that says the answer on every row
                 if q_>3: return None
@@ -544,7 +544,7 @@ def once(X,Y,names,store,sec,seed,led,log,exact,deep,blur=0.,bends=None,noise=1e
                     if g_ and judge(g_)<exact: best[:]=[judge(g_),g_,Raw(g_),[("sizes first",),("what was left goes on",)]]; return True
                 continue
             i_=tr[g[tr]][:1200]; put_=lambda e:" ".join(f"x{S[int(t[1:])]}" if t[0]=="x" and t[1:].isdigit() else t for t in e.split())
-            for f,how in ((lambda:spoken(X[i_][:,S],Y1[i_],words,(.2 if early else .12)*sec),"a relation in words"),(lambda:bent(X[i_][:,S],Y1[i_],.05*sec),"a relation with a number in a word")):
+            for f,how in ((lambda:spoken(X[i_][:,S],Y1[i_],words,(.2 if early else .12)*sec*(1+.12*max(0,len(words)-3))),"a relation in words"),(lambda:bent(X[i_][:,S],Y1[i_],.05*sec),"a relation with a number in a word")):
                 e=f(); led.append((how if e else "no relation in words",0.,0.))
                 if e and offer(Raw(put_(e)),wrap,([("sizes first",)] if h else [])+[(how,)]) and finished(): return True
             if len(S)<d and left()>1 and g.mean()>.99 and (len(S)==1 or Look(X[i_[:900]][:,S],Y1[i_[:900]],X[hi][:300,S],Y1[hi][:300],seed=seed).v<(3e-2 if early else max(1e-6,30*fv))): # is it really a mere factor?
@@ -571,7 +571,7 @@ def once(X,Y,names,store,sec,seed,led,log,exact,deep,blur=0.,bends=None,noise=1e
                 if v_<G.v: lo_,hq_=np.quantile(A_[a_],.04,0),np.quantile(A_[a_],.96,0); z_=A_[a_][np.all((A_[a_]>=lo_)&(A_[a_]<=hq_),1)][:500]; T.v=v_; N.alt=M=Node(N.V,N.U,N.A,z_,T(z_),T.slopes(z_),N.wrap); M.sized=True; M.look=T; M.err=v_**.5
         return G
     root=Node([f"x{j}" for j in range(d)],X,Y,None,None,None,lambda e:e) if d>1 else Node(["x0"],X,Y,X[:400],Y[:400],np.ones((min(n,400),1)),lambda e:e); F=look1(root) if d>1 else None; log(f"  looked: hidden rows foretold to {F.v if F else 0:.0e}   ({time.process_time()-t0:.2f} s)"); fv=F.v if F else 1e-20
-    if shy and noise<1e-11:
+    if shy and noise<1e-11 and n>=150:
         G=F or Look(X[tr],Y[tr],X[hi],Y[hi],mixed=True,seed=seed); i=hi[np.isfinite(G(X[hi]))]
         if G.v>1e-5 and foretold(X[i],Y[i]-G(X[i]),k=12,m=1500)<.06: out=done(); out.update(ends=[],look=G,root=root,scatter=True); return out # the eye leaves nothing but scatter: then it is not to be read as if it were exact
     if F and exact>1e-9: g=np.abs(Y-F(X)); g=g<8*np.median(g)+1e-12*np.std(Y); tr,hi=tr[g[tr]],hi[g[hi]]; few=tr[:400] # a rough table may hold a few rows that are simply wrong
@@ -670,6 +670,10 @@ def remember(r,X,names,store,frm):
     """what was understood is kept: the pieces as curves, the law under the pattern of its units"""
     if not r["exact"]: return []
     kept=[]
+    if isinstance(r["pieces"],Raw): # words that stood in a relation have held once more
+        for c in store.curves.values():
+            m=[z for z in c["e"].split() if z[0]=="F"]
+            if m and all(z in r["e"].split() for z in m): c["held"]+=1; c["seen"]=(c["seen"]+[frm])[-6:]
     def walk(p):
         if isinstance(p,Sum): walk(p.a); walk(p.b); return
         if isinstance(p,Over): [walk(v) for v in p.V]; return
@@ -679,11 +683,19 @@ def remember(r,X,names,store,frm):
     if U and not any(h[0]=="law known" for h in r["how"]): kept.append(store.keep(r["e"],U[0],X,frm,r["cpu"],names))
     elif not U and not kept and np.all(X!=0): kept.append(store.product(r["e"],X,frm,r["cpu"],names))
     store.log.append(dict(frm=frm,cpu=round(r["cpu"],3),how=[h[0] for h in r["how"]])); return kept
+def rooted(X,Y,e):
+    """where a law belongs among what is known: what stays the same in it when units change"""
+    from types import SimpleNamespace; d=X.shape[1]; u=X[:300]; I=np.eye(d)*1e-5; a=value(u,e); g=np.stack([(value(u*(1+q),e)-value(u*(1-q),e))/(2e-5*np.where(u[:,j]==0,1,u[:,j])) for j,q in enumerate(I)],1); N=Node([f"x{j}" for j in range(d)],X,Y,u,a,g,lambda e:e)
+    return SimpleNamespace(first=units(N,1e-6) if np.all(np.isfinite(g)) and np.all(u!=0) and np.all(a!=0) else [])
 def fewrows(X,Y,names,store,most=60,only=None):
     """rows too few or too rough to read a law from can still say which of the known laws it is, for only the scales of a known law are open: every law with as many quantities, judged on rows it did not see -> [(share missed, formula, law)]"""
     from scipy.optimize import least_squares
     d=X.shape[1]; n=len(Y); fold=np.random.default_rng(0).permutation(n)%5; med=np.median(np.abs(X),0); vy=np.var(Y)+1e-300; O=[]; k=0; same=lambda l:sorted(l.get("names",[]))==sorted(names)
-    for L in only or sorted((l for D in store.laws.values() for l in D if l["on"] and len(l["size"])==d),key=lambda l:(not same(l),-l["held"])):
+    def outside(l): # a law that turned out to hold only where it was found is not offered elsewhere
+        if not l.get("only"): return False
+        if not same(l): return True
+        i=[names.index(v) for v in l["names"]]; lo,hi=np.quantile(X,[.1,.9],0)[:,i]; w=np.array(l["hi"])-np.array(l["lo"]); return bool(np.any(hi>np.array(l["hi"])+.1*w) or np.any(lo<np.array(l["lo"])-.1*w))
+    for L in only or sorted((l for D in store.laws.values() for l in D if l["on"] and len(l["size"])==d and not outside(l)),key=lambda l:(not same(l),-l["held"])):
         F=list(L["free"]); S=np.array(L["size"])
         for m in [[names.index(v) for v in L["names"]]] if same(L) else itertools.permutations(range(d)): # quantity i of the law is quantity m[i] here
             if k>=most: break

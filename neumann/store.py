@@ -44,6 +44,20 @@ def inside(e,X,shapes):
             st[-1]+=" "+t
     return ok
 def put(e,arg): return " ".join(arg if t=="x0" else t for t in e.split())
+def tied(X,Y,order):
+    """sums of a few products of place, size and steepness that come to nothing along a curve, small families first -> formulas for the highest slope"""
+    V=np.c_[X,Y]; m=order+1; P=[(i,)+tuple(int(j==k) for k in range(1,m+1)) for i in range(4 if order==2 else 3) for j in range(m+1)]; Q={1:[(i,f,d) for i in(0,1) for f in(0,1,2) for d in(0,1)],2:[(0,f,d,0) for f in range(4) for d in(0,1,2) if f+d<4]+[(0,f,0,1) for f in(0,1)],3:[]}[order]
+    for fam in (P,Q):
+        if not fam: continue
+        A=np.stack([np.prod(V**np.array(e),1) for e in fam],1); A=A/(np.abs(A).max(1)[:,None]+1e-300); k=list(range(len(fam))); z=np.linalg.norm(A,axis=0)+1e-300; A=A/z; low=lambda k:(lambda s:s[-1]/s[0])(np.linalg.svd(A[:,k],compute_uv=False)); s0=low(k)
+        if s0>3e-9: continue
+        for lim in (max(30*s0,1e-13),max(1e3*s0,1e-12),max(3e4*s0,1e-11)):
+          k=list(range(len(fam)))
+          for i in sorted(k,key=lambda i:-sum(fam[i]))+sorted(k,key=lambda i:-sum(fam[i])): # what is not needed goes, the higher products first
+              if i in k and len(k)>2 and any(fam[j][-1] for j in k if j!=i) and low([j for j in k if j!=i])<lim: k.remove(i)
+          v=np.linalg.svd(A[:,k])[2][-1]; small=[i for i,c in zip(k,v) if abs(c)<1e-7*np.abs(v).max()]; k=[i for i in k if i not in small]; v=np.linalg.svd(A[:,k])[2][-1]/z[k]; v=v/np.abs(v).max(); say_=lambda T:" ".join(f"{c!r} "+" ".join(f"x{j} *" for j,p in enumerate(e) for _ in range(p))+(" +" if i else "") for i,(c,e) in enumerate(T)) if T else "0.0"
+          top=[(float(c),fam[i][:-1]) for c,i in zip(v,k) if fam[i][-1]]; rest=[(-float(c),fam[i][:-1]) for c,i in zip(v,k) if not fam[i][-1]]
+          if top and rest and len(k)<8: yield f"{say_(rest)} {say_(top)} inv *"
 class Store:
     def __init__(s,path=None,dreams=2,cache=None):
         """dreams: how deep operations are put into each other before the first problem (0: not at all). cache: a file for the map, which can always be made again"""
@@ -93,9 +107,54 @@ class Store:
         if n is None: return None
         if new: s.coined=getattr(s,"coined",{}); s.coined[n]=g
         return e*e,f"{e_} {sd!r} * {m!r} +",n
-    def words(s,n=6):
-        """what may be said about a quantity inside a relation: the plain words, and what helped most often since"""
-        from words import PLAIN; return [t for _,t in PLAIN]+[put(e,"{}") for e in s.often(n) if len(e.split())<9 and e.split()[0]=="x0" and e.split()[1:]!=[] and f"{put(e,'{}')}" not in [t for _,t in PLAIN]]
+    def words(s,n=8):
+        """what may be said about a quantity inside a relation: the plain words, what helped most often since, and curves that have no formula but proved themselves"""
+        from words import PLAIN; P=[t for _,t in PLAIN]; o=[]
+        for c in sorted((c for c in s.curves.values() if c["on"]),key=lambda c:-c["held"]):
+            e=put(c["e"],"{}"); 
+            if e not in P+o and len(e.split())<9 and e.split()[0]=="{}" and len(e.split())>1 and ("known" in c or any(t in ("exp","log","sin","cos","tanh") for t in e.split())): o.append(e)
+        return P+o[:n]
+    def rule(s,n,wide=12.):
+        """a curve without a formula may still obey a law of its own: how it bends told by where it is, how large it is and how steep. Then it is known far beyond the places where it was seen -> (the rule, new range) or None"""
+        from scipy.integrate import solve_ivp; c=s.curves[n]; t=c["e"].split(); m=[z for z in t if z[0]=="F"]
+        if "known" not in c or c.get("rule") or len(m)!=1 or t not in(["x0",m[0]],["x0","log",m[0]]): return None
+        k=int(m[0][1:]); v=s.shapes[k]; C=np.polynomial.chebyshev; lg="log" in t; w=(v["hi"]-v["lo"])/2; z=np.cos(np.pi*(np.arange(400)+.5)/400)*.96; q=v["lo"]+w*(z+1); x=np.exp(q) if lg else q; co=np.array(v["c"]); co=co[:max(4,int(np.max(np.flatnonzero(np.abs(co)>3e-14*np.abs(co).max())))+1)]; F=C.chebval(z,co); D=C.chebval(z,C.chebder(co))/w; B=C.chebval(z,C.chebder(co,2))/w**2
+        T=C.chebval(z,C.chebder(co,3))/w**3
+        if lg: T=(T-3*B+2*D)/x**3; B=(B-D)/x**2; D=D/x
+        u=float(np.median(np.abs(x))); o=np.random.default_rng(0).permutation(400)
+        for X,Y,order in ((np.c_[x/u,F],D*u,1),(np.c_[x/u,F,D*u],B*u*u,2),(np.c_[x/u,F,D*u,B*u*u],T*u**3,3)):
+            for e in tied(X[o],Y[o],order):
+                g=lambda x_,y:[value(np.array([[x_/u,y[0]]]),e)[0]/u] if order==1 else [y[1],value(np.array([[x_/u,y[0],y[1]*u]]),e)[0]/u**2] if order==2 else [y[1],y[2],value(np.array([[x_/u,y[0],y[1]*u,y[2]*u*u]]),e)[0]/u**3]
+                calls=[0]; g_=g
+                def g(x_,y,g_=g_,calls=calls):
+                    calls[0]+=1
+                    if calls[0]>9000: raise ValueError # runs away
+                    return g_(x_,y)
+                i=int(np.argmin(np.abs(x-u))); y0=[F[i],D[i],B[i]][:order]
+                for wide_ in (wide,3.,1.25):
+                  calls[0]=0; lo,hi=(x.min()/wide_,x.max()*wide_) if x.min()>0 else (x.min()-wide_/4*np.ptp(x),x.max()+wide_/4*np.ptp(x)); top=30*np.abs(F).max()+30
+                  stop=lambda x_,y:top-abs(y[0]); stop.terminal=True; R=[]
+                  try:
+                    for end in (lo,hi): R.append(solve_ivp(g,(x[i],end),y0,rtol=1e-11,atol=1e-12,method="DOP853",dense_output=True,events=stop,max_step=abs(end-x[i])/60) if order==2 or True else None)
+                  except (ValueError,FloatingPointError): R=[]
+                  if len(R)==2: break
+                if len(R)<2: continue
+                at=lambda p:np.where(p<x[i],R[0].sol(np.clip(p,R[0].t[-1],x[i]))[0],R[1].sol(np.clip(p,x[i],R[1].t[-1]))[0])
+                if nmse(at(x),F)>1e-13: continue # put to work it has to give the curve back
+                a_,b_=R[0].t[-1],R[1].t[-1]; pad=.002*(b_-a_); a_,b_=(a_*1.02 if a_>0 else a_+pad),b_-pad; 
+                l2=a_>0 and b_/a_>3; p=np.geomspace(a_,b_,6000) if l2 else np.linspace(a_,b_,6000); K=min(400,60+int(8*np.sum(np.diff(np.sign(np.diff(at(p))))!=0))); y=np.log(p) if l2 else p; zz=2*(y-y[0])/(y[-1]-y[0])-1; ch=C.chebfit(zz,at(p),K)
+                if np.std(C.chebval(zz,ch)-at(p))>1e-8*(np.std(at(p))+1e-300): continue
+                k2=s.shape(dict(lo=float(y[0]),hi=float(y[-1]),c=[float(h) for h in ch])); e2=f"x0 log F{k2}" if l2 else f"x0 F{k2}"; s.bank.e[n]=e2; c.update(e=e2,met=e2,known=(float(a_),float(b_)),rule=dict(e=e,unit=u,order=order,seen=(float(x.min()),float(x.max())))); getattr(s,"coined",{}).update({n:(float(a_),float(b_))}); s.begin=None; return say(e,["x","F","F'","F''"]),(float(a_),float(b_))
+        return None
+    def merge(s):
+        """does one word without a formula say another? Then it is one word less -> how many were explained"""
+        from words import spoken; W=[(n,c) for n,c in s.curves.items() if "known" in c and c["on"] and not c.get("said")]; done=0
+        for n,c in sorted(W,key=lambda w:-w[1]["held"])[::-1]:
+            a,b=c["known"]; x=np.geomspace(a*1.001,b*.999,500) if a>0 else np.linspace(a,b,500)[1:-1]; y=value(x[:,None],c["e"]); O=[put(d["e"],"{}") for m,d in W if m!=n and not d.get("said")]
+            if not O: break
+            X=np.c_[x]; r=np.random.default_rng(1).permutation(len(x)); e=spoken(X[r],y[r],O,2.,1e-9,own_places=[("x0",x[r]),("x0 sq",x[r]**2),("x0 inv",1/x[r])]+([("x0 abs sqrt",np.sqrt(x[r]))] if a>0 else []))
+            if e and nmse(value(x[:,None],e),y)<1e-14: c["said"]=e; c["e"]=e; c["met"]=e; s.bank.e[n]=e; done+=1
+        return done
     def fresh(s,n): return n in getattr(s,"coined",{}) and n not in s.curves # a word made a moment ago, never used yet
     def often(s,n): return [c["e"] for c in sorted((c for c in s.curves.values() if c["on"] and "known" not in c),key=lambda c:-c["held"])[:n]]
     # ------------------------------------------------------------ is it one I know?
@@ -159,9 +218,9 @@ class Store:
         p=G.mean(0); D=s.laws.setdefault(f"product:{d}",[])
         for L in D:
             if np.abs(np.array(L["powers"])-p).max()<1e-3: L["held"]+=1; L["seen"]=(L["seen"]+[frm])[-40:]; return L
-        D.append(dict(e=" ".join(["1.0"]+[w for j in range(d) if abs(p[j])>1e-6 for w in (f"x{j}",repr(round(float(p[j]),9)),"^","*")]+[repr(float(np.median(value(Z,e)/np.prod(Z**p,1)))),"*"]),pattern=None,powers=p.tolist(),free=[],size=[float(v) for v in np.median(np.abs(X),0)],names=list(names),on=True,held=1,failed=0,seen=[frm],cost=float(cost))); return D[-1]
+        D.append(dict(e=" ".join(["1.0"]+[w for j in range(d) if abs(p[j])>1e-6 for w in (f"x{j}",repr(round(float(p[j]),9)),"^","*")]+[repr(float(np.median(value(Z,e)/np.prod(Z**p,1)))),"*"]),pattern=None,powers=p.tolist(),free=[],size=[float(v) for v in np.median(np.abs(X),0)],names=list(names),on=True,held=1,failed=0,seen=[frm],cost=float(cost),lo=[float(v) for v in np.quantile(X,.01,0)],hi=[float(v) for v in np.quantile(X,.99,0)])); return D[-1]
     def keep(s,e,node,X,frm,cost,names=()):
-        key,P=pattern(node.lat); L=dict(e=e,pattern=P.tolist(),free=[int(j) for j in node.rest],size=[float(v) for v in np.median(np.abs(X),0)],names=list(names),on=True,held=1,failed=0,seen=[frm],cost=float(cost)); s.laws.setdefault(key,[]).append(L); return L
+        key,P=pattern(node.lat); L=dict(e=e,pattern=P.tolist(),free=[int(j) for j in node.rest],size=[float(v) for v in np.median(np.abs(X),0)],names=list(names),on=True,held=1,failed=0,seen=[frm],cost=float(cost),lo=[float(v) for v in np.quantile(X,.01,0)],hi=[float(v) for v in np.quantile(X,.99,0)]); s.laws.setdefault(key,[]).append(L); return L
     # ------------------------------------------------------------ if not: look for it
     def seek(s,q,A,tol,sec=3.,seed=0,top=3):
         """a formula for one curve, built from plain operations and, first of all, from the curves that have proved most useful"""

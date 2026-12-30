@@ -130,6 +130,25 @@ def rough(X,Y,words,sec=6.,seed=0,log=None):
     for v,c,e in R[:3]:
         e=plainer(e,Xt,Yt); out.append((judge(e)/vy,e,left(X,Y,e)))
     return out
+def plain(X,Y):
+    """few rough rows, nothing known: the plainest thing they could be saying, chosen anew without each fifth of them -> (share missed on rows left out, formula)"""
+    n,d=X.shape; L=library(X,[],most=160)+([(f"x{j} log",np.log(np.abs(X[:,j])+1e-300),3) for j in range(d)] if np.all(X>0) else []); o=np.random.default_rng(0).permutation(n)%5; W=ways(Y,np.ones(n,bool)); s_=.1*np.std(Y)
+    def choose(i):
+        best=None
+        for nm,T,g,back,more in W:
+            k=i[np.abs(Y[i])>(0 if nm=="as it is" else s_)]
+            if len(k)<max(8,.7*len(i)): continue
+            w=1/(g[k]+1e-300); w=np.minimum(w/np.median(w),5.); F=fewest([(t,v[k],c) for t,v,c in L],T[k],w,len(k),most=2)
+            for f,I,b in F:
+                e=back(" ".join(f"{L[q][0]} {float(c)!r} *"+(" +" if j else "") for j,(q,c) in enumerate(zip(I,b)))); f,e=fit(X[i],Y[i],e,40); c=len(i)/2*math.log(f+1e-300)+math.log(len(i))*len(I)+1.*(sum(L[q][2] for q in I)+more)
+                if np.isfinite(f) and (best is None or c<best[0]): best=(c,e)
+        return best and best[1]
+    p=np.full(n,np.nan)
+    for q in range(5):
+        e=choose(np.flatnonzero(o!=q))
+        if e is None: return 9.,None
+        p[o==q]=value(X[o==q],e)
+    e=choose(np.arange(n)); return (nmse(p,Y) if np.all(np.isfinite(p)) else 9.),e
 def left(X,Y,e):
     """can what it leaves still be foretold, anywhere: over all rows, and where the answer is large?"""
     P=value(X,e); r=Y-P
