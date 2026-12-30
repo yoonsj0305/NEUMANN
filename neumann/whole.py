@@ -19,10 +19,15 @@ class Whole:
         s.a,s.b=np.asarray(a,int),np.asarray(b,int); s.E=len(s.a); s.r=np.asarray(r).astype(complex if np.iscomplexobj(r) else float); s.d=d; load=np.asarray(load); s.load=load.reshape(-1,load.shape[-2] if d>1 else load.shape[-1],d) if d>1 else load.reshape(-1,load.shape[-1],1); s.J=s.load.shape[1]
         s.n=np.ones((s.E,1)) if n is None else np.asarray(n,float); s.curve=curve or Curve(); s.lift=np.zeros(s.E) if lift is None else np.asarray(lift,float); s.fix=np.zeros((s.J,d),bool); s.val=np.zeros((s.J,d),complex if np.iscomplexobj(r) else float)
         for (j,c),v in fixed.items(): s.fix[j,c]=True; s.val[j,c]=v
-        s.free=np.flatnonzero(~s.fix.ravel()); s.xy=xy; s.length=np.ones(s.E) if length is None else np.asarray(length,float); s.joints=joints or list(range(s.J)); s.parts=parts or list(range(s.E)); s.solves=0; s.soil=1e-10; s.__dict__.update(k)
+        s.free=np.flatnonzero(~s.fix.ravel()); s.xy=xy; s.length=np.ones(s.E) if length is None else np.asarray(length,float); s.joints=joints or list(range(s.J)); s.parts=parts or list(range(s.E)); s.solves=0; s.soil=1e-10; s.calm=False; s.__dict__.update(k)
         s.A=np.zeros((s.E,s.J*d)); i=np.arange(s.E)
         for c in range(d): s.A[i,s.a*d+c]+=s.n[:,c]; s.A[i,s.b*d+c]-=s.n[:,c]
         s.Af=s.A[:,s.free]; s.hold(s.val)
+    def ties(s):
+        """which joints each part ties together: part, place in the matrix of the whole, how much"""
+        if getattr(s,"_t",(None,))[0] is not s.Af:
+            e,i=np.nonzero(s.Af); k=np.searchsorted(e,np.arange(s.E+1)); p,q=np.array([(p,q) for a,b in zip(k,k[1:]) for p in range(a,b) for q in range(a,b)],int).reshape(-1,2).T; s._t=(s.Af,e[p],i[p]*len(s.free)+i[q],s.Af[e[p],i[p]]*s.Af[e[q],i[q]])
+        return s._t[1:]
     def hold(s,val): # potentials of the held joints, the same for every load case or one row per case
         val=np.where(s.fix.ravel(),np.asarray(val).reshape(-1,s.J*s.d),0.); s.val=val; s.s0=(val.reshape(-1,s.J*s.d)@s.A.T+s.lift); s.s0=s.s0[0] if len(s.s0)==1 else s.s0
     def solve(s,r=None,load=None,f0=None,its=60,tol=1e-9):
@@ -34,15 +39,21 @@ class Whole:
             except np.linalg.LinAlgError: return None
             if not np.all(np.isfinite(Ki)): return None
             u=(-q-(S0/R)@A)@Ki; f=(u@A.T+S0)/R; return State(s,r,on,u,f,np.broadcast_to(1/R,f.shape),[Ki]*L)
-        f=np.where(np.abs(f0[:,on])>0,f0[:,on],1e-3) if f0 is not None else np.ones((L,len(R)))*np.maximum(np.abs(q).sum(1,keepdims=True)/max(np.sqrt(len(R)),1),1e-6); Kis=None
+        f=np.where(np.abs(f0[:,on])>0,f0[:,on],1e-3) if f0 is not None else np.ones((L,len(R)))*np.maximum(np.abs(q).sum(1,keepdims=True)/max(np.sqrt(len(R)),1),1e-6)
+        n=len(s.free); te,ti,tc=s.ties(); at=(np.arange(L)[:,None]*n*n+ti).ravel()
         for it in range(its):
-            c,dc=s.curve(f,on); g=1/(R*dc); K=np.einsum("ei,le,ej->lij",A,g,A) if len(R)*len(s.free)**2*L<3e6 else np.stack([(A.T*g_)@A for g_ in g])
+            c,dc=s.curve(f,on); g=1/(R*dc); G=np.zeros((L,s.E)); G[:,on]=g; K=np.bincount(at,(G[:,te]*tc).ravel(),L*n*n).reshape(L,n,n)
             K[:,np.arange(K.shape[1]),np.arange(K.shape[1])]+=s.soil*np.median(np.abs(g),1)[:,None]
-            try: Kis=np.linalg.inv(K)
+            e=f-g*(R*c-S0)
+            try: u=np.linalg.solve(K,(-q-e@A)[...,None])[...,0]
             except np.linalg.LinAlgError: return None
-            e=f-g*(R*c-S0); u=np.einsum("lij,lj->li",Kis,-q-e@A); fn=e+g*(u@A.T); m=np.abs(fn-f).max(); f=fn
+            fn=e+g*(u@A.T); m=np.abs(fn-f).max(); f=fn
             if not np.isfinite(m) or np.abs(u).max()>1e12: return None
             if m<tol*max(np.abs(q).max(),1e-12): break
+        else:
+            if s.calm and m>1e-2*max(np.abs(q).max(),1e-12): return None # it never came to rest
+        try: Kis=np.linalg.inv(K)
+        except np.linalg.LinAlgError: return None
         c,dc=s.curve(f,on); return State(s,r,on,u,f,1/(R*dc),list(Kis))
 class State:
     """a solved whole, which can be asked further questions: what would a small push do?"""

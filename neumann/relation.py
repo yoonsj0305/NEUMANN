@@ -55,7 +55,7 @@ def natural(e,X):
     plain_=lambda p:round(2*p)/2 if abs(p-round(2*p)/2)<1e-7*max(1,abs(p)) else p; sign=lambda n:(lambda v:1 if np.all(v>0) else -1 if np.all(v<0) else 0)(value(X,post(n)))
     def base(n): # one thing that is not a product: taken positive where it has one sign
         g=sign(n); return (1.,{post(n):1.}) if g>=0 else (-1.,{post(neg(n)):1.})
-    def neg(n): return ("+",neg(n[1]),neg(n[2])) if n[0]=="+" else float(-n) if isinstance(n,float) else ("*",n[1],-n[2]) if n[0]=="*" and isinstance(n[2],float) else ("*",n,-1.)
+    def neg(n): return float(-n) if isinstance(n,float) else ("+",neg(n[1]),neg(n[2])) if n[0]=="+" else ("*",n[1],-n[2]) if n[0]=="*" and isinstance(n[2],float) else ("*",n,-1.)
     def raised(c,P,p): return abs(c)**p*(1 if c>0 or p!=round(p) or p%2==0 else -1),{k:v*p for k,v in P.items()}
     def fac(n):
         if isinstance(n,float): return n,{}
@@ -97,6 +97,18 @@ def natural(e,X):
         return float(c) if o is None else o if abs(c-1)<1e-9 else ("*",o,float(c))
     try: n=post(go(tree(e))); v,w=value(X,n),value(X,e); return n if np.all(np.isfinite(v)) and nmse(v,w)<1e-20 and len(n.split())<=len(e.split())+4 else e
     except (ValueError,OverflowError,ZeroDivisionError,TypeError,IndexError): return e
+def asproduct(e,X):
+    """k + a log f + b log g -> f g^(b/a), if that is what it is"""
+    def lin(n):
+        if isinstance(n,float): return []
+        if n[0]=="+": a,b=lin(n[1]),lin(n[2]); return None if a is None or b is None else a+b
+        if n[0]=="*" and isinstance(n[2],float) or n[0]=="*" and isinstance(n[1],float): c,m=(n[2],n[1]) if isinstance(n[2],float) else (n[1],n[2]); a=lin(m); return None if a is None else [(w*c,z) for w,z in a]
+        return [(1.,n[1])] if n[0]=="log" else None
+    L=lin(tree(e))
+    if not L or len(L)<2: return None
+    k=L[0][0]; t=[]
+    for w,f in L: p=w/k; r=simple(p,1e-3); f=post(f); t+=[f"{f} abs" if np.any(value(X,f)<0) else f]+([] if r==1 else [repr(float(r if r else p)),"^"])+(["*"] if len(t) else [])
+    return natural(" ".join(t),X)
 def isfunction(q,A): # do rows with nearly the same q have nearly the same answer?
     o=np.argsort(q); q,A=q[o],A[o]; m=len(q)
     if q[0]==q[-1]: return 9.
@@ -317,7 +329,10 @@ class Reader:
             for a in ([Raw(c["of"][0])] if isinstance(c["of"],tuple) else s.quantity(W,c["of"],rows,tol,sec)[:2]):
                 x=value(s.X[k],str(a))
                 if not np.all(np.isfinite(x)) or np.std(x)==0: continue
-                r,how=s.store.read(x,y,min(1e-4,max(tol,30*W.doubt(c,k)/(np.var(y)+1e-300))),wide=False,sec=sec,led=s.led,rough=1e-7,coin=W.f<1e-10); o+=[Piece(drop(e),a,cv) for _,e,cv in r]
+                r,how=s.store.read(x,y,min(1e-4,max(tol,30*W.doubt(c,k)/(np.var(y)+1e-300))),wide=False,sec=sec,led=s.led,rough=1e-7,coin=W.f<1e-10)
+                if how!="plain": # what adds up may be the size of something: then the thing itself is asked for
+                    m,d_=float(np.mean(y)),float(np.std(y))+1e-300; q,h_=s.store.read(x,np.exp((y-m)/d_),min(1e-4,max(tol,30*W.doubt(c,k)/(np.var(y)+1e-300))),wide=False,sec=0.,led=s.led); r=sorted([(v,f"{e} log {d_!r} * {m!r} +",cv) for v,e,cv in q[:3]]+list(r),key=lambda z:.4*math.log10(z[0]+1e-30)+.15*len(z[1].split())) if h_ in("plain","known","dreamt") else r
+                o+=[Piece(drop(e),a,cv) for _,e,cv in r]
             side.append(o)
         return [Sum(a,b) for i,a in enumerate(side[0][:3]) for j,b in enumerate(side[1][:3])]
 def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep=2,blur=0.):
@@ -340,6 +355,25 @@ def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep
             from neumann2 import solve; t1=time.process_time(); sx=np.sqrt(np.mean(X[tr]**2,0))+1e-300; r=solve(X[tr],Y[tr],names,None,left(),seed,log=lambda s:None); e=" ".join(f"{t} {float(1/sx[int(t[1:])])!r} *" if t[0]=="x" and t[1:].isdigit() else t for t in r["e"].split())+f" {float(np.std(Y[tr]))!r} *"; f,e=fit(X[tr[:400]],Y[tr[:400]],e,100); v=judge(e); led.append(("searched",0.,time.process_time()-t1))
             if v<best["hidden"]: best=dict(best,e=e,hidden=v,text=say(e,names),pieces=None,how=[("searched",)],exact=v<exact)
     best["cpu"]=time.process_time()-t0; return best
+def handful(X,Y,exact):
+    """is the answer a few simple terms put together: quantities, squares, products and shares of two? Seen without looking, and also where the rows are a mere path along which nothing can be held still -> formula or None"""
+    n,d=X.shape; big=np.abs(X).max(0); inv=[i for i in range(d) if np.abs(X[:,i]).min()>1e-3*big[i]]; T=[("1.0",np.ones(n))]+[(f"x{i}",X[:,i]) for i in range(d)]+[(f"x{i} x{j} *",X[:,i]*X[:,j]) for i in range(d) for j in range(i,d)]+[(f"x{i} inv",1/X[:,i]) for i in inv]+[(f"x{j} x{i} inv *",X[:,j]/X[:,i]) for i in inv for j in range(d) if j!=i]
+    if d<4: T+=[z for i in range(d) if X[:,i].min()>0 for z in((f"x{i} sqrt",np.sqrt(X[:,i])),(f"x{i} log",np.log(X[:,i])))]
+    if d<4: T+=[(f"x{i} x{j} * x{k} *",X[:,i]*X[:,j]*X[:,k]) for i in range(d) for j in range(i,d) for k in range(j,d)]
+    if len(T)>n/4: T=T[:1+d+d*(d+1)//2]
+    if len(T)>n/4: return None
+    A=np.stack([v for _,v in T],1); z=np.linalg.norm(A,axis=0)+1e-300; A=A/z; k=np.arange(len(T)); s0=np.std(Y)+1e-300; f=lambda k:np.linalg.lstsq(A[:,k],Y,rcond=1e-13)[0]; e=lambda k,b:float(np.std(A[:,k]@b-Y)/s0); b=f(k); e0=e(k,b)
+    if e0>.1*math.sqrt(exact): return None
+    while len(k)>1: # what is not needed goes, the least first
+        m=np.delete(k,np.argmin(np.abs(b))) if np.abs(b).min()>1e-6*np.abs(b).max() else k[np.abs(b)>1e-6*np.abs(b).max()]; c=f(m)
+        if e(m,c)>max(3*e0,1e-3*math.sqrt(exact)): break
+        k,b=m,c
+    return " ".join([f"{T[i][0]} {float(v/z[i])!r} *"+(" +" if q else "") for q,(i,v) in enumerate(zip(k,b))]) if len(k)<=2+len(T)//8 else None
+def path(X,m=150):
+    """are the rows only a path (or a sheet) through the space of the quantities? then what lies across it cannot be told from them"""
+    n,d=X.shape
+    if d<2 or n<20*d: return False
+    from scipy.spatial import cKDTree; Z=(X-X.mean(0))/(X.std(0)+1e-300); i=np.random.default_rng(0).permutation(n)[:m]; q=cKDTree(Z).query(Z[i],2*d+3)[1]; v=np.linalg.svd(Z[q]-Z[q].mean(1,keepdims=True),compute_uv=False); return bool(np.median(v[:,-1]/(v[:,0]+1e-300))<.03)
 def once(X,Y,names,store,sec,seed,led,log,exact,deep,blur=0.):
     t0=time.process_time(); left=lambda:sec-(time.process_time()-t0); say_=log; log=log or (lambda s:None); r=np.random.default_rng(seed); n,d=X.shape; o=r.permutation(n); cut=int(.8*n); tr,hi=o[:cut],o[cut:]; few=tr[:400]; led=led if led is not None else []; best=[np.inf,None,None,[]]; tried=0; tops=[]
     def judge(e):
@@ -357,6 +391,8 @@ def once(X,Y,names,store,sec,seed,led,log,exact,deep,blur=0.):
         A=np.c_[np.ones(cut),np.log(X[tr])]; b=np.linalg.lstsq(A,np.log(np.abs(Y[tr])),rcond=None)[0]
         if np.std(A@b-np.log(np.abs(Y[tr])))<max(1e-7,math.sqrt(exact)*.1): e=times([simple(v,max(1e-5,math.sqrt(exact)),12) or float(v) for v in b[1:]],[f"x{j}" for j in range(d)]); offer(Raw(f"1.0 {float(np.sign(Y[0])*np.exp(b[0]))!r} *"),lambda q:f"{q} {e} *",[("powers",)]); 
         if best[0]<exact: return done()
+    if d>1 and exact<1e-9 and (e:=handful(X[few],Y[few],exact)):
+        if offer(Raw(e),lambda q:q,[("a few simple terms",)]): return done()
     def look(N): # look, now only at what is left
         nonlocal tr,hi,few
         bad=~np.isfinite(N.U).all(1)|~np.isfinite(N.A)|(np.abs(N.A)>1e4*np.quantile(np.abs(N.A[np.isfinite(N.A)]),.9)) # where a unit is almost nothing, what is measured in it says nothing
@@ -400,6 +436,11 @@ def once(X,Y,names,store,sec,seed,led,log,exact,deep,blur=0.):
             t1=time.process_time(); ref=[]; e0=" ".join(u.flat(ref)); e1,miss,_,_=settle(X[few],N.A[few],e0,value,where,anycurve()); led.append(("settled",0.,time.process_time()-t1)); log(f"      stand-in {say(e0,names)[:110]}: the answer is a function of it to {miss:.0e}") if VERBOSE else None
             if miss>(max(1e-15,min(30*W.f,1e-7)) if exact<1e-9 else 30*exact): continue
             for (h,j),i in list(zip(ref,[i for i,z in enumerate(e0.split()) if num.match(z)])): h[j]=e1.split()[i]
+            g=asproduct(e1,X[few]) # sizes that add up: then what they are the sizes of is one product, and the answer is plainer in that
+            if g:
+                q=value(X,g); c,how=store.read(q[tr],N.A[tr],max(1e3*miss,1e-11) if exact<1e-9 else max(30*miss,3*exact),sec=0.,led=led)
+                for v,e,cv in c:
+                    if offer(Piece(e,Raw(g),cv),N.wrap,N.how+[(how,)]): return True
             q=value(X,e1); c,how=store.read(q[tr],N.A[tr],max(1e3*miss,1e-11) if exact<1e-9 else max(30*miss,3*exact),sec=min(2.,left()*.3) if deep else 0.,led=led)
             for v,e,cv in c:
                 if offer(Piece(e,u,cv),N.wrap,N.how+[(how,)]): return True
@@ -436,7 +477,7 @@ def once(X,Y,names,store,sec,seed,led,log,exact,deep,blur=0.):
         if N.d==1: U=U or []; z=curve(N,N.V[0]); 
         else: z=False
         if z: return True
-        for ways in (lambda:idle(N,.01),lambda:pairs(N,min(.2,max(.02,60*N.err))),lambda:U[:3]) if N.sized else (lambda:idle(N,min(.03,max(1e-3,3*N.err))) if N.d>1 else [],lambda:pairs(N,min(.12,max(.01,40*N.err))) if N.err>1e-4 and N.d>2 else [],lambda:[M for M in shifts(N,max(1e-3,min(15*N.err,.02))) if M.how[-1][0]=="shift"][:2] if N.d>1 else [],lambda:[join(N,o_) for o_ in differences(N,max(3e-3,min(40*N.err,.03)))[:2]] if N.d>1 else [],lambda:U[:3],lambda:peel(N,max(1e-3,min(3*N.err,.01)))[:2],lambda:[join(N,o_) for o_ in standins(N,max(3e-3,min(30*N.err,.02)))[:2]] if N.d>1 else [],lambda:[M for M in shifts(N,max(1e-3,min(15*N.err,.02))) if M.how[-1][0]!="shift"][:1] if N.d>1 else []):
+        for ways in (lambda:idle(N,.01),lambda:pairs(N,min(.2,max(.02,60*N.err))),lambda:U[:3]) if N.sized else (lambda:idle(N,min(.03,max(1e-3,3*N.err))) if N.d>1 else [],lambda:pairs(N,min(.12,max(.01,40*N.err))) if N.err>1e-4 and N.d>2 else [],lambda:[M for M in shifts(N,max(1e-3,min(15*N.err,.02))) if M.how[-1][0]=="shift"][:2] if N.d>1 else [],lambda:[join(N,o_) for o_ in differences(N,max(3e-3,min(40*N.err,.03)))[:2]] if N.d>1 else [],lambda:U[:3],lambda:peel(N,max(1e-3,min(3*N.err,.01)))[:2],lambda:undress(N,max(1.5e-3,min(10*N.err,.01))) if exact<1e-9 and 1<N.d<4 and all(isinstance(v,str) for v in N.V) else [],lambda:[join(N,o_) for o_ in standins(N,max(3e-3,min(30*N.err,.02)))[:2]] if N.d>1 else [],lambda:[M for M in shifts(N,max(1e-3,min(15*N.err,.02))) if M.how[-1][0]!="shift"][:1] if N.d>1 else []):
             for M in ways():
                 M.err=N.err; M.loose=N.sized or getattr(N,"loose",False); z=go(M,depth+1)
                 if z is not False: return z

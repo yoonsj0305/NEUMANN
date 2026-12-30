@@ -1,10 +1,11 @@
 """Published laws, made into tables: python3 test/published.py <dev|new> <ours|p22|operon> <out.json> [store folder or ''] [seconds] [which, e.g. 0:20] [turned] [save]
-dev: the 56 used while this was made; new: 40 from other fields, written down and sealed before any was tried (laws4.py). Exact: unseen rows missed by less than 1e-12 of their spread.
+dev: the 56 used while this was made; new: 40 from other fields, written down and sealed before any was tried (laws4.py); later: 32 more for 0.6.1 (laws5.py). Exact: unseen rows missed by less than 1e-12 of their spread.
 Judged on unseen rows between the same bounds, and on rows up to 30 % beyond them, where only the right structure holds."""
 import sys,os,json,time,warnings; warnings.filterwarnings("ignore"); T_=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[T_+"/..",T_]; sys.path.append(T_+"/../../prototype2")
 import numpy as np
 def tables(which):
     if which=="new": import laws4; return [(f"N{i}",)+tuple(L) for i,L in enumerate(laws4.LAWS)]
+    if which=="later": import laws5; return [(f"L{i}",)+tuple(L) for i,L in enumerate(laws5.LAWS)]
     import laws,laws2,laws3; return [(f"{k}{i}",)+tuple(L) for k,S in(("A",laws),("B",laws2),("C",laws3)) for i,L in enumerate(S.LAWS)]
 def rows(R,f,seed,n=2000,wide=0.):
     r=np.random.default_rng(seed); X=np.stack([r.uniform(a/(1+wide) if a>0 else a-wide*(b-a),b*(1+wide) if b>0 else b+wide*(b-a),n) for a,b in R],1)

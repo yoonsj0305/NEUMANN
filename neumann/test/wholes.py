@@ -1,4 +1,4 @@
-"""Wholes seen only from outside, one after another, with one common store: python3 test/wholes.py <out.json> water1,water2,gas1,... [store folder]
+"""Wholes seen only from outside, one after another, with one common store: python3 test/wholes.py <out.json> water1,water2,gas1,... [store folder] [-anew: with nothing known each time]
 Judged on states never seen, each with one part taken out in the true system (EPANET, pandapipes, OpenSees): the same worlds and trials as prototype 5"""
 import sys,os,json,glob,warnings; warnings.filterwarnings("ignore"); T_=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[T_+"/..",T_]
 from doubt import *; from cases import *; P5=T_+"/../../prototype5/run"
@@ -36,8 +36,9 @@ def unseen(c,kind,seed,n=30):
     """-> (root mean square, median) miss at all places of the unseen states; the same if nothing were foreseen"""
     s=c.s; o=c.law; T=trials(c,kind,np.random.default_rng(seed+500),n); use=~np.isin(np.arange(s.w.J*s.w.d),np.flatnonzero(s.w.fix.ravel())); e=lambda U:np.nan_to_num(np.sqrt(np.nanmean((U-T["Y"].reshape(n,-1))[:,use]**2,1)),nan=1e3); q=lambda U:[float(np.sqrt(np.mean(e(U)**2))),float(np.median(e(U)))]; return q(after(c,o[1],o[2],o[3],T,(s.extra,s.loose,s.res,s.coord)))+q(T["Y0"].reshape(n,-1))
 if __name__=="__main__":
-    from neumann import Neumann; n=Neumann(sys.argv[3] if len(sys.argv)>3 else ""); O=[]
+    from neumann import Neumann; n=Neumann(sys.argv[3] if len(sys.argv)>3 and sys.argv[3][0]!="-" else ""); O=[]
     for w in sys.argv[2].split(","):
+        if "-anew" in sys.argv: n=Neumann("")
         kind=w.rstrip("0123456789"); sd=int(w[len(kind):]); c=dict(water=water,gas=gas,frame=frame)[kind](sd); a=n.whole(c,w,sd,log=(print if "-v" in sys.argv else lambda *a:None)); o=dict(what=w,how=c.how,settled=a.law,miss=a.miss,cpu=a.cpu,text=a.text,told=[[str(z) for z in t] for t in c.told],unseen=unseen(c,kind,sd))
         for f in("whole","recall"):
             z=json.load(open(g[0])) if (g:=glob.glob(f"{P5}/{f}_{kind}_{sd}.json")) else {}; u=z.get("unseen"); o["p5 "+f]=dict(cpu=z.get("cpu"),settled=z.get("settled"),unseen=u.get("NEUMANN") if isinstance(u,dict) else u); o["textbook"]=u["textbook law, every part calibrated"] if isinstance(u,dict) and "textbook law, every part calibrated" in u else o.get("textbook")

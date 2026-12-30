@@ -79,14 +79,19 @@ class Seen:
     """what is known: the map (who is joined to whom, length and make of the parts), loads in every state, potentials held, and noisy potentials at some places"""
     def __init__(s,w,X,held,at,y,noise,names,extra=None,coord=None): s.w,s.X,s.held,s.at,s.y,s.noise,s.names=w,np.asarray(X,float),held,np.asarray(at),y,noise,names; s.LX=np.log(s.X/np.exp(np.log(s.X).mean(0))); s.extra=[] if extra is None else list(extra); s.loose=[]; s.res=np.where(np.isfinite(w.r),1.,np.inf); s.res0=s.res.copy(); s.coord=coord or Same(); s.held=np.broadcast_to(np.asarray(held,float).reshape(-1,w.J*w.d),(len(y),w.J*w.d)) if np.size(held)!=len(y)*w.J*w.d else np.asarray(held,float).reshape(len(y),-1)
     def begin(s): return np.r_[s.coord.start(),np.zeros(len(s.extra)+len(s.loose))]
-    def whole(s,law,th,tc,cases=None,f0=None,res=None):
+    def whole(s,law,th,tc,cases=None,f0=None,res=None,its=40):
         w=s.w; c=np.arange(len(w.load)) if cases is None else cases; held=s.held[c]; load=w.load[c]; LX=s.LX; nc=s.coord.n
         for q,P in zip(tc[nc:],s.extra): load=load+q*P[c].reshape(load.shape)
         def table(f,on=slice(None)):
             a=np.abs(f)+1e-9*s.f1; x=np.concatenate([np.log(a/s.f1)[...,None],np.broadcast_to(LX[on],f.shape+(LX.shape[1],))],-1); y,g=law(x,th); e=np.exp(np.clip(y,-60,40)); g=np.maximum(g,.05); return np.sign(f)*e*np.minimum(1,np.abs(f)/a),e*g/a
         w.curve=Curve(table=table); r=(s.res if res is None else res).copy()
         for q,g in zip(tc[nc+len(s.extra):],s.loose): r[g]=r[g]*np.exp(np.clip(q,-12,12))
-        w.r=r; w.hold(s.coord(held,tc[:nc])); return w.solve(load=load,f0=f0,its=40,tol=1e-7)
+        w.r=r; w.hold(s.coord(held,tc[:nc])); return w.solve(load=load,f0=f0,its=its,tol=1e-7)
+    def third(s,law,th,tc,cases,S=None):
+        """in units of the noise, how far off the best third of all readings is: one mistake of the map spoils many places, but not all, so this tells more of the law than the mean does"""
+        S=s.whole(law,th,tc,cases) if S is None else S
+        if S is None: return np.inf
+        k=tc[:s.coord.n]; y=s.y[cases]; dp=1e-4*np.maximum(np.abs(y),1e-3); sl=np.maximum((s.coord(y+dp,k)-s.coord(y-dp,k))/(2*dp),1e-6) if s.coord.n else 1.; return float(np.quantile(np.abs((S.uf[:,np.searchsorted(s.w.free,s.at)]-s.coord(y,k))/sl)/s.noise,.3))
     def fit(s,law,th,tc,its=40,cases=None,at=None,log=None,free=None):
         """Levenberg-Marquardt through the whole: the answer of the whole to a small change of the law of its parts gives the slope"""
         w=s.w; c=np.arange(len(s.y)) if cases is None else np.asarray(cases); at=np.arange(len(s.at)) if at is None else np.asarray(at); A=w.Af; pos=np.searchsorted(w.free,s.at[at]); y=s.y[c][:,at]; nt,nc,nx=len(th),s.coord.n,len(s.extra)+len(s.loose); P=np.r_[law.prior(),np.full(nc,.01 if nc>1 else 1e-9),np.r_[np.full(len(s.extra),1e-9),np.full(len(s.loose),getattr(s,'pl',1e-3))]]; mu=1e-2; f0=None; th0=np.r_[np.zeros(nt),s.begin()]
@@ -127,7 +132,9 @@ class Seen:
         pos=np.searchsorted(s.w.free,s.at[at]); y=s.y[cases][:,at]; k=tc[:s.coord.n]; dp=1e-4*np.maximum(np.abs(y),1e-3); sl=np.maximum((s.coord(y+dp,k)-s.coord(y-dp,k))/(2*dp),1e-6) if s.coord.n else 1.; return float(np.sqrt(np.mean(((S.uf[:,pos]-s.coord(y,k))/sl)**2)))/s.noise
 def study(s,seed=0,log=print,sec=4.,off=(),store=None):
     """off: numbers of the whole that may not be what the map says, tried only when no law of the parts meets the whole"""
-    store=store or Store(); o=study_(s,seed,log,sec,store); s.told=[]; first=s.first0=s.first
+    store=store or Store(); o=study_(s,seed,log,sec,store)
+    if o is None: return None
+    s.told=[]; first=s.first0=s.first
     for name,P in off:
         if o[0]<1.35: break
         keep=s.extra,s.coord; s.extra=s.extra+[P]; s.coord=s.coord0; n=study_(s,seed,log,sec,store); log(f"  with '{name}' left open: hidden {n[0]:.2f} instead of {o[0]:.2f}, {name} x {1+n[3][-1]:.3f} (+-{s.se[-1]:.3f})")
@@ -154,6 +161,9 @@ def study_(s,seed,log,sec,store):
         g=judge(law,r[0],r[1]); log(f"  network inside the whole, start {k+1}: hidden states and places missed by {g:.2f} times the noise   ({time.process_time()-t0:.0f} s)")
         if best is None or g<best[0]: best=(g,)+r
         if g<1.3: break
+        if s.ask is not None and g>2: # not even a free law meets the whole: perhaps it is the map, and then a law known from elsewhere is a firmer ground to doubt it from than one learned on a wrong map
+            a,s.ask=s.ask,None
+            if a(g): return None
     g0,th,tc,_=best; s.net=(law,th,tc,g0); s.netcoord=s.coord
     # ---- the coordinate read exactly
     co=s.coord

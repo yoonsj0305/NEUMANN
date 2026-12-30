@@ -185,6 +185,12 @@ def standins(N,tol,K=7):
         if s[-1]>tol*s[0] or s[-1]>.2*s[-2]: continue
         k=B[j].Q.shape[1]; cj,ci=v[-1][:k],v[-1][k:]; Pj,Pi=B[j].Q@cj/sc[j],B[i].Q@ci/sc[i]; out.append((float(s[-1]/s[0]),float(s[-1]/s[-2]),i,j,ci/sc[i],cj/sc[j],Pi,Pj,B[i],B[j]))
     return sorted(out,key=lambda o:o[0]*(1+0*o[1]))
+def joins(N,O):
+    """each stand-in; where its pieces are only roughly powers, first as the curves they are"""
+    out=[]
+    for o in O:
+        a,b=aspower(N.u[:,o[2]],o[6]),aspower(N.u[:,o[3]],o[7]); out+=[join(N,o,True)] if a and b and max(a[2],b[2])>8*o[0]+1e-6 else []; out.append(join(N,o))
+    return out
 def differences(N,tol):
     """stand-ins of the plainest kind: only the sum or the difference of two quantities matters. Over a narrow range a power cannot be told from a line, so the line is asked for first"""
     o_=[]
@@ -202,10 +208,10 @@ def aspower(q,P):
     x,y=np.log(np.abs(q)),np.log(np.abs(P)); A=np.c_[np.ones(len(x)),x]; b=np.linalg.lstsq(A,y,rcond=None)[0]; m=np.sqrt(np.mean((A@b-y)**2)); p=simple(b[1],max(3*m,.01),3)
     if p is None or m>.02: return None
     c=np.exp(np.mean(y-p*x))*np.sign(P[0]*(np.sign(q[0])**p if float(p).is_integer() else 1)); return p,c,m
-def join(N,o):
+def join(N,o,curves=False):
     """act on a stand-in: the two become one. Where the pieces are powers they get their name at once; else they stay curves without a name, to be read later"""
     bad,gap,i,j,ci,cj,Pi,Pj,Bi,Bj=o; rest=[l for l in range(N.d) if l not in(i,j)]; ui,uj=N.u[:,i],N.u[:,j]; a,b=aspower(ui,Pi),aspower(uj,Pj)
-    if a and b: # c_i q_i^p dq_i + c_j q_j^r dq_j
+    if a and b and not curves: # c_i q_i^p dq_i + c_j q_j^r dq_j
         (p,c1,m1),(r,c2,m2)=a,b; k=c2/c1; t=3*max(m1,m2,bad)+1e-9; q=simple(abs(k),t*abs(k)); k=float(math.copysign(q,k)) if q else k
         if p==-1 and r==-1 and float(k).is_integer(): e=np.zeros(N.d); e[i],e[j]=1,k; f=lambda U:prod(U,e); V=times(e,N.V); gu=N.g[:,i]*ui/f(N.u)
         else:
@@ -234,6 +240,16 @@ def peel(N,tol):
         if np.std(a)<1e-9*np.std(N.a): continue
         g2=np.stack([N.g[:,j]-T(N.u)*b[j]/N.u[:,j] for j in rest],1); out.append((m,Node([N.V[j] for j in rest],N.U[:,rest],N.A-T(N.U),N.u[:,rest],a,g2,(lambda e_,t=t,c=c,w0=w0:w0(f"{e_} {t} {c!r} * +")),N.how+[("peel" if q or c!=c0 else "peel~",float(m),t)])))
     return [n for _,n in sorted(out,key=lambda o:o[0])]
+def undress(N,tol,gap=2e-4):
+    """a plain power of one quantity in front of everything: with it taken off, two quantities may turn out to act only through one stand-in. Only what stands out by itself counts, and only if nothing did without it -> smaller nodes"""
+    out=[]
+    if any(o[1]<10*gap for o in standins(N,tol)[:1]): return out
+    for i in range(N.d):
+        if N.U[:,i].min()*N.U[:,i].max()<=0: continue
+        for p in (1.,-1.,2.,-2.,.5,-.5):
+            f=np.abs(N.u[:,i])**-p; a=N.a*f; g=N.g*f[:,None]; g[:,i]-=p*a/N.u[:,i]; w0=N.wrap; M=Node(N.V,N.U,N.A*np.abs(N.U[:,i])**-p,N.u,a,g,(lambda e,v=N.V[i],p=p,w0=w0:w0(f"{e} {v} {p!r} ^ *")),N.how+[("size in front",i,p)])
+            for o in standins(M,tol)[:1]: out+=[(o[0],M,o)] if o[1]<gap else []
+    return [z for _,M,o in sorted(out,key=lambda o:o[0])[:2] for z in joins(M,[o])]
 # ---------------------------------------------------------------- the shape that was seen, learned as a small network of curves
 class Web:
     """A = h(a(x)+b(y)), a and b may again be such: every curve a few numbers, all adjusted together on the table itself. If it foretells hidden rows worse than the first look, the shape was wrong; if not, its curves are now exact enough to be read"""

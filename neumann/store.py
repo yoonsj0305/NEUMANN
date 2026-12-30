@@ -116,6 +116,19 @@ class Store:
                     f,e=fit(q[:,None],A,e,60); v=nmse(value(q[:,None],e),A)
                     if v<tol: o.insert(0,(v,e,n))
         return [(v,larger(within(e,1/u),k),n) for v,e,n in o]
+    def asis(s,q,A,tol,most=140):
+        """a number without a unit has its own size: then the curves are tried as they stand, also where one of them is almost a straight line and the map cannot tell it from others"""
+        i=np.linspace(0,len(q)-1,min(200,len(q))).astype(int); x,y=q[i][:,None],A[i]; ly=np.log(np.abs(y)) if np.all(y>0) or np.all(y<0) else None; o=[]
+        E=getattr(s,"short",None)
+        if E is None: E=s.short=sorted((e for e in s.bank.e if "F" not in e and not any(num.match(t) and t not in("1.0","-1.0") for t in e.split())),key=lambda e:len(e.split()))[:most]
+        for e in E:
+            f=value(x,e)
+            if not np.all(np.isfinite(f)): continue
+            for how,a,b in (("aff",f,y),("pow",np.log(np.abs(f)+1e-300),ly)):
+                if b is None or how=="pow" and not(np.all(f>0) or np.all(f<0)) or np.std(a)<1e-12*(np.abs(a).max()+1e-300): continue
+                z=a-a.mean(); k=(z@b)/(z@z); v=float(np.mean((b-b.mean()-k*z)**2)/np.var(b))
+                if v<tol: o.append((v,f"{e} {float(k)!r} * {float(b.mean()-k*a.mean())!r} +" if how=="aff" else f"{e} abs {float(k)!r} ^ {float(np.sign(y[0])*np.exp(b.mean()-k*a.mean()))!r} *",s.bank.e.index(e)))
+        return sorted(o,key=lambda o:(len(o[1].split()),o[0]))[:3]
     # ------------------------------------------------------------ is the whole law one I know, under other names and in other units?
     def recall(s,e,X,Y,few,hi,exact,led=None):
         """e: the stretches seen. Laws with the same pattern lie in one drawer; there only the scales are open -> (miss, formula, entry)"""
@@ -167,7 +180,7 @@ class Store:
             if v<tol: o.append((v,e,None))
         return sorted(o,key=lambda o:math.log10(o[0]+1e-25)+.12*len(o[1].split()))[:3]
     def read(s,q,A,tol,wide=True,sec=3.,led=None,rough=0.,coin=False):
-        t=time.process_time(); o=s.recognise(q,A,tol,wide); t1=time.process_time()-t; how="plain" if o and o[0][2] is None else "known" if o and o[0][2] in s.curves else "dreamt"
+        t=time.process_time(); o=s.recognise(q,A,tol,wide); o=[z for z in s.asis(q,A,tol) if not o or z[0]<.01*min(p[0] for p in o)]+o; t1=time.process_time()-t; how="plain" if o and o[0][2] is None else "known" if o and o[0][2] in s.curves else "dreamt"
         if not o and rough>tol: o=s.recognise(q,A,rough,wide); t1=time.process_time()-t; how="roughly known" # nearly right and plain is worth a try before a search
         if not o and sec>0: o=s.seek(q,A,tol,sec); how="found"
         if coin and sec>0 and (not o or how=="roughly known" or how=="found" and min(len(z[1].split()) for z in o)>20): # a long formula is a description, not a law: then the curve itself is the plainer thing to keep

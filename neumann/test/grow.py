@@ -15,4 +15,4 @@ def sense():
 step("sense for the beyond",sense)
 from cases import water,gas,frame
 for k,f,sd in(("gas",gas,1),("frame",frame,4),("water",water,1)): step(f"{k} {sd} from outside",lambda:n.whole(f(sd),f"{k} {sd}",sd,log=quiet).text[:110])
-step("sleep",lambda:f"{n.sleep()} new curves"); n.store.facts["grown"]=C; n.save(); print(n.know()); print("CPU",round(sum(C.values()),1),"s")
+step("sleep",lambda:(lambda k,d:f"{k} new curves; understood now: {[q for q,_ in d]}")(*n.sleep())); n.store.facts["grown"]=C; n.save(); print(n.know()); print("CPU",round(sum(C.values()),1),"s")
