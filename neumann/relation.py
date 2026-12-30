@@ -341,7 +341,7 @@ def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep
     for k in range(3 if deep>1 else 1):
         r=once(X,Y,names,store,sec if deep<2 else min(left(),.45*sec),seed+k,led,log,exact,min(deep,1),blur,bends,noise)
         if best is None or r["hidden"]<best["hidden"]: best=r
-        if best["exact"] or left()<.4*sec or d==1: break
+        if best["exact"] or left()<.4*sec or d==1 or r["seen"]>.01: break # what looks this rough is no exact law, and other eyes will not make it one
     if deep>1 and not best["exact"] and left()>1:
         n=len(X); o=np.random.default_rng(seed).permutation(n); tr,hi=o[:int(.8*n)],o[int(.8*n):]; judge=lambda e:(lambda p:nmse(p,Y[hi]) if np.all(np.isfinite(p)) else 1e9)(value(X[hi],e))
         for k,N in sorted(best["ends"],key=lambda s:(s[0],-len(s[1].how)))[:1]: # a law of two or three quantities, sought on as few as were left
@@ -352,7 +352,7 @@ def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep
                     if v<best["hidden"]: best=dict(best,e=e,hidden=v,text=say(e,names),pieces=p,how=N.how+[("surface",)],exact=v<exact)
                     if v<exact: break
         if not best["exact"] and left()>12: # the old way: search over everything at once
-            from neumann2 import solve; t1=time.process_time(); sx=np.sqrt(np.mean(X[tr]**2,0))+1e-300; r=solve(X[tr],Y[tr],names,None,left(),seed,log=lambda s:None); e=" ".join(f"{t} {float(1/sx[int(t[1:])])!r} *" if t[0]=="x" and t[1:].isdigit() else t for t in r["e"].split())+f" {float(np.std(Y[tr]))!r} *"; f,e=fit(X[tr[:400]],Y[tr[:400]],e,100); v=judge(e); led.append(("searched",0.,time.process_time()-t1))
+            from neumann2 import solve; t1=time.process_time(); sx=np.sqrt(np.mean(X[tr]**2,0))+1e-300; r=solve(X[tr],Y[tr],names,None,min(left(),4. if best["seen"]<.01 else 10.),seed,log=lambda s:None); e=" ".join(f"{t} {float(1/sx[int(t[1:])])!r} *" if t[0]=="x" and t[1:].isdigit() else t for t in r["e"].split())+f" {float(np.std(Y[tr]))!r} *"; f,e=fit(X[tr[:400]],Y[tr[:400]],e,100); v=judge(e); led.append(("searched",0.,time.process_time()-t1))
             if v<best["hidden"]: best=dict(best,e=e,hidden=v,text=say(e,names),pieces=None,how=[("searched",)],exact=v<exact)
     best["cpu"]=time.process_time()-t0; return best
 BENDS=(("{} {!r} * exp",lambda x,q:np.exp(np.clip(x*q,-50,50)),(.03,30.),"both"),("{} inv {!r} * exp",lambda x,q:np.exp(np.clip(q/x,-50,50)),(.1,30.),"over"),("{} {!r} * 1.0 + inv",lambda x,q:1/(1+x*q),(.03,300.),"up"),("{} {!r} * sq 1.0 + inv",lambda x,q:1/(1+(x*q)**2),(.1,60.),""),("{} {!r} ^",lambda x,q:np.abs(x)**q,(.2,7.),"power"),("{} {!r} * sin",lambda x,q:np.sin(x*q),(.2,15.),""),("{} {!r} * cos",lambda x,q:np.cos(x*q),(.2,15.),""),("{} {!r} * tanh",lambda x,q:np.tanh(x*q),(.2,30.),""),("{} {!r} * 1.0 + abs log",lambda x,q:np.log(np.abs(1+x*q)+1e-300),(.03,300.),"up"))
@@ -477,7 +477,8 @@ def once(X,Y,names,store,sec,seed,led,log,exact,deep,blur=0.,bends=None,noise=1e
         if exact<v<1e-5: f,e=refit(p,wrap,X[few_],Y[few_],600); v=min(v,judge(e)) # near: give it time to settle
         if v<best[0]: best[:]=[v,e,p,how]
         tops.append((v,e,p)); log(f"      tried: hidden {v:.0e}  {say(e,names)[:150]}") if VERBOSE else None; return v<exact
-    def done(): e=best[1] and (best[1] if " F" in best[1] else natural(thin(X[few],Y[few],best[1]),X[few])); v=judge(e) if e else np.inf; e,v=(e,v) if v<=max(1e-3*exact,3*best[0]) else (best[1],best[0]); return dict(e=e,hidden=v,text=say(e,names) if e else None,pieces=best[2],how=best[3],cpu=time.process_time()-t0,exact=v<exact,led=led,tried=tried,tops=sorted(tops,key=lambda t:t[0])[:4])
+    fv=1e-20
+    def done(): e=best[1] and (best[1] if " F" in best[1] else natural(thin(X[few],Y[few],best[1]),X[few])); v=judge(e) if e else np.inf; e,v=(e,v) if v<=max(1e-3*exact,3*best[0]) else (best[1],best[0]); return dict(e=e,hidden=v,text=say(e,names) if e else None,pieces=best[2],how=best[3],cpu=time.process_time()-t0,exact=v<exact,led=led,tried=tried,seen=fv,tops=sorted(tops,key=lambda t:t[0])[:4])
     if np.all(X>0) and (np.all(Y>0) or np.all(Y<0)): # a mere product of powers is seen without looking
         A=np.c_[np.ones(cut),np.log(X[tr])]; b=np.linalg.lstsq(A,np.log(np.abs(Y[tr])),rcond=None)[0]
         if np.std(A@b-np.log(np.abs(Y[tr])))<max(1e-7,math.sqrt(exact)*.1): e=times([simple(v,max(1e-5,math.sqrt(exact)),12) or float(v) for v in b[1:]],[f"x{j}" for j in range(d)]); offer(Raw(f"1.0 {float(np.sign(Y[0])*np.exp(b[0]))!r} *"),lambda q:f"{q} {e} *",[("powers",)]); 

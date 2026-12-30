@@ -1,4 +1,4 @@
-"""NEUMANN 0.6.4: one thing that looks, understands, keeps what it understood, and uses it first next time.
+"""NEUMANN 0.6.5: one thing that looks, understands, keeps what it understood, and uses it first next time.
 
     python3 neumann.py table  <file.csv> <answer> [condition]   a table: which law gives the answer; condition: a column that says which rows belong together
     python3 neumann.py record <file.csv> <time> [run]           a record in time: what drives each quantity; run: a column that tells one run from the next
@@ -12,7 +12,7 @@ import sys,os,time,math,json,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H] if H not in sys.path else []
 import store as store_
 from relation import Store,understand,remember,fewrows,value,nmse,say,Look,fit,path
-VERSION="0.6.4"
+VERSION="0.6.5"
 class Answer:
     """what was understood: it can be asked, it says how sure it is, what it cost, and whether it is a law or only a look"""
     def __init__(s,text,ask,miss,how,cpu,law,**more): s.text,s.ask,s.miss,s.how,s.cpu,s.law=text,ask,miss,how,cpu,law; s.__dict__.update(more)
@@ -22,6 +22,11 @@ class Answer:
 def leftover(X,e,seed=0):
     """is there anything in what is left over? a smooth look at most of it, judged on the rest"""
     o=np.random.default_rng(seed).permutation(len(e)); h=max(4,len(e)//5); return Look(X[o[h:]],e[o[h:]],X[o[:h]],e[o[:h]],mixed=bool((X<=0).any()),seed=seed)
+def parted(X,Y,between,beyond):
+    """between the rows one answer, beyond them another: the farther from everything that was seen, the more the second has to say"""
+    from scipy.spatial import cKDTree; m,z=X.mean(0),X.std(0)+1e-300; T=cKDTree((X-m)/z); r=float(np.quantile(T.query((X-m)/z,2)[0][:,1],.8))+1e-9; lo,hi=Y.min(),Y.max(); R=hi-lo
+    def f(Z): Z=np.asarray(Z,float).reshape(len(Z),-1); w=1/(1+(T.query((Z-m)/z)[0]/(2*r))**4); return w*np.clip(between(Z),lo-.3*R,hi+.3*R)+(1-w)*np.clip(np.nan_to_num(beyond(Z),nan=Y.mean()),lo-2*R,hi+2*R)
+    return f
 def crossed(make,X,Y,k=5):
     """share of the spread missed on rows left out, a fifth at a time"""
     o=np.random.default_rng(0).permutation(len(Y))%k; p=np.empty(len(Y))
@@ -55,8 +60,14 @@ class Neumann:
         if keep and not few and len(s.open)<12 and not any(q["frm"]==frm for q in s.open): i=np.random.default_rng(0).permutation(len(Y))[:1200]; s.open.append(dict(frm=frm,names=names,X=X[i],Y=Y[i],tried=1)) # not understood: a question to come back to
         G=leftover(X,Y,seed) if few else r["look"]; K=K or fewrows(X,Y,names,s.store); O=[((cv or crossed(lambda a:leftover(X[a],Y[a],seed),X,Y)) if few else G.v,"no law found: a smooth look at "+", ".join(names),lambda Z:G(np.asarray(Z,float).reshape(len(Z),-1)),[],False)]
         if r["e"]: O.append((crossed(lambda a:ask(fit(X[a],Y[a],r["e"],100)[1]),X,Y) if few else r["hidden"],r["text"],ask(r["e"]),[h[0] for h in r["how"]],False))
+        if r["e"] and not few and r["hidden"]<.9: # a formula that is nearly right, and a smooth look at what it leaves: between the rows the look corrects it, beyond them the formula goes on alone
+            E=Y-value(X,r["e"]); 
+            if np.all(np.isfinite(E)): rest=leftover(X,E,seed); O.append((.9*r["hidden"]*min(rest.v,1.),r["text"]+" and a smooth look at what it leaves",lambda Z:ask(r["e"])(Z)+rest(np.asarray(Z,float).reshape(len(Z),-1)),[h[0] for h in r["how"]],False))
         if K and K[0][0]<.25: v,e,L=K[0]; E=Y-value(X,e); rest=leftover(X,E,seed); left=crossed(lambda a:leftover(X[a],E[a],seed),X,E) if few else rest.v; more=left<.8; O.append((v*min(left,1.),say(e,names)+(" and a smooth look at what it leaves" if more else ""),(lambda Z:ask(e)(Z)+rest(np.asarray(Z,float).reshape(len(Z),-1))) if more else ask(e),[f"known from {L['seen'][0]}: only its scales were open"],not more))
-        m,text,f,how,law=min(O,key=lambda o:o[0]); return Answer(text,f,m,how,time.process_time()-t0,law,raw=r)
+        m,text,f,how,law=min(O,key=lambda o:o[0])
+        F=next((o for o in O[1:2] if r["e"] and o[0]<.5),None) # a formula that is nearly right goes on beyond the rows, where a look knows nothing
+        if not law: text=text if F is None or F[1] in text else f"{text}; beyond the rows {F[1]}"; f=parted(X,Y,f,F[2] if F else f)
+        return Answer(text,f,m,how,time.process_time()-t0,law,raw=r)
     # ---- a record in time
     def record(s,t,Z,names=None,run=None,sec=20.,frm="a record",log=None):
         """what drives each quantity. The change is read from the record; what was found is put to work again from the start of every run, and has to retell it -> {name: Answer}, share of the record not retold"""
