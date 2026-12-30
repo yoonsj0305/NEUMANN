@@ -93,6 +93,9 @@ class Store:
         if n is None: return None
         if new: s.coined=getattr(s,"coined",{}); s.coined[n]=g
         return e*e,f"{e_} {sd!r} * {m!r} +",n
+    def words(s,n=6):
+        """what may be said about a quantity inside a relation: the plain words, and what helped most often since"""
+        from words import PLAIN; return [t for _,t in PLAIN]+[put(e,"{}") for e in s.often(n) if len(e.split())<9 and e.split()[0]=="x0" and e.split()[1:]!=[] and f"{put(e,'{}')}" not in [t for _,t in PLAIN]]
     def fresh(s,n): return n in getattr(s,"coined",{}) and n not in s.curves # a word made a moment ago, never used yet
     def often(s,n): return [c["e"] for c in sorted((c for c in s.curves.values() if c["on"] and "known" not in c),key=lambda c:-c["held"])[:n]]
     # ------------------------------------------------------------ is it one I know?

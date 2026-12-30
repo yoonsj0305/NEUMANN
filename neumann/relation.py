@@ -2,6 +2,7 @@
 Several ways of taking apart may fit the slopes; only the one whose law foretells what it did not see is believed."""
 import re,time
 from store import *
+from words import foretold,remains,dress,taken,spoken,bent,goeson
 VERBOSE=bool(os.environ.get("VERBOSE")); 
 class Piece:
     """a formula whose variable is another formula: kept apart so that after the last adjustment every piece can be learned by itself"""
@@ -338,9 +339,19 @@ class Reader:
 def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep=2,blur=0.,bends=None,noise=1e-12):
     """-> dict(e, text, hidden, pieces, how, cpu). exact: how well the hidden rows must be foretold for the law to be believed as it stands. deep 0: only what the slopes say; 1: hold quantities still; 2: look again with other eyes, then search"""
     t0=time.process_time(); left=lambda:sec-(time.process_time()-t0); best=None; led=[] if led is None else led; d=X.shape[1]
+    def scattered(r): # the rows may carry scatter: then a law is what leaves nothing that can be foretold
+        from rough import rough; g=[z for z in rough(X,Y,store.words(),.3*sec,seed) if np.isfinite(z[0])]; led.append(("read through scatter",0.,0.)); lk=r["look"]; h_=np.random.default_rng(seed).permutation(len(Y))[:max(40,len(Y)//5)]; v_=nmse(np.nan_to_num(lk(X[h_])),Y[h_]) if lk is not None and d>1 else np.inf
+        if not g: return r
+        v,e,more=g[0]; z=dict(r,e=e,hidden=v,text=say(e,names),pieces=None,how=[("read through scatter",)],exact=False)
+        return dict(z,exact=True,pieces=Raw(e),rough=v,cpu=time.process_time()-t0) if more<.045 and v<1.2*max(v_,1e-30) and v<.9 and v>1e-9 else z if v<r["hidden"] else r
+    tried_=False
     for k in range(3 if deep>1 else 1):
-        r=once(X,Y,names,store,sec if deep<2 else min(left(),.45*sec),seed+k,led,log,exact,min(deep,1),blur,bends,noise)
-        if best is None or r["hidden"]<best["hidden"]: best=r
+        r=once(X,Y,names,store,sec if deep<2 else min(left(),.45*sec),seed+k,led,log,exact,min(deep,1),blur,bends,noise,shy=deep>1 and k==0)
+        if r.get("scatter"):
+            z=scattered(r); 
+            if z["exact"]: return z
+            r2=once(X,Y,names,store,min(left(),.4*sec),seed+k,led,log,exact,min(deep,1),blur,bends,noise); r=r2 if r2["exact"] or r2["hidden"]<z["hidden"] else z; tried_=True
+        if best is None or (not r["exact"],r["hidden"])<(not best["exact"],best["hidden"]): best=r
         if best["exact"] or left()<.4*sec or d==1 or r["seen"]>.01: break # what looks this rough is no exact law, and other eyes will not make it one
     if deep>1 and not best["exact"] and left()>1:
         n=len(X); o=np.random.default_rng(seed).permutation(n); tr,hi=o[:int(.8*n)],o[int(.8*n):]; judge=lambda e:(lambda p:nmse(p,Y[hi]) if np.all(np.isfinite(p)) else 1e9)(value(X[hi],e))
@@ -349,11 +360,13 @@ def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep
                 t1=time.process_time(); c=store.surface(N.U[tr],N.A[tr],1e-9 if exact<1e-9 else 3*exact,sec=min(6.,left()*.5),seed=seed); led.append(("surface found" if c else "surface unnamed",0.,time.process_time()-t1))
                 for v,e,_ in c:
                     p=Over(e,[Raw(q) for q in N.V]); f,e=refit(p,N.wrap,X[tr[:400]],Y[tr[:400]],200); v=judge(e)
-                    if v<best["hidden"]: best=dict(best,e=e,hidden=v,text=say(e,names),pieces=p,how=N.how+[("surface",)],exact=v<exact)
+                    if v<best["hidden"]: best=dict(best,e=e,hidden=v,text=say(e,names),pieces=p,how=N.how+[("surface",)],exact=v<exact and (noise>1e-11 or exact>1e-9 or not remains(e,X[tr[:900]],Y[tr[:900]])[1]))
                     if v<exact: break
-        if not best["exact"] and left()>12: # the old way: search over everything at once
+        if not best["exact"] and best["seen"]>1e-6 and not tried_ and noise<1e-11 and left()>1: z=scattered(best); best=z if z["exact"] or z["hidden"]<best["hidden"] else best
+        if best.get("rough"): return best
+        if not best["exact"] and left()>.6*sec: # the old way: search over everything at once
             from neumann2 import solve; t1=time.process_time(); sx=np.sqrt(np.mean(X[tr]**2,0))+1e-300; r=solve(X[tr],Y[tr],names,None,min(left(),4. if best["seen"]<.01 else 10.),seed,log=lambda s:None); e=" ".join(f"{t} {float(1/sx[int(t[1:])])!r} *" if t[0]=="x" and t[1:].isdigit() else t for t in r["e"].split())+f" {float(np.std(Y[tr]))!r} *"; f,e=fit(X[tr[:400]],Y[tr[:400]],e,100); v=judge(e); led.append(("searched",0.,time.process_time()-t1))
-            if v<best["hidden"]: best=dict(best,e=e,hidden=v,text=say(e,names),pieces=None,how=[("searched",)],exact=v<exact)
+            if v<best["hidden"]: best=dict(best,e=e,hidden=v,text=say(e,names),pieces=None,how=[("searched",)],exact=v<exact and (noise>1e-11 or exact>1e-9 or not remains(e,X[tr[:900]],Y[tr[:900]])[1]))
     best["cpu"]=time.process_time()-t0; return best
 BENDS=(("{} {!r} * exp",lambda x,q:np.exp(np.clip(x*q,-50,50)),(.03,30.),"both"),("{} inv {!r} * exp",lambda x,q:np.exp(np.clip(q/x,-50,50)),(.1,30.),"over"),("{} {!r} * 1.0 + inv",lambda x,q:1/(1+x*q),(.03,300.),"up"),("{} {!r} * sq 1.0 + inv",lambda x,q:1/(1+(x*q)**2),(.1,60.),""),("{} {!r} ^",lambda x,q:np.abs(x)**q,(.2,7.),"power"),("{} {!r} * sin",lambda x,q:np.sin(x*q),(.2,15.),""),("{} {!r} * cos",lambda x,q:np.cos(x*q),(.2,15.),""),("{} {!r} * tanh",lambda x,q:np.tanh(x*q),(.2,30.),""),("{} {!r} * 1.0 + abs log",lambda x,q:np.log(np.abs(1+x*q)+1e-300),(.03,300.),"up"))
 def handful(X,Y,exact,bends=True):
@@ -417,9 +430,9 @@ def handful(X,Y,exact,bends=True):
         for e,z,h in top[:4]:
             for _,h2,z2 in scan(np.linalg.qr(np.c_[B,h[0](X[:,h[2]],z[0])*h[4]])[0])[:8]: settle([h,h2],np.r_[z,z2])
     return best[1]
-def obeys(X,Y,most=4,noise=1e-12):
+def obeys(X,Y,most=4,noise=1e-12,own=False):
     """does the answer obey a short relation: a sum of products of the quantities and of the answer itself that always comes to nothing? Every share of two such sums and every root of a square is one, and it is seen at once, without looking -> formula or None"""
-    V=np.c_[X,Y]; big=np.median(np.abs(V),0)+1e-300; V=V/big; k=np.all(np.isfinite(V)&(np.abs(V)<30),1)
+    V=np.c_[X,Y]; big=np.median(np.abs(V),0)+1e-300; V=V/big; k=np.all(np.isfinite(V)&(np.abs(V)<(1e8 if own else 30)),1) # own: every row by its own size, so that rows of many sizes say equally much
     if k.mean()<.6: return None
     V=V[k]; X=X[k]; Y=Y[k]; n,d=X.shape; M=[((0,)*(d+1),np.ones(n))]; last=M # rows where something is far larger than usual say nothing about the rest
     def total(T): # [(number, powers)] -> formula
@@ -430,12 +443,29 @@ def obeys(X,Y,most=4,noise=1e-12):
     for deg in range(1,most+1):
         last=[(tuple(e[:i])+(e[i]+1,)+tuple(e[i+1:]),v*V[:,i]) for e,v in last for i in range(d+1) if not any(e[i+1:])]; M=M+last
         if len(M)>n/2.5: return None
-        if deg<2: continue
-        A=np.stack([v for _,v in M],1); z=np.linalg.norm(A,axis=0)+1e-300; s,v=np.linalg.svd(A/z,full_matrices=False)[1:]
+        if deg<2 and not own: continue
+        if own and n>1.6*len(M)+20: # what does not close on a few rows does not close at all
+            B=np.stack([v[:len(M)+12] for _,v in M],1); B=B/np.abs(B).max(1)[:,None]; B=B/(np.linalg.norm(B,axis=0)+1e-300); q_=np.linalg.svd(B,compute_uv=False)
+            if q_[-1]>30*noise*q_[0]: continue
+        A=np.stack([v for _,v in M],1); A=A/np.abs(A).max(1)[:,None] if own else A; z=np.linalg.norm(A,axis=0)+1e-300; s,v=np.linalg.svd(A/z,full_matrices=False)[1:]
         if s[-1]>noise*s[0]: continue
-        if s[-2]<1e2*max(s[-1],1e-15*s[0]): return None # more than one: the quantities are tied among themselves, or it is simpler than this
+        if s[-2]<1e2*max(s[-1],1e-15*s[0]):
+            if not own: return None # more than one: the quantities are tied among themselves, or it is simpler than this
+            from scipy.linalg import qr as qr_; o_=[i for i,(e,_) in enumerate(M) if e[-1]==0]; R_,p_=qr_(A[:,o_]/z[o_],mode="r",pivoting=True); R_=np.abs(np.diag(R_)); gone={o_[i] for i in p_[:len(R_)][R_<1e-13*R_[0]]} # what the quantities say among themselves is not said twice
+            if not gone: return None
+            keep_=[i for i in range(len(M)) if i not in gone]; M=[M[i] for i in keep_]; last=[l for l in last if any(l[0]==m[0] for m in M)]; A=A[:,keep_]; z=z[keep_]; s,v=np.linalg.svd(A/z,full_matrices=False)[1:]
+            if s[-1]>noise*s[0]: continue
+            q_=int(np.sum(s<1e2*max(s[-1],1e-15*s[0])))
+            if q_>1: # several things hold at once: the plainest that says the answer on every row
+                if q_>3: return None
+                N_=v[-q_:].T; big_=np.flatnonzero(np.abs(N_).max(1)>1e-6*np.abs(N_).max()); best_=None
+                for I in itertools.islice(itertools.combinations(big_,q_-1),1500):
+                    c_=np.linalg.svd(N_[list(I)])[2][-1]; w_=N_@c_; m_=np.abs(w_).max(); on=np.flatnonzero(np.abs(w_)>1e-7*m_); f_=sum(w_[i]/z[i]*A[:,i]*max(M[i][0][-1],0) for i in on) # does it say how the answer changes, on every row?
+                    if np.ndim(f_) and np.abs(f_).min()>1e-9*np.median(np.abs(f_)) and np.median(np.abs(f_))>0 and (best_ is None or len(on)<len(best_)): best_=on
+                if best_ is None or len(best_)>10: return None
+                M=[M[i] for i in best_]; A=A[:,best_]; z=z[best_]; s,v=np.linalg.svd(A/z,full_matrices=False)[1:]
         k=np.flatnonzero(np.abs(v[-1])>max(1e-7,30*s[-1]/s[-2])*np.abs(v[-1]).max()); s,v=np.linalg.svd(A[:,k]/z[k],full_matrices=False)[1:]
-        if s[-1]>10*noise*s[0] or len(k)>10: return None
+        if len(k)<2 or s[-1]>10*noise*s[0] or len(k)>10: return None
         P={}
         for w,i in zip(v[-1]/z[k],k): e=np.array(M[i][0]); P.setdefault(int(e[-1]),[]).append((float(w/np.prod(big**e)),tuple(int(q) for q in e[:-1]))) # by the power of the answer
         neg=lambda T:[(-c,e) for c,e in T]
@@ -465,7 +495,7 @@ def path(X,m=150):
     n,d=X.shape
     if d<2 or n<20*d: return False
     from scipy.spatial import cKDTree; Z=(X-X.mean(0))/(X.std(0)+1e-300); i=np.random.default_rng(0).permutation(n)[:m]; q=cKDTree(Z).query(Z[i],2*d+3)[1]; v=np.linalg.svd(Z[q]-Z[q].mean(1,keepdims=True),compute_uv=False); return bool(np.median(v[:,-1]/(v[:,0]+1e-300))<.03)
-def once(X,Y,names,store,sec,seed,led,log,exact,deep,blur=0.,bends=None,noise=1e-12):
+def once(X,Y,names,store,sec,seed,led,log,exact,deep,blur=0.,bends=None,noise=1e-12,words=(),shy=False):
     t0=time.process_time(); left=lambda:sec-(time.process_time()-t0); say_=log; log=log or (lambda s:None); r=np.random.default_rng(seed); n,d=X.shape; o=r.permutation(n); cut=int(.8*n); tr,hi=o[:cut],o[cut:]; few=tr[:400]; led=led if led is not None else []; best=[np.inf,None,None,[]]; tried=0; tops=[]
     def judge(e):
         p=value(X[hi],e); k=inside(e,X[hi],store.shapes) if " F" in e else slice(None)
@@ -476,22 +506,53 @@ def once(X,Y,names,store,sec,seed,led,log,exact,deep,blur=0.,bends=None,noise=1e
         f,e=refit(p,wrap,X[few_],Y[few_],its); v=judge(e)
         if exact<v<1e-5: f,e=refit(p,wrap,X[few_],Y[few_],600); v=min(v,judge(e)) # near: give it time to settle
         if v<best[0]: best[:]=[v,e,p,how]
-        tops.append((v,e,p)); log(f"      tried: hidden {v:.0e}  {say(e,names)[:150]}") if VERBOSE else None; return v<exact
-    fv=1e-20
-    def done(): e=best[1] and (best[1] if " F" in best[1] else natural(thin(X[few],Y[few],best[1]),X[few])); v=judge(e) if e else np.inf; e,v=(e,v) if v<=max(1e-3*exact,3*best[0]) else (best[1],best[0]); return dict(e=e,hidden=v,text=say(e,names) if e else None,pieces=best[2],how=best[3],cpu=time.process_time()-t0,exact=v<exact,led=led,tried=tried,seen=fv,tops=sorted(tops,key=lambda t:t[0])[:4])
+        tops.append((v,e,p)); log(f"      tried: hidden {v:.0e}  {say(e,names)[:150]}") if VERBOSE else None; return v<exact and (noise>1e-11 or exact>1e-9 or best[1] is not e or finished())
+    fv=1e-20; early=False
+    def done(): e=best[1] and (best[1] if " F" in best[1] else natural(thin(X[few],Y[few],best[1]),X[few])); v=judge(e) if e else np.inf; e,v=(e,v) if v<=max(1e-3*exact,3*best[0]) else (best[1],best[0]); whole_=v<exact and (noise>1e-11 or exact>1e-9 or n<300 or not remains(e,X[tr[:900]],Y[tr[:900]])[1]); return dict(e=e,hidden=v,text=say(e,names) if e else None,pieces=best[2],how=best[3]+([("nearly right: something small is left that it does not explain",)] if v<exact and not whole_ else []),cpu=time.process_time()-t0,exact=whole_,led=led,tried=tried,seen=fv,tops=sorted(tops,key=lambda t:t[0])[:4])
+    def finished(): # nothing but rounding may be left
+        r_,more,e_=remains(best[1],X[tr[:900]],Y[tr[:900]]); v_=judge(e_)
+        if v_<=best[0]*1.01 and e_!=best[1]: best[0],best[1]=v_,e_
+        if more and r_<1e-2 and best[1] not in gone_on and len(gone_on)<4 and "F" not in best[1]:
+            gone_on.add(best[1]); g=goeson(best[1],X[tr[:900]],Y[tr[:900]],store,min(2.,.12*sec),log=log if VERBOSE else None)
+            if g and judge(g)<=max(best[0],1e-24): best[:]=[judge(g),g,Raw(g),best[3]+[("what was left goes on",)]]; return True
+        return not more
+    gone_on=set()
+    words=store.words() if words==() else words
     if np.all(X>0) and (np.all(Y>0) or np.all(Y<0)): # a mere product of powers is seen without looking
         A=np.c_[np.ones(cut),np.log(X[tr])]; b=np.linalg.lstsq(A,np.log(np.abs(Y[tr])),rcond=None)[0]
         if np.std(A@b-np.log(np.abs(Y[tr])))<max(1e-7,math.sqrt(exact)*.1): e=times([simple(v,max(1e-5,math.sqrt(exact)),12) or float(v) for v in b[1:]],[f"x{j}" for j in range(d)]); offer(Raw(f"1.0 {float(np.sign(Y[0])*np.exp(b[0]))!r} *"),lambda q:f"{q} {e} *",[("powers",)]); 
         if best[0]<exact: return done()
     if d>1 and exact<1e-9: # laws that are seen at once, without looking
         thin_=path(X) if bends is None else bends
-        for f,how in ((lambda:obeys_somehow(X[few],Y[few],4,noise),"a relation"),(lambda:handful(X[few],Y[few],exact,thin_),"a few simple terms"))[::-1 if thin_ else 1]:
+        for f,how in ((lambda:(obeys_somehow(X[few],Y[few],4,4e-15) if noise<1e-11 else None) or obeys_somehow(X[few],Y[few],4,noise),"a relation"),(lambda:handful(X[few],Y[few],exact,thin_),"a few simple terms"))[::-1 if thin_ else 1]:
             e=f()
-            if e and offer(Raw(e),lambda q:q,[(how,)]): # and where does it belong among what is known?
+            if e and offer(Raw(e),lambda q:q,[(how,)]) and (noise>1e-11 or finished()): # and where does it belong among what is known?
                 r=done(); u=X[few][:300]; I=np.eye(d)*1e-5; a=value(u,r["e"]); g=np.stack([(value(u*(1+q),r["e"])-value(u*(1-q),r["e"]))/(2e-5*np.where(u[:,j]==0,1,u[:,j])) for j,q in enumerate(I)],1); N=Node([f"x{j}" for j in range(d)],X,Y,u,a,g,lambda e:e)
                 U=units(N,1e-6) if np.all(np.isfinite(g)) and np.all(N.u!=0) and np.all(a!=0) else []; k=store.recall(U[0].lat,X,Y,few,hi,exact,led) if U else None
                 if k: k[2]["held"]+=1; r["how"]=r["how"]+[("law known",k[2]["seen"][0])]
                 from types import SimpleNamespace; r["root"]=SimpleNamespace(first=U); return r
+    def bywords(): # sizes first; then words. The time it takes is not taken from the eye
+        nonlocal sec; t1=time.process_time(); ok_=bywords_(); sec+=.7*(time.process_time()-t1); return ok_
+    def bywords_():
+        for P,W,S in dress(X[tr],Y[tr])+[([0.]*d,{},list(range(d)))]:
+            fr,h=taken(X,P,W); Y1=Y/fr; g=np.isfinite(Y1); wrap=(lambda q,h=h:f"{q} {h} *") if h else (lambda q:q)
+            if not S:
+                c=float(np.median(Y1[few])); 
+                if offer(Raw(f"1.0 {c!r} *"),wrap,[("sizes",)]) and finished(): return True
+                if best[0]<.3: # nearly so: what it leaves says the rest
+                    g_=goeson(wrap(f"1.0 {c!r} *"),X[tr[:900]],Y[tr[:900]],store,min(2.,.12*sec),log=log if VERBOSE else None)
+                    if g_ and judge(g_)<exact: best[:]=[judge(g_),g_,Raw(g_),[("sizes first",),("what was left goes on",)]]; return True
+                continue
+            i_=tr[g[tr]][:1200]; put_=lambda e:" ".join(f"x{S[int(t[1:])]}" if t[0]=="x" and t[1:].isdigit() else t for t in e.split())
+            for f,how in ((lambda:spoken(X[i_][:,S],Y1[i_],words,(.2 if early else .12)*sec),"a relation in words"),(lambda:bent(X[i_][:,S],Y1[i_],.05*sec),"a relation with a number in a word")):
+                e=f(); led.append((how if e else "no relation in words",0.,0.))
+                if e and offer(Raw(put_(e)),wrap,([("sizes first",)] if h else [])+[(how,)]) and finished(): return True
+            if len(S)<d and left()>1 and g.mean()>.99 and (len(S)==1 or Look(X[i_[:900]][:,S],Y1[i_[:900]],X[hi][:300,S],Y1[hi][:300],seed=seed).v<(3e-2 if early else max(1e-6,30*fv))): # is it really a mere factor?
+                q=once(X[:,S],np.where(g,Y1,0.),[names[j] for j in S],store,.85*left(),seed,led,say_,exact,deep,blur,bends,noise,None) if len(S)>1 else None
+                if len(S)==1: c,how=store.read(X[tr,S[0]],Y1[tr],1e-11,sec=min(1.5,left()*.2),led=led,coin=True); q=dict(e=c[0][1],exact=True,pieces=Piece(c[0][1],Raw("x0"),c[0][2]),how=[(how,)]) if c else None
+                if q and q["e"] and q["exact"] and offer(Raw(put_(q["e"])),wrap,[("sizes first",)]+list(q["how"])) and finished(): return True
+        return False
+    wordy=d>1 and noise<1e-11 and exact<1e-9 and n>=300 and words is not None; early=wordy and (lambda q:q[1]>1e3*q[0])(np.quantile(np.abs(Y),[.02,.98])) # an answer of many sizes is no thing to look at
     def look(N): # look, now only at what is left
         nonlocal tr,hi,few
         bad=~np.isfinite(N.U).all(1)|~np.isfinite(N.A)|(np.abs(N.A)>1e4*np.quantile(np.abs(N.A[np.isfinite(N.A)]),.9)) # where a unit is almost nothing, what is measured in it says nothing
@@ -510,8 +571,12 @@ def once(X,Y,names,store,sec,seed,led,log,exact,deep,blur=0.,bends=None,noise=1e
                 if v_<G.v: lo_,hq_=np.quantile(A_[a_],.04,0),np.quantile(A_[a_],.96,0); z_=A_[a_][np.all((A_[a_]>=lo_)&(A_[a_]<=hq_),1)][:500]; T.v=v_; N.alt=M=Node(N.V,N.U,N.A,z_,T(z_),T.slopes(z_),N.wrap); M.sized=True; M.look=T; M.err=v_**.5
         return G
     root=Node([f"x{j}" for j in range(d)],X,Y,None,None,None,lambda e:e) if d>1 else Node(["x0"],X,Y,X[:400],Y[:400],np.ones((min(n,400),1)),lambda e:e); F=look1(root) if d>1 else None; log(f"  looked: hidden rows foretold to {F.v if F else 0:.0e}   ({time.process_time()-t0:.2f} s)"); fv=F.v if F else 1e-20
+    if shy and noise<1e-11:
+        G=F or Look(X[tr],Y[tr],X[hi],Y[hi],mixed=True,seed=seed); i=hi[np.isfinite(G(X[hi]))]
+        if G.v>1e-5 and foretold(X[i],Y[i]-G(X[i]),k=12,m=1500)<.06: out=done(); out.update(ends=[],look=G,root=root,scatter=True); return out # the eye leaves nothing but scatter: then it is not to be read as if it were exact
     if F and exact>1e-9: g=np.abs(Y-F(X)); g=g<8*np.median(g)+1e-12*np.std(Y); tr,hi=tr[g[tr]],hi[g[hi]]; few=tr[:400] # a rough table may hold a few rows that are simply wrong
-    seen=set(); R=Reader(store,X,led); ends=[]; root.first=[]; root.err=max(fv**.5,blur)
+    if wordy and fv>1e-6 and bywords(): return done()
+    early=fv>1e-6; seen=set(); R=Reader(store,X,led); ends=[]; root.first=[]; root.err=max(fv**.5,blur)
     def curve(N,V): # one quantity is left
         q=N.U[:,0]; rough=any("~" in h[0] for h in N.how); sharp=exact<1e-9 and not rough
         if sharp and any("stand" in h[0] for h in N.how) and where(V.split()): # its numbers are only roughly known: the answer has to become a function of it
@@ -599,6 +664,7 @@ def once(X,Y,names,store,sec,seed,led,log,exact,deep,blur=0.,bends=None,noise=1e
     alt=getattr(root,"alt",None); ok=None
     for R0 in ([root] if alt is None else [root,alt] if fv<3e-3 else [alt,root]):
         if ok is not True: ok=go(R0)
+    if wordy and not early and ok is not True and left()>.2*sec: bywords() # the eye saw it but could not say it
     out=done(); out["ends"]=ends; out["look"]=F; out["root"]=root; return out
 def remember(r,X,names,store,frm):
     """what was understood is kept: the pieces as curves, the law under the pattern of its units"""

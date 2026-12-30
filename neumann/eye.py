@@ -3,7 +3,7 @@
   stand-ins  when the rate at which two quantities can stand in for each other depends on these two alone, they act as one: u = a(x) + b(y)
 What is left cannot be taken apart: a curve of one quantity, seldom a surface of two. Only that is worth looking for, knowing and keeping (store.py).
 The relation may be a table, a law that a network learned inside a whole, or anything that can be asked: all that is needed are values and slopes."""
-import sys,os,math,itertools,time; [os.environ.setdefault(k,"1") for k in ("OPENBLAS_NUM_THREADS","OMP_NUM_THREADS")]; import numpy as np; H=os.path.dirname(os.path.abspath(__file__)); sys.path.append(H+"/../prototype2")
+import sys,os,math,itertools,time; [os.environ.setdefault(k,"1") for k in ("OPENBLAS_NUM_THREADS","OMP_NUM_THREADS")]; import numpy as np; H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H] if H not in sys.path else []
 from scipy.linalg import cho_factor,cho_solve
 from scipy.optimize import minimize
 class Smooth:

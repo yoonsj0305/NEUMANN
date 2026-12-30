@@ -12,7 +12,7 @@ import sys,os,time,math,json,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H] if H not in sys.path else []
 import store as store_
 from relation import Store,understand,remember,fewrows,value,nmse,say,Look,fit,path
-VERSION="0.6.5"
+VERSION="0.7-dev"
 class Answer:
     """what was understood: it can be asked, it says how sure it is, what it cost, and whether it is a law or only a look"""
     def __init__(s,text,ask,miss,how,cpu,law,**more): s.text,s.ask,s.miss,s.how,s.cpu,s.law=text,ask,miss,how,cpu,law; s.__dict__.update(more)
@@ -53,6 +53,7 @@ class Neumann:
         except (np.linalg.LinAlgError,ValueError,ZeroDivisionError,FloatingPointError) as q: r=dict(e=None,text=None,hidden=9e9,exact=False,how=[(f"gave up looking for a law ({q!r:.60})",)],look=None,led=[]) # a table that breaks the reading is still answered with a look
         law=bool(r["exact"]); r["how"]=list(r["how"])
         if law and " F" in r["e"] and path(X): law=False; r["how"].append(("the rows are a mere path, and across it this may be anything",))
+        if law and r.get("rough"): return Answer(r["text"],ask(r["e"]),r["hidden"],["read through scatter: its numbers are known no better than that, and what it leaves tells nothing more"],time.process_time()-t0,True,raw=r)
         if law and keep:
             for L in [l for D in s.store.laws.values() for l in D if l["on"] and sorted(l.get("names",[]))==sorted(names) and l["pattern"] is not None]: # called the same, but does it say the same?
                 q=fewrows(X[:120],Y[:120],names,s.store,1,[L])
@@ -75,6 +76,12 @@ class Neumann:
         """what drives each quantity. The change is read from the record; what was found is put to work again from the start of every run, and has to retell it -> {name: Answer}, share of the record not retold"""
         from scipy.interpolate import make_interp_spline; from scipy.integrate import solve_ivp
         t,Z=np.asarray(t,float),np.asarray(Z,float); names=list(names or [f"z{j+1}" for j in range(Z.shape[1])]); run=np.zeros(len(t),int) if run is None else np.unique(run,return_inverse=True)[1]; R=[np.flatnonzero(run==g) for g in range(run.max()+1)]; Q=[];D=[]
+        def shaky(z): # numbers with scatter grow when they are subtracted from each other again and again; smooth ones shrink
+            a,b=np.std(np.diff(z,5,axis=0),0),np.std(np.diff(z,6,axis=0),0); return np.any((b>1.5*a)&(b/30>1e-6*(np.std(z,0)+1e-300)))
+        if min(map(len,R))>60 and shaky(Z[R[0][np.argsort(t[R[0]])]]):
+            from moving import moving; q=time.process_time(); r=moving([(t[i],Z[i]) for i in (i[np.argsort(t[i])] for i in R)],s.store.words(),sec=1.5*sec,log=log); good=r["chi"]<1.35 and r["white"]<.12; sure=good and r["others"]<.045; ask=lambda e:lambda z:value(np.asarray(z,float).reshape(len(z),-1),e); A={}
+            for j,n in enumerate(names): A[n]=Answer(say(r["e"][j],names),ask(r["e"][j]),r["chi"],["read through scatter: put to work on stretches of the record it retells it up to its scatter"]+([] if sure else ["but another law retells this record as well and says something else beside it" if good else "what it leaves is more than scatter"]),r["cpu"]/len(names),bool(sure),unit="retold to {:.2f} scatters squared for each number written down",raw=r)
+            return A,max(r["chi"]-1,0.)
         for i in R: i=i[np.argsort(t[i])]; k=make_interp_spline(t[i],Z[i],k=7).derivative(); m=slice(6,len(i)-6); Q.append(Z[i][m]); D.append(k(t[i][m]))
         Q,D=np.concatenate(Q),np.concatenate(D); o=np.random.default_rng(0).permutation(len(Q))[:3000]; keep=list(range(len(names))); same=[]
         while len(keep)>1: # does a sum of the quantities never change in this record? then one of them tells nothing of its own, and what holds for another sum cannot be known from here
