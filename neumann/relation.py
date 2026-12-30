@@ -335,11 +335,11 @@ class Reader:
                 o+=[Piece(drop(e),a,cv) for _,e,cv in r]
             side.append(o)
         return [Sum(a,b) for i,a in enumerate(side[0][:3]) for j,b in enumerate(side[1][:3])]
-def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep=2,blur=0.):
+def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep=2,blur=0.,bends=None):
     """-> dict(e, text, hidden, pieces, how, cpu). exact: how well the hidden rows must be foretold for the law to be believed as it stands. deep 0: only what the slopes say; 1: hold quantities still; 2: look again with other eyes, then search"""
     t0=time.process_time(); left=lambda:sec-(time.process_time()-t0); best=None; led=[] if led is None else led; d=X.shape[1]
     for k in range(3 if deep>1 else 1):
-        r=once(X,Y,names,store,sec if deep<2 else min(left(),.45*sec),seed+k,led,log,exact,min(deep,1),blur)
+        r=once(X,Y,names,store,sec if deep<2 else min(left(),.45*sec),seed+k,led,log,exact,min(deep,1),blur,bends)
         if best is None or r["hidden"]<best["hidden"]: best=r
         if best["exact"] or left()<.4*sec or d==1: break
     if deep>1 and not best["exact"] and left()>1:
@@ -355,26 +355,95 @@ def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep
             from neumann2 import solve; t1=time.process_time(); sx=np.sqrt(np.mean(X[tr]**2,0))+1e-300; r=solve(X[tr],Y[tr],names,None,left(),seed,log=lambda s:None); e=" ".join(f"{t} {float(1/sx[int(t[1:])])!r} *" if t[0]=="x" and t[1:].isdigit() else t for t in r["e"].split())+f" {float(np.std(Y[tr]))!r} *"; f,e=fit(X[tr[:400]],Y[tr[:400]],e,100); v=judge(e); led.append(("searched",0.,time.process_time()-t1))
             if v<best["hidden"]: best=dict(best,e=e,hidden=v,text=say(e,names),pieces=None,how=[("searched",)],exact=v<exact)
     best["cpu"]=time.process_time()-t0; return best
-def handful(X,Y,exact):
-    """is the answer a few simple terms put together: quantities, squares, products and shares of two? Seen without looking, and also where the rows are a mere path along which nothing can be held still -> formula or None"""
-    n,d=X.shape; big=np.abs(X).max(0); inv=[i for i in range(d) if np.abs(X[:,i]).min()>1e-3*big[i]]; T=[("1.0",np.ones(n))]+[(f"x{i}",X[:,i]) for i in range(d)]+[(f"x{i} x{j} *",X[:,i]*X[:,j]) for i in range(d) for j in range(i,d)]+[(f"x{i} inv",1/X[:,i]) for i in inv]+[(f"x{j} x{i} inv *",X[:,j]/X[:,i]) for i in inv for j in range(d) if j!=i]
-    if d<4: T+=[z for i in range(d) if X[:,i].min()>0 for z in((f"x{i} sqrt",np.sqrt(X[:,i])),(f"x{i} log",np.log(X[:,i])))]
-    if d<4: T+=[(f"x{i} x{j} * x{k} *",X[:,i]*X[:,j]*X[:,k]) for i in range(d) for j in range(i,d) for k in range(j,d)]
-    if len(T)>n/4: T=T[:1+d+d*(d+1)//2]
+BENDS=(("{} {!r} * exp",lambda x,q:np.exp(np.clip(x*q,-50,50)),(.03,30.),"both"),("{} {!r} * 1.0 + inv",lambda x,q:1/(1+x*q),(.03,300.),"up"),("{} {!r} * sq 1.0 + inv",lambda x,q:1/(1+(x*q)**2),(.1,60.),""),("{} {!r} ^",lambda x,q:np.abs(x)**q,(.2,7.),"power"),("{} {!r} * sin",lambda x,q:np.sin(x*q),(.2,15.),""),("{} {!r} * cos",lambda x,q:np.cos(x*q),(.2,15.),""),("{} {!r} * tanh",lambda x,q:np.tanh(x*q),(.2,30.),""),("{} {!r} * 1.0 + abs log",lambda x,q:np.log(np.abs(1+x*q)+1e-300),(.03,300.),"up"))
+def handful(X,Y,exact,bends=True):
+    """is the answer a few simple terms put together: quantities, squares, products and shares of two, and at most two bends (a curve of one quantity with one number in it, by itself or times another quantity)? Seen without looking, and also where the rows are a mere path along which nothing can be held still -> formula or None"""
+    n,d=X.shape; big=np.abs(X).max(0)+1e-300; tol=.1*math.sqrt(exact); s0=np.std(Y)+1e-300; one=np.ones(n)
+    def least(A,keep=0): # which terms are needed: the least goes first; the last few (keep) are asked for -> which, how much, missed
+        z=np.linalg.norm(A,axis=0)+1e-300; A=A/z; m=A.shape[1]; k=np.arange(m); f=lambda k:np.linalg.lstsq(A[:,k],Y,rcond=1e-13)[0]; e=lambda k,b:float(np.std(A[:,k]@b-Y)/s0); b=f(k); e0=e(k,b)
+        while e0<tol and len(k)>keep+1:
+            c=np.where(k<m-keep,np.abs(b),np.inf); q=k[c>1e-6*np.abs(b).max()] if c.min()<=1e-6*np.abs(b).max() else np.delete(k,np.argmin(c)); g=f(q)
+            if e(q,g)>max(3*e0,.1*tol): break
+            k,b=q,g
+        return k,b/z[k],e0
+    said=lambda T,k,b:" ".join([(f"{T[i]} {float(v)!r} *" if T[i]!="1.0" else repr(float(v)))+(" +" if q else "") for q,(i,v) in enumerate(zip(k,b))])
+    S=[("1.0",one)]+[(f"x{i}",X[:,i]) for i in range(d)]+[(f"x{i} x{j} *",X[:,i]*X[:,j]) for i in range(d) for j in range(i,d)]; inv=[i for i in range(d) if np.abs(X[:,i]).min()>1e-3*big[i]]; T=S+[(f"x{i} inv",1/X[:,i]) for i in inv]+[(f"x{j} x{i} inv *",X[:,j]/X[:,i]) for i in inv for j in range(d) if j!=i]
+    if d<4: T+=[z for i in range(d) if X[:,i].min()>0 for z in((f"x{i} sqrt",np.sqrt(X[:,i])),(f"x{i} log",np.log(X[:,i])))]+[(f"x{i} x{j} * x{k} *",X[:,i]*X[:,j]*X[:,k]) for i in range(d) for j in range(i,d) for k in range(j,d)]
+    T=T if len(T)<=n/4 else S
     if len(T)>n/4: return None
-    A=np.stack([v for _,v in T],1); z=np.linalg.norm(A,axis=0)+1e-300; A=A/z; k=np.arange(len(T)); s0=np.std(Y)+1e-300; f=lambda k:np.linalg.lstsq(A[:,k],Y,rcond=1e-13)[0]; e=lambda k,b:float(np.std(A[:,k]@b-Y)/s0); b=f(k); e0=e(k,b)
-    if e0>.1*math.sqrt(exact): return None
-    while len(k)>1: # what is not needed goes, the least first
-        m=np.delete(k,np.argmin(np.abs(b))) if np.abs(b).min()>1e-6*np.abs(b).max() else k[np.abs(b)>1e-6*np.abs(b).max()]; c=f(m)
-        if e(m,c)>max(3*e0,1e-3*math.sqrt(exact)): break
-        k,b=m,c
-    return " ".join([f"{T[i][0]} {float(v/z[i])!r} *"+(" +" if q else "") for q,(i,v) in enumerate(zip(k,b))]) if len(k)<=2+len(T)//8 else None
+    k,b,e=least(np.stack([v for _,v in T],1))
+    if e<tol and len(k)<=min(max(4,2+len(T)//8),len(T)//2): return said([t for t,_ in T],k,b)
+    if d>5 or not bends: return None
+    B=np.stack([v for _,v in S],1); by=[("",one)]+[(f"x{i} *",X[:,i]) for i in range(d)]; low=X.min(0); best=[.01*tol,None]
+    def gain(Z,U,r): w=(Z*Z).sum(0); Z=Z-U@(U.T@Z); return (r@Z)**2/((Z*Z).sum(0)+1e-22*w+1e-300)
+    def scan(U): # one more bend, every number for it at once
+        r=Y-U@(U.T@Y); O=[]
+        for t,f,(a,c),kind in BENDS:
+            q=np.geomspace(a,c,24); step=q[1]/q[0]; q=np.r_[-q[::-1],q] if kind in("both","power") else q
+            for i in range(d):
+                if kind=="power" and low[i]<=0: continue
+                z=q if kind=="power" else q/big[i]; z=z[z*low[i]>-.98] if kind=="up" else z; C=f(X[:,i:i+1],z)
+                for m,v in by:
+                    g=gain(C*v[:,None],U,r); w=int(np.argmax(g)); c,z1=z[w],step
+                    for _ in range(3): y=c*np.geomspace(1/z1,z1,9); y=y[y*low[i]>-.98] if kind=="up" else y; g=gain(f(X[:,i:i+1],y)*v[:,None],U,r); w=int(np.argmax(g)); c=y[w]; z1=z1**.3 # closer
+                    O.append((float(1-g[w]/(r@r)),(f,t,i,m,v),float(c)))
+        return sorted(O,key=lambda o:o[0])
+    def settle(H,z): # the numbers in the bends; everything straight is solved for on the way
+        from scipy.optimize import least_squares; g=np.sign(z); col=lambda z:np.stack([f(X[:,i],q)*v for (f,t,i,m,v),q in zip(H,z)],1)
+        def left(l): A=np.c_[B,col(g*np.exp(l))]; A=A/(np.linalg.norm(A,axis=0)+1e-300); return (Y-A@np.linalg.lstsq(A,Y,rcond=1e-13)[0])/s0/math.sqrt(n)
+        try: o=least_squares(left,np.log(np.abs(z)),x_scale=.1,xtol=1e-15,ftol=1e-15,gtol=1e-15,max_nfev=40)
+        except (ValueError,np.linalg.LinAlgError): return np.inf,z
+        z=g*np.exp(o.x); e=float(np.sqrt(2*o.cost))
+        if e<best[0]:
+            k,b,_=least(np.c_[B,col(z)],len(H))
+            if len(k)<=min(4,max(2,len(S)//2))+len(H): best[:]=[.1*e,said([t for t,_ in S]+[t.format(f"x{i}",float(q))+(" "+m if m else "") for (f,t,i,m,v),q in zip(H,z)],k,b)]
+        return e,z
+    top=sorted([(*settle([h],np.array([z])),h) for _,h,z in scan(np.linalg.qr(B)[0])[:14]],key=lambda o:o[0])
+    if best[1] is None: # the same bend twice, with two numbers: all pairs of them at once
+        U=np.linalg.qr(B)[0]; r=Y-U@(U.T@Y); O=[]
+        for t,f,(a,c),kind in BENDS:
+            for i in range(d):
+                if kind=="power" and low[i]<=0: continue
+                q=np.geomspace(a,c,24); q=np.r_[-q[::-1],q] if kind in("both","power") else q; z=q if kind=="power" else q/big[i]; z=z[z*low[i]>-.98] if kind=="up" else z; C=f(X[:,i:i+1],z); Z=np.concatenate([C*v[:,None] for _,v in by],1); Z=Z-U@(U.T@Z); Z=Z/(np.linalg.norm(Z,axis=0)+1e-300); G=Z.T@Z; g=Z.T@r; K=len(z); W=(g[:,None]**2+g[None]**2-2*g[:,None]*g[None]*G)/(1-G*G+1e-9); W[np.tril_indices(len(W))]=-1
+                for u in range(len(by)):
+                    for v in range(u,len(by)): w=W[u*K:u*K+K,v*K:v*K+K]; x,y=np.unravel_index(int(np.argmax(w)),w.shape); O.append((-float(w[x,y]),[(f,t,i,*by[u]),(f,t,i,*by[v])],np.array([z[x],z[y]])))
+        for _,H,z in sorted(O,key=lambda o:o[0])[:12]: settle(H,z)
+    if best[1] is None:
+        for e,z,h in top[:4]:
+            for _,h2,z2 in scan(np.linalg.qr(np.c_[B,h[0](X[:,h[2]],z[0])*h[4]])[0])[:8]: settle([h,h2],np.r_[z,z2])
+    return best[1]
+def obeys(X,Y,most=4):
+    """does the answer obey a short relation: a sum of products of the quantities and of the answer itself that always comes to nothing? Every share of two such sums and every root of a square is one, and it is seen at once, without looking -> formula or None"""
+    n,d=X.shape; V=np.c_[X,Y]; big=np.abs(V).max(0)+1e-300; V=V/big; M=[((0,)*(d+1),np.ones(n))]; last=M
+    def total(T): # [(number, powers)] -> formula
+        w=lambda c,e:" ".join([f"x{j}"+(f" x{j} *"*(q-1)) for j,q in enumerate(e) if q][:1]+[f"x{j} *"+(f" x{j} *"*(q-1)) for j,q in enumerate(e) if q][1:]+([repr(c),"*"] if c!=1 else [])) if any(e) else repr(c); return " ".join(w(c,e)+(" +" if i else "") for i,(c,e) in enumerate(T))
+    def over(a,b): # a share of two sums, in its shortest form
+        q=np.min([e for _,e in a+b],0); f=b[0][0]; near=lambda c:next((float(np.sign(c)*v) for v in(1.,2.,3.,4.,.5,.25) if abs(abs(c)-v)<1e-7),float(c)); a,b=[[(near(c/f),tuple(np.array(e)-q)) for c,e in z] for z in(a,b)]
+        return total(a) if len(b)==1 and not any(b[0][1]) and b[0][0]==1 else f"{total(a)} {total(b)} inv *"
+    for deg in range(1,most+1):
+        last=[(tuple(e[:i])+(e[i]+1,)+tuple(e[i+1:]),v*V[:,i]) for e,v in last for i in range(d+1) if not any(e[i+1:])]; M=M+last
+        if len(M)>n/2.5: return None
+        if deg<2: continue
+        A=np.stack([v for _,v in M],1); z=np.linalg.norm(A,axis=0)+1e-300; s,v=np.linalg.svd(A/z,full_matrices=False)[1:]
+        if s[-1]>1e-12*s[0]: continue
+        if s[-2]<1e2*max(s[-1],1e-15*s[0]): return None # more than one: the quantities are tied among themselves, or it is simpler than this
+        k=np.flatnonzero(np.abs(v[-1])>1e-7*np.abs(v[-1]).max()); s,v=np.linalg.svd(A[:,k]/z[k],full_matrices=False)[1:]
+        if s[-1]>1e-11*s[0] or len(k)>10: return None
+        P={}
+        for w,i in zip(v[-1]/z[k],k): e=np.array(M[i][0]); P.setdefault(int(e[-1]),[]).append((float(w/np.prod(big**e)),tuple(int(q) for q in e[:-1]))) # by the power of the answer
+        neg=lambda T:[(-c,e) for c,e in T]
+        if max(P)==1: return over(neg(P[0]),P[1]) if 0 in P else None
+        if max(P)==2 and 1 not in P: e=f"{over(neg(P[0]),P[2])} abs sqrt" if 0 in P else None; return e if e is None or np.median(Y)>0 else e+" -1.0 *"
+        if max(P)==2:
+            b,c=over(neg(P[1]),P[2]),over(P.get(0,[(0.,(0,)*d)]),P[2]); O=[f"{b} {b} sq {c} -4.0 * + abs sqrt {g}+ 0.5 *" for g in("","-1.0 * ")]; return min(O,key=lambda e:nmse(value(X,e),Y))
+        return None
+    return None
 def path(X,m=150):
     """are the rows only a path (or a sheet) through the space of the quantities? then what lies across it cannot be told from them"""
     n,d=X.shape
     if d<2 or n<20*d: return False
     from scipy.spatial import cKDTree; Z=(X-X.mean(0))/(X.std(0)+1e-300); i=np.random.default_rng(0).permutation(n)[:m]; q=cKDTree(Z).query(Z[i],2*d+3)[1]; v=np.linalg.svd(Z[q]-Z[q].mean(1,keepdims=True),compute_uv=False); return bool(np.median(v[:,-1]/(v[:,0]+1e-300))<.03)
-def once(X,Y,names,store,sec,seed,led,log,exact,deep,blur=0.):
+def once(X,Y,names,store,sec,seed,led,log,exact,deep,blur=0.,bends=None):
     t0=time.process_time(); left=lambda:sec-(time.process_time()-t0); say_=log; log=log or (lambda s:None); r=np.random.default_rng(seed); n,d=X.shape; o=r.permutation(n); cut=int(.8*n); tr,hi=o[:cut],o[cut:]; few=tr[:400]; led=led if led is not None else []; best=[np.inf,None,None,[]]; tried=0; tops=[]
     def judge(e):
         p=value(X[hi],e); k=inside(e,X[hi],store.shapes) if " F" in e else slice(None)
@@ -391,8 +460,15 @@ def once(X,Y,names,store,sec,seed,led,log,exact,deep,blur=0.):
         A=np.c_[np.ones(cut),np.log(X[tr])]; b=np.linalg.lstsq(A,np.log(np.abs(Y[tr])),rcond=None)[0]
         if np.std(A@b-np.log(np.abs(Y[tr])))<max(1e-7,math.sqrt(exact)*.1): e=times([simple(v,max(1e-5,math.sqrt(exact)),12) or float(v) for v in b[1:]],[f"x{j}" for j in range(d)]); offer(Raw(f"1.0 {float(np.sign(Y[0])*np.exp(b[0]))!r} *"),lambda q:f"{q} {e} *",[("powers",)]); 
         if best[0]<exact: return done()
-    if d>1 and exact<1e-9 and (e:=handful(X[few],Y[few],exact)):
-        if offer(Raw(e),lambda q:q,[("a few simple terms",)]): return done()
+    if d>1 and exact<1e-9: # laws that are seen at once, without looking
+        thin_=path(X) if bends is None else bends
+        for f,how in ((lambda:None if thin_ else obeys(X[few],Y[few]),"a relation"),(lambda:handful(X[few],Y[few],exact,thin_),"a few simple terms")):
+            e=f()
+            if e and offer(Raw(e),lambda q:q,[(how,)]): # and where does it belong among what is known?
+                r=done(); u=X[few][:300]; I=np.eye(d)*1e-5; a=value(u,r["e"]); g=np.stack([(value(u*(1+q),r["e"])-value(u*(1-q),r["e"]))/(2e-5*np.where(u[:,j]==0,1,u[:,j])) for j,q in enumerate(I)],1); N=Node([f"x{j}" for j in range(d)],X,Y,u,a,g,lambda e:e)
+                U=units(N,1e-6) if np.all(np.isfinite(g)) and np.all(N.u!=0) and np.all(a!=0) else []; k=store.recall(U[0].lat,X,Y,few,hi,exact,led) if U else None
+                if k: k[2]["held"]+=1; r["how"]=r["how"]+[("law known",k[2]["seen"][0])]
+                from types import SimpleNamespace; r["root"]=SimpleNamespace(first=U); return r
     def look(N): # look, now only at what is left
         nonlocal tr,hi,few
         bad=~np.isfinite(N.U).all(1)|~np.isfinite(N.A)|(np.abs(N.A)>1e4*np.quantile(np.abs(N.A[np.isfinite(N.A)]),.9)) # where a unit is almost nothing, what is measured in it says nothing
@@ -474,6 +550,11 @@ def once(X,Y,names,store,sec,seed,led,log,exact,deep,blur=0.):
                 k=store.recall(M.lat,X,Y,few,hi,exact,led)
                 if k: k[2]["held"]+=1; best[:]=[k[0],k[1],None,M.how+[("law known",k[2]["seen"][0])]]; return True
             root.first=U
+        if exact<1e-9 and not N.sized and N.look is not None:
+            for M in U[:2]: # in its own units, with fewer quantities, the answer may obey a relation that could not be seen before
+                if 0<M.d<5 and not np.any(M.A[tr[:1000]]==0): 
+                    t1=time.process_time(); e=obeys(M.U[tr[:1000]],M.A[tr[:1000]],{1:7,2:6,3:6,4:4}[M.d]); led.append(("a relation" if e else "no relation",time.process_time()-t1,0.))
+                    if e and offer(Raw(" ".join(M.V[int(t[1:])] if t[0]=="x" and t[1:].isdigit() else t for t in e.split())),M.wrap,M.how+[("a relation",)]): return True
         if N.d==1: U=U or []; z=curve(N,N.V[0]); 
         else: z=False
         if z: return True

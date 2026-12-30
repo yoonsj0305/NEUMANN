@@ -77,6 +77,7 @@ class Same:
     def __call__(s,p,th): return p
 class Seen:
     """what is known: the map (who is joined to whom, length and make of the parts), loads in every state, potentials held, and noisy potentials at some places"""
+    far=None
     def __init__(s,w,X,held,at,y,noise,names,extra=None,coord=None): s.w,s.X,s.held,s.at,s.y,s.noise,s.names=w,np.asarray(X,float),held,np.asarray(at),y,noise,names; s.LX=np.log(s.X/np.exp(np.log(s.X).mean(0))); s.extra=[] if extra is None else list(extra); s.loose=[]; s.res=np.where(np.isfinite(w.r),1.,np.inf); s.res0=s.res.copy(); s.coord=coord or Same(); s.held=np.broadcast_to(np.asarray(held,float).reshape(-1,w.J*w.d),(len(y),w.J*w.d)) if np.size(held)!=len(y)*w.J*w.d else np.asarray(held,float).reshape(len(y),-1)
     def begin(s): return np.r_[s.coord.start(),np.zeros(len(s.extra)+len(s.loose))]
     def whole(s,law,th,tc,cases=None,f0=None,res=None,its=40):
@@ -100,7 +101,7 @@ class Seen:
         def look(v,f0,jac=True):
             t,k=v[:nt],v[nt:nt+nc]; S=s.whole(law,t,v[nt:],c,f0=f0)
             if S is None or not np.all(np.isfinite(S.uf)): return None
-            dp=1e-4*np.maximum(np.abs(y),1e-3); sl=np.maximum((s.coord(y+dp,k)-s.coord(y-dp,k))/(2*dp),1e-6) if nc else np.ones_like(y); e=((S.uf[:,pos]-s.coord(y,k))/sl/s.noise).ravel(); W=np.clip(np.abs(e)/3,1,None)**-.5; o=[S,e*W]
+            dp=1e-4*np.maximum(np.abs(y),1e-3); sl=np.maximum((s.coord(y+dp,k)-s.coord(y-dp,k))/(2*dp),1e-6) if nc else np.ones_like(y); e=((S.uf[:,pos]-s.coord(y,k))/sl/s.noise).ravel(); W=np.clip(np.abs(e)/3,1,None)**-.5 if s.far is None else (1+(e/s.far)**2)**-.5; o=[S,e*W] # far: what misses by much more than this counts no more than what misses by this
             if jac:
                 a=np.abs(S.f)+1e-9*s.f1; x=np.concatenate([np.log(a/s.f1)[...,None],np.broadcast_to(s.LX,S.f.shape+(s.X.shape[1],))],-1); Y,_,J=law(x,t,True); D=(S.k*np.sign(S.f)*np.where(np.isfinite(S.r),S.r,0.)*np.exp(np.clip(Y,-60,40)))[...,None]*J; B=np.stack([ (S.Ki[l][pos]@A.T)@D[l] for l in range(len(c))]) ; Jt=(B/sl[...,None]).reshape(-1,nt)/s.noise
                 if nc:

@@ -11,7 +11,7 @@ if len(sys.argv)>2 and sys.argv[2]=="among":
     for k in list(D): D[k]=[l for l in D[k] if not any(w in z for w in("water","gas ","frame") for z in l["seen"])]
     X=np.stack([np.exp(r.uniform(np.log(a),np.log(b),800)) for a,b in((70,140),(.05,.9),(2,500),(100,1000))],1); C,L,q,d=X.T; a=n.see(X,10.667*(L*1e3)*(q/1e3)**1.852/(C**1.852*(d/1e3)**4.871)*100,["smoothness","length","flow","bore"],frm="a plumber's table"); print(sum(map(len,D.values())),"laws known, none of a whole;",a); O.append(dict(what="table",cpu=a.cpu,miss=a.miss,text=a.text,laws=sum(map(len,D.values())))) # km, l/s, mm -> cm
     for sd in map(int,sys.argv[4].split(",")):
-        c=water(sd); a=n.whole(c,f"water {sd}",sd,log=quiet); o=dict(what=f"water {sd}",how=c.how,first=c.known["seen"][0] if c.how=="known" else "",cpu=a.cpu,miss=a.miss,settled=a.law,told=[str(t[0]) for t in a.told],unseen=unseen(c,"water",sd)); O.append(o); print(o,flush=True)
+        c=water(sd); a=n.whole(c,f"water {sd}",sd,log=quiet); o=dict(what=f"water {sd}",how=c.how,first=c.known["seen"][0] if c.how=="known" else "",cpu=a.cpu,miss=a.miss,settled=a.law,told=[str(t[0]) for t in a.told],asked=len(c.asked_more),unseen=unseen(c,"water",sd)); O.append(o); print(o,flush=True)
     json.dump(O,open(sys.argv[1],"w"),indent=0); sys.exit()
 X=np.stack([np.exp(r.uniform(np.log(a),np.log(b),800)) for a,b in((.002,.5),(.1,1.),(50,900),(70,140))],1); Y=10.667*X[:,2]*X[:,0]**1.852/(X[:,3]**1.852*X[:,1]**4.871); a=n.see(X,Y,["f","D","L","C"],frm="single pipes"); print("table of single pipes:",a); O.append(dict(what="pipes",cpu=a.cpu,miss=a.miss,text=a.text))
 for sd in [int(v) for v in (sys.argv[2] if len(sys.argv)>2 else "2,3,4,5").split(",") if v]:

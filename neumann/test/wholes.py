@@ -39,7 +39,7 @@ if __name__=="__main__":
     from neumann import Neumann; n=Neumann(sys.argv[3] if len(sys.argv)>3 and sys.argv[3][0]!="-" else ""); O=[]
     for w in sys.argv[2].split(","):
         if "-anew" in sys.argv: n=Neumann("")
-        kind=w.rstrip("0123456789"); sd=int(w[len(kind):]); c=dict(water=water,gas=gas,frame=frame)[kind](sd); a=n.whole(c,w,sd,log=(print if "-v" in sys.argv else lambda *a:None)); o=dict(what=w,how=c.how,settled=a.law,miss=a.miss,cpu=a.cpu,text=a.text,told=[[str(z) for z in t] for t in c.told],unseen=unseen(c,kind,sd))
+        kind=w.rstrip("0123456789"); sd=int(w[len(kind):]); c=dict(water=water,gas=gas,frame=frame)[kind](sd); a=n.whole(c,w,sd,log=(print if "-v" in sys.argv else lambda *a:None)); o=dict(what=w,how=c.how,settled=a.law,miss=a.miss,cpu=a.cpu,text=a.text,told=[[str(z) for z in t] for t in c.told],asked=[int(j) for j in getattr(c,'asked_more',[])],unseen=unseen(c,kind,sd))
         for f in("whole","recall"):
             z=json.load(open(g[0])) if (g:=glob.glob(f"{P5}/{f}_{kind}_{sd}.json")) else {}; u=z.get("unseen"); o["p5 "+f]=dict(cpu=z.get("cpu"),settled=z.get("settled"),unseen=u.get("NEUMANN") if isinstance(u,dict) else u); o["textbook"]=u["textbook law, every part calibrated"] if isinstance(u,dict) and "textbook law, every part calibrated" in u else o.get("textbook")
         O.append(o); json.dump(O,open(sys.argv[1],"w"),default=float); print(w,c.how,"settled" if a.law else "NOT settled",f"miss {a.miss:.2f} cpu {a.cpu:.1f} (P5 anew {o['p5 whole']['cpu'] or 0:.1f}, recalled {o['p5 recall']['cpu'] or 0:.1f}) unseen {o['unseen'][1]:.5f} (P5 anew {(o['p5 whole']['unseen'] or [0,0])[1]:.5f}; textbook law calibrated {(o['textbook'] or [0,0])[1]:.5f}; nothing {o['unseen'][3]:.4f}) {a.text[:100]}",flush=True)

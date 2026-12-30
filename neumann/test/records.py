@@ -1,5 +1,5 @@
-"""One record in time of a system that nobody explains: python3 test/records.py <dev|later> <out.json> [store folder]
-What drives each quantity is found from the record, and put to work again from its first moment. dev: used while 0.6.1 was made; later: written down before any of them was tried, run once."""
+"""One record in time of a system that nobody explains: python3 test/records.py <dev|later|last> <out.json> [store folder]
+What drives each quantity is found from the record, and put to work again from its first moment. dev: used while 0.6.1 was made; later: written down before 0.6.1 was tried on any of them, last: before 0.6.2 was."""
 import sys,os,json,time,signal,warnings; warnings.filterwarnings("ignore"); T_=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[T_+"/..",T_]
 import numpy as np; from scipy.integrate import solve_ivp; sin,cos,sqrt,exp=np.sin,np.cos,np.sqrt,np.exp
 DEV={"pendulum":(lambda t,u:[u[1],-.3*u[1]-9.81*sin(u[0])],[2.5,0.],12),
@@ -24,11 +24,21 @@ LATER={"chemical clock (Brusselator)":(lambda t,u:[1+u[0]**2*u[1]-4*u[0],3*u[0]-
 "swing on a turning hoop":(lambda t,u:[u[1],sin(u[0])*(3*cos(u[0])-1)-.1*u[1]],[.3,.9],25),
 "reactor that heats itself":(lambda t,u:[1-u[0]-.4*u[0]*exp(u[1]),-u[1]+1.2*u[0]*exp(u[1])*.4*2-.5*u[1]],[.9,.1],15),
 "three in a ring":(lambda t,u:[u[0]*(1-u[0]-1.3*u[1]-.8*u[2]),u[1]*(1-.8*u[0]-u[1]-1.3*u[2]),u[2]*(1-1.3*u[0]-.8*u[1]-u[2])],[.6,.2,.1],60)}
+LAST={"weather in small (Lorenz 84)":(lambda t,u:[-u[1]**2-u[2]**2-.25*u[0]+2,u[0]*u[1]-4*u[0]*u[2]-u[1]+1,4*u[0]*u[1]+u[0]*u[2]-u[2]],[1.,1.1,.2],20),
+"culture that chokes on its food (Haldane)":(lambda t,u:[.2*(6-u[0])-2*.8*u[0]*u[1]/(.5+u[0]+u[0]**2/4),.8*u[0]*u[1]/(.5+u[0]+u[0]**2/4)-.2*u[1]],[5.,.3],60),
+"laser":(lambda t,u:[.5-.1*u[0]-u[0]*u[1],u[0]*u[1]-.4*u[1]],[.1,.02],50),
+"labyrinth (Thomas)":(lambda t,u:[sin(u[1])-.19*u[0],sin(u[2])-.19*u[1],sin(u[0])-.19*u[2]],[1.1,.3,-.4],60),
+"epidemic with a hidden stage":(lambda t,u:[-.9*u[0]*u[2],.9*u[0]*u[2]-.3*u[1],.3*u[1]-.2*u[2]],[.98,.01,.01],60),
+"ball thrown up":(lambda t,u:[u[1],-9.81-.06*u[1]*np.abs(u[1])],[0.,25.],4),
+"two swings on a rope":(lambda t,u:[u[1],-9.*sin(u[0])-1.5*(u[0]-u[2]),u[3],-9.*sin(u[2])+1.5*(u[0]-u[2])],[1.2,0.,-.3,.4],20),
+"hares, lynx and a hunter":(lambda t,u:[u[0]*(1.2-.1*u[0])-.5*u[0]*u[1]-.1*u[0],.2*u[0]*u[1]-.5*u[1]],[3.,1.],40),
+"food made in two steps":(lambda t,u:[-1.1*u[0]/(.6+u[0]),1.1*u[0]/(.6+u[0])-.7*u[1]/(.2+u[1])],[4.,.05],8),
+"two clocks on a wall (Kuramoto)":(lambda t,u:[1.3+.4*sin(u[1]-u[0]),1.+.4*sin(u[0]-u[1])],[0.,2.],12)}
 class Late(Exception): pass
 def late(*a): raise Late()
 if __name__=="__main__":
     from neumann import Neumann; n=Neumann(sys.argv[3] if len(sys.argv)>3 else ""); O=[]; signal.signal(signal.SIGALRM,late)
-    for k,(f,u0,T) in (DEV if sys.argv[1]=="dev" else LATER).items():
+    for k,(f,u0,T) in dict(dev=DEV,later=LATER,last=LAST)[sys.argv[1]].items():
         t=np.linspace(0,T,900); U=solve_ivp(f,(0,T),u0,t_eval=t,rtol=1e-12,atol=1e-13,method="DOP853").y.T; q=time.process_time(); signal.alarm(300)
         try:
             A,e=n.record(t,U,[f"u{i+1}" for i in range(U.shape[1])],frm=k); signal.alarm(0); v=solve_ivp(f,(0,T),np.array(u0)*1.15,t_eval=t,rtol=1e-11,atol=1e-12).y.T; d=np.array([f(0,u) for u in v]); p=np.stack([a(v) for a in A.values()],1); far=float(np.mean((p-d)**2/np.var(d,0))) if np.all(np.isfinite(p)) else 9e9; o=dict(what=k,retold=e,elsewhere=far,law=all(a.law for a in A.values()),cpu=time.process_time()-q,text={m:a.text for m,a in A.items()})

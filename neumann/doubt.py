@@ -30,7 +30,7 @@ def suspects(s,law,th,tc,offs,joints,cases=None):
         e=np.repeat(new,4); f=np.tile([.03,.3,3.,30.],len(new)); V=scaled(np.concatenate([m.one(e[i:i+800],f[i:i+800]) for i in range(0,len(e),800)])); c=q(V)
         for p in new: i=np.flatnonzero(e==p); b=i[np.argmin(c[i])]; out.append((float(c[b]),f"a part not on the map, {w.a[p]}-{w.b[p]}",("new",p,f[b]),V[b]))
     return sorted(out,key=lambda o:o[0])
-def suppose(s,law,th,tc,what,free=True,its=12):
+def suppose(s,law,th,tc,what,free=True,its=12,cases=None):
     """take one supposition seriously: the whole is worked out with it, its number and the law fitted again"""
     keep=(s.extra,s.loose,s.res); s.extra,s.loose,s.res=list(s.extra),list(s.loose),s.res.copy(); nc=s.coord.n; ne=len(s.extra); t=tc.copy(); kind=what[0]
     if kind=="load": s.extra.append(what[1]); t=np.insert(t,nc+ne,what[2])
@@ -39,9 +39,9 @@ def suppose(s,law,th,tc,what,free=True,its=12):
     elif kind in("part","new"):
         if not np.isfinite(what[2]): s.res[what[1]]=np.inf
         else: s.res[what[1]]=1.; s.loose.append(np.array([what[1]])); t=np.r_[t,np.log(what[2])]
-    r=s.fit(law,th,t,its,free=np.full(len(th),free))
+    r=s.fit(law,th,t,its,cases,free=np.full(len(th),free))
     if r is None: s.extra,s.loose,s.res=keep; return None
-    S=s.last; pos=np.searchsorted(s.w.free,s.at); k=r[1][:nc]; y=s.y; dp=1e-4*np.maximum(np.abs(y),1e-3); sl=np.maximum((s.coord(y+dp,k)-s.coord(y-dp,k))/(2*dp),1e-6) if nc else 1.; c=float(25*np.log1p(((S.uf[:,pos]-s.coord(y,k))/sl/s.noise)**2/25).sum()); new=(s.extra,s.loose,s.res); s.extra,s.loose,s.res=keep; return dict(chi=c,th=r[0],tc=r[1],state=new,places=S.uf.copy(),se=s.se.copy())
+    S=s.last; pos=np.searchsorted(s.w.free,s.at); k=r[1][:nc]; y=s.y if cases is None else s.y[cases]; dp=1e-4*np.maximum(np.abs(y),1e-3); sl=np.maximum((s.coord(y+dp,k)-s.coord(y-dp,k))/(2*dp),1e-6) if nc else 1.; c=float(25*np.log1p(((S.uf[:,pos]-s.coord(y,k))/sl/s.noise)**2/25).sum()); new=(s.extra,s.loose,s.res); s.extra,s.loose,s.res=keep; return dict(chi=c,th=r[0],tc=r[1],state=new,places=S.uf.copy(),se=s.se.copy())
 def explain(s,law,th,tc,offs,log=print,top=16,most=3,enough=1.15,free=True,joints=None,other=0):
     """one supposition after another, until the whole comes out; -> what was concluded, and how sure"""
     told=[]; acts=[]; root=(list(s.extra),list(s.loose),s.res.copy(),th,tc); N=s.y.size; joints=[j for j in range(s.w.J*s.w.d) if j in set(s.w.free)] if joints is None else joints; r0=suppose(s,law,th,tc,("nothing",),free); chi=r0["chi"]; th,tc=r0["th"],r0["tc"]; s.rivals=[]
@@ -51,6 +51,7 @@ def explain(s,law,th,tc,offs,log=print,top=16,most=3,enough=1.15,free=True,joint
         for c in C: # the best few, but some of every level
             n=c[2][0]
             if n!="nothing" and (len(short)<top or kinds.get(n,0)<2): short.append(c); kinds[n]=kinds.get(n,0)+1
+        near={(c[2][1][0] if isinstance(c[2][1],tuple) else c[2][1])//s.w.d for c in short[:6] if c[2][0]=="joint"}; had={c[2][1] for c in short if c[2][0]=="part"}; short+=[(0.,f"part {e}",("part",e,np.inf)) for e in np.flatnonzero(np.isfinite(s.res)) if e not in had and (s.w.a[e] in near or s.w.b[e] in near)] # when something seems wrong at a joint, what is joined there is suspect too
         R=[]; more=[(c[1],("part",c[2][1],5.)) for c in short if c[2][0]=="part" and not np.isfinite(c[2][2])] # a part that seems shut may only be narrow
         for nm,wh in [(c[1],c[2]) for c in short]+more:
             r=suppose(s,law,th,tc,wh,free,4)
@@ -83,30 +84,72 @@ def look_next(s,among): # where the rival explanations part most, in units of th
 
 def see(c,j): # one more instrument
     s=c.s; i=int(np.searchsorted(s.at,j)); s.at=np.insert(s.at,i,j); s.y=np.insert(s.y,i,c.all[:,j],1)
-def settle(c,law,th,tc,told,log=print,most=3,sure=.95,rng=None):
+def settle(c,law,th,tc,told,log=print,most=3,rng=None):
     """while the last conclusion has rivals that are as good: put an instrument where they disagree (rng: anywhere), and judge them again"""
     s=c.s; asked=[]; t0,b=s.at_step; free=np.ones(len(th),bool)
     if float(np.sqrt(s.chi_last/s.y.size))>1.35: s.rivals=[(min(p,.5),)+tuple(q) for p,*q in s.rivals]; return th,tc,told,asked # the whole still does not come out: nothing is certain
-    while s.rivals[0][0]<sure and len(asked)<most:
+    while len(asked)<most: # not how sure it is counts, but how wrong it would be elsewhere if it were the other one
         among=np.array([j for j in s.w.free if j not in set(s.at)]); j,apart=look_next(s,among); 
         if rng is not None: j=int(rng.choice(among))
         elif apart<1.5: break
         see(c,j); asked.append(j); R=[]
         for p,n,what,_ in s.rivals:
-            if p<1e-4: continue
+            if p<1e-12: continue
             s.extra,s.loose,s.res=list(b["extra"]),list(b["loose"]),b["res"].copy(); r=suppose(s,law,b["th"],b["tc"],what,True)
             if r: R.append((r["chi"],n,what,r))
         R.sort(key=lambda q:q[0]); p=np.exp(-.5*(np.array([q[0] for q in R])-R[0][0])); p/=p.sum(); s.rivals=[(float(x),q[1],q[2],q[3]["places"]) for x,q in zip(p,R)]; q=R[0]; s.extra,s.loose,s.res=q[3]["state"]; th,tc=q[3]["th"],q[3]["tc"]; told=t0+[(q[1],q[2][0],q[2][1] if q[2][0]!="load" else None,float(q[2][2]) if q[2][0] in("part","new") else float(tc[-1]),float(p[0]))]; log(f"  one more instrument, at place {j} (rivals {apart:.0f} times the noise apart there): {q[1]} (sure {p[0]:.2f})")
     return th,tc,told,asked
+def agree(c,log=print,most=3):
+    """when no law fits the whole as the map has it: what do most of the readings agree on? One mistake of the map spoils many places, but not all. Straight laws are looked at by how well the best third of all readings comes out, and are fitted to what agrees; what then does not agree tells where the map is wrong"""
+    s=c.s; w=s.w; d=1+s.X.shape[1]; pos=np.searchsorted(w.free,s.at); fr=w.fix.sum(); t0=time.process_time(); s.extra,s.loose,s.res,s.coord=[P for _,P in c.off],[],s.res0.copy(),s.coord0; tc0=np.r_[s.coord.start() if s.coord.n else [],np.zeros(len(c.off))]; k=tc0[:s.coord.n]; F=straight(np.zeros(d)); O=[]; few=np.arange(len(s.y))[:3]; w.calm=True
+    h=s.coord(s.held[few],k); y=s.coord(s.y[few],k); hm=np.where(w.fix.ravel(),h,0).sum(1,keepdims=True)/fr; y=(y-hm).ravel()
+    for p in itertools.product((1.,1.5,2.),*[(-5.,-2.5,-1.,0.,1.)]*(d-1)):
+        th=np.r_[0.,p]; S=s.whole(F,th,tc0,few,its=15)
+        if S is None or not np.all(np.isfinite(S.uf)): continue
+        A=np.stack([(S.uf[:,pos]-hm).ravel()]+[np.stack([-(P[l].ravel()[w.free]@S.Ki[i])[pos] for i,l in enumerate(few)]).ravel() for _,P in c.off],1); k0=A[:,0]@y/(A[:,0]@A[:,0]+1e-300)
+        if k0<=0: continue
+        x=np.linalg.lstsq(np.r_[A*k0,.03*np.linalg.norm(y)*np.eye(A.shape[1])[1:]],np.r_[y,np.zeros(A.shape[1]-1)],rcond=None)[0]*k0
+        if x[0]>0: th[0]=np.log(x[0]); O.append((float(np.quantile(np.abs(A@x-y),.3)),tuple(th)))
+    few=np.arange(len(s.y))[:5]; T=[]
+    for _,th in sorted(O)[:14]:
+        r=(np.array(th),tc0)
+        for far in(30.,10.,4.):
+            s.far=far; r=s.fit(F,r[0],r[1],8,few)
+            if r is None: break
+        if r is not None: T.append((s.third(F,r[0],r[1],few,s.last),)+r[:2])
+    w.calm=False
+    if not T: return False
+    s.far=5.; r=s.fit(F,*min(T,key=lambda t:t[0])[1:],30); s.far=None
+    if r is None: return False
+    th,tc=r[:2]; log(f"  what most readings agree on: "+" ".join(f"{n}^{q:.2f}" for n,q in zip(["f"]+s.names,th[1:]))+f"   ({time.process_time()-t0:.0f} s)"); told=[]; N=s.y.size; nc=s.coord.n; s.rivals=[]; c.asked_more=[]
+    def each(W): # one supposition after another, worked out in a few states, and the law is free to follow each time
+        w.calm=True; s.far=5.; R=[(q["chi"],n,x,q) for n,x in W for q in [suppose(s,F,now["th"],now["tc"],x,True,5,few)] if q]; w.calm=False; s.far=None; return R
+    for step in range(most):
+        s.far=5.; now=suppose(s,F,th,tc,("nothing",),True,8,few); s.far=None; R=each([(f"part {e}",("part",int(e),np.inf)) for e in np.flatnonzero(np.isfinite(s.res))]); R.sort(key=lambda q:q[0])
+        if not R or R[0][0]>.5*now["chi"]: R+=each([(f"part {e}",("part",int(e),1.)) for e in np.flatnonzero(np.isfinite(s.res))]+[(f"at joint {j}",("joint",int(j),0.)) for j in w.free]+[(n,("parts",g,0.)) for n,g in makes(s)]+[(f"a part not on the map, {w.a[p]}-{w.b[p]}",("new",int(p),1.)) for p in s.maybe if not np.isfinite(s.res[p])]); R.sort(key=lambda q:q[0])
+        if not R or R[0][0]>.75*now["chi"]: break
+        before=dict(extra=list(s.extra),loose=list(s.loose),res=s.res.copy(),th=R[0][3]["th"],tc=tc); Q=[]
+        for x,n,h,q in [q for q in R[:8] if q[0]<2*R[0][0]+100]:
+            v=h[2] if not np.isfinite(h[2]) else float(q["tc"][nc+len(s.extra)]) if h[0]=="joint" else float(np.exp(q["tc"][-1])) if h[0] in("part","new") else float(q["tc"][-1]); q=suppose(s,F,q["th"],q["tc"][:len(tc)] if h[0]!="joint" else np.delete(q["tc"],nc+len(s.extra)),(h[0],h[1],v),True,20)
+            if q: Q.append((q["chi"],n,(h[0],h[1],v),q))
+        Q.sort(key=lambda q:q[0]); b=Q[0]; p=np.exp(-.5*(np.array([q[0] for q in Q])-b[0])); p/=p.sum(); s.rivals=[(float(x),q[1],q[2],q[3]["places"]) for x,q in zip(p,Q)]; s.at_step=(list(told),before); s.extra,s.loose,s.res=b[3]["state"]; th,tc=b[3]["th"],b[3]["tc"]; s.chi_last=b[0]; told.append((b[1],b[2][0],b[2][1],b[2][2],float(p[0]))); log(f"  with the law free to follow, what would make it right: {b[1]}, {b[2][2]:.3g}  (sure {p[0]:.2f}; missed {np.sqrt(b[0]/N):.2f} times the noise; next: "+", ".join(f"{q[1]} {x:.2f}" for x,q in list(zip(p,Q))[1:3])+f")   ({time.process_time()-t0:.0f} s)")
+        if b[0]<1.3**2*N: break
+    f=s.fit(F,th,tc,30)
+    if f is None or f[2]>1.3: return False
+    th,tc=f[:2]; loads=[(n,"load",None,float(tc[nc+i]),1.) for i,(n,_) in enumerate(c.off) if abs(tc[nc+i])>.02]
+    if told: s.at_step=(loads+s.at_step[0],s.at_step[1]); th,tc,told,c.asked_more=settle(c,F,th,tc,loads+told,log=log)
+    al,am=np.arange(len(s.y)),np.arange(len(s.at)); judge=lambda f,th,tc:s.miss(f,th,tc,al,am); o=tidy(s,(judge(F,th,tc),F,th,tc),judge,al,am,d,log); c.law=(o[0],)+tuple(o[1:4]); c.told=told; return True
 def comprehend(c,seed=0,log=print,most=3,store=None):
     """the whole and its parts at once: a law for the parts; if the whole still does not come out, first ask whether the map is wrong somewhere under the simplest law, and only then allow a richer law.
     When one road ends short, another beginning is tried: other first suspicions, and with nothing of the whole left open beforehand"""
-    s=c.s; t=time.process_time()
-    def ask(free):
+    s=c.s; t=time.process_time(); at,y=s.at.copy(),s.y.copy()
+    def ask(free): # not even a free law fits
         keep=(s.extra,s.loose,s.res,s.coord); s.coord=s.coord0
-        if recall(c,store,log=log,mine=False,free=free): return True
-        s.extra,s.loose,s.res,s.coord=keep; return False
-    s.ask=ask if store is not None else None; o=study(s,seed,log=log,off=c.off,store=store)
+        if store is not None and recall(c,store,log=log,mine=False,free=free): return True
+        s.at,s.y=at,y; s.coord=s.coord0
+        if agree(c,log=log): return True
+        s.at,s.y=at,y; s.extra,s.loose,s.res,s.coord=keep; return False
+    s.ask=ask; o=study(s,seed,log=log,off=c.off,store=store)
     if o is None: return c.law
     c.net=s.net; c.netstate=(list(s.extra),[],s.res0.copy(),s.netcoord)
     best=(o[0],o,(s.extra,s.loose,s.res),s.coord,list(s.told),[])
@@ -121,7 +164,7 @@ def comprehend(c,seed=0,log=print,most=3,store=None):
             if wide: told=[(n,1+float(r["tc"][co.n+i])) for i,(n,_) in enumerate(c.off) if abs(r["tc"][co.n+i])>.02]
             if r["told"] and r["miss"]<best[0]*.97: best=(r["miss"],(r["miss"],form,r["th"],r["tc"]),(s.extra,s.loose,s.res),s.coord,told,r["told"]); riv=(s.rivals,s.at_step)
     _,o,(s.extra,s.loose,s.res),s.coord,t1,t2=best; c.asked_more=[]
-    if t2 and o[0]<1.3: s.rivals,s.at_step=riv; th,tc,t2,c.asked_more=settle(c,o[1],o[2],o[3],t2,log=log,sure=.999); o=(o[0],o[1],th,tc)
+    if t2 and o[0]<1.3: s.rivals,s.at_step=riv; th,tc,t2,c.asked_more=settle(c,o[1],o[2],o[3],t2,log=log); o=(o[0],o[1],th,tc)
     c.law=o; c.cpu=time.process_time()-t; c.told=t1+t2; return o
 
 def candidates(c,store,mine,most=60):
@@ -195,7 +238,7 @@ def recall_(c,L,F,th,fx,p,co,log,most,mine=True,doubt=True,free=16.):
         f=s.fit(F,r["th"],np.r_[a,r["tc"]] if wide is not None else r["tc"],40)
         if f and f[2]<.95*m: r=dict(r,th=f[0],tc=f[1],miss=f[2]); m=f[2]
         elif wide is not None: s.coord=fx
-    if m<1.3 and r["told"] and s.rivals and s.coord is fx: t2,tc,told,c.asked_more=settle(c,F,r["th"],r["tc"],r["told"],log=log,sure=.999); r=dict(told=told,miss=m,th=t2,tc=tc)
+    if m<1.3 and r["told"] and s.rivals and s.coord is fx: t2,tc,told,c.asked_more=settle(c,F,r["th"],r["tc"],r["told"],log=log); r=dict(told=told,miss=m,th=t2,tc=tc)
     c.law=(m,F,r["th"],r["tc"]); c.told=r["told"]; c.cpu=time.process_time()-t0; return m<(1.3 if mine else good)
 class Fixed(Same):
     def __init__(s,f): s.f=f
