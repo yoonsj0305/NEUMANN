@@ -484,7 +484,7 @@ def once(X,Y,names,store,sec,seed,led,log,exact,deep,blur=0.,bends=None,noise=1e
         if best[0]<exact: return done()
     if d>1 and exact<1e-9: # laws that are seen at once, without looking
         thin_=path(X) if bends is None else bends
-        for f,how in ((lambda:None if thin_ else obeys_somehow(X[few],Y[few],4,noise),"a relation"),(lambda:handful(X[few],Y[few],exact,thin_),"a few simple terms")):
+        for f,how in ((lambda:obeys_somehow(X[few],Y[few],4,noise),"a relation"),(lambda:handful(X[few],Y[few],exact,thin_),"a few simple terms"))[::-1 if thin_ else 1]:
             e=f()
             if e and offer(Raw(e),lambda q:q,[(how,)]): # and where does it belong among what is known?
                 r=done(); u=X[few][:300]; I=np.eye(d)*1e-5; a=value(u,r["e"]); g=np.stack([(value(u*(1+q),r["e"])-value(u*(1-q),r["e"]))/(2e-5*np.where(u[:,j]==0,1,u[:,j])) for j,q in enumerate(I)],1); N=Node([f"x{j}" for j in range(d)],X,Y,u,a,g,lambda e:e)

@@ -1,4 +1,4 @@
-"""NEUMANN 0.6.3: one thing that looks, understands, keeps what it understood, and uses it first next time.
+"""NEUMANN 0.6.4: one thing that looks, understands, keeps what it understood, and uses it first next time.
 
     python3 neumann.py table  <file.csv> <answer> [condition]   a table: which law gives the answer; condition: a column that says which rows belong together
     python3 neumann.py record <file.csv> <time> [run]           a record in time: what drives each quantity; run: a column that tells one run from the next
@@ -12,7 +12,7 @@ import sys,os,time,math,json,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H] if H not in sys.path else []
 import store as store_
 from relation import Store,understand,remember,fewrows,value,nmse,say,Look,fit,path
-VERSION="0.6.3"
+VERSION="0.6.4"
 class Answer:
     """what was understood: it can be asked, it says how sure it is, what it cost, and whether it is a law or only a look"""
     def __init__(s,text,ask,miss,how,cpu,law,**more): s.text,s.ask,s.miss,s.how,s.cpu,s.law=text,ask,miss,how,cpu,law; s.__dict__.update(more)
@@ -44,7 +44,7 @@ class Neumann:
         if K and K[0][0]<.25: # few rows: what is known comes first, if it foretells hidden rows better than a smooth look does; and only what it leaves unexplained is looked at
             v,e,L=K[0]; E=Y-value(X,e); cv=crossed(lambda a:leftover(X[a],Y[a],seed),X,Y); left=crossed(lambda a:leftover(X[a],E[a],seed),X,E) if v<.7*cv else 0.
             if left>.8: L["held"]+=keep; return Answer(say(e,names),ask(e),v,[f"known from {L['seen'][0]}: only its scales were open, and it leaves nothing but scatter"],time.process_time()-t0,True)
-        r=understand(X,Y,names,s.store,sec=sec,seed=seed,log=log,exact=exact,bends=bends); law=bool(r["exact"]); r["how"]=list(r["how"])
+        r=understand(X,Y,names,s.store,sec=sec,seed=seed,log=log,exact=exact,bends=bends,noise=1e-7 if bends else 1e-12); law=bool(r["exact"]); r["how"]=list(r["how"])
         if law and " F" in r["e"] and path(X): law=False; r["how"].append(("the rows are a mere path, and across it this may be anything",))
         if law and keep:
             for L in [l for D in s.store.laws.values() for l in D if l["on"] and sorted(l.get("names",[]))==sorted(names) and l["pattern"] is not None]: # called the same, but does it say the same?
@@ -63,7 +63,13 @@ class Neumann:
         from scipy.interpolate import make_interp_spline; from scipy.integrate import solve_ivp
         t,Z=np.asarray(t,float),np.asarray(Z,float); names=list(names or [f"z{j+1}" for j in range(Z.shape[1])]); run=np.zeros(len(t),int) if run is None else np.unique(run,return_inverse=True)[1]; R=[np.flatnonzero(run==g) for g in range(run.max()+1)]; Q=[];D=[]
         for i in R: i=i[np.argsort(t[i])]; k=make_interp_spline(t[i],Z[i],k=7).derivative(); m=slice(6,len(i)-6); Q.append(Z[i][m]); D.append(k(t[i][m]))
-        Q,D=np.concatenate(Q),np.concatenate(D); o=np.random.default_rng(0).permutation(len(Q))[:3000]; A={n:s.see(Q[o],D[o,j],names,sec=sec,frm=f"{frm}: change of {n}",log=log,exact=1e-10,bends=True) for j,n in enumerate(names)}
+        Q,D=np.concatenate(Q),np.concatenate(D); o=np.random.default_rng(0).permutation(len(Q))[:3000]; keep=list(range(len(names))); same=[]
+        while len(keep)>1: # does a sum of the quantities never change in this record? then one of them tells nothing of its own, and what holds for another sum cannot be known from here
+            z=np.abs(Q[:,keep]).max(0)+1e-300; u,v=np.linalg.svd(np.c_[np.ones(len(o)),Q[o][:,keep]/z],full_matrices=False)[1:]
+            if u[-1]>1e-9*u[0]: break
+            w=v[-1][1:]/z; k=int(np.flatnonzero(np.abs(w*z)>1e-6*np.abs(w*z).max())[-1]); w=w/w[k]; same.append(" + ".join(("" if abs(q-1)<1e-6 else f"{q:.4g}·")+names[i] for i,q in zip(keep,w) if abs(q)>1e-6)+f" = {float(np.median(Q[:,keep]@w)):.4g}"); keep.pop(k)
+        ask=lambda a:lambda z:a(np.asarray(z,float)[:,keep]); A={}
+        for j,n in enumerate(names): a=s.see(Q[o][:,keep],D[o,j],[names[i] for i in keep],sec=sec,frm=f"{frm}: change of {n}",log=log,exact=1e-10,bends=True); a.ask=ask(a.ask); a.how=list(a.how)+[f"known only where {q}, which never changed here" for q in same]; a.same=same; A[n]=a
         e=[]; asked=0
         def f(t_,z):
             nonlocal asked; asked+=1
