@@ -81,15 +81,20 @@ def moving(runs,words,sec=30.,log=None):
             if num.match(t) and t not in("1.0","-1.0"): o.append(f"x{k0+len(th)}"); th.append(float(t))
             else: o.append(t)
         return " ".join(o),th
-    memo={}; C_={}
+    memo={}; C_={}; fine=[1]
     def judge(P,its=6): # one candidate for each quantity, put to work
         key=str([(c.get("T"),c.get("e")) for c in P])
         if key in memo: return memo[key]
         E=[];th=[]
         for c in P: e,q=said(c,d+len(th)); E.append(e); th+=q
-        f,th,U0,r=G.settle(E,np.array(th,float),sig,its=its); C_[key]=G.C; memo[key]=(f/2+.5*math.log(n)*len(th)*1.5+.35*sum(len(e.split()) for e in E),f,th,E,r); return memo[key]
+        f,th,U0,r=G.settle(E,np.array(th,float),sig,its=its,sub=fine[0]); C_[key]=G.C; memo[key]=(f/2+.5*math.log(n)*len(th)*1.5+.35*sum(len(e.split()) for e in E),f,th,E,r); return memo[key]
     now=[f[0] for f in F]; best=judge(now)
-    for _ in range(3): # change one of them at a time as long as it helps
+    if np.isfinite(best[1]): # are the steps short enough that what is missed is not missed by the working-out itself?
+        T=np.tile(best[2],(len(G.Z),1)); q=[G.tell(best[3],T,G.Z[:,0].copy(),k) for k in(1,3)]; off=np.abs(q[0]-q[1])/sig; off=float(np.quantile(off[np.isfinite(off)],.95)) if np.isfinite(off).any() else 0.
+        if off>.05: fine[0]=2 if off<.8 else 3; memo.clear(); best=judge(now)
+    for turn in range(4): # change one of them at a time as long as it helps
+        c=best[1]/n
+        if turn and 1.02<c<1.6: sig=sig*math.sqrt(c); memo.clear(); best=judge(now) # the scatter is a little larger than it looked
         was=best[0]
         for j in range(d):
             for c in F[j]:
@@ -102,7 +107,7 @@ def moving(runs,words,sec=30.,log=None):
                 go=False; Q=[(judge(now[:j]+[dict(kind="sum",T=c["T"][:i]+c["T"][i+1:],b=np.delete(c["b"],i))]+now[j+1:]),i) for i in range(len(c["T"]))]; q,i=min(Q,key=lambda q:q[0][0])
                 if q[0]<best[0]: best=q; c=dict(kind="sum",T=c["T"][:i]+c["T"][i+1:],b=np.delete(c["b"],i)); now[j]=c; go=len(c["T"])>1
         if log: log(f"    {best[1]/n:.3f} scatters squared a number: {[c.get('T') or c.get('e') for c in now]}")
-        if best[0]>was-.5: break
+        if best[0]>was-.5 and turn: break
     _,f,th,E,r=best; k=d; text=[]
     for e in E: text.append(" ".join(repr(float(th[int(t[1:])-d])) if t[0]=="x" and t[1:].isdigit() and int(t[1:])>=d else t for t in e.split()))
     # does another law retell the record as well, and say something else a little beside it?

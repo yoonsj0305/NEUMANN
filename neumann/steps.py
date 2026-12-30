@@ -2,7 +2,7 @@
 The same question as for a record in time, with a step in place of a moment: every quantity's next value is a law of the present ones, perhaps one of two, and something about the present state says which. What was read from a few small runs then runs on numbers of any size.
 And a process that is known may come back in other clothes: where the old one adds, the new one multiplies. Then it is not learned but recognised, from a run or two."""
 import itertools,time,json,numpy as np
-OPS={"+":lambda a,b:a+b,"-":lambda a,b:a-b,"*":lambda a,b:a*b,"//":lambda a,b:a//b,"%":lambda a,b:a%b}
+OPS={"+":lambda a,b:a+b,"-":lambda a,b:a-b,"*":lambda a,b:a*b,"//":lambda a,b:a//b,"%":lambda a,b:a%b,"**":lambda a,b:a**b}
 def ask(e,s):
     """an expression worked out in whole numbers of any size"""
     if isinstance(e,int): return e
@@ -24,7 +24,7 @@ def values(S,deep=2,most=60000):
     for _ in range(deep):
         new=[]
         for (a,u),(b,v) in itertools.chain(itertools.product(last,base),itertools.product(base,last)):
-            for o in OPS:
+            for o in ("+","-","*","//","%"):
                 if o in("+","*") and str(a)>str(b) and size(a)==size(b): continue
                 with np.errstate(all="ignore"):
                     if o in("//","%"):
@@ -66,7 +66,7 @@ def learn(runs,names):
         if not hit: # one operation more, looked at only for this answer
             for (a,u) in V:
                 for (b,v) in V[:d+4]:
-                    for o_ in OPS:
+                    for o_ in "+ - * // %".split():
                         if o_ in("//","%") and np.any(v<=0): continue
                         if size(a)>2 and np.array_equal(OPS[o_](u,v),B[:,j]): hit.append((size(a)+size(b)+1,str(a),(o_,a,b)))
                 if hit: break
@@ -98,6 +98,8 @@ def dressed(e,up,mod=None):
         if e[0]=="+" and kind(a) and kind(b): return cut(("*",go(a),go(b)))
         if e[0]=="*" and kind(b) and isinstance(a,int): a,b=b,a
         if e[0]=="*" and isinstance(b,int) and b>0: z=go(a); o=z; [o:=("*",o,z) for _ in range(b-1)]; return cut(o)
+        if e[0]=="*" and not kind(b): return cut(("**",go(a),b)) # as often as something else says
+        if e[0]=="*" and not kind(a): return cut(("**",go(b),a))
         raise ValueError
     return go(e)
 def recognise(runs,names,known):
