@@ -207,6 +207,10 @@ def size(p):
     except Exception: return 99
 def load(part=None):
     """part: life (to live among), dev (to look at while building), sealed (once, at the end). One of each form, no law longer than eight terms; which part is decided by the form alone. What was opened before (ODEBench) is never sealed"""
+    if part in("sealed10","life10"): # of the new ones those that could be read at all from four records with 0.2 % scatter (given the true terms); sealed10 is opened once, when 0.10 is frozen
+        A=pickle.load(open(CACHE.replace("others","answerable_s002all"),"rb")); o=[]
+        for p in pickle.load(open(CACHE2,"rb")): m=p["id"].split(".")[0]; h=int(hashlib.sha256(("0.10 "+m).encode()).hexdigest(),16)%100; o+=[dict(p,part="sealed10" if h<72 else "life10",order=int(hashlib.sha256(("order "+p["form"]).encode()).hexdigest(),16))] if h>=13 and A[p["id"]][0]<.03 else []
+        return sorted([p for p in o if p["part"]==part],key=lambda p:p["order"])
     if part in("dev2","sealed2","life2"): # pieces of large models; all pieces of one model are on the same side
         o=[]
         for p in pickle.load(open(CACHE2,"rb")): m=p["id"].split(".")[0]; h=int(hashlib.sha256(("0.10 "+m).encode()).hexdigest(),16)%100; o.append(dict(p,part="dev2" if h<13 else "sealed2" if h<29 else "life2",order=int(hashlib.sha256(("order "+p["form"]).encode()).hexdigest(),16)))

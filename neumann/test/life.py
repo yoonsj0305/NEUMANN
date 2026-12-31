@@ -18,6 +18,8 @@ def lab_(p,sc):
 def two(z):
     home,p,sc,sec=z; n=Neumann(home if os.path.exists(home+"/store.json") else ""); lab=lab_(p,sc); known=()
     if MODE=="nonet": n.store.facts.pop("sense",None)
+    if MODE=="netonly": # the network alone: what was counted is forgotten
+        q=n.store.facts.get("sense"); n=Neumann(""); n.store.facts["sense"]=q
     if MODE=="memory": # whole laws as they were met, nothing taken from them
         S=[z["laws"] for z in n.store.facts.get("sayings",[]) if len(z["laws"])==p["d"] and all(z["laws"])]; n=Neumann(""); known=[[plainly(e) for e in L] for L in S]
     t0=time.process_time()
@@ -47,18 +49,18 @@ if __name__=="__main__":
     if w in("meet","ask","four"): meet(a[0],a[1],a[2],float(a[3]),float(a[4]),jobs=int(os.environ.get("JOBS",2)),how=dict(meet=one,ask=two,four=four)[w])
     if w in("live","told"):
         os.makedirs(a[1],exist_ok=True); [shutil.copy(f"{a[0]}/{f}",a[1]) for f in(os.listdir(a[0]) if os.path.isdir(a[0]) else []) if os.path.isfile(f"{a[0]}/{f}")]
-        n=Neumann(a[1]); P=others.load("life"); t0=time.process_time(); L=[]; most=int(a[2])
+        n=Neumann(a[1]); P=others.load(os.environ.get("LIFE","life")); sd=int(os.environ.get("ORDER",0)); P=[P[i] for i in np.random.default_rng(sd).permutation(len(P))] if sd else P; t0=time.process_time(); L=[]; most=int(a[2])
         if w=="told":
             import said_as; from sayings import heard; from sense import taught
             for p in P[:most]: heard(n.store,[said_as.post(e) for e in p["e"]],p["id"])
             print(taught(n.store)); n.save()
         else:
-            sc=float(a[3]); rest="sleep" in a[4:]
+            sc=float(a[3]); rest=next((z for z in("sleep","net","retry") if z in a[4:]),"") # sleep: the network learns and open questions are looked at again; net, retry: one of the two only
             for i,p in enumerate(P[:most]):
                 q=time.process_time()
                 try: A,asked=n.explore(lab_(p,sc),p["U"][0],[f"u{j+1}" for j in range(p["d"])],frm=p["id"])
                 except Exception as x: L.append(dict(id=p["id"],off=9.,offs=[9.]*p["d"],known=[False]*p["d"],law=False,cpu=time.process_time()-q,asked=4)); print(i,"broke",repr(x)[:200],flush=True); A=None
                 if A: L.append(dict(id=p["id"],off=others.right(p,spoken(A)),offs=others.rights(p,spoken(A)),known=[bool(x.law or getattr(x,"known",False)) for x in A.values()],law=all(x.law for x in A.values()),cpu=time.process_time()-q,asked=len(asked))); print(i,L[-1],flush=True)
-                if rest and i%8==7: q=time.process_time(); new,done=n.sleep(sec=20.,most=60.); byid={p["id"]:p for p in P}; L[-1]["sleep"]=dict(cpu=time.process_time()-q,new=new,done=[(f,others.right(byid[f],s_)) for f,s_ in [(f,z) for f,z in [(f,[e for e in next(S["laws"] for S in n.store.facts["sayings"] if S["seen"]==f)]) for f,_ in done if f in byid]]]); print("  slept",L[-1]["sleep"],flush=True)
+                if rest and i%8==7: q=time.process_time(); new,done=n.sleep(sec=20.,most=60.,learn=rest!="retry",retry=rest!="net"); byid={p["id"]:p for p in P}; L[-1]["sleep"]=dict(cpu=time.process_time()-q,new=new,done=[(f,others.right(byid[f],s_)) for f,s_ in [(f,z) for f,z in [(f,[e for e in next(S["laws"] for S in n.store.facts["sayings"] if S["seen"]==f)]) for f,_ in done if f in byid]]]); print("  slept",L[-1]["sleep"],flush=True)
                 if i+1 in(8,16,32,64,128,most): n.save(); os.makedirs(f"{a[1]}/{i+1}",exist_ok=True); [shutil.copy(f"{a[1]}/{f}",f"{a[1]}/{i+1}") for f in os.listdir(a[1]) if os.path.isfile(f"{a[1]}/{f}")]; json.dump(dict(cpu=time.process_time()-t0,L=L),open(f"{a[1]}/{i+1}/life.json","w"),default=float)
         S=n.store.facts.get("sayings",[]); json.dump(dict(cpu=time.process_time()-t0,L=L,sayings=len(S)),open(a[1]+"/life.json","w"),default=float); print(a[1],"understood",len(S),"open",len(n.open),"deepest",max([z.get("depth",0) for z in S],default=0),round(time.process_time()-t0))
