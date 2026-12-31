@@ -293,6 +293,7 @@ def unsure(r,starts=60):
     words: no law retells it; scatter: here, but with less scatter, they could be told apart; elsewhere: only from another start; nothing: they say the same wherever one looks"""
     lost=r["chi"]>1.4 or r["white"]>.3; _,_,R=doubt(r); R=[(w,q) for w,o,q in R if w>1e-4]
     if len(R)<2: R=[(w,q) for w,o,q in doubt(r)[2]]
+    if not R: return dict(why="words",start=None,tells=0.,cleaner=0.)
     if len(R)<2: R=R*2 # nobody else is in the race: anywhere far from here
     G=r["G"]; D=np.concatenate([f(t) for (t,_),f in zip(r["runs"][:1],r["looks"])]); lo,hi=D.min(0),D.max(0); one=(lo>0)|(hi<0); g=np.random.default_rng(len(r["runs"])); t=r["runs"][0][0]; h=np.tile(np.diff(t),(starts+1,1)); w=hi-lo; z=g.random((starts,r["d"])); U=np.where(one,np.sign(hi)*np.exp(np.log(np.minimum(abs(lo),abs(hi))*.2+1e-300)+z*np.log((np.maximum(abs(lo),abs(hi))*2.5+1e-300)/(np.minimum(abs(lo),abs(hi))*.2+1e-300))),lo-w+3*w*z); U=np.where(one,np.clip(lo+w*(1.4*z-.2),np.minimum(.5*lo,2*lo),np.maximum(.5*hi,2*hi)),lo+w*(1.4*z-.2)) if lost else U; U=np.r_[r["runs"][0][1][:1]*0+r["looks"][0](t[:1]),U]
     T=[walk(q["E"],U,np.tile(q["th"],(len(U),1)),h,G.sub) for _,q in R]; s=np.concatenate(r["sig"]); Z=np.abs(np.concatenate([z for _,z in r["runs"]]))+1e-300; k=np.median(s/Z,0); grows=np.std(np.log(s),0)>.05; sg=np.where(grows,np.maximum(np.abs(T[0])*k,1e-3*np.abs(T[0]).max((0,1))*k+1e-300),np.median(s,0)) # what the scatter would be there
