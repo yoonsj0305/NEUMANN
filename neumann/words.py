@@ -4,7 +4,6 @@
   what is left  a law leaves nothing but rounding. If what it leaves can still be foretold, and its own numbers cannot take it up, it is not finished, however small it is"""
 import time,math,itertools,numpy as np
 from store import value,fit,num,nmse
-def rows_ok(V): return np.isfinite(V).all(1)
 # ---------------------------------------------------------------- what is left
 def foretold(X,r,k=8,m=900,seed=0):
     """share of what is left that the neighbours already tell (0: scatter)"""

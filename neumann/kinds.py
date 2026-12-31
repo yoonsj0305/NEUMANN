@@ -52,12 +52,6 @@ def cantilever(nx=5,ny=3,reach=2.3,umax=None,cases=1,sizes=None):
 def lp(W):
     """the known way for one load and strength limits only: linear programming over the forces (Dorn, Gomory, Greenberg 1964); sizes are then rounded up"""
     from scipy.optimize import linprog; w=W.w; A=w.Af.T; q=w.load.reshape(1,-1)[0,w.free]; L=w.length; E=w.E; r=linprog(np.r_[L,L],A_eq=np.c_[A,-A],b_eq=-q); f=np.abs(r.x[:E]-r.x[E:]); S=np.array(W.sizes); z=np.array([0 if x<1e-7 else int(np.searchsorted(S,x-1e-9))+1 for x in f]); return r.fun,z
-def mid_frame(rng):
-    """a larger random frame than anything played on"""
-    c,r=4,3; P=np.array([(x+rng.uniform(-.2,.2)*(x>0),y+rng.uniform(-.2,.2)*(x>0)) for x in range(c+1) for y in range(r)]); ab=[(i,j) for i in range(len(P)) for j in range(i) if np.linalg.norm(P[i]-P[j])<1.6 and not(P[i,0]==0 and P[j,0]==0)]; L=rng.integers(1,3); q=np.zeros((L,len(P),2))
-    for l in range(L):
-        for j in rng.choice(np.arange(r,len(P)),rng.integers(1,4),replace=False): t=rng.uniform(0,2*np.pi); q[l,j]=np.array([np.cos(t),np.sin(t)])*rng.uniform(.5,1.5)
-    w=frame(P,ab,q,{(j):(0,1) for j in range(r)},1.,np.ones(len(ab))); S=w.solve(); return want_frame(w,list(np.round(1.3**np.arange(-9,10),3)),1.,np.abs(S.u).max()*rng.uniform(.6,2.),np.abs(S.s/w.length).max()*rng.uniform(.6,2.),"middle frame")
 # ---------------------------------------------------------------- electricity: potentials and flows are complex numbers, the form is the same
 class Grid(Whole):
     """loads draw power, not current: the current is brought into line with the potential in a few rounds"""

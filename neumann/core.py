@@ -54,9 +54,3 @@ def calm(e):
 def strain(e):
     """a number far from one, in variables measured by their own size, has to be known very exactly: that is said too"""
     return sum(max(0.,math.log10(abs(float(t))/15)) for t in e.split() if t[-1].isdigit() and t[0] not in "xF" and float(t)!=0)
-def bits(F,n): # shorter is better unless the fit pays for it: one choice from a front
-    return min(F,key=lambda r:.5*n*math.log(r["f"]+1e-18)+1.2*r["n"]*math.log(2)*2)
-def official(d):
-    R=os.environ.get("LLMSR","/home/claude/deep-symbolic-mathematics/llm-sr/data"); o={}
-    for f in("train","test_id","test_ood"): a=np.genfromtxt(f"{R}/{d}/{f}.csv",delimiter=",",names=True); N=a.dtype.names; o[f]=(np.stack([a[n] for n in N[:-1]],1),a[N[-1]])
-    return o,list(N[:-1]),N[-1]

@@ -16,8 +16,12 @@ def lab_(p,sc):
     def lab(u0): V=others.run(f,np.asarray(u0,float),p["t"],1e-7); return None if V is None or np.abs(V).max()>1e4*big else (p["t"],V*(1+sc*g.normal(size=V.shape)))
     return lab
 def two(z):
-    home,p,sc,sec=z; n=Neumann(home if os.path.exists(home+"/store.json") else ""); t0=time.process_time(); lab=lab_(p,sc)
-    try: A,asked=n.explore(lab,p["U"][0],[f"u{j+1}" for j in range(p["d"])],most=ASK,proof=PROOF,frm=p["id"],sec=sec,keep=False); E=spoken(A); r=dict(off=others.right(p,E),offs=others.rights(p,E),law=all(a.law for a in A.values()),known=[bool(a.law or getattr(a,"known",False)) for a in A.values()],chi=float(list(A.values())[0].miss),e=E,asked=len(asked))
+    home,p,sc,sec=z; n=Neumann(home if os.path.exists(home+"/store.json") else ""); lab=lab_(p,sc); known=()
+    if MODE=="nonet": n.store.facts.pop("sense",None)
+    if MODE=="memory": # whole laws as they were met, nothing taken from them
+        S=[z["laws"] for z in n.store.facts.get("sayings",[]) if len(z["laws"])==p["d"] and all(z["laws"])]; n=Neumann(""); known=[[plainly(e) for e in L] for L in S]
+    t0=time.process_time()
+    try: A,asked=n.explore(lab,p["U"][0],[f"u{j+1}" for j in range(p["d"])],most=ASK,proof=PROOF,frm=p["id"],sec=sec,keep=False,known=known); E=spoken(A); r=dict(off=others.right(p,E),offs=others.rights(p,E),law=all(a.law for a in A.values()),known=[bool(a.law or getattr(a,"known",False)) for a in A.values()],chi=float(list(A.values())[0].miss),e=E,asked=len(asked))
     except Exception as x: r=dict(off=9.,law=False,chi=9.,e=None,broke=repr(x)[:90],asked=ASK)
     return dict(id=p["id"],cpu=time.process_time()-t0,**r)
 def four(z):
@@ -30,7 +34,9 @@ def four(z):
     try: A,_=n.record(np.concatenate([t for t,_ in R]),np.concatenate([Z for _,Z in R]),[f"u{j+1}" for j in range(p["d"])],run=np.concatenate([np.full(len(t),k) for k,(t,_) in enumerate(R)]),frm=p["id"],sec=sec,keep=False); E=spoken(A); r=dict(off=others.right(p,E),law=all(a.law for a in A.values()),chi=float(list(A.values())[0].miss),e=E)
     except Exception as x: r=dict(off=9.,law=False,chi=9.,e=None,broke=repr(x)[:90])
     return dict(id=p["id"],cpu=time.process_time()-t0,**r)
-ASK=int(os.environ.get("ASK",4)); PROOF=bool(int(os.environ.get("PROOF",1)))
+def plainly(e): # formula -> [(term, how much)]
+    from sayings import summed,said; return [(said(m),c) for m,c in summed(e).items()]
+MODE=os.environ.get("MODE",""); ASK=int(os.environ.get("ASK",4)); PROOF=int(os.environ.get("PROOF",2))
 def tally(R,tol=3e-2): return dict(n=len(R),right=sum(r["off"]<tol for r in R),sure_right=sum(r["law"] and r["off"]<tol for r in R),sure_wrong=sum(r["law"] and r["off"]>=tol for r in R),near=sum(r["off"]<.1 for r in R),cpu=round(sum(r["cpu"] for r in R)),records=sum(r.get("asked",1) for r in R),laws=sum(len(r.get("offs",[])) for r in R),laws_right=sum(z<tol for r in R for z in r.get("offs",[])),known=sum(sum(r.get("known",[])) for r in R),known_right=sum(k and z<tol for r in R for k,z in zip(r.get("known",[]),r.get("offs",[]))))
 def meet(home,out,part,sc,sec,jobs=2,how=one):
     import multiprocessing as mp; P=others.load(part); Z=[(home,p,sc,sec) for p in P]

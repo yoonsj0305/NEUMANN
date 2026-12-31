@@ -108,8 +108,8 @@ class Sense:
         P=P or s.P
         if P is None or not systems: return 0.
         g,I,O,R,J,M=s.lessons(systems,seed,neg=100,orders=1); e=np.tanh(g@P["E"]); v=score(P,e[I],O,R,e[J],M,np); return float(np.mean(v[:,0]-np.log(np.mean(np.exp(v),1))))
-    def learn(s,systems,refuted=None,seed=0,steps=400,l2=1e-2,lr=5e-3):
-        """what it learns is believed only if laws kept aside are foretold better than by what it was -> (nats before, nats now) on laws kept aside"""
+    def learn(s,systems,refuted=None,seed=0,steps=400,l2=1e-2,lr=5e-3,met=0):
+        """what it learns is believed only if laws kept aside, of systems met since it last learned (after the first so many), are foretold better than by what it was -> (nats before, nats now) on them"""
         import jax,jax.numpy as jnp,optax; r=np.random.default_rng(seed); n=len(systems)
         if n<6: return None
         def fit(ix,steps,P):
@@ -120,8 +120,8 @@ class Sense:
             def up(P,st,*a): q=jax.grad(loss)(P,*a); u,st=opt.update(q,st); return optax.apply_updates(P,u),st
             for _ in range(steps): i=r.integers(0,m,B); P,st=up(P,st,I[i],O[i],R[i],J[i],M[i])
             return {k:np.array(v,np.float32) for k,v in P.items()}
-        o=r.permutation(n); h=o[:max(2,n//5)]; aside=[systems[i] for i in h]; q=fit([i for i in o if i not in set(h)],steps,None); a,b=s.better(aside),s.better(aside,q)
-        if b<=max(.02,.9*a): return a,b # nothing that holds beyond what it was taught: the old one stays
+        o=r.permutation(n); h=[i for i in o if i>=met][:max(2,n//5)]; aside=[systems[i] for i in h]; q=fit([i for i in o if i not in set(h)],steps,None); a,b=s.better(aside),s.better(aside,q)
+        if b<=max(.02,a): return a,b # nothing that holds beyond what it was taught: the old one stays
         s.P=fit(o,steps,None); return a,b
 def feel(store):
     """the sense that goes with a store: counted pieces of all its laws, and the network that its sleep has taught"""
@@ -149,6 +149,6 @@ def taught(store,grow=.25,log=None):
     """asleep: once a quarter more is understood than when it last learned, the network learns again. What it was is kept until what it is now has foretold more -> what came of it, or None"""
     L,no=understood(store,True); P=store.facts.get("sense"); n=len(L)
     if n<8 or P and n<(1+grow)*P["of"] or store.facts.get("sense_tried",0)*(1+grow)>n: return None
-    s=feel(store); a=Sense(s.t,L,s.P); store.facts["sense_tried"]=n; q=a.learn(L,no)
+    s=feel(store); a=Sense(s.t,L,s.P); store.facts["sense_tried"]=n; q=a.learn(L,no,met=P["of"] if P else 0)
     if q is None or a.P is s.P: return None
     store.facts["sense_before"]=P; store.facts["sense"]=dict(P={k:np.round(v,4).tolist() for k,v in a.P.items()},of=n,gain=q[1]); return f"of {n} systems understood, {q[1]:.2f} nats a term are foretold beyond counting"
