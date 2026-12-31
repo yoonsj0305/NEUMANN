@@ -2,8 +2,9 @@
   held still   a law of five quantities is, for whoever holds four of them still, a law of one: so a table of physics also teaches what may stand in a record of nerves
   plain cores  what is said of a product, a share or a square is something said of one thing, and that thing: the two are counted apart, and can meet again in ways never seen
   worth        how much a piece costs to say (its surprise) decides between laws that retell scattered numbers equally well, and what is tried first"""
-import math,itertools,ast,numpy as np
+import math,itertools,functools,ast,numpy as np
 from core import value,tree
+lit=functools.lru_cache(None)(ast.literal_eval)
 R=lambda v:float(f"{v:.9g}")
 W=lambda p:int(round(p)) if abs(p-round(p))<1e-6 else R(p) # a power, whole where it is whole
 # ---------------------------------------------------------------- one form for everything: a sum is {product: number}, a product is a sorted tuple of (thing, power), a thing is a quantity or (word, sum)
@@ -14,8 +15,8 @@ def add(a,b,k=1.):
     return {m:c for m,c in o.items() if abs(c)>1e-9*top or len(o)==1}
 def times1(m,n):
     d=dict(m)
-    for b,p in n: d[b]=d.get(b,0)+p
-    return tuple(sorted(((b,W(p)) for b,p in d.items() if abs(p)>1e-6),key=repr))
+    for b,p in n: d[b]="p" if isinstance(p,str) or isinstance(d.get(b),str) else d.get(b,0)+p
+    return tuple(sorted(((b,p if isinstance(p,str) else W(p)) for b,p in d.items() if isinstance(p,str) or abs(p)>1e-6),key=repr))
 def mul(a,b):
     if len(a)*len(b)>60: raise ValueError
     o={}
@@ -141,24 +142,30 @@ def learned(store,change=False):
     if q and q[0]==key: return q[1+change]
     n={}
     for l in L:
-        for p in l.setdefault("teaches",None) or []: n[ast.literal_eval(p)]=n.get(ast.literal_eval(p),0)+1
+        for p in l.setdefault("teaches",None) or []: n[lit(p)]=n.get(lit(p),0)+1
         if l["teaches"] is None:
             o=taught(l["e"],l["size"]); l["teaches"]=[repr(p) for p in o]
             for p in o: n[p]=n.get(p,0)+1
     c={}
     for z in S:
-        for p in z["teaches"]: p=ast.literal_eval(p); c[p]=c.get(p,0)+1
+        for p in z["teaches"]: p=lit(p); c[p]=c.get(p,0)+1
     for a,b in ((n,dict(c)),(c,dict(n))): [a.__setitem__(p,a.get(p,0)+.3*v) for p,v in b.items()] # what is said of tables tells a little of what is said of changes, and the other way round
-    a,b=Tongue(n),Tongue(c); b.odd=max([sum(sum(b.cost(ast.literal_eval(p)) for p in t) for t in z["terms"]) for z in S if z.get("terms")],default=0.) # the oddest thing that was ever law
+    a,b=Tongue(n),Tongue(c); b.odd=max([sum(sum(b.cost(lit(p)) for p in t) for t in z["terms"]) for z in S if z.get("terms")],default=0.) # the oddest thing that was ever law
     store.tongue=(key,a,b); return store.tongue[1+change]
-def heard(store,laws,frm):
+def heard(store,laws,frm,refuted=()):
     """laws of change that were understood teach how changes are said"""
-    S=store.facts.setdefault("sayings",[]); S[:]=[z for z in S if z["seen"]!=frm]
+    S=store.facts.setdefault("sayings",[]); S[:]=[z for z in S if z["seen"]!=frm]; first={}
+    for z in S:
+        for p in z["teaches"]: first.setdefault(p,z)
+    A=[]
     for e in laws:
-        if not e: continue
+        if not e: A.append((None,[])); continue
         try: T=[[repr(blank(p)[0]) for p in pieces(m) or [()]] for m in summed(e)]
         except Exception: continue
-        if len(T)<12 and "'p'" not in str(T): S.append(dict(seen=frm,teaches=sorted({p for t in T for p in t}),terms=T))
+        A.append((e,T) if len(T)<12 else (None,[]))
+    if not any(e for e,_ in A): return
+    P=sorted({p for _,T in A for t in T for p in t}); L=[first[p] for p in P if p in first and lit(p) not in PLAIN] # which earlier discoveries gave it a word
+    S.append(dict(seen=frm,teaches=P,terms=[t for _,T in A for t in T],laws=[e for e,_ in A],whole=all(e for e,_ in A),depth=1+max([z.get("depth",0) for z in L],default=0),owes=sorted({z["seen"] for z in L}),refuted=[[[f"{t} {float(b)!r} *" for t,b in c] for c in r] for r in refuted][:3]))
 # ---------------------------------------------------------------- from pieces back to formulas
 def pw(e,p):
     a=abs(p); q=e if a==1 else f"{e} sq" if a==2 else f"{e} cube" if a==3 else f"{e} sq sq" if a==4 else f"{e} sq sq {e} *" if a==5 else f"{e} cube sq" if a==6 else f"{e} abs sqrt" if a==.5 else f"{e} abs {float(a)!r} ^"; return q+" inv" if p<0 else q
@@ -168,7 +175,7 @@ def filled(p,cols,names,fine=1):
         o=[("",1.)]
         for b,e in m:
             B=[(names[int(b[1:])],cols[int(b[1:])])] if isinstance(b,str) else thing(b); N=[]
-            if e=="p": o=[((t+" " if t else "")+f"{u} abs {q!r} ^"+(" *" if t else ""),v*np.abs(w)**q) for t,v in o for u,w in B for q in(.33,.67,1.4,2.5)]; continue
+            if e=="p": o=[((t+" " if t else "")+f"{u} abs {q!r} ^"+(" *" if t else ""),v*np.abs(w)**q) for t,v in o for u,w in B for q in(.33,.67,1.4,2.5)][:120]; continue
             for t,v in o:
                 for u,w in B:
                     with np.errstate(all="ignore"): z=(np.abs(w)**e if e!=round(e) else w**int(e) if e>0 else 1/w**int(-e))
@@ -176,7 +183,7 @@ def filled(p,cols,names,fine=1):
             o=N[:120]
         return o
     def thing(b):
-        w,a=b; o=[("",0.)]
+        w,a=b; o=[("",0.)]; one=fine if len(a)<3 else 1
         for m,c in a:
             if m==(): T=[("1.0",1.)] if c==1. else [(repr(q),q) for q in ((.8,-.8,2.3,-2.3) if w in("sin","cos") else (1.,-1.))]
             else:
@@ -187,10 +194,10 @@ def filled(p,cols,names,fine=1):
                     if not len(v_): continue
                     s=1. if c=="+" else -1.; big=float(np.max(v_))+1e-300
                     if "exp" in t: K=[1/max(float(np.quantile(v_,q)),1e-300) for q in(.05,.25,.5,.75,.95)]
-                    elif w=="exp": K=[q/(float(np.std(v))+1e-3*big+1e-300) for q in(.3,1.,3.,8.)]+([1/max(float(np.quantile(v_,.2)),1e-300)] if np.quantile(v_,.2)<.02*big else [])
-                    elif w in("sin","cos"): K=[1.]+[q/big for q in(1.5,3.,6.,12.)]
-                    elif s<0: K=[q/big for q in (.3,.7,.9)]
-                    else: low=float(np.quantile(v_,.04))+1e-300; top=max(40./big,min(3./low,1e5/big)); K=list(np.geomspace(.3/big,top,5 if top<=41./big else min(9,3+int(np.log2(top*big/.3)/1.6)))) # it may matter anywhere in the range that was seen
+                    elif w=="exp": K=[q/(float(np.std(v))+1e-3*big+1e-300) for q in((.3,1.,3.,8.) if one<2 else np.geomspace(.1,20,16))]+([1/max(float(np.quantile(v_,.2)),1e-300)] if np.quantile(v_,.2)<.02*big else [])
+                    elif w in("sin","cos"): K=[1.]+[q/big for q in((1.5,3.,6.,12.) if one<2 else np.r_[.7:80:.8])]
+                    elif s<0: K=[q/big for q in ((.3,.7,.9) if one<2 else (.1,.2,.3,.4,.5,.6,.7,.8,.9,.95,.98))]
+                    else: low=float(np.quantile(v_,.04))+1e-300; top=max(40./big,min(3./low,1e5/big)); K=list(np.geomspace(.3/big,top,(5 if top<=41./big else min(9,3+int(np.log2(top*big/.3)/1.6)))*one)) # it may matter anywhere in the range that was seen
                     T+=[(f"{t} {float(s*k)!r} *",s*k*v) for k in K]
             o=[(f"{t} {u} +" if t else u,v+x) for t,v in o for u,x in T][:160]
         if w=="S": return o
@@ -201,12 +208,28 @@ def swap(p,to):
     def b_(b): return to if b=="x0" else b if isinstance(b,str) else (b[0],tuple((m_(m),c) for m,c in b[1]))
     def m_(m):
         o=()
-        for b,e in m: o=times1(o,tuple((z,q*e) for z,q in to) if b=="x0" else ((b_(b),e),))
+        for b,e in m: o=times1(o,tuple((z,q*e) for z,q in to) if b=="x0" and not isinstance(e,str) else ((to[0][0],e),) if b=="x0" else ((b_(b),e),))
         return o
     return again(m_(p))
+@functools.lru_cache(None)
+def small(most=44):
+    """every small tree that the alphabet allows, the smallest first: what can be imagined of one thing before anything was ever met"""
+    X=(("x0",1),); Q=[X,(("x0",2),),(("x0",3),)]; o={}
+    for deep in range(2):
+        N=[]
+        for m in Q:
+            for w,cs in (("S","+-"),("exp","+-"),("sin","+1"),("cos","+1"),("log","1")):
+                for c in cs:
+                    b=(w,((m,1. if c=="1" else c),)+(((( ),1.),) if w=="S" else ()))
+                    if c=="1" and m!=X: continue # a number of its own costs little; a fixed one is only plain where the thing is
+                    for e in ((-1,-2) if w=="S" else (1,-1) if w=="log" else (1,2) if w in("sin","cos") else (1,)): N+=[((b,e),)]+([times1(X,((b,e),))]+([times1(m,((b,e),))] if m!=X else []) if m[0][0]=="x0" else [])
+        for n in N: n=again(n); o.setdefault(n,bulk(n))
+        Q=[(z,) for n in N for z in n if len(n)==1 and z[1]==1 and not isinstance(z[0],str) and z[0][0] in("exp","sin","cos","log")]; Q=[tuple(q) for q in dict.fromkeys(Q) if bulk(again(q))<4.2]
+    for e in (-1,-2,.5,4,5): o.setdefault((("x0",e),),bulk((("x0",e),)))
+    return tuple(sorted(o,key=lambda p:(o[p],repr(p)))[:most])
 def grown(tongue,d,most=26):
     """what was said of one thing may be said of its square, of a product, of a sum; and what was said may be turned over or squared. Nothing of this was ever met: it costs more, and is tried when what is known does not do"""
-    o={}; U=[p for p in tongue.known(1) if any(not isinstance(b,str) for b,_ in p)][:most]
+    o={}; U=[p for p in tongue.known(1) if any(not isinstance(b,str) for b,_ in p)][:most]; U+=[p for p in small() if p not in tongue.n]; [o.setdefault(p,tongue.cost(p)) for p in U if p not in tongue.n]
     for p in U:
         c=tongue.cost(p)
         if any(b[0] in("S","log") for b,_ in p if not isinstance(b,str)):
@@ -222,6 +245,32 @@ def grown(tongue,d,most=26):
                 if z!=p: o.setdefault(z,c+3.)
         if len(p)==1 and p[0][1] in(1,-1) and p[0][0][0] in("sin","cos","exp","log"): o.setdefault(((p[0][0],2),),c+2.); o.setdefault(((p[0][0],-p[0][1]),),c+2.)
     return [(c,p) for p,c in o.items() if p not in tongue.n]
+def phrases(X,T,Y,total=1500,each=3):
+    """terms (pieces said of quantities) with numbers put in. A number of its own is not guessed: the term is tried with many, and those are kept with which it tells most of what plain terms leave of the changes Y -> for each term [(formula, values, how many numbers of its own)]"""
+    n=len(X); d=X.shape[1]; H={}; o=[]; N=0; i=np.unique(np.linspace(0,n-1,min(n,700)).astype(int)); Z=X[i]/(np.abs(X).max(0)+1e-300); P=np.c_[np.ones(len(i)),Z,np.stack([Z[:,a]*Z[:,b] for a in range(d) for b in range(a,d)],1)]; Q=np.linalg.svd(P/np.linalg.norm(P,axis=0),full_matrices=False)[0]; Y=Y[i]; s_=np.median(np.abs(Y),0)*4+1e-300; Y=np.clip(Y,-3*s_,3*s_); Y=Y-Q@(Q.T@Y)
+    cols=[X[i,j] for j in range(d)]; full=[X[:,j] for j in range(d)]
+    for t in T:
+        if N>total: o.append([]); continue
+        F=[("",np.ones(len(i)))]; k=0
+        for p,q in t:
+            q=[int(v[1:]) for v in q]; h=(p,tuple(q))
+            if h not in H: H[h]=[(e,v) for e,v in filled(p,[cols[j] for j in q],[f"x{j}" for j in q],3) if np.all(np.isfinite(v)) and np.abs(v).max()<1e9*(np.median(np.abs(v))+1e-300)]
+            B=H[h]; F=[(f"{a} {e} *" if a else e,u*v) for a,u in F for e,v in B[::1+len(B)*len(F)//900]]; k+=loose(p)
+        if len(F)>1:
+            V=np.stack([v for _,v in F],1); V=V/(np.linalg.norm(V,axis=0)+1e-300); R=V-Q@(Q.T@V); g=(Y.T@R)**2/(np.maximum((R*R).sum(0),1e-9)); best=[]
+            for r in g: # those that stand out from their neighbours
+                w=np.argsort(-r,kind="stable"); c=[]
+                for a in w[:60]:
+                    if all(abs(float(V[:,a]@V[:,b]))<.9995 for b in c): c.append(a)
+                    if len(c)>=each: break
+                best+=c
+            F=[F[a] for a in dict.fromkeys(best)]
+        z=[]
+        for e,_ in F:
+            v=np.broadcast_to(value(X,e),(n,)).astype(float) if e else np.ones(n)
+            if np.all(np.isfinite(v)) and 0<np.linalg.norm(v)<1e300: z.append((e or "1.0",v,sum(1 for u in e.split() if (u[0].isdigit() or u[0]=="-" and len(u)>1) and u not in("1.0","-1.0"))))
+        o.append(z); N+=len(z)
+    return o
 def vocabulary(X,tongue,most=700,dear=13.,new=False,ln=3.8):
     """terms that may stand in a law of these quantities, the cheapest to say first, every number of its own counted -> [(formula, values, cost, its numbers)]"""
     d=X.shape[1]; n=len(X); U=list(dict.fromkeys(list(PLAIN)[1:]+[(("x0",-1),)]+tongue.known(1))); B=tongue.known(2)[:20]

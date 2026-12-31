@@ -87,7 +87,7 @@ class Neumann:
         if not law: text=text if F is None or F[1] in text else f"{text}; beyond the rows {F[1]}"; f=parted(X,Y,f,F[2] if F else f)
         return Answer(text,f,m,how,time.process_time()-t0,law,raw=r)
     # ---- a record in time
-    def record(s,t,Z,names=None,run=None,sec=20.,frm="a record",log=None,keep=True):
+    def record(s,t,Z,names=None,run=None,sec=20.,frm="a record",log=None,keep=True,known=(),held=()):
         """what drives each quantity -> {name: Answer}, share of the record not retold. A clean record is first read at a glance, from the change itself; what is not plain at once is read from what the change adds up to, which stands scatter too. Only a law that says itself as laws do, and retells the record, is one"""
         from moving import moving,sure,formulas,unsure,oddly; from sayings import heard,learned
         t,Z=np.asarray(t,float),np.asarray(Z,float); names=list(names or [f"z{j+1}" for j in range(Z.shape[1])]); run=np.zeros(len(t),int) if run is None else np.unique(run,return_inverse=True)[1]; R=[(lambda i:i[np.argsort(t[i])])(np.flatnonzero(run==g)) for g in range(run.max()+1)]
@@ -97,7 +97,7 @@ class Neumann:
         if not rough:
             first=s.glance(t,Z,names,R,1.5,frm,log,keep=False)
             if first[1]<1e-10 and all(a.law for a in first[0].values()) and plainly(first[0]): keep and heard(s.store,spoken(first[0]),frm); return first
-        r=moving([(t[i],Z[i]) for i in R],s.store,sec=sec,log=log,floor=0. if rough else 1e-3) if min(map(len,R))>40 else None; ok=r is not None and sure(r)
+        r=moving([(t[i],Z[i]) for i in R],s.store,sec=sec,log=log,floor=0. if rough else 1e-3,known=known,held=held) if min(map(len,R))>40 else None; ok=r is not None and sure(r)
         if not ok and not rough:
             A,e=s.glance(t,Z,names,R,sec,frm,log,keep=keep)
             if e<1e-9 and all(a.law for a in A.values()) and (plainly(A) or any(" F" in e_ for e_ in spoken(A) if e_) or oddly(spoken(A),T)<45 and max(a.miss for a in A.values())<1e-16): # what is said oddly has to be right to many more places
@@ -110,21 +110,42 @@ class Neumann:
         if ok and keep: heard(s.store,e,frm)
         if not ok and keep and len(s.open)<24: s.open[:]=[q for q in s.open if q["frm"]!=frm]+[dict(frm=frm,kind="record",names=names,X=np.c_[np.concatenate([np.full(len(i),float(k)) for k,i in enumerate(R)]),np.concatenate([t[i] for i in R]),np.concatenate([Z[i] for i in R])],Y=np.zeros(1),tried=1,words=len(s.store.facts.get("sayings",[])))] # a question to come back to, when more has been heard
         return A,max(r["chi"]-1,0.) if rough else r["sharp"]**2
-    def explore(s,lab,start,names=None,most=4,sec=20.,frm="a system",keep=True,log=None,proof=False):
-        """a system that can be asked: lab(start) gives a record (times, numbers) from any start. The next record begins where the laws still in the race part the most. proof: a law is believed only when it still stands with one more record that it had not seen; it errs less and asks more -> ({name: Answer}, starts asked)"""
-        from moving import unsure; from sayings import heard; T,Z,G,asked=[],[],[],[]; u=np.asarray(start,float); was=False; A=None
+    def explore(s,lab,start,names=None,most=4,sec=20.,frm="a system",keep=True,log=None,proof=True):
+        """a system that can be asked: lab(start) gives a record (times, numbers) from any start. The next record begins where the laws still in the race part the most. proof: a law is believed only when it has foretold a record that it had not seen; one that fails is remembered as refuted -> ({name: Answer}, starts asked)"""
+        from moving import unsure,foretold,settled,formulas,sure,each; from sayings import heard; from terms import bare; part=[]; shape=lambda c:sorted(bare(t) for t,_ in c); T,Z,G,asked=[],[],[],[]; u=np.asarray(start,float); A=None; race=(); no=[]; held=lost=0; g=np.random.default_rng(0)
         for k in range(most):
             q=lab(u)
+            if q is None and k and k<most-1: q=lab(np.median(Z[0],0)*(1+.3*g.normal(size=len(u)))) # it cannot begin there
             if q is None: break
-            T.append(q[0]); Z.append(q[1]); G.append(np.full(len(q[0]),k)); asked.append(u); A,e=s.record(np.concatenate(T),np.concatenate(Z),names,run=np.concatenate(G),sec=sec,frm=frm,log=log,keep=False); one=list(A.values())[0]; now=all(a.law for a in A.values())
-            if now and (was or not proof): break
-            was=now; w=getattr(one,"wanted",None) or (unsure(one.raw) if "runs" in (one.raw or {}) else None)
-            if not w or w["start"] is None: break
+            q=(np.asarray(q[0],float),np.asarray(q[1],float)); T.append(q[0]); Z.append(q[1]); G.append(np.full(len(q[0]),k)); asked.append(u); one=A and list(A.values())[0]; raw=(one.raw or {}) if one else {}; again=True
+            if raw.get("G") is not None and raw["chi"]<9: # does what was read so far foretell it?
+                c=foretold(raw,q) if raw["chi"]<1.4 else 9.; part=[shape(raw["c"][j]) if ok or c<1.5 and j<len(part) and part[j]==shape(raw["c"][j]) else None for j,ok in enumerate(each(raw,q))]
+                if log: log(f"  the new record is foretold to {c:.2f}")
+                if c<1.5:
+                    r=settled(raw,[(t,z) for t,z in zip(T,Z)]); ok=sure(r); held+=1; again=not ok
+                    if ok or r["chi"]<1.4 and k==most-1: 
+                        for a,e in zip(A.values(),formulas(r)): a.raw=dict(r,e=e); a.text=say(e,list(A)); a.ask=(lambda e:lambda z:value(np.asarray(z,float).reshape(len(z),-1),e))(e); a.miss=r["chi"]; a.law=ok; a.how=["it has foretold a record that it had not seen"]
+                        again=False
+                else: no+=[raw["race"][0]] if raw.get("race") else []; held=0
+            if again: A,_=s.record(np.concatenate(T),np.concatenate(Z),names,run=np.concatenate(G),sec=sec,frm=frm,log=log,keep=False,known=race,held=[j for j,p in enumerate(part) if p] if race else ())
+            one=list(A.values())[0]; raw=one.raw or {}; race=raw.get("race",()); now=all(a.law for a in A.values())
+            if now and (held or not proof or "race" not in raw): break
+            w=getattr(one,"wanted",None) or (unsure(raw) if raw.get("G") is not None else None)
+            lost+=bool(w) and w["why"]=="words"
+            if not w or w["start"] is None or lost>1: break # words are missing: more records of the same do not bring them
             if log: log(f"  {'to be sure' if now else 'still '+w['why']}: ask from {w['start']}")
             u=w["start"]
-        if A and all(a.law for a in A.values()) and len(asked)<2: [a.how.append("found from one record, and not tried on another") for a in A.values()]
-        if A and keep and all(a.law for a in A.values()): heard(s.store,spoken(A),frm)
+        if A and all(a.law for a in A.values()) and not held: [a.how.append("not tried on a record that it had not seen") for a in A.values()]
+        if A and keep and all(a.law for a in A.values()) and (held or not proof): heard(s.store,spoken(A),frm,no)
+        elif A and T:
+            raw=list(A.values())[0].raw or {}; known=[p is not None and "c" in raw and shape(raw["c"][j])==p for j,p in enumerate(part)] or [False]*len(A) # of some quantities the law may be known, though not of all
+            for a,k in zip(A.values(),known): a.known=k
+            if keep and any(known): heard(s.store,[e if k else None for e,k in zip(spoken(A),known)],frm)
+            if keep: s.wonder(T,Z,G,A,names,frm)
         return A,asked
+    def wonder(s,T,Z,G,A,names,frm):
+        """what was not understood is a question to come back to, with what it was lacking"""
+        from sense import feel; one=list(A.values())[0]; why=(getattr(one,"wanted",None) or {}).get("why","words"); s.open[:]=[q for q in s.open if q["frm"]!=frm]+[dict(frm=frm,kind="record",names=list(names or A),X=np.c_[np.concatenate(G).astype(float),np.concatenate(T),np.concatenate(Z)],Y=np.zeros(1),tried=1,why=why,words=len(s.store.facts.get("sayings",[])),had=sorted(feel(s.store).first(len(A))),knew=[[list(map(list,c)) for c in one.raw["c"]],[j for j,a in enumerate(A.values()) if getattr(a,"known",False)]] if (one.raw or {}).get("c") else None)]; s.open[:]=s.open[-40:]
     def glance(s,t,Z,names,R,sec,frm,log,keep=True):
         """a clean record: the change is read from it like any table, and what was found is put to work again from the start of every run"""
         from scipy.interpolate import make_interp_spline; from scipy.integrate import solve_ivp; Q=[];D=[]
@@ -176,9 +197,17 @@ class Neumann:
         for c in sorted(S.curves.values(),key=lambda c:-c["held"])[:8]: o.append(f"  curve held {c['held']:3d} times: {say(c['e'],['x'])[:60]:60s} first in {c['seen'][0]}")
         for l in sorted(L,key=lambda l:-l["held"])[:8]: o.append(f"  law   held {l['held']:3d} times: {say(l['e'],l.get('names') or [f'x{j}' for j in range(len(l['size']))])[:60]:60s} first in {l['seen'][0]}")
         return "\n".join(o)
+    def again(s,least=.1):
+        """open records worth another look: they lacked words (not records: more words do not tell what was not seen), and much of what would be tried first now has not been tried on them"""
+        from sense import feel; F={}; o=[]
+        for q in s.open:
+            if q.get("kind")!="record" or q.get("why","words")!="words" or q["words"]==len(s.store.facts.get("sayings",[])): continue
+            d=len(q["names"]); now=F.setdefault(d,feel(s.store).first(d)); new=len(now-set(q.get("had",())))/len(now)
+            if new>=least: o.append((new,q))
+        return [q for _,q in sorted(o,key=lambda z:-z[0])]
     def sleep(s,sec=20.,most=300.):
         """between problems, one thing leads to the next: what was learned is put into what is known; words without a formula look for the law they obey and for one another; then the questions that stayed open are looked at again, with whatever is new. As long as something new comes of it, it goes round again -> (what is new, what is understood now)"""
-        t0=time.process_time(); new=[]; done=[]; first=True
+        from sense import taught,feel; from sayings import heard; from moving import foretold; t0=time.process_time(); new=[]; done=[]; first=True
         while time.process_time()-t0<most:
             n=s.store.sleep(); got=[f"{n} new curves on the map"] if n else []
             for k,c in list(s.store.curves.items()):
@@ -187,14 +216,15 @@ class Neumann:
                     if z: got.append(f"the word first met in {c['seen'][0]} obeys a law of its own, {'its slope' if c['rule']['order']==1 else 'its bend' if c['rule']['order']==2 else 'the change of its bend'} = {z[0]}: known from {z[1][0]:.3g} to {z[1][1]:.3g}, seen from {c['rule']['seen'][0]:.3g} to {c['rule']['seen'][1]:.3g}")
             m=s.store.merge(); got+=[f"{m} words said by others"] if m else []
             if not got and not first: break
+            z=taught(s.store) if first else None; got+=[z] if z else []
             new+=got; first=False; W=len(s.store.words()); left=[]
+            for q in s.again(): # records that lacked words, those first for which most is new
+                    if time.process_time()-t0>most: break
+                    X=q["X"]; R=[X[X[:,0]==k] for k in np.unique(X[:,0])]; m=len(R)-1 if len(R)>2 else len(R); Q=np.concatenate(R[:m]); q["words"]=len(s.store.facts.get("sayings",[])); q["had"]=sorted(set(q["had"])|feel(s.store).first(len(q["names"]))); q["tried"]+=1; k=q.get("knew") # the last record is kept aside: what is found has to foretell it
+                    A,_=s.record(Q[:,1],Q[:,2:],q["names"],run=Q[:,0],sec=sec,frm=q["frm"],keep=False,known=[k[0]] if k else (),held=k[1] if k else ()); raw=list(A.values())[0].raw or {}
+                    if all(a.law for a in A.values()) and (m==len(R) or raw.get("G") is not None and foretold(raw,(R[-1][:,1],R[-1][:,2:]))<1.5): s.open[:]=[o for o in s.open if o["frm"]!=q["frm"]]; done.append((q["frm"],list(A.values())[0])); heard(s.store,spoken(A),q["frm"])
             for q in list(s.open):
-                if q.get("kind")=="record":
-                    h=len(s.store.facts.get("sayings",[]))
-                    if q["words"]==h: continue
-                    A,_=s.record(q["X"][:,1],q["X"][:,2:],q["names"],run=q["X"][:,0],sec=sec,frm=q["frm"])
-                    if all(a.law for a in A.values()): s.open[:]=[o for o in s.open if o["frm"]!=q["frm"]]; done.append((q["frm"],list(A.values())[0]))
-                    continue
+                if q.get("kind")=="record" or time.process_time()-t0>most: continue
                 if q.get("words")==W and q["tried"]>2: continue # nothing new to look at it with
                 s.open.remove(q); a=s.see(q["X"],q["Y"],q["names"],sec=sec,frm=q["frm"],seed=q["tried"]+10)
                 if a.law: done.append((q["frm"],a))

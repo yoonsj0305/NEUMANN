@@ -186,13 +186,17 @@ def seen(p,sc,k=0,half=False):
     import zlib; g=np.random.default_rng(zlib.crc32(p["id"].encode())+k); Z=p["V" if k%2 else "U"]; Z=Z*(1+sc*g.normal(size=Z.shape)); t=p["t"]
     if half: i=np.sort(g.permutation(len(t))[:len(t)//2]); return t[i],Z[i]
     return t,Z
-def right(p,E):
-    """the largest share of the change these formulas miss, on both paths"""
-    from core import value; w=0.
-    if len(E)!=p["d"] or any(e is None for e in E): return 9.
-    for X,D in((p["U"],p["DU"]),(p["V"],p["DV"])):
-        for j,e in enumerate(E):
-            with np.errstate(all="ignore"): v=np.broadcast_to(value(X,e),(len(X),))
-            w=max(w,float(np.sqrt(np.mean((v-D[:,j])**2)/(np.mean((D[:,j]-D[:,j].mean())**2)+1e-6*np.mean(D[:,j]**2)+1e-300))) if np.all(np.isfinite(v)) else 9.)
-    return min(w,9.)
+def rights(p,E):
+    """for each quantity, the largest share of its change that these formulas miss, on both paths"""
+    from core import value; o=[]
+    for j in range(p["d"]):
+        w=9.
+        if j<len(E) and E[j] is not None:
+            w=0.
+            for X,D in((p["U"],p["DU"]),(p["V"],p["DV"])):
+                with np.errstate(all="ignore"): v=np.broadcast_to(value(X,E[j]),(len(X),))
+                w=max(w,float(np.sqrt(np.mean((v-D[:,j])**2)/(np.mean((D[:,j]-D[:,j].mean())**2)+1e-6*np.mean(D[:,j]**2)+1e-300))) if np.all(np.isfinite(v)) else 9.)
+        o.append(min(w,9.))
+    return o
+def right(p,E): return max(rights(p,E))
 if __name__=="__main__": make()

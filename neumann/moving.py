@@ -6,7 +6,8 @@ from scipy.linalg import eigh
 from core import value,walk
 from store import num
 from terms import few,hopeful,nudged,sharpened,missed,bare,told,back
-from sayings import vocabulary,learned,Tongue,summed,blank,pieces,simpler
+from sayings import phrases,learned,Tongue,summed,blank,pieces,simpler
+from sense import Sense,feel,read
 # ---------------------------------------------------------------- a smooth look at each quantity
 class Smoothed:
     """a curve through scattered numbers, each stretch as smooth as it asks for. w: how the scatter goes along the record, up to its size"""
@@ -46,7 +47,7 @@ class Stretches:
     def tell(s,F,th,U0): return walk(F,U0,th,s.h,s.sub,s.j,None if s.j is None else s.S)
     def settle(s,F,th,U0=None,its=8,tie=None):
         """numbers and starts, settled on all stretches together -> (misses in scatters squared, summed; numbers; starts; what is left; how loosely the numbers are held). tie: (M,c), the numbers are M p + c"""
-        K=len(s.Z); d=s.d; U0=s.U0.copy() if U0 is None else U0; mu=1e-3; M,c0=tie if tie else (np.eye(len(th)),np.zeros(len(th))); p=np.linalg.lstsq(M,th-c0,rcond=None)[0] if len(th) else th; P=len(p); sg=s.g
+        K=len(s.Z); d=s.d; U0=s.U0.copy() if U0 is None else U0; mu=1e-3; M,c0=tie if tie else (np.eye(len(th)),np.zeros(len(th))); p=np.linalg.lstsq(M,th-c0,rcond=None)[0] if len(th) and M.shape[1] else np.zeros(M.shape[1]); c0=c0 if M.shape[1] or not tie else np.array(tie[1]); P=len(p); sg=s.g
         def run(p,U0): T=s.tell(F,np.tile(M@p+c0,(K,1)),U0); return (s.Z-T)/sg
         def slope(p,U0):
             hs=1e-5*np.maximum(np.abs(p),1e-3); hu=1e-4*np.median(sg,(0,1))+1e-9*np.abs(U0).max(0)+1e-300; TH=np.tile(p,(K*(1+P+d),1)); U=np.tile(U0,(1+P+d,1))
@@ -77,16 +78,18 @@ def sums(dense,t,V):
     """what each term adds up to from the first moment on: V on a grid three times as fine as the times (by Simpson's rule on halves)"""
     h=np.diff(t)/4; a,b,c,d,e=[V[i:len(V)-4+i:4] if i else V[:-4:4] for i in range(5)]; e=V[4::4]; I=(h[:,None]/3)*(a+4*b+2*c+4*d+e); return np.r_[np.zeros((1,V.shape[1])),np.cumsum(I,0)]
 def dense(t): return np.r_[(t[:-1,None]+np.diff(t)[:,None]*np.arange(4)/4).ravel(),t[-1]]
-def moving(runs,store=None,sec=30.,log=None,floor=0.,tongue=None):
-    """runs: [(times, numbers)] -> dict: the law for each quantity, what it misses, and the others that are still in the race. floor: share of the spread below which nothing is asked"""
-    t0=time.process_time(); late=lambda q=1.:time.process_time()-t0>q*sec; d=runs[0][1].shape[1]; tongue=tongue or (learned(store,True) if store else Tongue()); looks=[]; sig=[]
+def moving(runs,store=None,sec=30.,log=None,floor=0.,sense=None,known=(),held=()):
+    """runs: [(times, numbers)] -> dict: the law for each quantity, what it misses, and the others that are still in the race. floor: share of the spread below which nothing is asked. known: laws [[(term, how much)] for each quantity] that were in the race before, when there was less to go by; held: quantities whose law has foretold a record already: they are not asked again unless the whole cannot be told with them"""
+    t0=time.process_time(); late=lambda q=1.:time.process_time()-t0>q*sec; d=runs[0][1].shape[1]; sense=sense or feel(store); tongue=sense.t; looks=[]; sig=[]
     for t,Z in runs: q=[looked(t,Z[:,j]) for j in range(d)]; looks.append(lambda x,q=q:np.stack([f(x) for f,_ in q],1)); sig.append(np.stack([np.maximum(g,max(floor,1e-4)*np.std(Z[:,j])+1e-300) for j,(_,g) in enumerate(q)],1))
-    N=sum(len(t) for t,_ in runs); turns=max(np.mean([np.sum(np.diff(np.sign(np.diff(S(t)[:,j])))!=0) for (t,_),S in zip(runs,looks)]) for j in range(d)); K=max(1,int(round(min(12,N/75)/len(runs))),int(min(turns/3,min(len(t) for t,_ in runs)/14))); ln=.75*math.log(N); best=None; wide=0; idle=0; sharp=floor
+    N=sum(len(t) for t,_ in runs); turns=max(np.mean([np.sum(np.diff(np.sign(np.diff(S(t)[:,j])))!=0) for (t,_),S in zip(runs,looks)]) for j in range(d)); K=max(1,int(round(min(12,N/75)/len(runs))),int(min(turns/3,min(len(t) for t,_ in runs)/14))); ln=.75*math.log(N); best=None; wide=0; idle=0; sharp=floor; short=False; known=[list(map(list,c)) for c in known]; WIDE=[(70,False),(240,True),(700,True)]
     fast=max(np.median(np.abs(np.diff(S(t),axis=0,n=2)).max(0)/(np.ptp(S(t),0)+1e-300)) for (t,_),S in zip(runs,looks)); sub=1 if fast<.004 and floor==0 else 2 if fast<.03 else 4
     for round_ in range(9):
         if round_ and late(.7): break
-        F=[]; D=[dense(t) for t,_ in runs]; S=[f(x) for f,x in zip(looks,D)]; X=np.concatenate(S); thin=np.unique(np.linspace(0,len(X)-1,min(len(X),1500)).astype(int)); V=vocabulary(X,tongue,**([dict(most=1500,dear=15.5),dict(most=2600,dear=19.,new=True)][min(wide,1)])); at=np.cumsum([0]+[len(x) for x in S])
-        cost=np.array([c+ln*(1+k) for _,_,c,k in V]); shape_={}; shape=[shape_.setdefault(bare(e),len(shape_)) for e,_,_,_ in V]; I=[sums(None,t,np.stack([v[a:b] for _,v,_,_ in V],1)) for (t,_),a,b in zip(runs,at[:-1],at[1:])]; W_,N_,own_=nudged(V,X); I2=[sums(None,t,N_[a:b]) for (t,_),a,b in zip(runs,at[:-1],at[1:])]
+        old=F if round_ else []; rest=[j for j in range(d) if j not in held and not(old and best["chi"]>1.4 and fine_[j])] or list(range(d)); F=[]; D=[dense(t) for t,_ in runs] # a quantity whose law tells it, while others are not told yet, need not be asked again
+        S=[f(x) for f,x in zip(looks,D)]; X=np.concatenate(S); thin=np.unique(np.linspace(0,len(X)-1,min(len(X),1500)).astype(int)); mine=best["c"] if best and best["chi"]<9 else known[0] if known else None
+        V,C=offered(X,sense,mine,rest,*WIDE[min(wide,2)],np.concatenate([np.gradient(s_,x_,axis=0) for s_,x_ in zip(S,D)])); at=np.cumsum([0]+[len(x) for x in S])
+        cost=np.array([c+ln*(1+k) for _,_,c,k in V]); C=C+(ln*(1+np.array([k for *_,k in V])))[:,None]; shape_={}; shape=[shape_.setdefault(bare(e),len(shape_)) for e,_,_,_ in V]; I=[sums(None,t,np.stack([v[a:b] for _,v,_,_ in V],1)) for (t,_),a,b in zip(runs,at[:-1],at[1:])]; W_,N_,own_=nudged(V,X); I2=[sums(None,t,N_[a:b]) for (t,_),a,b in zip(runs,at[:-1],at[1:])]
         def added(T,th,j): # what these terms add up to, stretch by stretch, as the numbers of quantity j are weighed
             E=np.stack([value(np.c_[X,np.tile(th,(len(X),1))] if len(th) else X,u) for u in T],1); o_=[]
             for (t,_),a,b,g in zip(runs,at[:-1],at[1:],sig):
@@ -94,23 +97,24 @@ def moving(runs,store=None,sec=30.,log=None,floor=0.,tongue=None):
                 for i in np.array_split(np.arange(len(t)),K): w=1/g[i,j]; o=w/np.linalg.norm(w); z=Q[i]*w[:,None]; o_.append(z-o[:,None]*(o@z))
             return np.concatenate(o_)
         for j in range(d):
+            if j not in rest: F.append([c for c,_,_ in old[j][:4]] if old else [known[0][j]]); continue
             A=[];y=[];B=[]
             for (t,Z),Q,Q2,g in zip(runs,I,I2,sig):
                 for i in np.array_split(np.arange(len(t)),K): # every stretch has its own start
                     w=1/g[i,j]; o=w/np.linalg.norm(w); a=Q[i]*w[:,None]; z=Z[i,j]*w; A.append(a-o[:,None]*(o@a)); y.append(z-o*(o@z)); a=Q2[i]*w[:,None]; B.append(a-o[:,None]*(o@a))
-            c_=cost
-            if best: H_={bare(t) for i,c in enumerate(best["c"]) if i!=j for t,_ in c if len(t.split())>1}; c_=np.array([min(c,1.5+ln*(1+v[3])) if bare(v[0]) in H_ else c for c,v in zip(cost,V)]) # what was said of another quantity is only pointed at
+            c_=C[:,j]
             A,y,B=np.concatenate(A),np.concatenate(y),np.concatenate(B); q=few(A,y,c_,shape)+hopeful(A,B,own_,W_,y,c_,shape); q=sharpened(q,V,d,lambda T,th,j=j:added(T,th,j),y,c_); F.append([c for _,_,c in q[:16]])
             if best and round_: F[j].insert(0,best["c"][j])
+            elif known: F[j][:0]=[c for n_,c in enumerate(k[j] for k in known) if str([bare(t) for t,_ in c]) not in {str([bare(t) for t,_ in k[j]]) for k in known[:n_]}][:8]
         # each by itself, the others as the look says
-        better_=[]
+        better_=[]; fine_=[False]*d
         for j in range(d):
             A=Stretches(runs,looks,sig,K,sub,alone=j); o=[]; R_=[]
             for c in F[j]:
                 if late(.5) and o: break
                 e,th=told(c,d); f,th,U_,_,C=A.settle([e],np.array(th),its=6); o.append((f,back(c,th),len(th)-ties(th,C,own(c))[0])); R_.append((f,th,e,U_))
             C_=[(missed(f,A.Z.size)+ln*k+worth(c,V,tongue),f,c) for f,c,k in o]; C_.sort(key=lambda z:z[0]); F[j]=[(c,s,f) for s,f,c in C_ if np.isfinite(s)][:8] or [([],1e9,1e9)]
-            q=min(range(len(o)),key=lambda i:missed(o[i][0],A.Z.size)+ln*o[i][2]+worth(o[i][1],V,tongue)); better_.append((A,*R_[q]) if o[q][0]<1.8*A.Z.size else None)
+            q=min(range(len(o)),key=lambda i:missed(o[i][0],A.Z.size)+ln*o[i][2]+worth(o[i][1],V,tongue)); better_.append((A,*R_[q]) if o[q][0]<1.8*A.Z.size else None); fine_[j]=o[q][0]<1.25*A.Z.size
             if log: log(f"  {round_} {j}: "+" | ".join(f"{s:.0f}:{f/A.Z.size:.2f} {[t+f' {b:.3g}' for t,b in c]}" for c,s,f in F[j][:4]))
         G=Stretches(runs,looks,sig,K,sub); n=G.Z.size; memo={}
         def judge(P,its=7):
@@ -151,12 +155,18 @@ def moving(runs,store=None,sec=30.,log=None,floor=0.,tongue=None):
         if sharp>1e-7 and chi<.35: # less scatter than it was given credit for: ask more of it. A law stays the same law when the scale gets finer
             f=max(math.sqrt(chi)*1.3,.03); sharp=max(sharp*f,1e-7); sig=[np.maximum(g*f,1e-7*np.std(Z,0)+1e-300) for g,(_,Z) in zip(sig,runs)]; sub=max(sub,8); looks=retold(best,runs,looks,K,sub) or looks; best=dict(best,score=np.inf); continue
         if chi<1.4 and 0<sharp<=1e-7: break
+        if chi>3 and not short: # perhaps it is only that a small miss grows too fast: shorter stretches
+            short=True; K2=min(3*K,min(len(t) for t,_ in runs)//12)
+            if K2>K:
+                G=Stretches(runs,looks,sig,K2,sub); memo={}; q=judge(now); n=G.Z.size; c2=q["f"]/max(1,n-len(q["th"])-G.Z.shape[0]*d)
+                if c2<.3*chi: K=K2; q.update(chi=c2,white=1.,score=np.inf,m=m,n=n); best=dict(q,memo=memo,G=G,V=V,F=F); looks=(retold(best,runs,looks,K,sub) or looks) if c2<1.4 else looks; continue
         if chi>1.4 or white>.25:
-            if wide>1: break
+            if wide>2: break
+            held=() if wide else held
             wide+=1; looks=singly(better_,runs,looks,K); continue # not said yet: more words, and what each law says of its own quantity is a better look already
         if not wide and max(sum(tongue_cost(t,tongue) for t,_ in c) for c in best["c"])>max(10.,1.2*tongue.odd): wide=1; looks=retold(best,runs,looks,K,sub) or looks; continue # it can be said, but not as laws are said: perhaps a word is missing
         idle=0 if better or not round_ else idle+1
-        if idle>1: break
+        if idle>0: break # looked at once more from the better look, and nothing new
         looks=retold(best,runs,looks,K,sub) or looks
     if best and best["ties"]: # numbers that may as well be the same are the same: then the rest is known better
         th,G=best["th"],best["G"]; n=len(th); M=np.eye(n); c=np.zeros(n)
@@ -166,7 +176,23 @@ def moving(runs,store=None,sec=30.,log=None,floor=0.,tongue=None):
             o=[];k=0
             for z in best["c"]: l=len(told(z,0)[1]); o.append(back(z,q[1][k:k+l])); k+=l
             best.update(f=q[0],th=q[1],U0=q[2],r=q[3],C=q[4],c=o)
-    return best and dict(best,d=d,runs=runs,looks=looks,sig=sig,tongue=tongue,sharp=sharp,cpu=time.process_time()-t0)
+    best=best and dict(best,race=[z["c"] for _,z in inrace(dict(best,d=d),8,14.)]); return best and dict(best,d=d,runs=runs,looks=looks,sig=sig,tongue=tongue,sense=sense,sharp=sharp,wide=wide,cpu=time.process_time()-t0)
+def offered(X,sense,laws,rest,most,new,Y):
+    """the terms worth trying in the law of each quantity, by all that is known of such systems and by what the others' laws seem to be -> (terms with numbers put in, price of each in the law of each quantity)"""
+    d=X.shape[1]; L=[]
+    for e in laws or []:
+        try: L.append(read(" ".join(f"{t} {float(b)!r} *"+(" +" if i else "") for i,(t,b) in enumerate(e)) or "0.0"))
+        except Exception: L.append([])
+    P=[]; best={}
+    for j in range(d):
+        T,c=sense.likely(j,d,[(i,t,z) for i,e in enumerate(L) for t,z in e if i!=j],new); P.append((T,c)) # what stands in its own law is not held against the others that may
+        if j in rest: 
+            for k in np.argsort(c,kind="stable")[:most]: best[T[k]]=min(best.get(T[k],99.),c[k])
+    T=sorted(best,key=lambda t:best[t]); W=phrases(X,T,Y[:,rest]); V=[];C=[]; at={t:k for k,t in enumerate(P[0][0])}
+    for t,f in zip(T,W):
+        c0=sum(sense.t.cost(p) for p,_ in t) if t else sense.t.cost(()); c=[P[j][1][at[t]] for j in range(d)]
+        for e,v,k in f: V.append((e,v,c0,k)); C.append(c)
+    return V,np.array(C)
 def own(c): return [z for t,_ in c for z in [False]*sum(1 for k in t.split() if num.match(k) and k not in("1.0","-1.0"))+[True]] # which numbers say how much there is of a term
 def ties(th,C,outer,say=1.6,ln=3.8):
     """numbers that may as well be one, or the same as another, or its opposite: then they need not be told -> (how many numbers less, [(i, j or None, factor)])"""
@@ -214,24 +240,39 @@ def doubt(r,wide=1.):
 def sure(r):
     """it retells the record up to its scatter, nobody who does as well says anything else, its numbers are held, and it is said as laws are said"""
     d,l,_=doubt(r); r.update(doubt=d,loose=l); return bool(r["chi"]<1.4 and (r["white"]<.3 or 0<r["sharp"]<=1e-6) and d<.04 and l<.05 and r["odd"]<=max(12.,1.2*r["tongue"].odd))
+def foretold(r,run):
+    """a record that these laws have not seen, told by them as they stand (only where each stretch begins is read from it) -> misses in scatters squared, for each number"""
+    t,Z=run; q=[looked(t,Z[:,j]) for j in range(r["d"])]; f=lambda x:np.stack([g(x) for g,_ in q],1); sg=np.stack([np.maximum(g,1e-4*np.std(Z[:,j])+1e-300) for j,(_,g) in enumerate(q)],1); n=sum(len(t) for t,_ in r["runs"]); K=max(1,int(round(len(r["G"].Z)*len(t)/n))); G=Stretches([run],[f],[sg],K,r["G"].sub); k=len(r["th"]); g=G.settle(r["E"],r["th"],its=8,tie=(np.zeros((k,0)),np.array(r["th"]))); return float(g[0]/max(1,G.Z.size-G.Z.shape[0]*r["d"]))
+def each(r,run):
+    """law by law, the others as the look says: which quantity's law tells a record that it has not seen, and has no rival that does nearly as well? The whole may fail for one of them only -> [bool]"""
+    t,Z=run; q=[looked(t,Z[:,j]) for j in range(r["d"])]; f=lambda x:np.stack([g(x) for g,_ in q],1); sg=np.stack([np.maximum(g,1e-4*np.std(Z[:,j])+1e-300) for j,(_,g) in enumerate(q)],1); K=max(1,len(r["G"].Z)//len(r["runs"])); o=[]
+    for j in range(r["d"]):
+        c=r["c"][j]; me=str(sorted(bare(t) for t,_ in c)); L=[(z[1],str(sorted(bare(t) for t,_ in z[0]))) for z in r["F"][j] if isinstance(z,tuple)]; here=min([a for a,b in L if b==me],default=None); gap=-1. if here is None else min([a for a,b in L if b!=me],default=here+99)-here
+        if not c or gap<2: o.append(False); continue
+        S=Stretches([run],[f],[sg],K,r["G"].sub,alone=j); e,th=told(c,r["d"]); m=S.settle([e],np.array(th),its=6,tie=(np.zeros((len(th),0)),np.array(th)))[0]; o.append(bool(m/max(1,S.Z.size-len(S.Z))<1.3))
+    return o
+def settled(r,runs):
+    """the same laws, their numbers settled on more records"""
+    looks=[];sig=[]
+    for t,Z in runs: q=[looked(t,Z[:,j]) for j in range(r["d"])]; looks.append(lambda x,q=q:np.stack([f(x) for f,_ in q],1)); sig.append(np.stack([np.maximum(g,1e-4*np.std(Z[:,j])+1e-300) for j,(_,g) in enumerate(q)],1))
+    K=max(1,int(round(len(r["G"].Z)/len(r["runs"])))); G=Stretches(runs,looks,sig,K,r["G"].sub); f,th,U0,res,C=G.settle(r["E"],np.array(r["th"]),its=10); n=G.Z.size; return dict(r,f=f,th=th,U0=U0,r=res,C=C,G=G,runs=runs,looks=looks,sig=sig,n=n,chi=f/max(1,n-len(th)-G.Z.shape[0]*r["d"]))
 def formulas(r):
     """the law for each quantity, its numbers in it"""
     d=r["d"]; return [" ".join(repr(float(r["th"][int(t[1:])-d])) if t[0]=="x" and t[1:].isdigit() and int(t[1:])>=d else t for t in e.split()) for e in r["E"]]
 def unsure(r,starts=60,seed=0):
     """why is it not known, and what would tell? -> dict(why, start: where to begin next so that those still in the race part the most, tells)
     words: no law retells it; scatter: here, but with less scatter, they could be told apart; elsewhere: only from another start; nothing: they say the same wherever one looks"""
-    if r["chi"]>1.4 or r["white"]>.3: return dict(why="words",start=None,tells=0.)
-    _,_,R=doubt(r); R=[(w,q) for w,o,q in R if w>1e-4]
+    lost=r["chi"]>1.4 or r["white"]>.3; _,_,R=doubt(r); R=[(w,q) for w,o,q in R if w>1e-4]
     if len(R)<2: R=[(w,q) for w,o,q in doubt(r)[2]]
     if len(R)<2: R=R*2 # nobody else is in the race: anywhere far from here
-    G=r["G"]; D=np.concatenate([f(t) for (t,_),f in zip(r["runs"],r["looks"])]); lo,hi=D.min(0),D.max(0); one=(lo>0)|(hi<0); g=np.random.default_rng(seed); t=r["runs"][0][0]; h=np.tile(np.diff(t),(starts+1,1)); w=hi-lo; z=g.random((starts,r["d"])); U=np.where(one,np.sign(hi)*np.exp(np.log(np.minimum(abs(lo),abs(hi))*.2+1e-300)+z*np.log((np.maximum(abs(lo),abs(hi))*2.5+1e-300)/(np.minimum(abs(lo),abs(hi))*.2+1e-300))),lo-w+3*w*z); U=np.r_[r["runs"][0][1][:1]*0+r["looks"][0](t[:1]),U]
+    G=r["G"]; D=np.concatenate([f(t) for (t,_),f in zip(r["runs"],r["looks"])]); lo,hi=D.min(0),D.max(0); one=(lo>0)|(hi<0); g=np.random.default_rng(seed); t=r["runs"][0][0]; h=np.tile(np.diff(t),(starts+1,1)); w=hi-lo; z=g.random((starts,r["d"])); U=np.where(one,np.sign(hi)*np.exp(np.log(np.minimum(abs(lo),abs(hi))*.2+1e-300)+z*np.log((np.maximum(abs(lo),abs(hi))*2.5+1e-300)/(np.minimum(abs(lo),abs(hi))*.2+1e-300))),lo-w+3*w*z); U=np.where(one,np.clip(lo+w*(1.4*z-.2),np.minimum(.5*lo,2*lo),np.maximum(.5*hi,2*hi)),lo+w*(1.4*z-.2)) if lost else U; U=np.r_[r["runs"][0][1][:1]*0+r["looks"][0](t[:1]),U]
     T=[walk(q["E"],U,np.tile(q["th"],(len(U),1)),h,G.sub) for _,q in R]; s=np.concatenate(r["sig"]); Z=np.abs(np.concatenate([z for _,z in r["runs"]]))+1e-300; k=np.median(s/Z,0); grows=np.std(np.log(s),0)>.05; sg=np.where(grows,np.maximum(np.abs(T[0])*k,1e-3*np.abs(T[0]).max((0,1))*k+1e-300),np.median(s,0)) # what the scatter would be there
     ok=np.abs(T[0]).max((1,2))<30*np.abs(D).max(); d=[np.minimum((((q-T[0])/sg)**2).sum((1,2))/2,60.) for q in T[1:]]; gain=sum(w*x for (w,_),x in zip(R[1:],d))/sum(w for w,_ in R[1:]); gain=np.where(ok,gain,-1); far=np.log1p((np.abs(U-D.mean(0))/(D.std(0)+1e-300)).max(1)); i=int(np.argmax(np.where(ok,gain+1e-3*far,-1)[1:]))+1; here=sum(w*min(100*x[0],60.) for (w,_),x in zip(R[1:],d))/sum(w for w,_ in R[1:])
-    return dict(why="elsewhere" if gain[i]>6 else "scatter" if here>6 else "nothing",start=U[i],tells=float(gain[i]),cleaner=float(here))
+    return dict(why="words" if lost else "elsewhere" if gain[i]>6 else "scatter" if here>6 else "nothing",start=U[i],tells=float(gain[i]),cleaner=float(here))
 def worth(c,V,tongue):
     D=worth.__dict__.setdefault("memo",{})
     if D.get("V") is not V: D.clear(); D["V"]=V; D["c"]={}; [D["c"].setdefault(bare(e),v) for e,_,v,_ in V]
-    return sum(D["c"].get(bare(t),8.) for t,_ in c)
+    return sum(D["c"][bare(t)] if bare(t) in D["c"] else tongue_cost(t,tongue) for t,_ in c)
 def together(P,V,tongue):
     """what all the laws cost to say together: a term that was said once already, in the law of another quantity, is only pointed at"""
     seen=set(); o=0.
