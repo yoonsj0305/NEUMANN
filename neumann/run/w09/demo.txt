@@ -1,0 +1,58 @@
+
+■ a plumber's table: smoothness, length (km), flow (l/s), bore (mm) -> loss (cm)
+  (flow)^1.852·length/(smooth)^1.852/(bore)^4.871·1.216e+15
+  hidden rows missed by 2.2e-27 of their spread; powers; 0.01 CPU s
+
+■ a thick pipe: pressure in, out, radius in, out, where -> stress
+  ((((r_in/r_out)²·-1 + (r/r_out)²·-1) + p_in/p_out·(r_in/r_out)²) + p_in/p_out·(r_in/r_out)²·(r/r_out)²)·1/(((r/r_out)² + (r_in/r_out)²·(r/r_out)²·-1))·p_out
+  hidden rows missed by 1.6e-31 of their spread; units, a relation; 3.19 CPU s
+
+■ one record in time of a culture that is fed: what drives food and cells?
+  dfood/dt = (((2.4 + food·-0.3) + cells·-1.8) + 1/((food·0.6667 + 1))·cells·1.8)
+  dcells/dt = (cells·0.6 + 1/((food·0.6667 + 1))·cells·-0.9)
+  put to work from the first moment it misses the record by 1e-17; 17.87 CPU s
+
+■ a table whose curve has no formula
+  no law found: a smooth look at x, width, height; beyond the rows (F0(x/width)·0.2366 + 0.5797)·height
+  hidden rows missed by 1.3e-11 of their spread; -; 17.28 CPU s
+
+■ the same curve hidden in another law, under other names
+  (F1(log(way/reach))·0.1369 + 0.465)
+  hidden rows missed by 1.3e-15 of their spread; units, new curve; 12.98 CPU s
+
+(networks left out: FileNotFoundError(2, 'No such file or directory') )
+
+■ rows with 3 % scatter: sqrt(|((side·other·2 + ((side + other·-1.001))²·0.9966) + cos(angle)·side·other·-2)|)·1
+  hidden rows missed by 8.5e-04 of their spread, a law; read through scatter: its numbers are known no better than that, and what it leaves tells nothing more; 10.84 CPU s
+
+■ a record in time with 2 % scatter:
+  dx/dt = (x·-10.03 + y·10.03)  a law
+  dy/dt = ((x·28.01 + y·-1) + x·z·-1)  a law
+  dz/dt = (z·-2.667 + x·y·1)  a law
+
+■ insects on trees, eaten by birds: a laboratory that may be asked for records from any start, 1 % scatter
+  5 records asked for, from 0.4, 4.8, 1.9, 0.08, 4.8; d insects/dt = (((1/((insects·0.4312 + 1))·-2.12 + 1/(((insects)²·-0.01558 + 1))·-1.923) + sqrt(|(cos(insects)·-0.3299 + 1)|)·5.816) + sqrt(|(cos(insects)·-0.9094 + 1)|)·-2.409) (a law); 11.9 CPU s
+
+■ product by halving and doubling, from 12 small runs: until (n < 1): a becomes (a + a); n becomes (n // 2); t becomes (((n % 2) * a) + t) (learned)
+
+■ power by halving and squaring, from 2 small runs: until (e < 1): t becomes ((b ** (e % 2)) * t); b becomes (b * b); e becomes (e // 2) (known: the process of a, n, t, where b, t are multiplied instead of added)
+  7 to the 1000 by it: 12532566399657183181... right
+
+■ a truss made cheaper: 8351 -> 4962, thought through 2141 chains of acts, solved 28 drafts; 3.5 CPU s
+
+■ asleep: what was learned is put into what is known, and what stayed open is looked at again; 14.7 CPU s
+  new: 16 new curves on the map
+  new: 16 new curves on the map
+  understood now: first meeting: (F5(x/width)·0.234 + 0.5866)·height   hidden rows missed by 2e-15
+
+917 curves on the map, 2 of them used or learned (2 without a formula); 6 laws; facts: sayings, changes; 1 processes; 0 questions still open
+  curve held   1 times: F1(log(x))                                                   first in second meeting
+  curve held   1 times: F5(x)                                                        first in first meeting
+  law   held   1 times: 1·(smooth)^-1.852·(length)^1·(flow)^1.852·(bore)^-4.871·1.21 first in a plumber's table
+  law   held   1 times: ((((r_in/r_out)²·-1 + (r/r_out)²·-1) + p_in/p_out·(r_in/r_ou first in thick pipe
+  law   held   1 times: (cells·0.6 + 1/((food·0.6667 + 1))·cells·-0.9)               first in a culture: change of cells
+  law   held   1 times: (F1(log(way/reach))·0.1369 + 0.465)                          first in second meeting
+  law   held   1 times: sqrt(|((side·other·2 + ((side + other·-1.001))²·0.9966) + co first in triangles measured with 3 % scatter
+  law   held   1 times: (F5(x/width)·0.234 + 0.5866)·height                          first in first meeting
+
+all together 106 CPU s

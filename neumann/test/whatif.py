@@ -7,7 +7,9 @@ def same(P,Q):
     from sense import read
     k=lambda q:(q[0],read(q[1])[0][0]); a={k(q):i for i,q in enumerate(Q)}; return {i:a[k(q)] for i,q in enumerate(P) if k(q) in a}
 def one(z):
-    home,p=z; n=Neumann(home if os.path.exists(home) else ""); A,_=n.explore(life.lab_(p,.01),p["U"][0],[f"u{j+1}" for j in range(p["d"])],frm=p["id"],keep=False); E=spoken(A); T=[said_as.post(e) for e in p["e"]]; law=all(a.law for a in A.values()); o=dict(id=p["id"],law=law,off=others.right(p,E),cut=[],aim=[])
+    home,p=z; n=Neumann(home if os.path.exists(home) else ""); A,_=n.explore(life.lab_(p,.01),p["U"][0],[f"u{j+1}" for j in range(p["d"])],frm=p["id"],keep=False)
+    if A is None: return dict(id=p["id"],law=False,off=9.,cut=[],aim=[],broke="no record from its own start")
+    E=spoken(A); T=[said_as.post(e) for e in p["e"]]; law=all(a.law for a in A.values()); o=dict(id=p["id"],law=law,off=others.right(p,E),cut=[],aim=[])
     try: P,Q=F.parts(E),F.parts(T); m=same(P,Q)
     except Exception as x: return dict(o,broke=repr(x))
     t=p["t"][:100]; u0=p["U"][0]; d=p["d"]; w=np.ptp(F.run(Q,d,u0,t),0)+1e-300
