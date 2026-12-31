@@ -60,9 +60,12 @@ class Stretches:
         s.m=min(len(a[0]) for a in A); m=s.m; s.t=np.array([a[0][:m] for a in A]); s.h=np.diff(s.t); j=slice(None) if alone is None else slice(alone,alone+1); s.j=alone; s.Z=np.stack([a[1][:m,j] for a in A]); s.g=np.stack([a[2][:m,j] for a in A]); s.d=s.Z.shape[2]; s.U0=np.stack([a[3](a[0][:1])[0,j] for a in A])
         if alone is not None: q=np.arange(2*sub)/(2*sub); s.S=np.stack([np.r_[S(np.r_[(t[:m-1,None]+np.diff(t[:m])[:,None]*q).ravel(),t[m-1]])][None][0] for t,_,_,S in A]) # the others, at every step and half step
     def tell(s,F,th,U0): return walk(F,U0,th,s.h,s.sub,s.j,None if s.j is None else s.S)
+    def begun(s,F,th):
+        """where each stretch begins: as the look says or as was read, whichever these laws carry closer to the rest. In a wild record a look is easily off, and a small miss grows"""
+        a,b=s.U0,s.Z[:,0]; T=np.tile(np.asarray(th,float),(2*len(a),1)); X=s.tell(F,T,np.r_[a,b]) if s.j is None else walk(F,np.r_[a,b],T,np.r_[s.h,s.h],s.sub,s.j,np.r_[s.S,s.S]); e=(np.minimum(np.abs((np.r_[s.Z,s.Z]-X)/np.r_[s.g,s.g]),1e6)**2).sum((1,2)); e=np.where(np.isfinite(e),e,np.inf).reshape(2,-1); return np.where((e[1]<e[0])[:,None],b,a).copy()
     def settle(s,F,th,U0=None,its=8,tie=None):
         """numbers and starts, settled on all stretches together -> (misses in scatters squared, summed; numbers; starts; what is left; how loosely the numbers are held). tie: (M,c), the numbers are M p + c"""
-        K=len(s.Z); d=s.d; U0=s.U0.copy() if U0 is None else U0; mu=1e-3; M,c0=tie if tie else (np.eye(len(th)),np.zeros(len(th))); p=np.linalg.lstsq(M,th-c0,rcond=None)[0] if len(th) and M.shape[1] else np.zeros(M.shape[1]); c0=c0 if M.shape[1] or not tie else np.array(tie[1]); P=len(p); sg=s.g
+        K=len(s.Z); d=s.d; U0=s.begun(F,th) if U0 is None else U0; mu=1e-3; M,c0=tie if tie else (np.eye(len(th)),np.zeros(len(th))); p=np.linalg.lstsq(M,th-c0,rcond=None)[0] if len(th) and M.shape[1] else np.zeros(M.shape[1]); c0=c0 if M.shape[1] or not tie else np.array(tie[1]); P=len(p); sg=s.g
         def run(p,U0): T=s.tell(F,np.tile(M@p+c0,(K,1)),U0); return (s.Z-T)/sg
         def slope(p,U0):
             hs=1e-5*np.maximum(np.abs(p),1e-3); hu=1e-4*np.median(sg,(0,1))+1e-9*np.abs(U0).max(0)+1e-300; TH=np.tile(p,(K*(1+P+d),1)); U=np.tile(U0,(1+P+d,1))
@@ -296,7 +299,11 @@ def doubt(r,wide=1.):
 def sure(r):
     """it retells the record up to its scatter, nobody who does as well says anything else, its numbers are held, and it is said as laws are said"""
     d,l,_=doubt(r); r.update(doubt=d,loose=l); return bool((tells(r) or r["chi"]<1.4 and 0<r["sharp"]<=1e-6) and d<.04 and l<.05 and r["odd"]<=max(12.,1.2*r["tongue"].odd))
-def patterned(z): return max(abs(float((z[:,1:,j]*z[:,:-1,j]).mean()/((z[:,:,j]**2).mean()+1e-300))) for j in range(z.shape[2]))
+def patterned(z):
+    """does what is left go on in the same direction from moment to moment? (settling the start of a short stretch alone lets it swing back a little: that much is allowed)"""
+    o=0.
+    for j in range(z.shape[2]): q=float((z[:,1:,j]*z[:,:-1,j]).mean()/((z[:,:,j]**2).mean()+1e-300)); o=max(o,q,-q-1.5/z.shape[1])
+    return o
 def tells(r):
     """does it tell the record? What is left is no more than the scatter; or a little more, but without any pattern: then the scatter was larger than it looked"""
     return r["chi"]<1.4 and r["white"]<=.25 or r["chi"]<2.3 and r["white"]<.16
@@ -347,8 +354,9 @@ def hasty(r):
 def foretold(r,run):
     """a record that these laws have not seen, told by them as they stand (only where each stretch begins is read from it) -> misses in scatters squared, for each number"""
     t,Z=run; (f,),(sg,),_=watched([run],1e-4,r.get("veiled"),r.get("share")); n=sum(len(t) for t,_ in r["runs"]); K=max(1,int(round(len(r["G"].Z)*len(t)/n))); o=[]
-    for K in (K,min(3*K,len(t)//12)): # a small miss may grow too fast for long stretches
-        G=Stretches([run],[f],[sg],K,max(4,r["G"].sub)); k=len(r["th"]); g=G.settle(r["E"],r["th"],its=8,tie=(np.zeros((k,0)),np.array(r["th"]))); o.append(float(g[0]/max(1,G.Z.size-G.Z.shape[0]*r["d"])))
+    for K,sub in dict.fromkeys([(K,4),(min(3*K,len(t)//12),8),(len(t)//6,16)]): # a small miss may grow too fast for long stretches
+        if sub==16 and few<.85: break # so short ones tell little: only where nearly every longer one was told
+        G=Stretches([run],[f],[sg],K,max(sub,r["G"].sub)); k=len(r["th"]); g=G.settle(r["E"],r["th"],its=8,tie=(np.zeros((k,0)),np.array(r["th"]))); few=told_(g[3]); o.append(float(g[0]/max(1,G.Z.size-G.Z.shape[0]*r["d"])))
         if o[-1]<1.5: break
     return min(o)
 def beneath(runs,j,share):
@@ -376,14 +384,15 @@ def each(r,run):
         if not c or gap<2: o.append(False); continue
         S=Stretches([run],[f],[sg],K,r["G"].sub,alone=j); e,th=told(c,r["d"]); m=S.settle([e],np.array(th),its=6,tie=(np.zeros((len(th),0)),np.array(th)))[0]; o.append(bool(m/max(1,S.Z.size-len(S.Z))<1.3))
     return o
+def told_(z): return float(np.mean((z**2).sum((1,2))<2*(z.shape[1]-1)*z.shape[2])) # how many of the stretches are told
 def settled(r,runs):
-    """the same laws, their numbers settled on more records"""
-    looks,sig,_=watched(runs,1e-4,r.get("veiled"))
-    K=max(1,int(round(len(r["G"].Z)/len(r["runs"])))); o=[]
-    for K in (K,min(3*K,min(len(t) for t,_ in runs)//12)):
-        G=Stretches(runs,looks,sig,K,max(4,r["G"].sub)); f,th,U0,res,C=G.settle(r["E"],np.array(r["th"]),its=10); n=G.Z.size; o.append((f/max(1,n-len(th)-G.Z.shape[0]*r["d"]),f,th,U0,res,C,G,n))
-        if o[-1][0]<1.4: break
-    _,f,th,U0,res,C,G,n=min(o,key=lambda z:z[0]); r={k:v for k,v in r.items() if k not in("states","sus")}; return dict(r,f=f,th=th,U0=U0,r=res,C=C,G=G,runs=runs,looks=looks,sig=sig,n=n,white=patterned(res),chi=f/max(1,n-len(th)-G.Z.shape[0]*r["d"]))
+    """the same laws, their numbers settled on more records: first where each stretch begins, with the numbers as they are, then all together; shorter stretches where long ones go astray. A law is not refuted by a poor start"""
+    looks,sig,_=watched(runs,1e-4,r.get("veiled"),r.get("share")); th=np.array(r["th"],float); k=len(th); L=min(len(t) for t,_ in runs); K=max(1,int(round(len(r["G"].Z)/len(r["runs"])))); o=[]
+    for K,sub in dict.fromkeys([(K,4),(min(3*K,L//12),8),(L//6,16)]):
+        if K<1 or sub==16 and few<.85: continue # so short ones tell little: only where nearly every longer one was told
+        G=Stretches(runs,looks,sig,K,max(sub,r["G"].sub)); U,z=G.settle(r["E"],th,its=8,tie=(np.zeros((k,0)),th))[2:4]; few=told_(z); f,t2,U0,res,C=G.settle(r["E"],th,U0=U,its=10); n=G.Z.size; q=dict({a:b for a,b in r.items() if a not in("states","sus")},f=f,th=t2,U0=U0,r=res,C=C,G=G,runs=runs,looks=looks,sig=sig,n=n,white=patterned(res),chi=f/max(1,n-k-G.Z.shape[0]*r["d"])); o.append(q)
+        if tells(q): return q
+    return min(o,key=lambda q:q["chi"])
 def formulas(r):
     """the law for each quantity, its numbers in it"""
     d=r["d"]; return [" ".join(repr(float(r["th"][int(t[1:])-d])) if t[0]=="x" and t[1:].isdigit() and int(t[1:])>=d else t for t in e.split()) for e in r["E"]]

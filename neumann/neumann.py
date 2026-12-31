@@ -231,7 +231,7 @@ class Neumann:
         return [q for _,q in sorted(o,key=lambda z:-z[0])]
     def sleep(s,sec=20.,most=300.,learn=True,retry=True):
         """between problems, one thing leads to the next: what was learned is put into what is known; words without a formula look for the law they obey and for one another; then the questions that stayed open are looked at again, with whatever is new. As long as something new comes of it, it goes round again -> (what is new, what is understood now)"""
-        from sense import taught,feel; from sayings import heard; from moving import foretold; t0=time.process_time(); new=[]; done=[]; first=True
+        from sense import taught,feel; from sayings import heard; from moving import foretold,settled,states,tells; t0=time.process_time(); new=[]; done=[]; first=True
         while time.process_time()-t0<most:
             n=s.store.sleep(); got=[f"{n} new curves on the map"] if n else []
             for k,c in list(s.store.curves.items()):
@@ -246,7 +246,10 @@ class Neumann:
                     if time.process_time()-t0>most: break
                     X=q["X"]; R=[X[X[:,0]==k] for k in np.unique(X[:,0])]; m=len(R)-1 if len(R)>2 else len(R); Q=np.concatenate(R[:m]); q["words"]=len(s.store.facts.get("sayings",[])); q["had"]=sorted(set(q["had"])|feel(s.store).first(len(q["names"]))); q["tried"]+=1; k=q.get("knew") # the last record is kept aside: what is found has to foretell it
                     A,_=s.record(Q[:,1],Q[:,2:],q["names"],run=Q[:,0],sec=sec*(1+(q.get("why")=="time")),frm=q["frm"],keep=False,known=[k[0]] if k else (),held=k[1] if k else (),full=True); raw=list(A.values())[0].raw or {}
-                    if all(a.law for a in A.values()) and (m==len(R) or raw.get("G") is not None and foretold(raw,(R[-1][:,1],R[-1][:,2:]))<1.5): s.open[:]=[o for o in s.open if o["frm"]!=q["frm"]]; done.append((q["frm"],list(A.values())[0])); heard(s.store,spoken(A),q["frm"])
+                    good=all(a.law for a in A.values()) and (m==len(R) or raw.get("G") is not None and foretold(raw,(R[-1][:,1],R[-1][:,2:]))<1.5)
+                    if good and raw.get("G") is not None: # nobody can be asked in sleep: only what nothing else could be, on all records, is a law
+                        r=settled(raw,[(z[:,1],z[:,2:]) for z in R]); good=tells(r) and all(z[0]=="law" for z in states(r))
+                    if good: s.open[:]=[o for o in s.open if o["frm"]!=q["frm"]]; done.append((q["frm"],list(A.values())[0])); heard(s.store,spoken(A),q["frm"])
                     elif q["tried"]>2 and "beneath" not in q and time.process_time()-t0<most: # words were missing again and again: perhaps it is not words
                         B=s.beneath([r[:,1] for r in R],[r[:,2:] for r in R],q["names"],sec); q["beneath"]={k:v.text for k,v in B.items()} if B else None; got+=[f"beneath {q['frm']} something moves that nobody measured"] if B else []
             for q in list(s.open):
