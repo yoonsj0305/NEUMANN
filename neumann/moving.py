@@ -106,8 +106,8 @@ def watched(runs,floor=1e-4,loose=None,share=None):
             G.append(np.maximum(g,max(floor,loose[j] if loose else 0.)*np.std(Z[:,j])+1e-300))
         sig.append(np.stack(G,1))
     return looks,sig,share
-def moving(runs,store=None,sec=30.,log=None,floor=0.,sense=None,known=(),held=(),loose=None,full=False):
-    """runs: [(times, numbers)] -> dict: the law for each quantity, what it misses, and the others that are still in the race. floor: share of the spread below which nothing is asked. known: laws [[(term, how much)] for each quantity] that were in the race before, when there was less to go by; held: quantities whose law has foretold a record already: they are not asked again unless the whole cannot be told with them. full: search as deep as there are words, whatever experience says it is worth"""
+def moving(runs,store=None,sec=30.,log=None,floor=0.,sense=None,known=(),held=(),loose=None,full=False,skim=False):
+    """runs: [(times, numbers)] -> dict: the law for each quantity, what it misses, and the others that are still in the race. floor: share of the spread below which nothing is asked. known: laws [[(term, how much)] for each quantity] that were in the race before, when there was less to go by; held: quantities whose law has foretold a record already: they are not asked again unless the whole cannot be told with them. full: search as deep as there are words, whatever experience says it is worth; skim: only a first glance"""
     t0=time.process_time(); late=lambda q=1.:time.process_time()-t0>q*sec; d=runs[0][1].shape[1]; sense=sense or feel(store); tongue=sense.t; looks=[]; sig=[]
     looks,sig,share=watched(runs,max(floor,1e-4),loose)
     N=sum(len(t) for t,_ in runs); turns=max(np.mean([np.sum(np.diff(np.sign(np.diff(S(t)[:,j])))!=0) for (t,_),S in zip(runs,looks)]) for j in range(d)); K=max(1,int(round(min(12,N/75)/len(runs))),int(min(turns/3,min(len(t) for t,_ in runs)/14))); ln=.75*math.log(N); best=None; wide=0; idle=0; sharp=floor; short=False; stuck=scaled=0; spent=[0.]*5; tick=t0; cut=False; known=[list(map(list,c)) for c in known]; WIDE=[(None,False),(70,False),(240,True),(700,True)]
@@ -195,6 +195,7 @@ def moving(runs,store=None,sec=30.,log=None,floor=0.,sense=None,known=(),held=()
                 scaled+=1; f_=np.ones(d); f_[J]=np.sqrt([min(c_j[j],12.) for j in J]); sig=[g*f_ for g in sig]; share=[a*b_ for a,b_ in zip(share,f_)]; best=dict(best,score=np.inf); looks=retold(best,runs,looks,K,sub) or looks; continue
         q_=time.process_time(); spent[min(wide,4)]+=q_-tick; tick=q_
         if light and not tells(b) and not late(.5): [alone(j,[c for c,_,_ in F[j][:3]]) for j in range(d)] # which of them fails?
+        if skim: break
         if chi>3 and not short: # perhaps it is only that a small miss grows too fast: shorter stretches
             short=True; K2=min(3*K,min(len(t) for t,_ in runs)//12)
             if K2>K:
@@ -224,10 +225,10 @@ def firm(b,j,i,V,tongue):
     if b["C"] is None: return False
     k=sum(len(told(c,0)[1]) for c in b["c"][:j])+sum(len(told([z],0)[1]) for z in b["c"][j][:i+1])-1; v=float(b["C"][k,k]); return bool(v>0 and b["th"][k]**2/v/2>2*(worth([b["c"][j][i]],V,tongue)+3.8*len(told([b["c"][j][i]],0)[1]))+12)
 def worthwhile(store,w,sec):
-    """is it worth to search one step deeper? What such depths have cost and brought in its own life decides: while little is known, yes; later only where a law costs less than three times what a record is given. What is left out here is done in sleep, in full"""
+    """is it worth to search one step deeper? What such depths have cost and brought in its own life decides: while little is known, yes; later only where a law costs less than eight times what a record is given (what cannot be had otherwise may be dear). What is left out here is done in sleep, in full"""
     D=(store.facts.get("depths") if store else None) or []
     if len(D)<=w or D[w][0]<12: return True
-    return sum(d[2] for d in D[w:])<=3*sec*(sum(d[1] for d in D[w:])+1)
+    return sum(d[2] for d in D[w:])<=8*sec*(sum(d[1] for d in D[w:])+1)
 def deeper(store,R,true):
     """one more life's lesson about depth: how deep each reading went, what it cost, and whether what it brought proved itself"""
     D=store.facts.setdefault("depths",[[0,0,0.] for _ in range(5)])

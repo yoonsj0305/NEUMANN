@@ -19,13 +19,15 @@ class Late(Exception): pass
 def late(*a): raise Late()
 if __name__=="__main__":
     from neumann import Neumann; from store import value; a=sys.argv[1:]; sc=float(a[2]) if len(a)>2 else 0.; home=a[3] if len(a)>3 else ""; sec=float(a[4]) if len(a)>4 else 20.; O=[]; signal.signal(signal.SIGALRM,late); n=Neumann(home)
+    KEEP=bool(os.environ.get("KEEP")) # it lives on them: what is understood is kept, in the folder
     for p in problems(a[0]):
         g=np.random.default_rng(int(hashlib.sha256(p["name"].encode()).hexdigest()[:8],16)); X,Y=rows(p,1000,g); XT,YT=rows(p,1000,g); v=np.var(YT); Z=Y+sc*Y.std()*g.normal(size=len(Y)); q=time.process_time(); signal.alarm(int(8*sec)); e=None; law=False
-        try: r=n.see(X,Z,[f"q{j+1}" for j in range(p["d"])],sec=sec,frm=p["name"],keep=False); law=bool(r.law); e=r.raw.get("e") if getattr(r,"raw",None) else None; text=r.text
+        try: r=n.see(X,Z,[f"q{j+1}" for j in range(p["d"])],sec=sec,frm=p["name"],keep=KEEP); law=bool(r.law); e=r.raw.get("e") if getattr(r,"raw",None) else None; text=r.text
         except Late: text="late"
         except Exception as x: text=repr(x)[:100]
         signal.alarm(0); f=9.
         if e: P=value(XT,e); f=float(np.mean((P-YT)**2)/v) if np.all(np.isfinite(P)) else 9.
         ok=f<(1e-9 if sc==0 else .1*sc*sc); O.append(dict(name=p["name"],true=p["e"],half=p["half"],right=bool(ok),law=law,miss=f,cpu=time.process_time()-q,e=e,text=text)); json.dump(O,open(a[1],"w"),indent=0)
         print(f"{p['name'][:15]:15s} {'right' if ok else '  -  '} {'sure' if law else '    '} {f:.0e} {O[-1]['cpu']:5.1f} s | {p['e'][:80]} || {text}"[:260] if p["half"]=="A" else p["name"],flush=True)
+    if KEEP: n.save()
     print(f"{a[0]} scatter {sc}: right {sum(o['right'] for o in O)}/{len(O)}, sure and wrong {sum(o['law'] and not o['right'] for o in O)}, sure and right {sum(o['law'] and o['right'] for o in O)}, {sum(o['cpu'] for o in O):.0f} CPU s")

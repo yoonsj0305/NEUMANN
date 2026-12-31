@@ -41,7 +41,7 @@ def plainly(e): # formula -> [(term, how much)]
 MODE=os.environ.get("MODE",""); ASK=int(os.environ.get("ASK",4)); PROOF=int(os.environ.get("PROOF",2))
 def tally(R,tol=3e-2): return dict(n=len(R),right=sum(r["off"]<tol for r in R),sure_right=sum(r["law"] and r["off"]<tol for r in R),sure_wrong=sum(r["law"] and r["off"]>=tol for r in R),near=sum(r["off"]<.1 for r in R),cpu=round(sum(r["cpu"] for r in R)),records=sum(r.get("asked",1) for r in R),laws=sum(len(r.get("offs",[])) for r in R),laws_right=sum(z<tol for r in R for z in r.get("offs",[])),known=sum(sum(r.get("known",[])) for r in R),known_right=sum(k and z<tol for r in R for k,z in zip(r.get("known",[]),r.get("offs",[]))))
 def meet(home,out,part,sc,sec,jobs=2,how=one):
-    import multiprocessing as mp; P=others.load(part); Z=[(home,p,sc,sec) for p in P]
+    import multiprocessing as mp; P=others.load(part)[:int(os.environ.get("FIRST",9999))]; Z=[(home,p,sc,sec) for p in P]
     with mp.get_context("fork").Pool(jobs) as q: R=q.map(how,Z,chunksize=1)
     json.dump(dict(tally=tally(R),R=R),open(out,"w"),indent=0,default=float); print(home,part,sc,tally(R),flush=True); return R
 if __name__=="__main__":
@@ -56,11 +56,17 @@ if __name__=="__main__":
             print(taught(n.store)); n.save()
         else:
             sc=float(a[3]); rest=next((z for z in("sleep","net","retry") if z in a[4:]),"") # sleep: the network learns and open questions are looked at again; net, retry: one of the two only
-            for i,p in enumerate(P[:most]):
+            choose=os.environ.get("CHOOSE"); left={p["id"]:p for p in P}; first={k:lab_(p,sc)(p["U"][0]) for k,p in left.items()} if choose else {}
+            for i in range(min(most,len(P))):
                 q=time.process_time()
+                if choose: k=n.which({k:first[k] for k in left}); p=left.pop(k) # it chooses itself what to study next
+                else: p=P[i]
+                chosen=time.process_time()-q
                 try: A,asked=n.explore(lab_(p,sc),p["U"][0],[f"u{j+1}" for j in range(p["d"])],frm=p["id"])
                 except Exception as x: L.append(dict(id=p["id"],off=9.,offs=[9.]*p["d"],known=[False]*p["d"],law=False,cpu=time.process_time()-q,asked=4)); print(i,"broke",repr(x)[:200],flush=True); A=None
-                if A: L.append(dict(id=p["id"],off=others.right(p,spoken(A)),offs=others.rights(p,spoken(A)),known=[bool(x.law or getattr(x,"known",False)) for x in A.values()],law=all(x.law for x in A.values()),cpu=time.process_time()-q,asked=len(asked))); print(i,L[-1],flush=True)
+                if A: L.append(dict(id=p["id"],off=others.right(p,spoken(A)),offs=others.rights(p,spoken(A)),known=[bool(x.law or getattr(x,"known",False)) for x in A.values()],law=all(x.law for x in A.values()),cpu=time.process_time()-q,chosen=chosen,asked=len(asked))); print(i,L[-1],flush=True)
+                if choose: n.store.facts.setdefault("tries",[]).append([n.skimmed[p["id"]][0],n.skimmed[p["id"]][1],bool(any(L[-1]["known"]))])
                 if rest and i%8==7: q=time.process_time(); new,done=n.sleep(sec=20.,most=60.,learn=rest!="retry",retry=rest!="net"); byid={p["id"]:p for p in P}; L[-1]["sleep"]=dict(cpu=time.process_time()-q,new=new,done=[(f,others.right(byid[f],s_)) for f,s_ in [(f,z) for f,z in [(f,[e for e in next(S["laws"] for S in n.store.facts["sayings"] if S["seen"]==f)]) for f,_ in done if f in byid]]]); print("  slept",L[-1]["sleep"],flush=True)
                 if i+1 in(8,16,32,64,128,most): n.save(); os.makedirs(f"{a[1]}/{i+1}",exist_ok=True); [shutil.copy(f"{a[1]}/{f}",f"{a[1]}/{i+1}") for f in os.listdir(a[1]) if os.path.isfile(f"{a[1]}/{f}")]; json.dump(dict(cpu=time.process_time()-t0,L=L),open(f"{a[1]}/{i+1}/life.json","w"),default=float)
+        if w=="live": n.save()
         S=n.store.facts.get("sayings",[]); json.dump(dict(cpu=time.process_time()-t0,L=L,sayings=len(S)),open(a[1]+"/life.json","w"),default=float); print(a[1],"understood",len(S),"open",len(n.open),"deepest",max([z.get("depth",0) for z in S],default=0),round(time.process_time()-t0))

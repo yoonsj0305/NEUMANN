@@ -1,4 +1,4 @@
-"""NEUMANN 0.9.0: one thing that looks, understands, keeps what it understood, and uses it first next time.
+"""NEUMANN 0.10.0: one thing that looks, understands, keeps what it understood, and uses it first next time.
 
     python3 neumann.py table  <file.csv> <answer> [condition]   a table: which law gives the answer; condition: a column that says which rows belong together
     python3 neumann.py record <file.csv> <time> [run]           a record in time: what drives each quantity; run: a column that tells one run from the next
@@ -13,7 +13,7 @@ import sys,os,time,math,json,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H] if H not in sys.path else []
 import store as store_
 from relation import Store,understand,remember,rooted,fewrows,value,nmse,say,Look,fit,path
-VERSION="0.9.0"
+VERSION="0.10.0"
 class Answer:
     """what was understood: it can be asked, it says how sure it is, what it cost, and whether it is a law or only a look"""
     def __init__(s,text,ask,miss,how,cpu,law,**more): s.text,s.ask,s.miss,s.how,s.cpu,s.law=text,ask,miss,how,cpu,law; s.__dict__.update(more)
@@ -229,6 +229,15 @@ class Neumann:
             d=len(q["names"]); now=F.setdefault(d,feel(s.store).first(d)); new=len(now-set(q.get("had",())))/len(now)
             if new>=least or q.get("why")=="time" and q["tried"]<2: o.append((new,q))
         return [q for _,q in sorted(o,key=lambda z:-z[0])]
+    def which(s,offers,look=12):
+        """which of these to study next? offers: {name: (times, numbers)}, one record of each. It skims some of them and takes the one it expects most from: how likely is it that something this well told at first glance, of so many quantities, will be understood (its own life says), and is there anything new in it (what is told at once is made of what it knows) -> name"""
+        from moving import moving,tells; F=s.store.facts; done=F.setdefault("tries",[]); S=s.skimmed=getattr(s,"skimmed",{}); now=len(F.get("sayings",[])); g=np.random.default_rng(len(offers))
+        new=[k for k in offers if k not in S or now>1.5*S[k][3]+4]; [new.remove(k) for k in list(new) if len(new)>look and g.random()<1-look/len(new)]
+        for k in new:
+            r=moving([offers[k]],s.store,sec=5.,skim=True); S[k]=(offers[k][1].shape[1],float(np.log10(max(r["chi"],.5))),tells(r),now)
+        def hope(k):
+            d,c,told_,_=S[k]; w=[(math.exp(-(d-a)**2/2-(c-b)**2),z) for a,b,z in done]; return (.5+sum(q*z for q,z in w))/(1+sum(q for q,_ in w))*(.3 if told_ else 1.)
+        return max([k for k in offers if k in S],key=hope)
     def sleep(s,sec=20.,most=300.,learn=True,retry=True):
         """between problems, one thing leads to the next: what was learned is put into what is known; words without a formula look for the law they obey and for one another; then the questions that stayed open are looked at again, with whatever is new. As long as something new comes of it, it goes round again -> (what is new, what is understood now)"""
         from sense import taught,feel; from sayings import heard; from moving import foretold,settled,states,tells; t0=time.process_time(); new=[]; done=[]; first=True
@@ -243,12 +252,14 @@ class Neumann:
             z=taught(s.store) if first and learn else None; got+=[z] if z else []
             new+=got; first=False; W=len(s.store.words()); left=[]
             for q in s.again() if retry else []: # records that lacked words, those first for which most is new
-                    if time.process_time()-t0>most: break
-                    X=q["X"]; R=[X[X[:,0]==k] for k in np.unique(X[:,0])]; m=len(R)-1 if len(R)>2 else len(R); Q=np.concatenate(R[:m]); q["words"]=len(s.store.facts.get("sayings",[])); q["had"]=sorted(set(q["had"])|feel(s.store).first(len(q["names"]))); q["tried"]+=1; k=q.get("knew") # the last record is kept aside: what is found has to foretell it
+                    dreams=s.store.facts.setdefault("dreams",[0,0,0.]); D=s.store.facts.get("depths")
+                    if time.process_time()-t0>most or D and dreams[0]>7 and dreams[2]/(1+dreams[1])>3*sum(d[2] for d in D)/(1+sum(d[1] for d in D)): break # to look again has cost it more for every law than living does
+                    t_=time.process_time(); X=q["X"]; R=[X[X[:,0]==k] for k in np.unique(X[:,0])]; m=len(R)-1 if len(R)>2 else len(R); Q=np.concatenate(R[:m]); q["words"]=len(s.store.facts.get("sayings",[])); q["had"]=sorted(set(q["had"])|feel(s.store).first(len(q["names"]))); q["tried"]+=1; k=q.get("knew") # the last record is kept aside: what is found has to foretell it
                     A,_=s.record(Q[:,1],Q[:,2:],q["names"],run=Q[:,0],sec=sec*(1+(q.get("why")=="time")),frm=q["frm"],keep=False,known=[k[0]] if k else (),held=k[1] if k else (),full=True); raw=list(A.values())[0].raw or {}
                     good=all(a.law for a in A.values()) and (m==len(R) or raw.get("G") is not None and foretold(raw,(R[-1][:,1],R[-1][:,2:]))<1.5)
                     if good and raw.get("G") is not None: # nobody can be asked in sleep: only what nothing else could be, on all records, is a law
                         r=settled(raw,[(z[:,1],z[:,2:]) for z in R]); good=tells(r) and all(z[0]=="law" for z in states(r))
+                    dreams[0]+=1; dreams[1]+=bool(good); dreams[2]+=time.process_time()-t_
                     if good: s.open[:]=[o for o in s.open if o["frm"]!=q["frm"]]; done.append((q["frm"],list(A.values())[0])); heard(s.store,spoken(A),q["frm"])
                     elif q["tried"]>2 and "beneath" not in q and time.process_time()-t0<most: # words were missing again and again: perhaps it is not words
                         B=s.beneath([r[:,1] for r in R],[r[:,2:] for r in R],q["names"],sec); q["beneath"]={k:v.text for k,v in B.items()} if B else None; got+=[f"beneath {q['frm']} something moves that nobody measured"] if B else []
