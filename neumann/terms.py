@@ -20,8 +20,9 @@ def back(c,th):
     return o
 # ---------------------------------------------------------------- which few terms?
 def missed(f,n): c=f/n; return n*(.5*c if c<=1 else .5*(1+math.log(c))) if np.isfinite(f) else np.inf # the scatter may be larger than it looked, then every miss weighs less
-def few(A,y,cost,shape,width=24,most=6,keep=14):
+def few(A,y,cost,shape,width=24,most=6,keep=14,light=False):
     """sums of a few terms: misses in scatters squared, halved, and what they cost to say, together the least -> [(score, misses, which, how much)], each shape once"""
+    if light: width,most,keep=8,5,6
     z=np.linalg.norm(A,axis=0)+1e-300; B=A/z; G=B.T@B; g=B.T@y; yy=float(y@y); m=len(z); best={}; W=[(yy/2,())]; seen=set(); n=len(y); first={}
     def put(v,S): k=tuple(sorted(shape[i] for i in S)); c=sum(cost[i] for i in S); best[k]=min(best.get(k,(np.inf,())),(missed(2*(v-c),n)+c,S,v))
     put(yy/2,())
@@ -31,9 +32,9 @@ def few(A,y,cost,shape,width=24,most=6,keep=14):
         else:
             H=np.linalg.inv(G[np.ix_(S_,S_)]+1e-10*np.eye(len(S_))); b=H@g[S_]; X=G[S_]; r=g-b@X; q=1-np.einsum("ij,ik,kj->j",X,H,X); base=yy-float(b@g[S_])
         v=np.where(q>1e-7,r*r/np.maximum(q,1e-7),0); c=sum(cost[i] for i in S_); return base/2+c-v/2+cost,v
-    P=np.argsort(cost,kind="stable")[:min(m,44)] # plain speech first: every choice of a few of the cheapest terms
+    R_={1:30,2:30,3:20,4:0} if light else {1:44,2:44,3:40,4:24}; P=np.argsort(cost,kind="stable")[:min(m,44)] # plain speech first: every choice of a few of the cheapest terms
     for k in (1,2,3,4):
-        R=P[:{1:44,2:44,3:40,4:24}[k]]; C_=np.array(list(itertools.combinations(range(len(R)),k))); 
+        R=P[:R_[k]]; C_=np.array(list(itertools.combinations(range(len(R)),k))).reshape(-1,k); 
         if not len(C_): continue
         C_=R[C_]; H=G[C_[:,:,None],C_[:,None,:]]+1e-9*np.eye(k); h=g[C_]; b=np.linalg.solve(H,h[...,None])[...,0]; c=cost[C_].sum(1); r=np.maximum(yy-(h*b).sum(1),1e-12); q=r/n; v=n*np.where(q<=1,.5*q,.5*(1+np.log(np.maximum(q,1e-30))))+c
         for i in np.argpartition(v,min(40,len(v)-1))[:40]: S=tuple(sorted(int(j) for j in C_[i])); put(float(r[i])/2+float(c[i]),S); first.setdefault(k,[]).append((float(r[i])/2+float(c[i]),S))

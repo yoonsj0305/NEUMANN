@@ -23,7 +23,7 @@ def run(f,u0,t,fine=1e-9):
     try: r=solve_ivp(g,(t[0],t[-1]),u0,t_eval=t,rtol=fine,atol=fine*(np.abs(u0).max()+1e-300)*1e-2,method="LSODA"); return r.y.T if r.y.shape[1]==len(t) and np.all(np.isfinite(r.y)) else None
     except Exception: return None
 # ---------------------------------------------------------------- models of living things
-def bio(path):
+def bio(path,most=12):
     import libsbml as L; D=L.readSBML(path); M=D.getModel()
     if M is None or M.getNumEvents() : return None,"events or unreadable"
     for o in("expandFunctionDefinitions","expandInitialAssignments","promoteLocalParameters"): c=L.ConversionProperties(); c.addOption(o,True); D.convert(c)
@@ -55,7 +55,7 @@ def bio(path):
         if depth>25: raise ValueError
         return word.sub(lambda m:"("+whole(put[m[0]],depth+1)+")" if m[0] in put else m[0],e)
     names=list(S)
-    if len(names)>12: return None,"too many quantities"
+    if len(names)>most: return None,"too many quantities"
     E=[whole(S[n]) for n in names]; bad=set()
     for e in E:
         for w in word.findall(e):
@@ -166,12 +166,51 @@ def make():
     import odebench as ob
     for p in ob.problems("AB"): take(dict(e=[re.sub(r"\bx_(\d+)",r"x\1",e.replace("^","**").replace("cot(","1/tan(")) for e in p["substituted"][0]],u0=np.array(p["init"][0],float),start2=p["init"][1],names=[f"x{i}" for i in range(p["dim"])],what=p["eq_description"],period=2.),"","ode "+str(p["id"]))
     pickle.dump(O,open(CACHE,"wb")); print(len(O),why)
+CACHE2=CACHE.replace("others","others2")
+def clamped(p,seed,k):
+    """one to four quantities of a large model that act on each other are left to move; all others are held where they begin (what begins at nothing, at the middle of the others)"""
+    n=len(p["names"]); r=np.random.default_rng(seed); R=[{int(z) for z in re.findall(r"\bx(\d+)\b",e)} for e in p["e"]]; N=[(R[i]|{j for j in range(n) if i in R[j]})-{i} for i in range(n)]; u=np.array(p["u0"],float); mid=float(np.median(np.abs(u[u!=0]))) if (u!=0).any() else 1.; hold=np.where(u!=0,u,mid)
+    S=[int(r.integers(n))]
+    while len(S)<k:
+        c=sorted(set().union(*[N[i] for i in S])-set(S))
+        if not c: break
+        S.append(int(r.choice(c)))
+    new={f"x{i}":f"x{S.index(i)}" if i in S else repr(float(hold[i])) for i in range(n)}; return dict(p,e=[re.sub(r"\bx\d+\b",lambda m:new[m[0]],p["e"][i]) for i in S],u0=u[S],names=[p["names"][i] for i in S])
+def make2(): # large models that were refused before, one to three pieces of each
+    signal.signal(signal.SIGALRM,late); O=[]; why={}; old={form(p) for p in pickle.load(open(CACHE,"rb"))}; seen=set()
+    for m in sorted(os.listdir(BIO)):
+        F=[f for f in os.listdir(f"{BIO}/{m}") if f.endswith("_url.xml")] or [f for f in os.listdir(f"{BIO}/{m}") if f.endswith(".xml") and "sbml" in open(f"{BIO}/{m}/{f}",errors="ignore").read(600).lower()]
+        if not F: continue
+        signal.alarm(40)
+        try: p,w=bio(f"{BIO}/{m}/{sorted(F,key=len)[0]}",60)
+        except Late: p,w=None,"late"
+        except Exception as x: p,w=None,"broke"
+        signal.alarm(0)
+        if p is None or len(p["names"])<5: continue
+        got=0
+        for a in range(6):
+            sd=int(hashlib.sha256(f"{m} {a}".encode()).hexdigest(),16)%2**32; k=int(np.random.default_rng(sd).choice([1,2,3,4],p=[.05,.3,.4,.25])); signal.alarm(25)
+            try: q,w=settled(clamped(p,sd,k),f"part {m[-10:]}.{a}")
+            except Late: q,w=None,"takes too long"
+            except Exception as x: q,w=None,"broke "+type(x).__name__
+            signal.alarm(0)
+            if q:
+                q["form"]=form(q)
+                if q["form"] is None or q["form"] in old or q["form"] in seen or size(q)>8: q,w=None,"met before, or long"
+            if q: seen.add(q["form"]); O.append(q); got+=1; print(len(O),q["id"],q["d"],q["what"][:50],flush=True)
+            else: why[w]=why.get(w,0)+1
+            if got==2: break
+    pickle.dump(O,open(CACHE2,"wb")); print(len(O),why)
 def size(p):
     from sayings import summed; import said_as
     try: return max(len(summed(said_as.post(e))) for e in p["e"])
     except Exception: return 99
 def load(part=None):
     """part: life (to live among), dev (to look at while building), sealed (once, at the end). One of each form, no law longer than eight terms; which part is decided by the form alone. What was opened before (ODEBench) is never sealed"""
+    if part in("dev2","sealed2","life2"): # pieces of large models; all pieces of one model are on the same side
+        o=[]
+        for p in pickle.load(open(CACHE2,"rb")): m=p["id"].split(".")[0]; h=int(hashlib.sha256(("0.10 "+m).encode()).hexdigest(),16)%100; o.append(dict(p,part="dev2" if h<13 else "sealed2" if h<29 else "life2",order=int(hashlib.sha256(("order "+p["form"]).encode()).hexdigest(),16)))
+        return sorted([p for p in o if p["part"]==part],key=lambda p:p["order"])
     O=pickle.load(open(CACHE,"rb")); F={}
     for p in O:
         p.setdefault("form",form(p))
@@ -199,4 +238,4 @@ def rights(p,E):
         o.append(min(w,9.))
     return o
 def right(p,E): return max(rights(p,E))
-if __name__=="__main__": make()
+if __name__=="__main__": (make2 if "make2" in sys.argv else make)()

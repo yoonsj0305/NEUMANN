@@ -89,7 +89,7 @@ class Neumann:
     # ---- a record in time
     def record(s,t,Z,names=None,run=None,sec=20.,frm="a record",log=None,keep=True,known=(),held=()):
         """what drives each quantity -> {name: Answer}, share of the record not retold. A clean record is first read at a glance, from the change itself; what is not plain at once is read from what the change adds up to, which stands scatter too. Only a law that says itself as laws do, and retells the record, is one"""
-        from moving import moving,sure,formulas,unsure,oddly; from sayings import heard,learned
+        from moving import moving,sure,formulas,unsure,oddly,tells; from sayings import heard,learned
         t,Z=np.asarray(t,float),np.asarray(Z,float); names=list(names or [f"z{j+1}" for j in range(Z.shape[1])]); run=np.zeros(len(t),int) if run is None else np.unique(run,return_inverse=True)[1]; R=[(lambda i:i[np.argsort(t[i])])(np.flatnonzero(run==g)) for g in range(run.max()+1)]
         def shaky(z): # numbers with scatter grow when they are subtracted from each other again and again; smooth ones shrink
             a,b=np.std(np.diff(z,5,axis=0),0),np.std(np.diff(z,6,axis=0),0); return np.any((b>1.5*a)&(b/30>1e-6*(np.std(z,0)+1e-300)))
@@ -103,7 +103,7 @@ class Neumann:
             if e<1e-9 and all(a.law for a in A.values()) and (plainly(A) or any(" F" in e_ for e_ in spoken(A) if e_) or oddly(spoken(A),T)<45 and max(a.miss for a in A.values())<1e-16): # what is said oddly has to be right to many more places
                  keep and heard(s.store,spoken(A),frm); return A,e
             [setattr(a,"law",False) for a in A.values()]
-            if r is None or r["chi"]>1.4 or r["odd"]>20: return A,e
+            if r is None or not tells(r) or r["odd"]>20: return A,e
         if r is None: raise ValueError("too few numbers to say anything")
         e=formulas(r); A={}; w=[] if ok else [unsure(r)]; ask=lambda e:lambda z:value(np.asarray(z,float).reshape(len(z),-1),e); why=dict(words="no law that I can say retells it",scatter="the laws that retell it differ by less than the scatter",elsewhere="other laws retell this record as well and part elsewhere",nothing="other laws retell this record as well")
         for j,n in enumerate(names): A[n]=Answer(say(e[j],names),ask(e[j]),r["chi"],["put to work from the start of every stretch it retells the record "+("up to its scatter" if rough else f"to {r['sharp']:.0e} of its spread")]+[why[u["why"]]+("" if u["start"] is None else "; a record that starts at "+", ".join(f"{m}={v:.3g}" for m,v in zip(names,u["start"]))+" would tell") for u in w],r["cpu"]/len(names),ok,unit="retold to {:.2f} scatters squared for each number written down",raw=dict(r,e=e[j]),wanted=w[0] if w else None)
@@ -112,7 +112,7 @@ class Neumann:
         return A,max(r["chi"]-1,0.) if rough else r["sharp"]**2
     def explore(s,lab,start,names=None,most=4,sec=20.,frm="a system",keep=True,log=None,proof=2,known=()):
         """a system that can be asked: lab(start) gives a record (times, numbers) from any start. The next record begins where the laws still in the race part the most. proof: a law is believed only when it has foretold so many records that it had not seen; one that fails is remembered as refuted -> ({name: Answer}, starts asked)"""
-        from moving import unsure,foretold,settled,formulas,sure,each; from sayings import heard; from terms import bare; part=[]; shape=lambda c:sorted(bare(t) for t,_ in c); T,Z,G,asked=[],[],[],[]; u=np.asarray(start,float); A=None; race=known; no=[]; held=lost=0; g=np.random.default_rng(0)
+        from moving import unsure,foretold,settled,formulas,sure,each,tells,states; from sayings import heard; from terms import bare; part=[]; shape=lambda c:sorted(bare(t) for t,_ in c); T,Z,G,asked=[],[],[],[]; u=np.asarray(start,float); A=None; race=known; no=[]; held=lost=0; g=np.random.default_rng(0)
         def say_(r,ok,how):
             for a,e in zip(A.values(),formulas(r)): a.raw=dict(r,e=e); a.text=say(e,list(A)); a.ask=(lambda e:lambda z:value(np.asarray(z,float).reshape(len(z),-1),e))(e); a.miss=r["chi"]; a.law=ok; a.wanted=None; a.how=how
         old=None
@@ -122,22 +122,29 @@ class Neumann:
             if q is None: break
             q=(np.asarray(q[0],float),np.asarray(q[1],float)); T.append(q[0]); Z.append(q[1]); G.append(np.full(len(q[0]),k)); asked.append(u); one=A and list(A.values())[0]; raw=(one.raw or {}) if one else {}; again=True
             if raw.get("G") is not None and raw["chi"]<9: # does what was read so far foretell it?
-                c=foretold(raw,q) if raw["chi"]<1.4 else 9.; part=[shape(raw["c"][j]) if ok or c<1.5 and j<len(part) and part[j]==shape(raw["c"][j]) else None for j,ok in enumerate(each(raw,q))]
+                c=foretold(raw,q)/max(1.,raw["chi"]) if tells(raw) else 9.; part=[shape(raw["c"][j]) if ok or c<1.5 and j<len(part) and part[j]==shape(raw["c"][j]) else None for j,ok in enumerate(each(raw,q))]
                 if log: log(f"  the new record is foretold to {c:.2f}")
-                if raw["chi"]<1.4:
-                    r=settled(raw,[(t,z) for t,z in zip(T,Z)]); ok=sure(r); held=held+1 if c<1.5 else 0; again=not ok and not(r["chi"]<1.4 and k==most-1) # numbers that were a little off are not a law that fails: settled on all records, does it tell them all?
+                if tells(raw):
+                    r=settled(raw,[(t,z) for t,z in zip(T,Z)]); ok=sure(r); held=held+1 if c<1.5 else 0; again=not ok and not(tells(r) and k==most-1) # numbers that were a little off are not a law that fails: settled on all records, does it tell them all?
                     if not again: say_(r,ok,[f"it has foretold {held} record{'s' if held>1 else ''} that it had not seen"] if held else ["its numbers had to be settled again on a record that it had not seen"])
                     elif c>=1.5: no+=[raw["race"][0]] if raw.get("race") else []; old=raw
             if again: A,_=s.record(np.concatenate(T),np.concatenate(Z),names,run=np.concatenate(G),sec=sec,frm=frm,log=log,keep=False,known=race,held=[j for j,p in enumerate(part) if p] if race else ())
             one=list(A.values())[0]; raw=one.raw or {}; race=raw.get("race",()); now=all(a.law for a in A.values())
-            if now and (held>=proof or "race" not in raw): break
-            w=getattr(one,"wanted",None) or (unsure(raw) if raw.get("G") is not None else None)
+            if now and (held>=proof or "race" not in raw):
+                if "race" not in raw or all(z[0]!="several" for z in states(raw)): break # one more record only where one could tell more
+            w=not raw.get("states") and getattr(one,"wanted",None) or (unsure(raw) if raw.get("G") is not None else None)
             lost+=bool(w) and w["why"]=="words"
             if not w or w["start"] is None or lost>1: break # words are missing: more records of the same do not bring them
             if log: log(f"  {'to be sure' if now else 'still '+w['why']}: ask from {w['start']}")
             u=w["start"]
-        if old and not raw.get("chi",9)<1.4: say_(old,False,["it tells every record but one that was asked for later, and nothing else tells that one either"]); held=0
+        if old and not("chi" in raw and tells(raw)): say_(old,False,["it tells every record but one that was asked for later, and nothing else tells that one either"]); held=0
         if A and proof and not held and "race" in raw: [(setattr(a,"law",False),a.how.append("it has not foretold any record that it had not seen")) for a in A.values()]
+        K=states(raw) if A and raw.get("G") is not None and tells(raw) else None
+        if K:
+            for a,(z,p,e),n in zip(A.values(),K,A): # a law is a law only where nothing else could be
+                a.state,a.chance=z,1-p
+                if z!="law": a.law=False; a.how.append(f"at every moment it is what the others make of it{': '+say(e,list(A)) if e else ''}; how fast it follows cannot be read from such records" if z=="follows" else f"something like {say(e,list(A))} could stand in it as well without having shown (chance {p:.0%})")
+            if any(z!="law" for z,_,_ in K): part=[shape(c) if a.state=="law" and (held or j<len(part) and part[j]==shape(c)) else None for j,(a,c) in enumerate(zip(A.values(),raw["c"]))]
         if A and keep and all(a.law for a in A.values()) and (held or not proof): heard(s.store,spoken(A),frm,no)
         elif A and T:
             raw=list(A.values())[0].raw or {}; known=[p is not None and "c" in raw and shape(raw["c"][j])==p for j,p in enumerate(part)] or [False]*len(A) # of some quantities the law may be known, though not of all
