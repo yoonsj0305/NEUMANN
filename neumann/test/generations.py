@@ -10,7 +10,7 @@ def meet(z):
 if __name__=="__main__":
     from sayings import heard; out,sc,home=sys.argv[1],float(sys.argv[2]),sys.argv[3]; P=others.load(os.environ.get("LIFE","life")); n=Neumann(home); n.save(); left=P; best={}; O=[]
     for g in range(int(sys.argv[4]) if len(sys.argv)>4 else 4):
-        with mp.get_context("fork").Pool(2) as q: R=q.map(meet,[(home,p,sc) for p in left],chunksize=1)
+        with mp.get_context("fork").Pool(int(os.environ.get("JOBS",2))) as q: R=q.map(meet,[(home,p,sc) for p in left],chunksize=1)
         new=[]
         for r in R:
             was=best.get(r["id"],[False]*len(r["known"])); gain=[j for j,(k,w) in enumerate(zip(r["known"],was)) if k and not w]
