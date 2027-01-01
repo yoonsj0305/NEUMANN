@@ -36,12 +36,12 @@ def keep(store,e,X,frm):
         z=F.setdefault(k,dict(e=f,d=len(q),k=own(f),at=[float(np.median(np.abs(X[:,j])))+1e-300 for j in q],seen=[]))
         if frm not in z["seen"]: z["seen"].append(frm)
 def same(X,D,store,table,most=120):
-    """has just this been met before, numbers and all? D: the answer, or the change of each quantity -> [(mean share missed, laws)], the nearest first; the laws of as many quantities, in every order of them"""
+    """has just this been met before, numbers and all? D: the answer, or the change of each quantity -> [(mean share missed, laws)], the nearest first; the laws of as many quantities, in the order they had (two in either)"""
     o=[]; d=X.shape[1]; i=np.unique(np.linspace(0,len(X)-1,min(len(X),most)).astype(int)); X,D=X[i],D[i]; v=D.var(0)+1e-300
     for z in (store.facts.get("sayings",[]) if store else []):
         L=[e for e in z["laws"] if e]
         if bool(z.get("table"))!=table or (z["table"]!=d if table else len(L)!=d or len(z["laws"])!=d) or any(" F" in e for e in L): continue
-        for a in itertools.permutations(range(d)) if d<5 else [tuple(range(d))]:
+        for a in itertools.permutations(range(d)) if d<3 else [tuple(range(d))]:
             f=0.
             for j,e in enumerate(L): # quantity j of then is quantity a[j] now
                 p=value(X[:,list(a)],e); t=0 if table else a[j]; f+=float(np.mean((p-D[:,t])**2)/v[t])/len(L) if np.all(np.isfinite(p)) else 9.
