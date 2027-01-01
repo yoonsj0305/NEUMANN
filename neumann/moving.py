@@ -236,21 +236,21 @@ def deeper(store,R,true):
         w=min(r["wide"],4)
         for v in range(w+1): D[v][0]+=1; D[v][2]+=r["spent"][v]
         D[w][1]+=bool(true and tells(r))
-def offered(X,sense,laws,rest,most,new,Y):
-    """the terms worth trying in the law of each quantity, by all that is known of such systems and by what the others' laws seem to be -> (terms with numbers put in, price of each in the law of each quantity)"""
-    d=X.shape[1]; L=[]
+def offered(X,sense,laws,rest,most,new,Y,whose=None):
+    """the terms worth trying in the law of each quantity, by all that is known of such systems and by what the others' laws seem to be -> (terms with numbers put in, price of each in the law of each quantity). whose: the laws that are asked for; number d is the law of something that is not among the quantities, as the answer of a table is not"""
+    d=X.shape[1]; L=[]; J=list(range(d)) if whose is None else whose
     for e in laws or []:
         try: L.append(read(" ".join(f"{t} {float(b)!r} *"+(" +" if i else "") for i,(t,b) in enumerate(e)) or "0.0"))
         except Exception: L.append([])
     P=[]; best={}
-    for j in range(d):
+    for j in J:
         T,c=sense.likely(j,d,[(i,t,z) for i,e in enumerate(L) for t,z in e if i!=j],new); P.append((T,c)) # what stands in its own law is not held against the others that may
-        if j in rest: 
+        if j in rest or whose: 
             o=np.argsort(c,kind="stable"); m=most or int(np.clip(np.searchsorted(np.cumsum(np.exp(-c[o])),.9)+1,8,40)) # as many as hold nine tenths of what is likely: the more is known, the fewer
             for k in o[:m]: best[T[k]]=min(best.get(T[k],99.),c[k])
     T=sorted(best,key=lambda t:best[t]); W=phrases(X,T,Y[:,rest]); V=[];C=[]; at={t:k for k,t in enumerate(P[0][0])}
     for t,f in zip(T,W):
-        c0=sum(sense.t.cost(p) for p,_ in t) if t else sense.t.cost(()); c=[P[j][1][at[t]] for j in range(d)]
+        c0=sum(sense.t.cost(p) for p,_ in t) if t else sense.t.cost(()); c=[p[1][at[t]] for p in P]
         for e,v,k in f: V.append((e,v,c0,k)); C.append(c)
     return V,np.array(C)
 def own(c): return [z for t,_ in c for z in [False]*sum(1 for k in t.split() if num.match(k) and k not in("1.0","-1.0"))+[True]] # which numbers say how much there is of a term

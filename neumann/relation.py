@@ -340,15 +340,19 @@ def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep
     """-> dict(e, text, hidden, pieces, how, cpu). exact: how well the hidden rows must be foretold for the law to be believed as it stands. deep 0: only what the slopes say; 1: hold quantities still; 2: look again with other eyes, then search"""
     t0=time.process_time(); left=lambda:sec-(time.process_time()-t0); best=None; led=[] if led is None else led; d=X.shape[1]
     def scattered(r): # the rows may carry scatter: then a law is what leaves nothing that can be foretold
-        from rough import rough,overlaid; from sayings import learned,Tongue; from moving import oddly; T=learned(store); g=[z for z in overlaid(X,Y,T,.2*sec,seed) if np.isfinite(z[0]) and z[2]<.045 and min(oddly([z[1]],T),oddly([z[1]],Tongue()))<16][:1] # what is said as laws are said is seen at once; and what is plain to one who has met nothing yet does not become odd by having met other things
-        if not g or len(g[0][1].split())>9: # what takes several words may have a plainer way: both are heard, and the shorter one is believed unless the rows object
-            def said(z): p=value(X,z[1]); return len(Y)/2*math.log(np.mean((p-Y)**2)+1e-300)+.75*math.log(len(Y))*sum(re.match(r"^-?[\d.]",t) is not None and t not in("1.0","-1.0") for t in z[1].split())+1.2*len(z[1].split()) if np.all(np.isfinite(p)) else np.inf
-            h=[z for z in rough(X,Y,store.words(),.3*sec,seed) if np.isfinite(z[0])]; g=[min(g+h[:1],key=said)] if g and h and h[0][2]<.045 else g or h
+        from rough import rough,overlaid; g=[z for z in overlaid(X,Y,store,.4*sec,seed) if np.isfinite(z[0])][:1]
+        if not g or g[0][2]>=.045: h=[z for z in rough(X,Y,store.words(),.3*sec,seed) if np.isfinite(z[0])]; g=h[:1] if h and (h[0][2]<.045 or not g or h[0][0]<g[0][0]) else g # the older way, when this one leaves something
         led.append(("read through scatter",0.,0.)); lk=r["look"]; h_=np.random.default_rng(seed).permutation(len(Y))[:max(40,len(Y)//5)]; v_=nmse(np.nan_to_num(lk(X[h_])),Y[h_]) if lk is not None and d>1 else np.inf
         if not g: return r
         v,e,more=g[0]; z=dict(r,e=e,hidden=v,text=say(e,names),pieces=None,how=[("read through scatter",)],exact=False)
         return dict(z,exact=True,pieces=Raw(e),rough=v,cpu=time.process_time()-t0) if more<.045 and v<1.2*max(v_,1e-30) and v<.9 and v>1e-9 else z if v<r["hidden"] else r
     tried_=False
+    if deep>1 and noise<1e-11 and exact<1e-9 and len(Y)>=150: # are these rows that carry scatter? Then they are not first read as if they were exact
+        from apart import shaky
+        if shaky(X,Y)>3e-3:
+            z=scattered(dict(e=None,text=None,hidden=np.inf,pieces=None,how=[],exact=False,seen=1.,look=None,led=led,ends=[],tops=[],cpu=0.)); tried_=True
+            if z["exact"]: return z
+            if z["e"]: return z
     for k in range(3 if deep>1 else 1):
         r=once(X,Y,names,store,sec if deep<2 else min(left(),.45*sec),seed+k,led,log,exact,min(deep,1),blur,bends,noise,shy=deep>1 and k==0)
         if r.get("scatter"):

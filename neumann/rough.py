@@ -5,6 +5,7 @@ from store import value,fit,num,nmse
 from words import dress,taken,places,foretold
 from terms import few,hopeful,nudged,sharpened,missed,bare,told
 from sayings import vocabulary,learned,Tongue,simpler
+from apart import builds,children
 def library(X,words,most=1400):
     """terms: products of powers of up to three quantities, and a word about one or two of them times something plain"""
     d=X.shape[1]; deep=4 if d<4 else 3 if d<6 else 2; o=[]
@@ -75,40 +76,63 @@ def above(X,Y,fine):
     above.scatter=float(s0)
     if k.sum()>=150: o.append(k)
     k2=fine&(p>=np.quantile(p[fine],.97 if fine.sum()>6000 else .9)); return o+([k2] if k2.sum()>=150 else [])
-def overlaid(X,Y,tongue,sec=6.,seed=0,log=None):
-    """several things said at once, as laws say them (sayings.py): of the answer itself, of its size, turned over, squared, or of what it is the size of. The plainest that leaves nothing wins, and as soon as nothing is left the looking ends -> [(hidden rows missed, formula, what is left)]"""
-    from moving import oddly; t0=time.process_time(); late=lambda q=1.:time.process_time()-t0>q*sec; g_=np.random.default_rng(seed); n,d=X.shape; o=g_.permutation(n); hi,tr=o[:max(40,n//5)],o[max(40,n//5):][:1600]; Xt,Yt=X[tr],Y[tr]; vy=float(np.var(Y[hi]))+1e-300; ln=3.8; C=[]; s=float(np.sign(np.median(Yt))); one=np.mean(np.sign(Yt)==s)>.995; a=np.abs(Yt)+1e-300
-    W=[(Yt,np.ones(len(Yt)),lambda e:e,0.)]+([(np.log(a),a,lambda e:f"{e} exp {s!r} *",2.),(1/Yt,a*a,lambda e:f"{e} inv",2.),(a*a,.5/a,lambda e:f"{e} abs sqrt {s!r} *",2.)] if one else [])+([(np.exp(Yt-Yt.max()),np.exp(-np.maximum(Yt-Yt.max(),-12.)),lambda e,k=float(Yt.max()):f"{e} abs log {k!r} +",3.)] if np.ptp(Yt)<14 else [])
-    wide=[dict(most=1100,dear=15.5),dict(most=2000,dear=19.,new=True)]; best=None; miss=lambda e:(lambda p:float(np.mean((p-Yt)**2)) if np.all(np.isfinite(p)) else np.inf)(value(Xt,e))
-    for step,(T_,w_) in enumerate([(T_,z) for z in wide for T_ in([Tongue()] if tongue.n else [])+[tongue]]): # each time first as if nothing had been learned: what experience adds must not push out what would have been seen without it
-        V=vocabulary(Xt,T_,**w_); A0=np.stack([v for _,v,_,_ in V],1); cost=np.array([c+ln*(1+k) for _,_,c,k in V]); sh={}; shape=[sh.setdefault(bare(e),len(sh)) for e,_,_,_ in V]; W_,N_,own_=nudged(V,Xt)
-        for T,w,back_,more in W:
+def overlaid(X,Y,store,sec=6.,seed=0,log=None,full=False,w0=None,depth=0):
+    """the law of an answer that stands beside its quantities, read as the law of a change is read (moving.py): the same network and the same memory say what may stand in it, a few likely terms first and more only when those leave something that could still be foretold. The sum may be the answer itself, its size, the answer turned over, or its square. When the first glance does not do, the whole is taken apart (apart.py) and each part is read in the same way, as a smaller question of its own -> [(hidden rows missed, formula, what is left)]"""
+    from moving import offered,worthwhile,worth,oddly; from sense import feel; t0=time.process_time(); late=lambda q=1.:time.process_time()-t0>q*sec; g_=np.random.default_rng(seed); n,d=X.shape; o=g_.permutation(n); hi,tr=o[:max(40,n//5)],o[max(40,n//5):][:1600]; Xt,Yt=X[tr],Y[tr]; w0=np.ones(n) if w0 is None else np.clip(w0/np.median(w0),.05,20.); wt=w0[tr]; vy=float(np.average((Y[hi]-np.average(Y[hi],weights=w0[hi]**2))**2,weights=w0[hi]**2))+1e-300; C=[]; s=float(np.sign(np.median(Yt))); one=np.mean(np.sign(Yt)==s)>.995; a=np.abs(Yt)+1e-300; sense=feel(store); tongue=sense.t; ln=.75*math.log(len(tr))
+    W=[(Yt,np.ones(len(Yt)),None,1.)]+[(Yt*Xt[:,j],1/(np.abs(Xt[:,j])+.1*np.median(np.abs(Xt[:,j]))+1e-300),j,1.5) for j in range(d) if d>1]+[(Yt,np.ones(len(Yt)),lambda e:e,0.)]+([(np.log(a),a,lambda e:f"{e} exp {s!r} *",2.),(1/Yt,a*a,lambda e:f"{e} inv",2.),(a*a,.5/a,lambda e:f"{e} abs sqrt {s!r} *",2.)] if one else [])+([(np.exp(Yt-Yt.max()),np.exp(-np.maximum(Yt-Yt.max(),-12.)),lambda e,k=float(Yt.max()):f"{e} abs log {k!r} +",3.)] if np.ptp(Yt)<14 else [])
+    miss=lambda e:(lambda p:float(np.mean((p-Yt)**2*wt**2)) if np.all(np.isfinite(p)) else np.inf)(value(Xt,e)); best=None; spent=[0.]*5; tick=t0; sg=None; told_=lambda z,f:z<.045 and (sg is None or f<1.35*sg*sg) or z<.25 and sg is not None and f<1.1*sg*sg; out=[]; own__=f"x{d} "
+    for wide in range(4):
+        for T,w,back_,extra in W:
             if late(): break
-            w=np.minimum(w,20*np.median(w)); w=w/np.sqrt(np.mean((T*w)**2))*1e7 # how large the scatter is nobody knows: only shares of it count
-            y=T*w; A=A0*w[:,None]; B=N_*w[:,None]
-            q=few(A,y,cost,shape,most=5)+hopeful(A,B,own_,W_,y,cost,shape); q=sharpened(q,V,d,lambda U,th:np.stack([value(np.c_[Xt,np.tile(th,(len(Xt),1))] if len(th) else Xt,u) for u in U],1)*w[:,None],y,cost)
+            if type(back_)==int and wide!=1: continue
+            own_y=back_ is None or type(back_)==int
+            w=np.minimum(w,20*np.median(w))*wt; w=w/np.sqrt(np.mean((T*w)**2))*1e7 # how large the scatter is nobody knows: only shares of it count
+            V,c_=offered(Xt,sense,None,[0],*[(None,False),(70,False),(240,True),(700,True)][wide],T[:,None],[d])
+            cost=c_[:,0]+ln*(1+np.array([k for *_,k in V]))
+            if own_y: # the answer may stand in its own law: y = N - y D, or y x = N - y D; a share of two sums
+                I=[i for i in np.argsort(cost,kind="stable") if V[i][3]==0 and V[i][0]!=("1.0" if back_ is None else f"x{back_}")][:40]; cost=np.r_[cost,cost[I]]; V=V+[(f"x{d} {V[i][0]} *",Yt*V[i][1],V[i][2],0) for i in I]
+            sh={}; shape=[sh.setdefault(bare(e),len(sh)) for e,_,_,_ in V]; y=T*w; A=np.stack([v for _,v,_,_ in V],1)*w[:,None]; q=few(A,y,cost,shape,light=wide<1)
+            if wide<1: q=[(v,f,[(V[i][0],float(b_)) for i,b_ in zip(S_,b)]) for v,f,S_,b in sorted(q,key=lambda z:z[0])]
+            else: W_,N_,own_=nudged(V,Xt); q=sharpened(q+hopeful(A,N_*w[:,None],own_,W_,y,cost,shape),V,d+1,lambda U,th:np.stack([value(np.c_[Xt,Yt,np.tile(th,(len(Xt),1))],u) for u in U],1)*w[:,None],y,cost)
             def weigh(c): # a candidate, its numbers settled on the rows themselves, and all it costs to say
-                e=back_(" ".join(f"{t} {b!r} *"+(" +" if i else "") for i,(t,b) in enumerate(c))); f,g=fit(Xt,Yt,e,80); f=miss(g); k=sum(1 for t in e.split() if num.match(t) and t not in("1.0","-1.0")); return (len(Yt)/2*math.log(f+1e-28*vy)+more+ln*k+sum(cost_of(t,V) for t,_ in c) if np.isfinite(f) else np.inf,f,g,c)
-            R=sorted([weigh(z[2]) for z in q[:7] if z[2]],key=lambda z:z[0])
-            for z in R[:3]: # nothing stays that nobody misses: whole terms, and numbers that may as well be plain
+                plus=lambda c:" ".join(f"{t} {b!r} *"+(" +" if i else "") for i,(t,b) in enumerate(c)) or "0.0"
+                if own_y: D_=[(t[len(own__):-2],-b) for t,b in c if t.startswith(own__)]; e=plus([z for z in c if not z[0].startswith(own__)])+(f" {'1.0' if back_ is None else f'x{back_}'} {plus(D_)} + inv *" if D_ else "" if back_ is None else f" x{back_} inv *")
+                else: e=back_(plus(c))
+                f,g=fit(Xt,Yt,e,80,wt); f=miss(g); k=sum(1 for t in e.split() if num.match(t) and t not in("1.0","-1.0")); return (len(Yt)/2*math.log(f+1e-28*vy)+extra+ln*k+worth(c,V,tongue) if np.isfinite(f) else np.inf,f,g,c)
+            R=sorted([weigh(z[2]) for z in q[:4 if wide<1 else 7] if z[2]],key=lambda z:z[0])
+            for z in R[:2 if wide<1 else 3]: # nothing stays that nobody misses: whole terms, and numbers that may as well be plain
                 while not late():
                     c=z[3]; O=[weigh(c[:i]+c[i+1:]) for i in range(len(c)) if len(c)>1]+[weigh(c[:i]+[(a_,b*v) for a_,v in s_]+c[i+1:]) for i,(t,b) in enumerate(c) for s_ in simpler(t)]; O=[o_ for o_ in O if o_[0]<z[0]]
                     if not O: break
                     z=min(O,key=lambda o_:o_[0])
                 R.append(z)
-            if not R: continue
             C+=[z[:3] for z in R if np.isfinite(z[0])]
-            if C:
-                b=min(C); 
-                if log: log(f"    {step} {more} {b[0]:.0f} {b[1]/vy:.1e} {b[2][:150]}")
-                if (best is None or b[2]!=best) and left(X,Y,b[2])<.045: best=b[2]; done=True
-                else: done=best==b[2]
-                if done and min(R,key=lambda z:z[0])[2]==b[2] and len(min(R,key=lambda z:z[0])[3])<2: break # one plain thing: enough. Several may be the beginning of one thing said another way
-        if best and min(oddly([best],tongue),oddly([best],Tongue()))<16 or late(.6): break
-    o=[]
+        if C:
+            b=min(C)
+            if log: log(f"    {wide} {b[0]:.0f} {b[1]/vy:.1e} {b[2][:150]}")
+            if best is None or b[2]!=best[1]: best=(left(X,Y,b[2],w0),b[2],b[1])
+        if not wide and d>1 and depth<3 and not(best and told_(best[0],best[2])): # the whole before its parts
+            O,s_,_=builds(X,Y,seed=seed); sg=s_ if depth<1 else None
+            for v,way,G,B in O[:2]:
+                E=[]; L=[]
+                for g,T,f in children(X,Y,way,B):
+                    k=np.isfinite(T)&(f>(5*s_/np.median(np.abs(T[np.isfinite(T)])) if way=="*" else 0))
+                    if k.sum()<60: break
+                    r=overlaid(X[k][:,list(g)],T[k],store,max(.3,.4*(sec-(time.process_time()-t0))),seed,None,full,f[k]*w0[k],depth+1)
+                    if not r: break
+                    E.append(" ".join(f"x{g[int(t[1:])]}" if t[0]=="x" and t[1:].isdigit() else t for t in r[0][1].split())); L.append(r[0][2])
+                if log: log(f"    {way} {G} likelier by {v:.0f}: {[round(z,2) for z in L]} {[z[:60] for z in E]}")
+                if len(E)<len(G): continue
+                e=" ".join(E[:1]+[z+" "+way for z in E[1:]]); f,e=fit(Xt,Yt,e,150,wt)
+                if np.isfinite(f):
+                    C.append((len(Yt)/2*math.log(miss(e)+1e-28*vy)+sum(1 for t in e.split() if num.match(t) and t not in("1.0","-1.0"))*ln,miss(e),e)); z=left(X,Y,e,w0)
+                    if best is None or C[-1][0]==min(C)[0]: best=(z,e,C[-1][1])
+                    if told_(z,C[-1][1]): break
+        q_=time.process_time(); spent[wide]+=q_-tick; tick=q_
+        if best and told_(best[0],best[2]) or late(.6) or wide<3 and not(full or worthwhile(None,wide+1,sec)): break
     for s_,f,e in sorted(C)[:3]:
-        e=plainer(e,Xt,Yt); p=value(X[hi],e); v=float(np.mean((p-Y[hi])**2)) if np.all(np.isfinite(p)) else np.inf; o.append((v/vy,e,left(X,Y,e)))
-    return o
+        e=plainer(e,Xt,Yt,wt); p=value(X[hi],e); v=float(np.mean(((p-Y[hi])*w0[hi])**2)/np.mean(w0[hi]**2)) if np.all(np.isfinite(p)) else np.inf; z=left(X,Y,e,w0); out.append((v/vy,e,min(z,.04) if told_(z,miss(e)) else max(z,.05)))
+    overlaid.depth=dict(wide=wide,spent=spent,scatter=sg); return out
 def cost_of(t,V):
     D=cost_of.__dict__.setdefault("memo",{}); 
     if D.get("V") is not V: D.clear(); D["V"]=V; D["c"]={}; [D["c"].setdefault(bare(e),v) for e,_,v,_ in V]
@@ -189,19 +213,19 @@ def plain(X,Y):
         if e is None: return 9.,None
         p[o==q]=value(X[o==q],e)
     e=choose(np.arange(n)); return (nmse(p,Y) if np.all(np.isfinite(p)) else 9.),e
-def left(X,Y,e):
+def left(X,Y,e,w=1.):
     """can what it leaves still be foretold, anywhere: over all rows, and where the answer is large?"""
-    P=value(X,e); r=Y-P
+    P=value(X,e); r=(Y-P)*w
     if not np.all(np.isfinite(P)): return 1.
     big=np.argsort(-np.abs(P)); n=len(Y); o=[foretold(X,r,k=12,m=2500)]+[foretold(X[i],r[i],k=8,m=2500)-.7/math.sqrt(len(i)) for i in (np.sort(big[:max(120,int(n*q))]) for q in(.5,.12,.03)) if len(i)<n]
     for q in(1.,.12): i=big[:max(120,int(n*q))]; j=i[np.argsort(P[i])]; c=np.convolve(np.sign(r[j]),np.ones(25)/25,"valid"); o.append(float(np.var(c)*25-1)*.12) # does it stay on one side for a while?
     return max(o)
-def plainer(e,X,Y):
+def plainer(e,X,Y,w=None):
     """numbers that the scatter cannot tell from plain ones are plain; terms that nobody misses go"""
-    t=e.split(); f0,e=fit(X,Y,e,60); t=e.split(); n=len(Y)
+    t=e.split(); f0,e=fit(X,Y,e,60,w); t=e.split(); n=len(Y)
     for i,z in enumerate(t):
         if not num.match(z) or i+1>=len(t) or t[i+1]!="^": continue
         for q in (1,2,3):
-            u=t[:]; u[i]=repr(round(float(z)*q)/q); f,g=fit(X,Y," ".join(u),60)
-            if u[i]!=z and value(X,g) is not None and np.mean((value(X," ".join(g.split()[:i]+[u[i]]+g.split()[i+1:]))-Y)**2)*n<f0*n*(1+8/n): t=g.split(); t[i]=u[i]; f0=max(f0,f); break
+            u=t[:]; u[i]=repr(round(float(z)*q)/q); f,g=fit(X,Y," ".join(u),60,w)
+            if u[i]!=z and value(X,g) is not None and np.mean((value(X," ".join(g.split()[:i]+[u[i]]+g.split()[i+1:]))-Y)**2*(1. if w is None else w*w))*n<f0*n*(1+8/n): t=g.split(); t[i]=u[i]; f0=max(f0,f); break
     return " ".join(t)
