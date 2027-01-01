@@ -87,10 +87,16 @@ class Neumann:
         if not law: text=text if F is None or F[1] in text else f"{text}; beyond the rows {F[1]}"; f=parted(X,Y,f,F[2] if F else f)
         return Answer(text,f,m,how,time.process_time()-t0,law,raw=r)
     # ---- a record in time
-    def record(s,t,Z,names=None,run=None,sec=20.,frm="a record",log=None,keep=True,known=(),held=(),full=False):
+    def record(s,t,Z,names=None,run=None,sec=20.,frm="a record",log=None,keep=True,known=(),held=(),full=False,compiled=False):
         """what drives each quantity -> {name: Answer}, share of the record not retold. A clean record is first read at a glance, from the change itself; what is not plain at once is read from what the change adds up to, which stands scatter too. Only a law that says itself as laws do, and retells the record, is one"""
         from moving import moving,sure,formulas,unsure,oddly,tells; from sayings import heard,learned
         t,Z=np.asarray(t,float),np.asarray(Z,float); names=list(names or [f"z{j+1}" for j in range(Z.shape[1])]); run=np.zeros(len(t),int) if run is None else np.unique(run,return_inverse=True)[1]; R=[(lambda i:i[np.argsort(t[i])])(np.flatnonzero(run==g)) for g in range(run.max()+1)]
+        if compiled and len(R)>=4 and Z.shape[1]<=4 and min(map(len,R))>=24:
+            try:
+                fast=s.infer_blocks([(t[i],Z[i]) for i in R],names,frm=frm,keep=keep)
+                if all(a.law for a in fast.values()): return fast,max(a.miss for a in fast.values())
+            except (ValueError,np.linalg.LinAlgError):
+                pass
         def shaky(z): # numbers with scatter grow when they are subtracted from each other again and again; smooth ones shrink
             a,b=np.std(np.diff(z,5,axis=0),0),np.std(np.diff(z,6,axis=0),0); return np.any((b>1.5*a)&(b/30>1e-6*(np.std(z,0)+1e-300)))
         rough=shaky(Z[R[0]]); T=learned(s.store,True); plainly=lambda A:oddly(spoken(A),T)<=max(12.,1.2*T.odd); first=None
@@ -110,6 +116,44 @@ class Neumann:
         if ok and keep: heard(s.store,e,frm)
         if not ok and keep and len(s.open)<24: s.open[:]=[q for q in s.open if q["frm"]!=frm]+[dict(frm=frm,kind="record",names=names,X=np.c_[np.concatenate([np.full(len(i),float(k)) for k,i in enumerate(R)]),np.concatenate([t[i] for i in R]),np.concatenate([Z[i] for i in R])],Y=np.zeros(1),tried=1,words=len(s.store.facts.get("sayings",[])))] # a question to come back to, when more has been heard
         return A,max(r["chi"]-1,0.) if rough else r["sharp"]**2
+    def infer_blocks(s,records,names=None,flow=True,frm=None,keep=False,tol=.025,net=True,refine=False):
+        """Fit on two blocks, check on two or more unseen blocks."""
+        from circuits import Circuits,block
+        from sayings import heard
+        if len(records)<4 or (keep and not frm): raise ValueError("need four blocks and a training source when learning")
+        if len({np.asarray(r[int(flow)],float).tobytes() for r in records})!=len(records):
+            raise ValueError("duplicate observation blocks")
+        t0=time.process_time()
+        d=np.shape(records[0][int(flow)])[1]
+        if not 1<=d<=4: raise ValueError("compiled path supports one to four inputs")
+        labels=names or [f'z{i+1}' for i in range(d)]
+        if len(labels)!=d or len(set(labels))!=d: raise ValueError("invalid labels")
+        if not hasattr(s,'circuits'): s.circuits=Circuits(s.store,net)
+        s.circuits.net=net
+        blocks=[block(r,flow) for r in records]
+        if any(a.shape[1]!=blocks[0][0].shape[1] or b.shape[1]!=blocks[0][1].shape[1] or
+               not np.isfinite(a).all() or not np.isfinite(b).all() for a,b in blocks): raise ValueError("invalid observations")
+        result=s.circuits.solve(blocks,d,frm,keep,tol,refine=True) if refine else s.circuits.solve(blocks,d,frm,keep,tol)
+        if keep and flow and any(r['law'] for r in result):
+            heard(s.store,[r['e'] if r['law'] else None for r in result],frm)
+        return {(labels[j] if flow else f'y{j}'):Answer(say(r['e'],labels),
+            lambda z,e=r['e']:value(np.asarray(z,float).reshape(-1,d),e),
+            r['miss'],[r['source'],'reserved blocks'],(time.process_time()-t0)/len(result),
+            r['law'],raw=r,unit='relative held-out residual {:.3g}') for j,r in enumerate(result)}
+
+    def consolidate(s):
+        if hasattr(s,'circuits'): s.circuits.rest()
+
+    def audit(s,A,records,tol=.05):
+        """Only demote on independent trajectories, never promote."""
+        from circuits import forecast_error
+        err=forecast_error(spoken(A),records)
+        if not err<tol:
+            for a in A.values():
+                a.law=False
+                a.how.append("independent integral check failed")
+        return err
+
     def explore(s,lab,start,names=None,most=4,sec=20.,frm="a system",keep=True,log=None,proof=2,known=()):
         """a system that can be asked: lab(start) gives a record (times, numbers) from any start. The next record begins where the laws still in the race part the most. proof: a law is believed only when it has foretold so many records that it had not seen; one that fails is remembered as refuted -> ({name: Answer}, starts asked)"""
         from moving import unsure,foretold,settled,formulas,sure,each,tells,states,deeper; from sayings import heard; from terms import bare; part=[]; shape=lambda c:sorted(bare(t) for t,_ in c); T,Z,G,asked=[],[],[],[]; u=np.asarray(start,float); A=None; race=known; no=[]; R_=[]; held=lost=0; g=np.random.default_rng(0)
@@ -128,7 +172,7 @@ class Neumann:
                     r=settled(raw,[(t,z) for t,z in zip(T,Z)]); ok=sure(r); held=held+1 if c<1.5 else 0; again=not ok and not(tells(r) and k==most-1) # numbers that were a little off are not a law that fails: settled on all records, does it tell them all?
                     if not again: say_(r,ok,[f"it has foretold {held} record{'s' if held>1 else ''} that it had not seen"] if held else ["its numbers had to be settled again on a record that it had not seen"])
                     elif c>=1.5: no+=[raw["race"][0]] if raw.get("race") else []; old=raw
-            if again: A,_=s.record(np.concatenate(T),np.concatenate(Z),names,run=np.concatenate(G),sec=sec,frm=frm,log=log,keep=False,known=race,held=[j for j,p in enumerate(part) if p] if race else ()); R_+=[a.raw for a in list(A.values())[:1] if "spent" in (a.raw or {})]
+            if again: held=0; A,_=s.record(np.concatenate(T),np.concatenate(Z),names,run=np.concatenate(G),sec=sec,frm=frm,log=log,keep=False,known=race,held=[j for j,p in enumerate(part) if p] if race else ()); R_+=[a.raw for a in list(A.values())[:1] if "spent" in (a.raw or {})]
             one=list(A.values())[0]; raw=one.raw or {}; race=raw.get("race",()); now=all(a.law for a in A.values())
             if now and (held>=proof or "race" not in raw):
                 if "race" not in raw or all(z[0]!="several" for z in states(raw)): break # one more record only where one could tell more
@@ -138,7 +182,7 @@ class Neumann:
             if log: log(f"  {'to be sure' if now else 'still '+w['why']}: ask from {w['start']}")
             u=w["start"]
         if old and not("chi" in raw and tells(raw)): say_(old,False,["it tells every record but one that was asked for later, and nothing else tells that one either"]); held=0
-        if A and proof and not held and "race" in raw: [(setattr(a,"law",False),a.how.append("it has not foretold any record that it had not seen")) for a in A.values()]
+        if A and proof and held<proof and "race" in raw: [(setattr(a,"law",False),a.how.append("insufficient consecutive predictions on fresh records")) for a in A.values()]
         K=states(raw) if A and raw.get("G") is not None and tells(raw) else None
         if K:
             for a,(z,p,e),n in zip(A.values(),K,A): # a law is a law only where nothing else could be
@@ -153,6 +197,17 @@ class Neumann:
             if keep: s.wonder(T,Z,G,A,names,frm,len(no))
         if A and keep: deeper(s.store,R_,all(a.law for a in A.values()) or any(getattr(a,"known",False) for a in A.values()))
         return A,asked
+    def explore_guarded(s,lab_factory,start,names=None,*,sec=20.,frm="a system",baseline=None):
+        """Read-only replay for restartable labs. The fallback can double the search budget.
+        Return the selected answers, both query traces and whether a restart was used.
+        """
+        A,U=s.explore(lab_factory(),start,names,sec=sec,frm=frm,keep=False)
+        if A and all(a.law for a in A.values()):
+            return A,(U,[]),False
+        empty=Neumann("",0) if baseline is None else baseline
+        B,V=empty.explore(lab_factory(),start,names,sec=sec,frm=frm,keep=False)
+        return B,(U,V),True
+
     def what_if(s,A,start,t,by):
         """laws that were found, asked what was never tried: by {number of a term (foresee.parts): factor} -> what moves, how far, when, and in which order the news goes round"""
         from foresee import ripple; return ripple(spoken(A),start,np.asarray(t,float),by)
@@ -241,6 +296,7 @@ class Neumann:
     def sleep(s,sec=20.,most=300.,learn=True,retry=True):
         """between problems, one thing leads to the next: what was learned is put into what is known; words without a formula look for the law they obey and for one another; then the questions that stayed open are looked at again, with whatever is new. As long as something new comes of it, it goes round again -> (what is new, what is understood now)"""
         from sense import taught,feel; from sayings import heard; from moving import foretold,settled,states,tells; t0=time.process_time(); new=[]; done=[]; first=True
+        if learn: s.consolidate()
         while time.process_time()-t0<most:
             n=s.store.sleep(); got=[f"{n} new curves on the map"] if n else []
             for k,c in list(s.store.curves.items()):

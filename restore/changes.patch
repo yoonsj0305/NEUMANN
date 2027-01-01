@@ -1,0 +1,1485 @@
+diff --git a/neumann/NEUMANN-0.10-KO.md b/neumann/NEUMANN-0.10-KO.md
+new file mode 100644
+index 00000000..5590e584
+--- /dev/null
++++ b/neumann/NEUMANN-0.10-KO.md
+@@ -0,0 +1,136 @@
++# NEUMANN 0.10 연구판 · 경험은 언제 계산을 줄이는가
++
++2027년 1월 1일 · 로컬 연구 브랜치 research/010-integrated
++
++**판정은 조건부 성공이다.** 같은 구조가 반복되면 법칙을 구성하는 항을 묶어서 학습한 뒤 계수만 다시 구할 수 있었다. 구조가 달라지자 이득은 사라졌다. 새로운 구조를 배우는 비용을 포함해도 지속해서 싸지는 범용 지능, 새로운 과학 법칙, 세계 최초라는 주장은 뒷받침되지 않는다.
++
++## 1. 무엇을 재었나
++
++동일한 문제에서 경험 전후 정답이 어떻게 바뀌고, 이미 풀던 문제의 비용과 학습을 합친 전체 비용이 어떻게 바뀌는지 분리했다. 확신은 프로그램의 law 판정이다. 정답은 오차 0.03 미만, 심각한 오확신은 law이면서 0.10 초과다. 평가에 실패한 사례도 분모에 포함했다.
++
++원본 bfa16d8e의 0.9에서 이어진 공개 작업 브랜치에 다른 0.10 변경이 이미 있었다. 그 최신 지점 be562cc7을 보존하고 통합했다. 0.9의 157개 학습과 92개 평가 명단을 다시 구성해 ID와 순서를 대조했다. 이 92개는 과거에 공개한 회귀 시험이다. 별도 0.10 봉인 세트 sealed10은 열지 않았다. 새 합성 자료는 문제 인스턴스가 다르지만 사람이 설계한 생성 원리가 공유된다. 독립 기관의 검증은 받지 않았다.
++
++## 2. 성장 가설의 이력
++
++다음은 저장소의 주요 단계별 원기록을 검토한 결과다. 모든 과거 실험과 커밋을 재실행한 범위는 아니다. Stage 1~3, discovery와 prototype2~5의 결과 문서, 0.6.5~0.9의 보고서를 압축 파일에 보존했다.
++
++| 단계 | 얻은 것과 남은 실패 |
++|---|---|
++| 초기 Q3·Q6, Stage 1~2 | 주어진 표현의 조합과 새 표현의 획득을 분리했다. Stage 1의 신경망 기초 시험은 통과했으나 그래프 도달성은 세 기준선 모두 95% 미만이었다. Stage 2 첫 상태기계 합성은 6조건 모두 실패했다. |
++| Stage 3 | 연쇄 시험에서 30개 중 평균 16.4 대 3.7이었지만 부호 검정 p=0.090이었다. 신경망에 되돌려 주는 경로를 제거해도 16.4였다. |
++| P1·P2 | 잡음 없는 분리 가능한 식의 강점은 실측 표에서 이어지지 않았다. 벽의 열 문제에서 5개 변수를 1개로 줄였다. P2 기억 시험은 873→612 CPU초였다. |
++| P3·P4·P5 | 전력 변환기의 숨은 상태를 사용해 0.140 V를 기록했다. 구조 수정과 설계는 가능했으나 실측 표에서 우위가 재현되지 않았다. P5는 여러 물리망의 변화 법칙을 통합했고 처음 학습한 상수도는 5/10이었다. |
++| 0.6~0.8.1 | 표·시간·전체·재설계를 통합했다. 0.7의 SRSD 84→98/120 중 미공개 절반은 46→48/60이었다. 0.8 계열의 경험 시험은 15→15로 정체했다. |
++| 0.9 | 33→45/92, 기존 정답 손실 0. 공통 정답 비용 327→435 CPU초, 학습 3,484 CPU초, 심각한 오확신 0→5. 표본 순서는 하나였다. |
++
++## 3. 없앤 계산과 남긴 제약
++
++- 표에서는 입력과 출력, 시간 기록에서는 짧은 구간의 적분과 상태 변화로 같은 회귀 행렬을 구성한다. 입력 3개일 때 상수·3차 이하 다항식·sin·cos·tanh로 29열을 만든다. 이 기본 언어는 사람이 공급했다.
++- 앞 두 관측 블록에서만 식을 고른다. 선형 해에서 항을 뺐을 때의 오차 증가량을 계산하고, 비슷한 역할을 하는 항 두 개가 한 항으로 대체되는지도 확인한다. 뒤의 두 블록은 검증과 기억 편입에만 쓴다. 출처 이름과 블록의 실제 독립성은 호출자가 보장해야 한다.
++- 변수 이름을 바꾸어도 같은 구조를 찾도록 색인을 만들고, 서로 다른 출처 두 곳 이상에서 살아남은 항의 조합을 묶어 둔다. 실행할 때 작은 행렬들을 한꺼번에 풀어 계수를 구한다. 선택된 식이 충분히 맞으면 나머지 탐색을 생략한다. 같은 차원에 조합이 32개를 넘으면 일괄 계산을 끄고 국소 색인과 일반 탐색으로 돌아간다. 이 경계에서 성능이 떨어질 가능성이 있다.
++- 0.9의 3,423개 가중치 모형을 유지했다. 기존 토큰 표현과 저장 가중치가 있으면 임베딩을 이용하는 3,300개 매개변수의 보조 신경망을 추가했다. 빈 상태에서는 난수로 시작한다. 항 조합을 제안하고 검증을 통과한 조합으로 표현과 분류기를 갱신한다. 새 원시 연산을 자유롭게 발명하지는 못한다.
++- 기존 시간 기록 경로에서는 동일한 시간 격자의 고유분해를 재사용하고 잡음 후보 65개를 벡터화했다. 기존 상위 브랜치의 관측 캐시는 유지했다. 자료형을 키에 넣고 원본의 변경이 캐시로 전파되지 않도록 복사했다. 4개 점검 입력에서 원래 평활값과 산포의 최대 차이는 0이었다.
++- 추가 예측이 필요한 경로에서 재탐색 전의 검증 횟수가 남는 문제를 고쳤다. 별도의 감사 함수는 새 기록에서 실패한 확신만 내린다. 기존 기본 경로를 유지하고 record의 compiled=True로 새 경로를 선택할 수 있게 했다. 블록 부족·검증 실패에는 기존 탐색으로 돌아간다. 경량 경로 단독 성적과 기존 능동 탐색 성적은 합산하지 않았다.
++
++## 4. 표에서 시간 기록으로 옮긴 계산
++
++학습용 표 96개에는 계수 정답을 주지 않았다. 각 표에서 관측값 144개를 주고 8개 단위로 지식을 정리했다. 평가에서는 새로운 계수와 변수 순서를 사용했다. 시간 기록은 세 변수의 각 변화율에 3개 항이 있는 모형이다. 400개 시점을 고정해 시작점 4개×100시점과 16개×25시점을 비교했다. 시작점을 늘리는 실험 비용과 관측 시간은 동등하지 않다. 표와 시간 기록의 기저 구조는 의도적으로 공유한다.
++
++| 새 자료 | 빈 상태 | 학습 후 중앙값 | 신경망 제거 | 유휴 학습 제거 | PySINDy | 빈 상태→학습 포함 CPU초 |
++|---|---:|---:|---:|---:|---:|---:|
++| 익숙한 구조의 표 384개 | 350 | 384 | 384 | 383 | 334 | 0.701→0.254 |
++| 구조를 바꾼 표 384개 | 334 | 334 | 334 | 334 | 376 | 0.658→0.889 |
++| 시작점 4개, 잡음 0.1%, 192개 | 0 | 98 | 98 | 0 | 0 | 1.054→0.629 |
++| 시작점 16개, 잡음 0.1%, 192개 | 1 | 192 | 192 | 118 | 155 | 1.331→0.733 |
++| 시작점 16개, 잡음 1%, 192개 | 0 | 119 | 119 | 27 | 0 | 1.462→1.698 |
++
++- 같은 구조의 표에서 경험 0·8·32·64·96개에 따라 정답 350·384·384·384·384개, 총비용 0.701·0.193·0.219·0.240·0.254 CPU초였다. 8개에서 포화했다. 공통 정답 350개의 추론 비용은 0.638→0.174 CPU초로 72.8% 감소했다. 단순히 경험을 더 늘리면 비용이 다시 증가했다.
++- 16개 시작점의 저잡음 시험은 5순서 모두 192/192였다. 연산 576개가 학습 출처를 참조했고 462개가 전체 탐색을 건너뛰었다. 구조 기억을 제거하고 학습한 신경망만 남기면 1/192였다. 새 NumPy 채점기로 256개 점에서 식을 직접 계산하고 입력 범위를 2배·3배로 넓혀도 192개였다. 정답 항의 집합까지 192개 모두 일치했다. 별도 시드 97100부터의 192개도 같은 결과였다. 순서만 바꾼 반복은 독립 표본으로 더하지 않았다.
++- 3개 항이라는 정보를 미리 받은 전수 탐색은 3,654조합을 비교해 191/192, 1.416 CPU초였다. PySINDy 2.1.0의 STLSQ는 동일 행렬에서 임계값 5개를 비교해 155/192, 8.017 CPU초였다. 각각 하나의 실행이다. 측정된 0.733 CPU초 예산에서 원래 순서대로 완주한 정답은 192·96·18개였다. 시간 기록을 사후 절단한 값이며 상대 방법이 예산에 맞게 재조정되지는 않았다. PySINDy 대비 10.9배라는 비율은 5중 탐색 설정에 한정된다. 전수 탐색 대비 약 1.93배다.
++- 잡음 1%에서 5순서 결과는 119·119·117·119·119개였으며 확신 판정은 0개였다. 확신을 피하는 것만으로 신뢰도가 충분하다고 판단할 수 없다. 4개 시작점에서 입력 범위를 3배로 넓히면 성공은 98→75개로 감소했다.
++
++## 5. 실패를 재현하고 바꾼 부분
++
++**구조 변화.** 처음에는 학습 중에만 비슷한 항을 합쳤다. 매 문제에서 기억을 초기화하고 이 연산만 허용해도 구조를 바꾼 표가 334→383/384였다. 따라서 기억의 공로를 과대평가하지 않도록 추론 중에도 쓸 수 있는 refine 옵션을 추가했다. 시드 215000부터 새 문항으로 재시험했다.
++
++| 추가 시험 | 빈 상태 | 빈 상태와 병합 | 기억 | 기억과 병합 |
++|---|---:|---:|---:|---:|
++| 낯선 구조의 표 384개 | 336 | 381 | 335 | 380 |
++| 익숙한 구조의 표 384개 | 342 | 369 | 384 | 384 |
++| 저잡음 시간 기록 192개 | 2 | 58 | 192 | 192 |
++
++낯선 표에서 기억과 병합을 함께 쓰면 오확신이 45→1개로 줄었지만, 기억 없이 병합한 381개가 더 좋았다. 같은 비교에서 합산 시간도 1.101 대 0.896 CPU초였다. 이 개선은 추론 알고리즘의 효과다.
++
++**새 환경을 직접 경험시킨 경우.** 옛 표 96개를 학습한 뒤 다른 구조의 관측 0·8·32개를 순서대로 제공하고 별도 시드 163000의 384개로 평가했다. 중앙값은 317→384→384, 합산 비용은 1.004→0.307→0.321 CPU초였다. 기존 기억 없이 새 표 8개만 주어도 384개를 풀었고 0.214 CPU초였다. 과거 지식이 새 구조의 습득에 필요했다는 증거는 없다.
++
++**지식 갱신.** 이전에는 유휴 학습 때 전체 색인을 다시 순회했다. 이제 변경된 서명과 출처만 반영한다. 같은 계통의 식에 새 관측 하나를 더하는 50회 시험에서 32·256·2,048개 서명의 갱신 중앙값은 각각 0.165→0.086, 0.612→0.087, 4.535→0.103 ms였다. 최대 43.8배는 이 한 연산의 결과다. 관련 없는 4변수 서명 2,048개를 미리 넣고 표 96개를 학습해 384개를 푸는 시험은 0.339→0.247 CPU초로 27.1% 감소했다. 단일 실행이고 초기 색인 생성은 제외했다. 원래 5순서×4단계의 외부 모형에서 변경 전후 식·오차·근거 기록은 전부 같았다. 앞 표의 비용은 변경 전 측정값을 유지했다.
++
++**발견의 연쇄.** 두 부모가 공통으로 가진 항을 다음 실행식으로 묶고, 검증된 식을 다시 부모로 사용했다. 이를 유도하도록 설계한 5단계 시험은 5회 중 4회에서 깊이 3, 1회에서 깊이 2였다. 예를 들어 처음 두 식에서 x와 y를 남긴 다음 다른 식과 다시 교차해 x만 남겼다. 실제 157개 학습에서는 검증된 경량 경로의 최대 깊이가 1이었다. 계수 재추정이나 변수 이름 변경은 세대로 세지 않았다.
++
++## 6. 기존 외부 모형 92개
++
++### 동일한 157개를 다섯 순서로 다시 학습한 경량 경로
++
++처음 순서와 난수 1~4의 순열을 비교했다. 동일한 시뮬레이터에서 1% 잡음을 넣고 4개 관측 블록을 구성했다. 정답은 기존 채점기의 두 궤적에서 변화율의 정규화 오차로 판정했다. 모델 ID와 순서는 일치하지만 기존의 능동 탐색과는 실험 방식이 다르다.
++
++| 경험 수 | 0 | 8 | 32 | 64 | 157 |
++|---|---:|---:|---:|---:|---:|
++| 정답 중앙값 | 9 | 9 | 12 | 12 | 12 |
++| 학습 및 평가 CPU초 | 0.633 | 0.994 | 1.366 | 2.050 | 3.823 |
++| 저장된 지식 JSON 크기 KiB | 0.002 | 76.7 | 90.6 | 136.2 | 243.7 |
++
++최종 정답은 15·15·11·11·12개, 처음 정답 손실은 매번 0개였다. 5개 순서 모두 심각한 오확신 1개가 남았다. 최종 평가에서 학습된 부모가 있는 식은 중앙값 55개였다. 신경망을 제거하면 15·15·11·11·11개, 구조 기억을 제거하면 9·9·9·10·10개, 유휴 학습을 제거하면 매번 10개였다. PySINDy는 12개, 처음 맞힌 것 중 1개 손실, 4.384 CPU초였다. 경량 경로의 프로세스 누적 최대 RSS는 약 95 MiB, 외부 패키지를 읽은 후 약 161 MiB였다. KarneyIonHeating의 유효 기록 부족은 실패로 포함했다.
++
++### 기존 능동 탐색의 회귀 시험
++
++0.12와 20은 탐색기에 전달한 시간 매개변수다. 전체 CPU초 상한은 아니다. 저장 기억은 0.9의 L_sleep_store와 파일 해시가 일치했다.
++
++| 조건 | 정답 / 92 | 확신 정답 | 확신 오답 | 평가 CPU초 |
++|---|---:|---:|---:|---:|
++| 0.9 원본, 짧은 탐색, 빈 상태 | 24 | 10 | 0 | 378.59 |
++| 작업 직전 0.10, 짧은 탐색, 빈 상태 | 28 | 19 | 0 | 82.10 |
++| 통합판, 짧은 탐색, 빈 상태 | 29 | 16 | 0 | 59.02 |
++| 통합판, 짧은 탐색, 저장 기억 | 29 | 17 | 0 | 78.54 |
++| 통합판, 긴 탐색, 빈 상태 | 39 | 21 | 0 | 1,150.88 |
++| 통합판, 긴 탐색, 저장 기억 | 44 | 23 | 1 | 977.21 |
++
++짧은 탐색에서 0.9 대비 7개 추가, SprottP와 HyperLorenz 2개 손실이었다. 공통 정답 22개는 114.67→15.97 CPU초로 86.1% 절감했다. 이 가운데 작업 직전 판과의 공통 정답에서는 28.31→20.14 CPU초로 28.9% 절감했다. 이전 작업의 효과가 포함된다. 59.02 CPU초로 원래 순서대로 사후 절단하면 원본은 12개를 마쳐 5개, 작업 직전은 64개를 마쳐 21개, 통합판은 92개를 마쳐 29개가 맞았다.
++
++같은 통합판에서 짧은 탐색에 기억을 넣으면 5개를 새로 맞히고 5개를 잃었다. 긴 탐색에서는 6개를 더 맞히고 StokesDrop 하나를 잃었다. 공통 정답 38개의 CPU초는 138.38→145.31로 증가했다. 전체 평가 비용은 15.1% 줄었다. 과거 학습비 3,484 CPU초를 그대로 가산하는 단순 추정에서는 92개 묶음 약 21회를 풀어야 상쇄된다. 기계와 탐색 환경이 다르고 미래 분포가 같다는 가정에 의존한다. 이번 장기 실행의 프로세스별 최대 RSS는 329 MiB 이하였다.
++
++0.9 과거 기록과 비교하면 45개 중 BIOMD0000000773을 놓쳤고 심각한 오확신 5개는 0개가 됐다. 확신 정답도 29→23개로 감소했다. 같은 환경의 긴 탐색 무경험군도 심각한 오확신 0개여서 기억으로 해결한 효과라고 할 수 없다. 별개로 과거 확신 37개에만 새 관측을 추가하는 사후 감사에서는 심각한 오확신 5→1, 확신 정답 29→18, 총 129회 호출과 1.56 CPU초가 들었다. 5건에서 계산한 80%는 독립 재현 전까지 탐색 결과로 둔다.
++
++### 처음부터 157개를 능동적으로 경험한 다섯 번의 삶
++
++원본과 같은 출처 157개를 5순서로 직접 탐색했다. 8개마다 기존 3,423개 모형의 유휴 학습과 재탐색을 허용했다. 처음 시도에서 JAX가 없어 중단됐고 CPU용 JAX와 Optax를 설치한 뒤 빈 상태부터 다섯 번 모두 다시 시작했다. 탐색 매개변수 0.12, 유휴 재시도 매개변수 0.35를 썼다. 신경망 학습 등 개별 연산은 이 시간을 넘길 수 있다. 0.9의 긴 학습을 5번 반복한 결과로 해석하면 안 된다.
++
++| 순서 | 정답 / 92 | 추가 / 손실 | 학습 중 유휴 CPU초 | 학습 전체 CPU초 | 평가 CPU초 | 합계 CPU초 |
++|---|---:|---:|---:|---:|---:|---:|
++| 빈 상태 | 29 | — | 0 | 0 | 59.02 | 59.02 |
++| 원순서 | 32 | 4 / 1 | 186.30 | 280.18 | 54.57 | 334.75 |
++| 순열 1 | 29 | 3 / 3 | 155.29 | 248.75 | 49.11 | 297.86 |
++| 순열 2 | 11 | 1 / 19 | 148.27 | 231.60 | 43.46 | 275.06 |
++| 순열 3 | 33 | 5 / 1 | 157.48 | 255.68 | 54.72 | 310.40 |
++| 순열 4 | 29 | 3 / 3 | 183.87 | 280.00 | 50.62 | 330.62 |
++
++**능동 경로에서 순서와 무관한 성장은 재현되지 않았다.** 2회 개선, 2회 동률, 1회 악화다. 5회 모두 심각한 오확신은 0개였고 정답에 확신한 수는 21·16·7·20·18개였다. 학습 포함 중앙값은 310.40 CPU초로 빈 상태의 5.26배다. 프로세스별 최대 RSS는 855~925 MiB였다. 컴파일과 유휴 학습 실행 비용이 포함된다. 같은 자료를 반복해도 정해진 시간 안에 끝나는 탐색량이 달라질 수 있으므로 순서 자체의 인과 효과와 실행 변동을 분리하지 못한다.
++
++저장된 식 묶음은 61·60·40·61·61개였다. 저장소가 보고한 재사용 깊이는 2·3·2·2·2였다. 두 기준 궤적에서 모든 변수를 맞힌 묶음만 연결하면 1·1·1·2·1로 내려갔다. 단어가 공통으로 쓰였다는 계보이며 이전 발견이 없으면 풀지 못했다는 증거는 아니다. 가장 나쁜 순열에서는 저장된 40개 중 완전히 맞은 묶음이 15개였다. 다른 순서의 38~40개보다 적었다.
++
++**최악 순열의 복구 실험.** 순열 2의 저장 상태를 재실행하면 11/92, 신경망만 제거해도 11/92였다. 학습한 탐색이 확신하지 못할 때 같은 시작점에서 빈 상태로 재탐색시키자 29/92가 됐다. 빈 상태의 정답 중 두 개를 잃고 두 개를 추가했다. 유효 재시작 84건, 평가 44.94→93.09 CPU초였다. 정답 개수는 회복됐지만 효율 개선은 아니다. 이전 답변 로그만 조합한 사후 모의에서는 30개였으므로 실제 재실행 29개를 채택했다. 이 복구 규칙은 재시작 가능한 시뮬레이터에서 explore_guarded로 선택할 수 있다. 저장 구조가 탐색에 미치는 영향과 학습 시 신경망의 영향은 아직 분리되지 않았다.
++
++## 7. 선행 연구와 차별점의 한계
++
++[Weak SINDy 원논문](https://arxiv.org/abs/2005.04339)은 미분 잡음의 영향을 줄이기 위해 약한 형식을 쓴다. [PySINDy](https://github.com/dynamicslab/pysindy)의 STLSQ를 같은 입력 행렬에서 직접 비교했다. 적분 자체는 새로운 기여가 아니다. [Stitch 원논문](https://arxiv.org/abs/2211.16605)과 [공개 구현](https://github.com/mlb2251/stitch)은 프로그램 집합에서 재사용 가능한 추상화를 찾는다. 여기서는 불확실한 관측에서 검증한 항의 집합을 찾아 변수 순열까지 묶고, 다시 사용할 때 계수를 재추정했다.
++
++[ODEFormer 원논문](https://arxiv.org/abs/2310.05573)과 [구현](https://github.com/sdascoli/odeformer)은 관측에서 식을 직접 생성한다. [ICML 2026 FIM-ODE](https://proceedings.mlr.press/v306/hubers26a.html)는 사전학습한 신경 연산자로 벡터장을 예측한다. NEUMANN 연구판의 질문은 한 사용자 환경에서 검증한 식을 다음 문제의 계산 절감으로 바꿀 수 있는가다. 두 모델의 가중치를 실행하거나 동일 데이터로 우위를 검증하지 않았다. 위 선행 연구와의 차이는 구현과 검증 방식에 한정된다.
++
++## 8. 비용, 위험과 다음 선택
++
++측정값은 CPU 프로세스 시간이다. 합산은 각 학습 단계의 시작부터 해당 평가 1회까지이며, 중간 점검을 전부 실시한 연구 전체의 소비량과 구분한다. 경량 시험은 자료 생성·채점·패키지 초기화·파일 입출력을 제외하고 모델의 학습·유휴 처리·추론을 포함한다. 능동 시험은 시뮬레이터 요청과 채점을 포함한다. 능동 5회는 저장 비용도 포함한다. 프로세스별 최대 RSS를 동시에 실행한 모든 작업의 합으로 해석할 수 없다. 전력·금액은 측정하지 않았다. 물리적인 원가 하한이 없으므로 제조업의 원가 배수(Idiot Index)는 계산하지 않았다. 대체 지표로 같은 문제가 맞은 경우의 CPU초 비율을 제시했다.
++
++**권고**는 검증된 반복 구조가 있는 구간에서만 연산 재사용을 우선하는 것이다. 구조가 바뀌면 추론 중 항을 병합하고, 새 관측을 모은 뒤에 다시 지식을 편입한다. 동일 자료에서 사후에 정한 운용안이므로 새 외부 자료에서 검증하기 전까지 기본 경로를 교체하지 않았다.
++
++10배 목표의 후보는 세 가지다. 첫째, 변경된 항만 갱신하는 방식은 국소 시험에서 달성했지만 전체 시간에서 차지하는 몫이 작았다. 둘째, 비슷한 식을 구분할 관측을 능동적으로 고르면 400시점에서 얻은 98→192의 차이를 더 적은 실험으로 회수할 가능성이 있다. 셋째, 검증 가능한 식을 찾았을 때 탐색을 중단하면 거대한 비용을 피할 수 있다. 뒤 두 효과의 10배 달성 여부는 미측정이다. 가장 먼저 검증할 것은 관측 하나가 남은 후보를 얼마나 줄이는지와 그 실험 비용을 동시에 따지는 방법이다.
++
++사람이 가르쳐 준 정답 식은 경량 학습 루프에서 0개였다. 하지만 기본 함수 목록, 문제 생성기, 관측 수, 허용 오차, 구조가 반복되는 분포를 사람이 설계했다. 실측 현장에서 사람이 들이는 시간이나 지식이 줄었다는 결론은 낼 수 없다. 정답·학습비·잃은 문제를 함께 보존하고 평가기와 학습기를 분리했다. 실험 스크립트와 결과는 test 및 run/w10에 있으며 실행법은 REPRODUCE-010.md에 있다.
+diff --git a/neumann/REPRODUCE-010.md b/neumann/REPRODUCE-010.md
+new file mode 100644
+index 00000000..079acafc
+--- /dev/null
++++ b/neumann/REPRODUCE-010.md
+@@ -0,0 +1,70 @@
++# NEUMANN 0.10 연구판 재현
++
++압축을 풀고 neumann 폴더에서 실행한다. 결과 보존을 위해 새 출력 폴더를 쓴다. Linux x86-64, Python 3.12.16, g++ 환경에서 확인했다. 단일 스레드 설정은 각 프로세스의 BLAS에 적용한다. 저사양에서는 실험을 하나씩 실행한다. 새 연산 경로는 JAX를 사용하지 않는다. 기존 3,423개 가중치 신경망을 재훈련하는 lives 실험은 CPU용 JAX와 Optax가 필요하다.
++
++```bash
++python -m pip install -r requirements-010.txt
++export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=.:test
++bash build.sh
++python test/check_010.py ../restore/upstream/moving.py
++python test/index_010.py ../restore/frozen/circuits.py
++python test/summary_010.py
++python test/compare_010.py
++python test/final_010.py
++python test/verify_010.py flow16 flow4 repeat new noise repeatprior stream
++mkdir -p replay
++for k in flow16 flow4 noise repeat new; do python test/growth_010.py "$k" 131000 >"replay/$k.jsonl"; done
++python test/growth_010.py flow16 97100 >replay/repeatprior.jsonl
++python test/stream_010.py >replay/stream.jsonl
++python test/chain_010.py >replay/chain.jsonl
++```
++
++요약기와 별도 수치 채점기는 기본적으로 포함된 run/w10을 읽는다. 새 출력은 복사본에서 경로를 교체해 재집계할 수 있다. verified의 counts 각 행은 모드, 순서, 범위 1·2·3에서의 성공 수, 구조 일치 수다. 표 실험과 일부 제거군에서 실행하지 않은 열의 0은 측정값이 아니다. 각 집계 열의 중앙값은 독립적으로 계산한다.
++
++## 외부 모형
++
++외부 XML과 생성 캐시는 동봉하지 않았다. 아래 저장소를 지정한 커밋으로 받은 경로가 각각 BIO_ROOT, DYSTS, ODE_ROOT다. BioModels에서는 final 하위 XML만 필요하다. 이번 실험에서는 BioModels를 정렬 순으로 6분할해 만든 뒤 원래 순서로 합치고 나머지 두 자료를 붙였다. 파서 버전과 시간 초과가 구성에 영향을 줄 수 있다. 기존 명단과 차이가 나는 BIOMD0000000913 하나를 제외한 뒤 157개와 92개의 ID와 순서를 모두 단언한다. 외부에서 받은 pickle을 실행하지 않는다.
++
++- https://github.com/sys-bio/temp-biomodels @ 6a09daf46af1bb89e4857436b623a7b8720863ad
++- https://github.com/GilpinLab/dysts @ ade4e01e709d9c2b18c1e9a68757220dd21bcb08
++- https://github.com/sdascoli/odeformer @ c9193012ad07a97186290b98d8290d1a177f4609
++
++```bash
++export DYSTS BIOMODELS="$BIO_ROOT/final" OTHERS="$PWD/replay/others.pkl"
++export ODEBENCH="$ODE_ROOT/odeformer/odebench/strogatz_extended.json"
++python test/others.py make
++python test/cache_010.py
++export OTHERS="$OTHERS.aligned"
++python test/growth_010.py ode 131000 >replay/ode.jsonl
++python test/recheck_010.py
++python test/control_010.py >replay/control.jsonl
++python test/audit_010.py >replay/audit.jsonl
++for i in 0 1 2 3 4; do python test/lives_010.py "$i" "replay/home$i" >"replay/active$i.jsonl"; done
++for i in 0 1; do
++  python test/replay_010.py cold .12 "$i" 2 "replay/cold$i.jsonl"
++  python test/replay_010.py warm .12 "$i" 2 "replay/short$i.jsonl"
++done
++for i in 0 1 2 3; do python test/replay_010.py warm 20 "$i" 4 "replay/warm$i.jsonl"; done
++for i in 0 1 2 3 4 5 6 7; do python test/replay_010.py cold 20 "$i" 8 "replay/long$i.jsonl"; done
++```
++
++원본 저장소 yoonsj0305/NEUMANN의 bfa16d8e96c131ff513bfbd69d985538cdf3db2e가 0.9이고 be562cc7d3f26fe0aa3c4b6dc25b3f46ac03e224가 작업 직전이다. 두 버전을 별도 폴더에 체크아웃하고 각각 neumann에서 빌드한 뒤 test/replay_010.py를 복사하고 cold .12를 2분할로 실행한 것이 old와 up이다. restore에는 변경 전 파일과 적용용 패치를 포함했다. frozen은 초기 실험의 circuits.py이며 마지막 인덱스 개선만 빠져 있다. 기존 실행기에 연결하려면 n.record(t,Z,run=groups,compiled=True)를 사용한다. 네 개 이상의 독립 관측이 있고 조건을 충족하면 경량 경로를 시도하고 실패하면 기존 경로로 돌아간다. n.infer_blocks는 그 경량 경로만 따로 측정하며 학습 시 keep=True, frm에 출처를 명시한다. n.consolidate() 후 n.save()를 호출하면 갱신한 가중치와 구조가 남는다. 재현에 필요한 추가 설정과 측정 정의는 연구 보고서에 있다.
++
++## 반복 개선 검증
++
++```bash
++python test/refine_010.py >replay/refine.jsonl
++python test/adaptive_010.py >replay/adaptive.jsonl
++python test/verify_extra_010.py
++python test/cost_010.py ../restore/frozen/circuits.py
++```
++
++infer_blocks의 refine=True는 학습 없이도 빠른 경로가 실패했을 때 항 병합을 시도한다. 검증용 블록은 식 선택에 쓰이지 않는다. 처음 96개 학습과 192개 시간 기록의 차등 검증은 index_010에서, 원래 157개 학습과 92개 평가의 20개 점검은 recheck_010에서 수행한다. cost_010은 관련 없는 4변수 지식을 늘리고 3변수 표를 처리한다. 이 실험의 초기 색인 구축 시간은 제외했다. 사전 학습된 0.9 기억은 lived에 있다. active 실행의 집계는 test/final_010.py를 참고한다.
++
++저장소 의존 경로는 python test/depth_010.py로 재검사한다. 출력은 순서, 저장된 식 묶음 수, 원래 깊이, 저장된 부분 전부가 맞는 묶음 수와 깊이, 모든 변수를 맞힌 묶음 수와 깊이다. 저장된 계보의 단어 공유는 독립적인 발명의 인과 증거가 아니다.
++
++순열 2의 저장 기억을 재검사할 때는 python test/recover_010.py original, python test/recover_010.py nonet, python test/recover_010.py guard를 각각 실행한다. guard는 확신이 없으면 시뮬레이터를 같은 난수 상태에서 재시작해 기억이 없는 탐색을 다시 수행하므로 실제 실험에서의 관측 재획득 비용이 다를 수 있다. 기존 0.9 자료와 겹치지 않는 검증이 추가로 필요하다.
++
++선택적 복구 인터페이스 n.explore_guarded(lab_factory, start, names, sec=0.12)는 최초 답변에 확신이 부족할 때 빈 상태로 시뮬레이터를 재시작한다. 반환값은 선택한 답변, 두 질의 기록, 재시작 여부다. 원래 탐색과 같은 비용 한도를 각각 적용하므로 총비용이 늘 수 있다. 자동으로 학습시키지 않는다. 실제 장비에 재시작을 요청하는 용도로 시험하지 않았다.
++
++복구 실험 집계는 python test/recovery_summary_010.py로 확인한다. 최초 순열 2의 저장 상태에서 다시 탐색하므로 CPU 시간에 따른 소폭의 차이는 생길 수 있다. 추가 조작 이전 실행은 run/w10/active2.jsonl에 남아 있다.
+diff --git a/neumann/circuits.py b/neumann/circuits.py
+new file mode 100644
+index 00000000..cd4d7aba
+--- /dev/null
++++ b/neumann/circuits.py
+@@ -0,0 +1,299 @@
++"""Learn executable supports from tables and integrated trajectories.
++
++Only the first two blocks select a program and fit its coefficients.
++Subsequent independent blocks determine confidence and memory admission.
++"""
++from functools import lru_cache
++from itertools import combinations, combinations_with_replacement, permutations
++import numpy as np
++from sense import Terms, read
++
++@lru_cache(4)
++def alphabet(d):
++    x = [f'x{i}' for i in range(d)]
++    names = ['1.0'] + x
++    for k in (2, 3):
++        names.extend(' '.join(p)+' *'*(k-1) for p in combinations_with_replacement(x,k))
++    names.extend(t+' '+op for op in ('sin','cos','tanh') for t in x)
++    return tuple(names), Terms([read(e)[0][0] for e in names]).g().astype(float)
++
++def integrals(t,x,a):
++    if len(t)<24 or not np.all(np.diff(t)>0):
++        raise ValueError('short or unordered trajectory')
++    h=max(2,len(t)//16)
++    v=np.vstack((np.zeros(a.shape[1]),np.cumsum((a[1:]+a[:-1])*(np.diff(t)/2)[:,None],0)))
++    def diff(z):
++        q=np.cumsum(z,axis=0)
++        q=(q[h:]-q[:-h])/h
++        return q[2*h:]-q[:-2*h]
++    return diff(v),diff(x)
++
++def block(pair,flow=True):
++    if flow:
++        t,x=map(np.asarray,pair)
++        if np.any(np.diff(t)<=0):
++            starts=np.flatnonzero(np.diff(t)<=0)+1
++            if np.any(t[starts]!=t[0]): raise ValueError('ambiguous time reset')
++            groups=[block((t[ix],x[ix])) for ix in np.split(np.arange(len(t)),starts)]
++            return tuple(map(np.vstack,zip(*groups)))
++    else:
++        x,y=map(np.asarray,pair)
++    cols=list(x.T)
++    pairs={(i,j):u*v for i,u in enumerate(cols) for j,v in enumerate(cols) if i<=j}
++    products=[uv*cols[k] for (_,j),uv in pairs.items() for k in range(j,len(cols))]
++    a=np.column_stack([np.ones(len(x)),x,*pairs.values(),*products,np.sin(x),np.cos(x),np.tanh(x)])
++    return integrals(t,x,a) if flow else (a,y.reshape(len(x),-1))
++
++def formula(names,ids,c):
++    parts=[f'{names[i]} {float(v)!r} *' for i,v in zip(ids,c)]
++    # Bound postfix stack even for dense external baselines.
++    return ' '.join(part+(' +' if j else '') for j,part in enumerate(parts)) or '0.0'
++
++def relative(a,b):
++    r=float(np.linalg.norm(a-b)/max(np.linalg.norm(b),1e-14))
++    return r if np.isfinite(r) else float('inf')
++
++@lru_cache(4)
++def renamings(d):
++    names,_=alphabet(d)
++    idx={e:i for i,e in enumerate(names)}
++    def swap(e,p):
++        seq=[f'x{p[int(w[1:])]}' if w.startswith('x') else w for w in e.split()]
++        if seq[-1]=='*': seq=sorted(w for w in seq if w!='*')+['*']*seq.count('*')
++        return idx[' '.join(seq)]
++    return tuple(tuple(swap(e,p) for e in names) for p in permutations(range(d)))
++
++def signature(a,z,d):
++    G=a[:,:1+d+d*(d+1)//2]
++    beta=np.linalg.solve(G.T@G+.001*np.eye(G.shape[1]),G.T@z)
++    return tuple(np.flatnonzero(abs(beta)>.14*np.max(abs(beta))).tolist())
++
++def teach(index,tag,ids,d,frm,depth,origins,dirty=None):
++    seen=set()
++    for p in renamings(d):
++        key=str(d)+':'+','.join(map(str,sorted(p[k] for k in tag)))
++        code=','.join(map(str,sorted(p[k] for k in ids)))
++        if (key,code) in seen: continue
++        seen.add((key,code))
++        if dirty is not None: dirty[key]=None
++        node=index.setdefault(key,{})
++        entry=node.setdefault(code,dict(count=0,origin=frm,depth=depth,parents=origins,sources=[]))
++        if len(entry['sources'])<2 and frm not in entry['sources']: entry['sources'].append(frm)
++        entry['count']+=1
++        node['active']=sorted((k for k in node if k not in ('active','links')),
++                              key=lambda k:(-node[k]['count'],len(k)))[:3]
++
++def projected(a,z,batch,tol):
++    gram=a.T@a
++    rhs=a.T@z
++    best=None
++    for ids in batch:
++        sub=gram[ids[:,:,None],ids[:,None,:]]
++        y=rhs[ids]
++        c=np.linalg.solve(sub+1e-10*np.eye(ids.shape[1]),y[...,None])[...,0]
++        losses=1.-np.sum(y*c,axis=1)+(tol*.32)**2*ids.shape[1]
++        k=int(losses.argmin())
++        if best is None or losses[k]<best[0]: best=losses[k],tuple(map(int,ids[k]))
++    return best[1]
++
++def merge_term(a,z,rest):
++    Q=np.linalg.qr(a[:,rest],mode='reduced')[0]
++    candidates=a-Q@(Q.T@a)
++    gain=np.abs(candidates.T@z)/(np.linalg.norm(candidates,axis=0)+1e-10)
++    return int(gain.argmax())
++
++class Circuits:
++    def __init__(self,store,net=True):
++        self.store=store
++        self.net=net
++        self.mem=store.facts.get('circuits10',{})
++        self.queue=[]
++        self.roles=self.mem.get('roles',{})
++        rng=np.random.default_rng(10)
++        base=store.facts.get('sense',{}).get('P',{})
++        self.E=np.asarray(self.mem.get('E',base.get('E',rng.normal(0,.12,(256,12)))),float).copy()
++        self.W=np.asarray(self.mem.get('W',rng.normal(0,.18,(18,12))))
++        self.v=np.asarray(self.mem.get('v',np.zeros(12)))
++        self.unpack()
++
++    def unpack(self):
++        self.compiled={d:[np.asarray(v,int) for v in vs] for d,vs in self.mem.get('compiled',{}).items()}
++        self.witness={}
++        self.dirty=dict.fromkeys(self.roles)
++        self.evidence={}
++        self.ready={}
++        self.order={k:i for i,k in enumerate(self.roles)}
++        self.first={}
++        for key,node in self.roles.items():
++            for code,entry in node.items():
++                if code not in ('links','active'):
++                    k=(key.split(':')[0],code)
++                    self.witness.setdefault(k,entry['origin'])
++                    self.first.setdefault(k,self.order[key])
++
++    def rest(self):
++        # Membership is monotonic. Only a changed signature can add evidence.
++        changed=set()
++        for key in self.dirty:
++            bucket=self.roles[key]
++            self.order.setdefault(key,len(self.order))
++            d=key.split(':')[0]
++
++            active=bucket.get('active',[])
++            links={}
++            for left,right in combinations(active,2):
++                ids=set(left.split(','))&set(right.split(','))
++                code=','.join(sorted(ids,key=int))
++                if code and code not in bucket and bucket[left]['origin']!=bucket[right]['origin']:
++                    links[code]=[left,right]
++            bucket['links']=dict(sorted(links.items(),key=lambda p:-len(p[0].split(',')))[:2])
++            for code,entry in bucket.items():
++                if code not in ('active','links'):
++                    k=(d,code)
++                    if self.order[key]<self.first.get(k,float('inf')):
++                        self.first[k]=self.order[key]
++                        self.witness[k]=entry['origin']
++                    sources=self.evidence.setdefault(k,set())
++                    if len(sources)<2:
++                        sources.update(entry['sources'])
++                        if len(sources)>=2:
++                            self.ready.setdefault(d,set()).add(code)
++            changed.add(d)
++        self.dirty.clear()
++        compiled=self.mem.setdefault('compiled',{})
++        for d in changed:
++            group=self.ready.get(d,())
++            if 0<len(group)<=32:
++                ready=[list(map(int,k.split(','))) for k in group]
++                batches=[sorted(r for r in ready if len(r)==size) for size in sorted({len(r) for r in ready})]
++                compiled[d]=batches
++                self.compiled[d]=[np.asarray(v,int) for v in batches]
++            else:
++                compiled.pop(d,None)
++                self.compiled.pop(d,None)
++        if not self.net or not self.queue: return
++        g,x,y=map(np.concatenate,zip(*self.queue))
++        self.queue.clear()
++        for _ in range(14):
++            e=np.tanh(g@self.E)
++            a=np.column_stack((e,x))
++            h=np.tanh(a@self.W)
++            err=(1/(1+np.exp(-np.clip(h@self.v,-40,40)))-y)*(1+3*y)/len(y)
++            delta=err[:,None]*self.v*(1-h*h)
++            self.E-=.4*g.T@((delta@self.W[:12].T)*(1-e*e))
++            self.W-=.8*a.T@delta
++            self.v-=.8*h.T@err
++        self.mem.update(E=self.E.tolist(),W=self.W.tolist(),v=self.v.tolist())
++        self.store.facts['circuits10']=self.mem
++
++    def solve(self,blocks,d,frm,keep,tol,refine=False):
++        names,g=alphabet(d)
++        a,y=map(np.vstack,zip(*blocks[:2]))
++        scales=np.linalg.norm(a,axis=0)+1e-14
++        a=a/scales
++        out=[]
++        for j,b in enumerate(y.T):
++            scale=np.linalg.norm(b)+1e-14
++            z=b/scale
++            corr=np.abs(a.T@z)
++            tag=signature(a,z,d) if keep or self.roles else ()
++            pool=self.roles.get(str(d)+':'+','.join(map(str,tag)),{})
++            calls=0
++            def fit(ids,source):
++                nonlocal calls
++                calls+=1
++                m=a[:,ids]
++                c,_,rank,_=np.linalg.lstsq(m,z,rcond=1e-8)
++                err=np.linalg.norm(z-m@c)
++                return err**2+len(ids)*(tol*.32)**2,tuple(ids),c,source,rank==len(ids)
++            choices=[]
++            for code in dict.fromkeys([*pool.get('active',[]),*pool.get('links',{})]):
++                choices.append(fit(tuple(map(int,code.split(','))),code))
++            fast=bool(choices and min(q[0] for q in choices)<tol**2*.75)
++            batch=self.compiled.get(str(d),())
++            expanded=0
++            if not fast and batch:
++                q=fit(projected(a,z,batch,tol),'orbit')
++                expanded=sum(len(v) for v in batch)
++                if q[-1]:
++                    choices.append(q)
++                    fast=q[0]<tol**2*.75
++            x=None
++            if self.net and not fast and (keep or 'W' in self.mem):
++                full=np.linalg.lstsq(a,z,rcond=1e-5)[0]
++                x=np.column_stack((np.ones(len(names)),corr,corr**4,np.minimum(abs(full),1),
++                                   np.log1p(100*abs(full)),np.arange(len(names))==j+1))
++            if not fast and self.net and 'W' in self.mem:
++                logits=np.tanh(np.column_stack((np.tanh(g@self.E),x))@self.W)@self.v
++                ids=tuple(np.flatnonzero(logits>0).tolist())
++                if 0<len(ids)<=8:
++                    choices.append(fit(ids,'neural'))
++                    fast=choices[-1][0]<tol**2*.75
++            if not fast:
++                # Schur downdates follow the marginal loss of removing a term.
++                ids=list(range(len(names)))
++                inv=np.linalg.inv(a.T@a+1e-9*np.eye(len(ids)))
++                rhs=a.T@z
++                while ids:
++                    beta=inv@rhs[ids]
++                    if len(ids)<=8: choices.append(fit(ids,'search'))
++                    k=int(np.argmin(beta**2/np.maximum(inv.diagonal(),1e-12)))
++                    ids.pop(k)
++                    mask=np.arange(len(inv))!=k
++                    col=inv[mask,k]
++                    inv=inv[mask][:,mask]-np.outer(col,col)/inv[k,k]
++            score,ids,c,src,rank=min(choices,key=lambda q:q[0])
++            if rank and len(ids)>=2 and np.linalg.norm(c)>1.6:
++                contrib=a[:,ids]*c
++                inner=contrib.T@contrib
++                np.fill_diagonal(inner,0)
++                left,right=np.unravel_index(inner.argmin(),inner.shape)
++                if inner[left,right]<-.2:
++                    rest=[v for h,v in enumerate(ids) if h not in (left,right)]
++                    replacement=merge_term(a,z,rest)
++                    if replacement not in rest:
++                        q=fit(sorted(rest+[replacement]),'exchange')
++                        if q[0]<score and q[-1]: score,ids,c,src,rank=q
++            # A simpler explanation must improve the fitting criterion and
++            # strictly reduce arity. Held-out evidence never selects a rival.
++            while (keep or (refine and not fast)) and rank and 2<=len(ids)<=8:
++                rivals=[]
++                for k in range(len(ids)):
++                    if abs(c[k])<tol or np.linalg.norm(c)>1.6:
++                        rivals.append(fit(ids[:k]+ids[k+1:],'reduced'))
++                for left,right in combinations(ids,2):
++                    if abs(a[:,left]@a[:,right])<.75: continue
++                    rest=[v for v in ids if v not in (left,right)]
++                    replacement=merge_term(a,z,rest)
++                    if replacement not in rest:
++                        rivals.append(fit(sorted(rest+[replacement]),'fusion'))
++                best=min((q for q in rivals if q[-1]),key=lambda q:q[0],default=None)
++                if not best or best[0]>=score: break
++                score,ids,c,src,rank=best
++            coef=c*scale/scales[list(ids)]
++            err=max(relative(u[:,ids]@coef,v[:,j]) for u,v in blocks[2:])
++            ok=bool(rank and err<tol and score<2*tol**2 and np.linalg.norm(c)<20 and scale>1e-10)
++            parent=pool.get(src,{}).get('origin')
++            if src=='orbit': parent=self.witness.get((str(d),','.join(map(str,ids))))
++            parents=pool.get('links',{}).get(src,[]) if src not in pool else []
++            depth=1+max((pool[t].get('depth',1) for t in parents),default=0)
++            origins=[pool[t]['origin'] for t in parents]
++            if keep and ok:
++                teach(self.roles,tag,ids,d,frm,depth,origins,self.dirty)
++                self.mem['roles']=self.roles
++                self.store.facts['circuits10']=self.mem
++                if x is not None: self.queue.append((g,x,np.isin(np.arange(len(names)),ids).astype(float)))
++            out.append(dict(e=formula(names,ids,coef),law=ok,miss=err,source=src,
++                            parent=parent,expanded=expanded,origins=origins,depth=depth,fits=calls,fast=bool(fast)))
++        return out
++
++def forecast_error(equations,records):
++    from core import value
++    if len(records)<2 or not all(equations) or len({np.asarray(x,float).tobytes() for t,x in records})<2: return float('inf')
++    worst=0.
++    for t,x in records:
++        f=np.column_stack([value(x,e) for e in equations])
++        if f.shape!=x.shape or not np.isfinite(f).all(): return float('inf')
++        a,y=integrals(t,x,f)
++        worst=max(worst,max(relative(a[:,i],b) for i,b in enumerate(y.T)))
++    return worst
+diff --git a/neumann/moving.py b/neumann/moving.py
+index b2ec6522..df4c71ec 100644
+--- a/neumann/moving.py
++++ b/neumann/moving.py
+@@ -9,6 +9,14 @@ from terms import few,hopeful,nudged,sharpened,missed,bare,told,back
+ from sayings import phrases,learned,Tongue,summed,blank,pieces,simpler
+ from sense import Sense,feel,read
+ # ---------------------------------------------------------------- a smooth look at each quantity
++from functools import lru_cache
++@lru_cache(28)
++def uniform_eigensystem(grid,l):
++    t=np.frombuffer(grid,dtype=np.float64)
++    a=math.sqrt(7)*(np.abs(t[:,None]-t[None,:])/l)
++    return np.linalg.eigh((1+a+.4*a*a+a**3/15)*np.exp(-a)+3.)
++
++_NOISE=np.geomspace(1e-12,1e4,65)
+ class Smoothed:
+     """a curve through scattered numbers, each stretch as smooth as it asks for. w: how the scatter goes along the record, up to its size"""
+     def __init__(s,t,z,w,L=110,near=None):
+@@ -19,11 +27,19 @@ class Smoothed:
+             while todo: # lengths: first a few, then those beside the best
+                 h=todo.pop(0)
+                 if h in done: continue
+-                l=Ls[h]; K=s.kern(d/l)+3.; v,Q=np.linalg.eigh(K/w[i][:,None]/w[i][None]); v=np.maximum(v,0); u=(Q.T@(y[i]/w[i]))**2
+-                for r in np.geomspace(1e-12,1e4,65): # how much of it is scatter
+-                    q=v+r; A=(u/q).mean()+1e-30; f=.5*np.log(q).sum()+.5*len(i)*math.log(A)
+-                    if h not in done or f<done[h]: done[h]=f
+-                    if best is None or f<best[0]: best=(f,l,A,A*r)
++                l=Ls[h]
++                if t.dtype==np.float64 and np.all(w[i]==1):
++                    v,Q=uniform_eigensystem(t[i].tobytes(),l)
++                else:
++                    K=s.kern(d/l)+3.
++                    v,Q=np.linalg.eigh(K/w[i][:,None]/w[i][None])
++                u=(Q.T@(y[i]/w[i]))**2
++                q=np.maximum(v,0)[None,:]+_NOISE[:,None]
++                A=(u/q).mean(1)+1e-30
++                fs=.5*np.log(q).sum(1)+.5*len(i)*np.log(A)
++                k=int(fs.argmin())
++                done[h]=fs[k]
++                if best is None or fs[k]<best[0]: best=(fs[k],l,A[k],A[k]*_NOISE[k])
+                 if not todo: a_=min(done,key=done.get); todo=[k for k in (a_-1,a_+1) if 0<=k<14 and k not in done]
+             s.at.append(min(done,key=done.get))
+             f,l,A,B=best; s.f+=(f+lw)*(b-a)/len(i); C=A*(s.kern(d/l)+3.)+np.diag(B*w[i]**2); s.P.append((t[a],t[b-1],i,l,A,np.linalg.solve(C,y[i]),B))
+@@ -38,10 +54,10 @@ def sized(z): q=np.abs(z); return np.median(np.stack([np.r_[np.full(max(-k,0),q[
+ SEEN={}
+ def looked(t,z):
+     """a record that was looked at once need not be looked at again"""
+-    k=(t.tobytes(),z.tobytes())
++    k=(t.dtype.str,z.dtype.str,t.tobytes(),z.tobytes())
+     if k not in SEEN:
+         if len(SEEN)>80: [SEEN.pop(q) for q in list(SEEN)[:40]]
+-        SEEN[k]=looked_(t,z)
++        SEEN[k]=looked_(t.copy(),z.copy())
+     return SEEN[k]
+ def looked_(t,z):
+     """-> (the look, scatter of every number). The scatter may be the same everywhere, or go with the size of the number: whichever makes the record more likely"""
+diff --git a/neumann/neumann.py b/neumann/neumann.py
+index fa028c26..c218e550 100644
+--- a/neumann/neumann.py
++++ b/neumann/neumann.py
+@@ -87,10 +87,16 @@ class Neumann:
+         if not law: text=text if F is None or F[1] in text else f"{text}; beyond the rows {F[1]}"; f=parted(X,Y,f,F[2] if F else f)
+         return Answer(text,f,m,how,time.process_time()-t0,law,raw=r)
+     # ---- a record in time
+-    def record(s,t,Z,names=None,run=None,sec=20.,frm="a record",log=None,keep=True,known=(),held=(),full=False):
++    def record(s,t,Z,names=None,run=None,sec=20.,frm="a record",log=None,keep=True,known=(),held=(),full=False,compiled=False):
+         """what drives each quantity -> {name: Answer}, share of the record not retold. A clean record is first read at a glance, from the change itself; what is not plain at once is read from what the change adds up to, which stands scatter too. Only a law that says itself as laws do, and retells the record, is one"""
+         from moving import moving,sure,formulas,unsure,oddly,tells; from sayings import heard,learned
+         t,Z=np.asarray(t,float),np.asarray(Z,float); names=list(names or [f"z{j+1}" for j in range(Z.shape[1])]); run=np.zeros(len(t),int) if run is None else np.unique(run,return_inverse=True)[1]; R=[(lambda i:i[np.argsort(t[i])])(np.flatnonzero(run==g)) for g in range(run.max()+1)]
++        if compiled and len(R)>=4 and Z.shape[1]<=4 and min(map(len,R))>=24:
++            try:
++                fast=s.infer_blocks([(t[i],Z[i]) for i in R],names,frm=frm,keep=keep)
++                if all(a.law for a in fast.values()): return fast,max(a.miss for a in fast.values())
++            except (ValueError,np.linalg.LinAlgError):
++                pass
+         def shaky(z): # numbers with scatter grow when they are subtracted from each other again and again; smooth ones shrink
+             a,b=np.std(np.diff(z,5,axis=0),0),np.std(np.diff(z,6,axis=0),0); return np.any((b>1.5*a)&(b/30>1e-6*(np.std(z,0)+1e-300)))
+         rough=shaky(Z[R[0]]); T=learned(s.store,True); plainly=lambda A:oddly(spoken(A),T)<=max(12.,1.2*T.odd); first=None
+@@ -110,6 +116,44 @@ class Neumann:
+         if ok and keep: heard(s.store,e,frm)
+         if not ok and keep and len(s.open)<24: s.open[:]=[q for q in s.open if q["frm"]!=frm]+[dict(frm=frm,kind="record",names=names,X=np.c_[np.concatenate([np.full(len(i),float(k)) for k,i in enumerate(R)]),np.concatenate([t[i] for i in R]),np.concatenate([Z[i] for i in R])],Y=np.zeros(1),tried=1,words=len(s.store.facts.get("sayings",[])))] # a question to come back to, when more has been heard
+         return A,max(r["chi"]-1,0.) if rough else r["sharp"]**2
++    def infer_blocks(s,records,names=None,flow=True,frm=None,keep=False,tol=.025,net=True,refine=False):
++        """Fit on two blocks, check on two or more unseen blocks."""
++        from circuits import Circuits,block
++        from sayings import heard
++        if len(records)<4 or (keep and not frm): raise ValueError("need four blocks and a training source when learning")
++        if len({np.asarray(r[int(flow)],float).tobytes() for r in records})!=len(records):
++            raise ValueError("duplicate observation blocks")
++        t0=time.process_time()
++        d=np.shape(records[0][int(flow)])[1]
++        if not 1<=d<=4: raise ValueError("compiled path supports one to four inputs")
++        labels=names or [f'z{i+1}' for i in range(d)]
++        if len(labels)!=d or len(set(labels))!=d: raise ValueError("invalid labels")
++        if not hasattr(s,'circuits'): s.circuits=Circuits(s.store,net)
++        s.circuits.net=net
++        blocks=[block(r,flow) for r in records]
++        if any(a.shape[1]!=blocks[0][0].shape[1] or b.shape[1]!=blocks[0][1].shape[1] or
++               not np.isfinite(a).all() or not np.isfinite(b).all() for a,b in blocks): raise ValueError("invalid observations")
++        result=s.circuits.solve(blocks,d,frm,keep,tol,refine=True) if refine else s.circuits.solve(blocks,d,frm,keep,tol)
++        if keep and flow and any(r['law'] for r in result):
++            heard(s.store,[r['e'] if r['law'] else None for r in result],frm)
++        return {(labels[j] if flow else f'y{j}'):Answer(say(r['e'],labels),
++            lambda z,e=r['e']:value(np.asarray(z,float).reshape(-1,d),e),
++            r['miss'],[r['source'],'reserved blocks'],(time.process_time()-t0)/len(result),
++            r['law'],raw=r,unit='relative held-out residual {:.3g}') for j,r in enumerate(result)}
++
++    def consolidate(s):
++        if hasattr(s,'circuits'): s.circuits.rest()
++
++    def audit(s,A,records,tol=.05):
++        """Only demote on independent trajectories, never promote."""
++        from circuits import forecast_error
++        err=forecast_error(spoken(A),records)
++        if not err<tol:
++            for a in A.values():
++                a.law=False
++                a.how.append("independent integral check failed")
++        return err
++
+     def explore(s,lab,start,names=None,most=4,sec=20.,frm="a system",keep=True,log=None,proof=2,known=()):
+         """a system that can be asked: lab(start) gives a record (times, numbers) from any start. The next record begins where the laws still in the race part the most. proof: a law is believed only when it has foretold so many records that it had not seen; one that fails is remembered as refuted -> ({name: Answer}, starts asked)"""
+         from moving import unsure,foretold,settled,formulas,sure,each,tells,states,deeper; from sayings import heard; from terms import bare; part=[]; shape=lambda c:sorted(bare(t) for t,_ in c); T,Z,G,asked=[],[],[],[]; u=np.asarray(start,float); A=None; race=known; no=[]; R_=[]; held=lost=0; g=np.random.default_rng(0)
+@@ -128,7 +172,7 @@ class Neumann:
+                     r=settled(raw,[(t,z) for t,z in zip(T,Z)]); ok=sure(r); held=held+1 if c<1.5 else 0; again=not ok and not(tells(r) and k==most-1) # numbers that were a little off are not a law that fails: settled on all records, does it tell them all?
+                     if not again: say_(r,ok,[f"it has foretold {held} record{'s' if held>1 else ''} that it had not seen"] if held else ["its numbers had to be settled again on a record that it had not seen"])
+                     elif c>=1.5: no+=[raw["race"][0]] if raw.get("race") else []; old=raw
+-            if again: A,_=s.record(np.concatenate(T),np.concatenate(Z),names,run=np.concatenate(G),sec=sec,frm=frm,log=log,keep=False,known=race,held=[j for j,p in enumerate(part) if p] if race else ()); R_+=[a.raw for a in list(A.values())[:1] if "spent" in (a.raw or {})]
++            if again: held=0; A,_=s.record(np.concatenate(T),np.concatenate(Z),names,run=np.concatenate(G),sec=sec,frm=frm,log=log,keep=False,known=race,held=[j for j,p in enumerate(part) if p] if race else ()); R_+=[a.raw for a in list(A.values())[:1] if "spent" in (a.raw or {})]
+             one=list(A.values())[0]; raw=one.raw or {}; race=raw.get("race",()); now=all(a.law for a in A.values())
+             if now and (held>=proof or "race" not in raw):
+                 if "race" not in raw or all(z[0]!="several" for z in states(raw)): break # one more record only where one could tell more
+@@ -138,7 +182,7 @@ class Neumann:
+             if log: log(f"  {'to be sure' if now else 'still '+w['why']}: ask from {w['start']}")
+             u=w["start"]
+         if old and not("chi" in raw and tells(raw)): say_(old,False,["it tells every record but one that was asked for later, and nothing else tells that one either"]); held=0
+-        if A and proof and not held and "race" in raw: [(setattr(a,"law",False),a.how.append("it has not foretold any record that it had not seen")) for a in A.values()]
++        if A and proof and held<proof and "race" in raw: [(setattr(a,"law",False),a.how.append("insufficient consecutive predictions on fresh records")) for a in A.values()]
+         K=states(raw) if A and raw.get("G") is not None and tells(raw) else None
+         if K:
+             for a,(z,p,e),n in zip(A.values(),K,A): # a law is a law only where nothing else could be
+@@ -153,6 +197,17 @@ class Neumann:
+             if keep: s.wonder(T,Z,G,A,names,frm,len(no))
+         if A and keep: deeper(s.store,R_,all(a.law for a in A.values()) or any(getattr(a,"known",False) for a in A.values()))
+         return A,asked
++    def explore_guarded(s,lab_factory,start,names=None,*,sec=20.,frm="a system",baseline=None):
++        """Read-only replay for restartable labs. The fallback can double the search budget.
++        Return the selected answers, both query traces and whether a restart was used.
++        """
++        A,U=s.explore(lab_factory(),start,names,sec=sec,frm=frm,keep=False)
++        if A and all(a.law for a in A.values()):
++            return A,(U,[]),False
++        empty=Neumann("",0) if baseline is None else baseline
++        B,V=empty.explore(lab_factory(),start,names,sec=sec,frm=frm,keep=False)
++        return B,(U,V),True
++
+     def what_if(s,A,start,t,by):
+         """laws that were found, asked what was never tried: by {number of a term (foresee.parts): factor} -> what moves, how far, when, and in which order the news goes round"""
+         from foresee import ripple; return ripple(spoken(A),start,np.asarray(t,float),by)
+@@ -241,6 +296,7 @@ class Neumann:
+     def sleep(s,sec=20.,most=300.,learn=True,retry=True):
+         """between problems, one thing leads to the next: what was learned is put into what is known; words without a formula look for the law they obey and for one another; then the questions that stayed open are looked at again, with whatever is new. As long as something new comes of it, it goes round again -> (what is new, what is understood now)"""
+         from sense import taught,feel; from sayings import heard; from moving import foretold,settled,states,tells; t0=time.process_time(); new=[]; done=[]; first=True
++        if learn: s.consolidate()
+         while time.process_time()-t0<most:
+             n=s.store.sleep(); got=[f"{n} new curves on the map"] if n else []
+             for k,c in list(s.store.curves.items()):
+diff --git a/neumann/requirements-010.txt b/neumann/requirements-010.txt
+new file mode 100644
+index 00000000..d8dad483
+--- /dev/null
++++ b/neumann/requirements-010.txt
+@@ -0,0 +1,10 @@
++jax==0.12.2
++jaxlib==0.12.2
++numpy==2.3.5
++optax==0.2.9
++pandas==2.2.3
++pysindy==2.1.0
++python-libsbml==5.22.0
++scikit-learn==1.8.0
++scipy==1.17.0
++sympy==1.14.0
+diff --git a/neumann/test/adaptive_010.py b/neumann/test/adaptive_010.py
+new file mode 100644
+index 00000000..a491f556
+--- /dev/null
++++ b/neumann/test/adaptive_010.py
+@@ -0,0 +1,16 @@
++"""Compare fallback with and without pair fusion on a fresh set. No test-time updates."""
++from growth_010 import *
++class Refiner(Neumann):
++    def infer_blocks(self,*args,**kwargs):
++        return super().infer_blocks(*args,**kwargs,refine=True)
++for key in ('new','repeat','flow16'):
++    isflow=key=='flow16'
++    test=[flow(k,16) if isflow else table(k,shift=key=='new') for k in range(215000,215000+(192 if isflow else 384))]
++    for seed in range(5):
++        source=[table(i,True) for i in range(96)]
++        if seed:random.Random(seed).shuffle(source)
++        for mode,cls,learn in [('plain',Neumann,False),('refined',Refiner,False),('full',Neumann,True),('adaptive',Refiner,True)]:
++            n=cls('',0)
++            H=evaluate(n,source,'full',False,True) if learn else []
++            R=evaluate(n,test,mode,isflow)
++            print(json.dumps(dict(task=key,seed=seed,mode=mode,tc=sum(r['cpu'] for r in H),rows=R)),flush=True)
+diff --git a/neumann/test/audit_010.py b/neumann/test/audit_010.py
+new file mode 100644
+index 00000000..4cc3db79
+--- /dev/null
++++ b/neumann/test/audit_010.py
+@@ -0,0 +1,16 @@
++"""Retrospective challenge of all old accepted predictions, no refit."""
++from life import lab_,others
++from circuits import forecast_error
++import numpy as np,json,time
++by={p['id']:p for p in others.load('sealed')}
++for r in json.load(open('run/w09/sealed_L_sleep__20.json'))['R']:
++    if not r['law']: continue
++    start=time.process_time()
++    p=by[r['id']]; lab=lab_(p,.01); g=np.random.default_rng(993)
++    u=p['U'][0];lab(u);runs=[]
++    for i in range(6):
++        q=lab(u*(1+.3*g.normal(size=len(u)))+.1*g.normal(size=len(u)))
++        if q is not None:runs.append(q)
++        if len(runs)==2:break
++    miss=min(9.,forecast_error(r['e'],runs))
++    print(json.dumps(dict(id=p['id'],off=r['off'],miss=miss,law=miss<.05,asked=i+2,cpu=time.process_time()-start)),flush=True)
+diff --git a/neumann/test/cache_010.py b/neumann/test/cache_010.py
+new file mode 100644
+index 00000000..8ae8388f
+--- /dev/null
++++ b/neumann/test/cache_010.py
+@@ -0,0 +1,11 @@
++"""Build ONLY from a locally generated trusted cache. Match the published 0.9 cohort."""
++from life import others
++import json,os,pickle,sys
++path=others.CACHE
++with open(path,'rb') as f: data=pickle.load(f)
++others.CACHE=path+'.aligned'
++with open(others.CACHE,'xb') as f:pickle.dump([p for p in data if p['id']!='bio BIOMD0000000913'],f)
++for key,f,k in [('life','L_awake_life','L'),('sealed','sealed_L_sleep__20','R')]:
++    P=others.load(key)
++    assert [p['id'] for p in P]==[r['id'] for r in json.load(open('run/w09/'+f+'.json'))[k]]
++    print(key,len(P))
+diff --git a/neumann/test/chain_010.py b/neumann/test/chain_010.py
+new file mode 100644
+index 00000000..468eb3b2
+--- /dev/null
++++ b/neumann/test/chain_010.py
+@@ -0,0 +1,17 @@
++"""Controlled test, not independent discovery. Generate parents, then their intersections."""
++from growth_010 import *
++def run(seed):
++    g=np.random.default_rng(seed)
++    n=Neumann('',0)
++    for i in range(5):
++        R=[]
++        for _ in range(4):
++            X=g.uniform(-1,1,(256,3))
++            x,y,z=X.T
++            Y=x+[.10*y+.09*z,.10*y+.09*z*z,.10*y,.09*y*y,0][i]
++            R.append((X,Y))
++        A=n.infer_blocks(R,flow=False,frm='step'+str(i),keep=True,net=False)
++        n.consolidate()
++        r=A['y0'].raw
++        print(json.dumps(dict(seed=seed,step=i,**r)))
++for seed in range(5): run(seed)
+diff --git a/neumann/test/check_010.py b/neumann/test/check_010.py
+new file mode 100644
+index 00000000..422f794c
+--- /dev/null
++++ b/neumann/test/check_010.py
+@@ -0,0 +1,47 @@
++from growth_010 import *
++import tempfile,importlib.util
++import moving
++with tempfile.TemporaryDirectory() as home:
++    n=Neumann(home,0)
++    evaluate(n,[table(i,True) for i in range(16)],'full',False,True)
++    n.save()
++    p=Neumann(home,0)
++    R=table(333)[2]
++    f=lambda x,r:x.infer_blocks(r,flow=False)
++    A=f(n,R)
++    assert spoken(A)==spoken(f(p,R))
++    assert p.circuits.compiled and np.array_equal(p.circuits.E,n.circuits.E)
++    B=f(n,R[:-1]+[(R[-1][0],R[-1][1]*100)])
++    assert spoken(A)==spoken(B) and not any(a.law for a in B.values())
++    try:f(n,R[:3]+R[:1])
++    except ValueError:pass
++    else:raise AssertionError
++    n.audit(A,[])
++    assert not any(a.law for a in A.values())
++names=alphabet(4)[0]
++X=np.random.default_rng(5).normal(size=(40,4))
++e=formula(names,range(len(names)),np.ones(len(names)))
++from verify_010 import calc
++np.testing.assert_allclose(value(X,e),calc(e,X))
++print('PASS persistence, reserved evidence, duplicates, audit, dense expression',len(names))
++if len(sys.argv)>1:
++    spec=importlib.util.spec_from_file_location('original',sys.argv[1])
++    old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
++    t=np.linspace(0,1,100)
++    for i in range(4):
++        z=np.sin(t*6)+np.random.default_rng(i).normal(0,.01,100)
++        F,S=old.looked(t,z);G,T=moving.looked(t,z)
++        print('peak difference',max(abs(F(t)-G(t))),max(abs(S-T)))
++        np.testing.assert_allclose(F(t),G(t),atol=1e-8)
++        np.testing.assert_allclose(S,T,atol=1e-8)
++from types import SimpleNamespace
++class Replay:
++    def __init__(self,ok): self.ok=ok
++    def explore(self,lab,start,names,**opts):
++        assert not opts['keep']
++        return {'x':SimpleNamespace(law=self.ok)},[lab]
++for ok in (True,False):
++    runs=iter([1,2])
++    A,traces,used=Neumann.explore_guarded(Replay(ok),lambda:next(runs),[1],baseline=Replay(True))
++    assert A['x'].law and used!=ok and traces==([1],[] if ok else [2])
++print('PASS guarded replay')
+diff --git a/neumann/test/compare_010.py b/neumann/test/compare_010.py
+new file mode 100644
+index 00000000..b37c562d
+--- /dev/null
++++ b/neumann/test/compare_010.py
+@@ -0,0 +1,22 @@
++from summary_010 import *
++from itertools import combinations
++for key in ('flow16','ode'):
++    print('network only',key,[sum(r['off']<.03 for r in q['rows']) for q in lines('control') if q['task']==key])
++print('chain',[r['depth'] for r in lines('chain') if r['step']==4])
++for mode in ['cold','full','nonet','reset']:
++    for stage in (0,8,32):
++        Q=[q for q in lines('stream') if q['mode']==mode and q['k']==stage]
++        if Q:print('shift',mode,stage,[sum(r['off']<.03 for r in q['rows']) for q in Q],median(q['cpu']+q['tc'] for q in Q))
++order=[r['id'] for r in json.load(open('run/w09/sealed_none__20.json'))['R']]
++def get(k):
++    R=lines(k+'?')
++    assert len(R)==92 and set(r['id'] for r in R)==set(order)
++    return sorted(R,key=lambda r:order.index(r['id']))
++for a,b in [('old','cold'),('up','cold'),('cold','short'),('old','up')]:
++    A=get(a);B=get(b);cap=min(sum(r['cpu'] for r in R) for R in [A,B])+1e-8
++    print(a,b,stats(B,A),'cap',round(cap,3),prefix(A,cap),prefix(B,cap))
++for k in ['old','up','cold','short','warm']:
++    R=get(k)
++    print(k,stats(R,R),'peak MiB',max(r['rss'] for r in R)/1024)
++for k in ['none','L_sleep']:
++    print('historical',k,'->warm',stats(get('warm'),json.load(open('run/w09/sealed_'+k+'__20.json'))['R']))
+diff --git a/neumann/test/control_010.py b/neumann/test/control_010.py
+new file mode 100644
+index 00000000..709b82a1
+--- /dev/null
++++ b/neumann/test/control_010.py
+@@ -0,0 +1,19 @@
++"""Keep trained network but remove all episodic and structural memories."""
++from growth_010 import *
++from pysindy import STLSQ
++for key in ('flow16','ode'):
++    if key=='ode':
++        train=list(map(ode,others.load('life')))
++        test=list(map(ode,others.load('sealed')))
++    else:
++        train=[table(k,True) for k in range(96)]
++        test=[flow(k,16) for k in range(131000,131192)]
++    for seed in range(5):
++        n=Neumann('',0)
++        items=train.copy()
++        if seed:random.Random(seed).shuffle(items)
++        H=evaluate(n,items,'full',key=='ode',True)
++        m=Neumann('',0)
++        m.store.facts['circuits10']={k:n.circuits.mem[k] for k in ('E','W','v')}
++        R=evaluate(m,test,'network',True)
++        print(json.dumps(dict(task=key,seed=seed,mode='network',tc=sum(r['cpu'] for r in H),rows=R)),flush=True)
+diff --git a/neumann/test/cost_010.py b/neumann/test/cost_010.py
+new file mode 100644
+index 00000000..76cd980c
+--- /dev/null
++++ b/neumann/test/cost_010.py
+@@ -0,0 +1,24 @@
++"""Measure update cost and end-to-end solve time with more distractor signatures."""
++from growth_010 import *
++import types,statistics,importlib.util
++from circuits import Circuits
++spec=importlib.util.spec_from_file_location('prior',sys.argv[1])
++old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
++items=[table(k,True) for k in range(96)]
++test=[table(k) for k in range(175000,175384)]
++for size in (0,256,2048):
++    for cls in (old.Circuits,Circuits):
++        n=Neumann('',0)
++        n.circuits=cls(n.store,False)
++        for i in range(size):
++            key='4:'+','.join(str(j) for j in range(15) if i>>j&1)
++            n.circuits.roles[key]={'1,2':dict(count=2,sources=['u','v'],origin='u'),'active':['1,2']}
++        n.circuits.unpack()
++        n.circuits.rest()
++        H=evaluate(n,items,'nonet',False,True)
++        R=evaluate(n,test,'nonet',False)
++        print(size,cls.__module__,sum(r['off']<.03 for r in R),sum(r['cpu'] for r in H),sum(r['cpu'] for r in R),len(json.dumps(n.store.facts)),flush=True)
++        if cls==old.Circuits: ref=H+R
++        else:
++            for a,b in zip(ref,H+R):
++                assert a['e']==b['e'] and a['r']==b['r']
+diff --git a/neumann/test/depth_010.py b/neumann/test/depth_010.py
+new file mode 100644
+index 00000000..7c95ec7a
+--- /dev/null
++++ b/neumann/test/depth_010.py
+@@ -0,0 +1,15 @@
++"""Audit the saved dependency DAG against both reference trajectories, without updating the store."""
++from life import others
++import json
++tasks={p['id']:p for p in others.load('life')}
++for seed in range(5):
++    d=json.load(open(f'run/w10/lived{seed}/store.json'))['facts']
++    nodes=d['sayings'];verified={};full={}
++    for r in nodes:
++        k=r['seen'];p=tasks[k];E=r['laws']
++        scores=others.rights(p,E)
++        known=[v for v,e in zip(scores,E) if e]
++        if known and max(known)<.03:
++            verified[k]=1+max([verified.get(t,0) for t in r['owes']]+[0])
++            if len(known)==p['d']:full[k]=1+max([full.get(t,0) for t in r['owes']]+[0])
++    print(seed,len(nodes),max(r.get('depth',0) for r in nodes),len(verified),max(verified.values(),default=0),len(full),max(full.values(),default=0))
+diff --git a/neumann/test/final_010.py b/neumann/test/final_010.py
+new file mode 100644
+index 00000000..c29f2b79
+--- /dev/null
++++ b/neumann/test/final_010.py
+@@ -0,0 +1,19 @@
++from summary_010 import *
++C=lines('cold?')
++L=lines('long?')
++W=lines('warm?')
++assert len(C)==len(L)==len(W)==92
++print('20s untrained',stats(L,L))
++print('20s lived',stats(W,L))
++print('20s losses',[r['id'] for r in L if r['off']<.03 and r['id'] not in {q['id'] for q in W if q['off']<.03}])
++for i in range(5):
++    P=lines('active'+str(i))
++    assert len(P)==249
++    H,R=P[:157],P[157:]
++    assert [r['id'] for r in H]==[r['id'] for q in lines('ode') if q['seed']==i and q['mode']=='full' and q['k']==157 for r in q['train']]
++    assert len({r['id'] for r in H+R})==249
++    m=stats(R,C)
++    print(i,'training',round(sum(r['cpu'] for r in H),3),'sleep',round(sum(r.get('sleep',0) for r in H),3),'peak MiB',max(r['rss'] for r in P)/1024,'store KiB',[r['kb'] for r in H if 'kb' in r],'total',sum(r['cpu'] for r in P),'train errors',sum('error' in r for r in H),m)
++    cold={r['id']:r for r in C}
++    guarded=[r if r['law'] else cold[r['id']] for r in R]
++    print('posthoc fallback',stats(guarded,C)['right'],'total',sum(r['cpu'] for r in P)+sum(cold[r['id']]['cpu'] for r in R if not r['law']))
+diff --git a/neumann/test/growth_010.py b/neumann/test/growth_010.py
+new file mode 100644
+index 00000000..d6f8aa24
+--- /dev/null
++++ b/neumann/test/growth_010.py
+@@ -0,0 +1,137 @@
++"""Fit only on observations. Never pass evaluation seeds, formulas or scores to the solver."""
++import sys,os,time,resource,json,random,itertools
++from life import Neumann,spoken,others,lab_
++import numpy as np
++from core import value
++from circuits import alphabet,block,formula,relative
++
++def table(k,training=False,shift=False):
++    g=np.random.default_rng(k)
++    if training:
++        i=k%3
++        i,j,l=i,(i+1)%3,(i+2)%3
++        a,c,d=g.uniform(.35,1.4,3)
++    else:
++        a,c,d=g.uniform(.25,1.6,3)
++        i,j,l=g.permutation(3)
++    def target(X):
++        x,y,z=X[:,i],X[:,j],X[:,l]
++        if shift: return a*x*y-c*z**3+d*(np.cos(y) if k%2 else np.tanh(x))
++        return a*x-c*x*y+d*(np.sin(z) if k%2 else z**2)
++    runs=[]
++    for _ in range(4):
++        X=g.uniform(-1,1,(36,3))
++        y=target(X)
++        runs.append((X,y+g.normal(0,.01*y.std(),len(y))))
++    X=g.uniform(-1.6,1.6,(250,3))
++    return str(k),3,runs,lambda E:relative(value(X,E[0]),target(X))
++
++def flow(k,count,noise=.001):
++    g=np.random.default_rng(k)
++    a,c,d=g.uniform(.35,.8,(3,3)); p=g.permutation(3)
++    def f(x):
++        u=x[:,p];v=np.roll(u,1,axis=1);w=np.roll(u,2,axis=1)
++        return -a*u+c*u*v+d*(np.sin(w) if k%2 else w*w)
++    t=np.linspace(0,.65,400//count)
++    x=g.uniform(-.8,.8,(count,3)); R=[x]
++    for h in np.diff(t):
++        v=f(x);w=f(x+h*v/2);y=f(x+h*w/2)
++        x=x+h*(v+2*w+2*y+f(x+h*y))/6
++        R.append(x)
++    X=np.random.default_rng(k+119).uniform(-1,1,(256,3))
++    true=f(X)
++    def judge(E): return max(relative(value(X,e),true[:,j]) for j,e in enumerate(E))
++    runs=[(t,z*(1+noise*g.normal(size=z.shape))) for z in np.stack(R,1)]
++    return str(k),3,[tuple(map(np.concatenate,zip(*runs[i::4]))) for i in range(4)],judge
++
++def ode(p):
++    lab=lab_(p,.01)
++    g=np.random.default_rng(42)
++    u=p['U'][0];runs=[]
++    for i in range(12):
++        q=lab(u if i==0 else u*(1+g.normal(0,.3,len(u)))+.15*g.normal(size=len(u)))
++        if q is not None: runs.append(q)
++        if len(runs)==4: break
++    return p['id'],len(u),runs,lambda E:others.right(p,E)
++
++def external(runs,d,temporal,mode):
++    B=[block(r,temporal) for r in runs]
++    A,Y=map(np.vstack,zip(*B[:2]))
++    names=alphabet(d)[0]
++    E=[];law=True
++    scales=np.linalg.norm(A,axis=0)+1e-14
++    a=A/scales
++    if mode=='oracle3':
++        G=a.T@a
++        idx=np.array(list(itertools.combinations(range(len(names)),3)))
++        inv=np.linalg.inv(G[idx[:,:,None],idx[:,None,:]]+1e-10*np.eye(3))
++    for j,y in enumerate(Y.T):
++        if mode=='oracle3':
++            rhs=(a.T@y)[idx]
++            ids=idx[np.argmax(np.einsum('ij,ijk,ik->i',rhs,inv,rhs))]
++            coef=np.zeros(len(names))
++            coef[ids]=np.linalg.lstsq(a[:,ids],y,rcond=1e-8)[0]/scales[ids]
++        else:
++            from pysindy import STLSQ
++            z=np.linalg.norm(y)+1e-14; choices=[]
++            for t in (.003,.01,.03,.1,.2):
++                c=STLSQ(threshold=t,alpha=1e-5).fit(a,y/z).coef_.ravel()*z/scales
++                choices.append((relative(A@c,y)**2+(.025*.32)**2*np.count_nonzero(c),c))
++            coef=min(choices,key=lambda q:q[0])[1]
++            ids=np.flatnonzero(coef)
++        E.append(formula(names,ids,coef[ids]))
++        law &= max(relative(U@coef,V[:,j]) for U,V in B[2:])<.025
++    return E,law,[]
++
++def evaluate(model,items,mode,temporal,train=False):
++    rows=[]
++    for i,(key,d,runs,judge) in enumerate(items):
++        start=time.process_time()
++        try:
++            if len(runs)<4: raise ValueError('missing records')
++            if mode in ('sindy','oracle3'): E,ok,R=external(runs,d,temporal,mode)
++            else:
++                A=model.infer_blocks(runs,flow=temporal,frm=key,keep=train,net=mode!='nonet')
++                E=spoken(A); R=[a.raw for a in A.values()]
++                ok=all(a.law for a in A.values())
++            if train and mode!='awake' and ((i+1)%8==0 or i+1==len(items)):
++                model.consolidate()
++            cpu=time.process_time()-start
++            off=judge(E)
++            if not np.isfinite(off): raise ValueError('nonfinite result')
++            r=dict(e=E,law=bool(ok),off=off,r=R)
++        except Exception as ex:
++            cpu=time.process_time()-start
++            r=dict(error=repr(ex),off=9.,law=False)
++        rows.append(dict(id=key,cpu=cpu,**r))
++    return rows
++
++def launch(task,start):
++    temporal=task not in ('new','repeat')
++    if task=='ode':
++        P=others.load('life'); Q=others.load('sealed')
++        assert [p['id'] for p in P]==[r['id'] for r in json.load(open('run/w09/L_awake_life.json'))['L']]
++        assert [p['id'] for p in Q]==[r['id'] for r in json.load(open('run/w09/sealed_L_sleep__20.json'))['R']]
++        train=list(map(ode,P));test=list(map(ode,Q))
++    else:
++        train=[table(i,True) for i in range(96)]
++        if temporal: test=[flow(k,4 if task=='flow4' else 16,.01 if task=='noise' else .001) for k in range(start,start+192)]
++        else: test=[table(k,shift=task=='new') for k in range(start,start+384)]
++    def emit(mode,n,hist,seed):
++        R=evaluate(n,test,mode,temporal)
++        print(json.dumps(dict(mode=mode,k=len(hist),seed=seed,train=hist,tc=sum(p['cpu'] for p in hist),
++            cpu=sum(p['cpu'] for p in R),rows=R,rss=resource.getrusage(0).ru_maxrss,
++            bytes=len(json.dumps(n.store.facts,default=float))),default=float,allow_nan=False),flush=True)
++    for seed in range(5):
++        items=train.copy()
++        if seed: random.Random(seed).shuffle(items)
++        emit('cold',Neumann('',0),[],seed)
++        for mode in ('full','nonet','awake'):
++            n=Neumann('',0); hist=[]
++            for k in [8,32,64,len(items)]:
++                hist+=evaluate(n,items[len(hist):k],mode,task=='ode',True)
++                if k==len(items) or (mode=='full' and task in ('ode','repeat')): emit(mode,n,hist,seed)
++    from pysindy import STLSQ
++    emit('sindy',Neumann('',0),[],0)
++    if task in ('flow16','noise'): emit('oracle3',Neumann('',0),[],0)
++if __name__=='__main__': launch(sys.argv[1],int(sys.argv[2]))
+diff --git a/neumann/test/index_010.py b/neumann/test/index_010.py
+new file mode 100644
+index 00000000..a3e7ff87
+--- /dev/null
++++ b/neumann/test/index_010.py
+@@ -0,0 +1,38 @@
++"""Differential and scaling tests against pre-index circuits.py."""
++from growth_010 import *
++import importlib.util,types,statistics
++from circuits import Circuits,teach
++spec=importlib.util.spec_from_file_location('prior',sys.argv[1])
++old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
++make=lambda cls:cls(types.SimpleNamespace(facts={}))
++a,b=make(old.Circuits),make(Circuits)
++for k in range(96):
++    R=table(k,True)[2]
++    B=[block(r,False) for r in R]
++    assert a.solve(B,3,str(k),True,.025)==b.solve(B,3,str(k),True,.025)
++    if k%8==7:
++        a.rest();b.rest()
++        assert a.mem==b.mem
++for k in range(131000,131192):
++    B=[block(r,True) for r in flow(k,16)[2]]
++    assert a.solve(B,3,str(k),False,.025)==b.solve(B,3,str(k),False,.025)
++print('identical 96 training, 192 flow predictions and provenance')
++for n in [32,256,2048]:
++    times=[]
++    for cls in [old.Circuits,Circuits]:
++        m=make(cls)
++        for i in range(n):
++            k='4:'+','.join(str(j) for j in range(15) if i>>j&1)
++            m.roles[k]={'1,2':dict(count=2,sources=['u','v'],origin='u'),'active':['1,2']}
++        m.unpack();m.rest()
++        samples=[]
++        for r in range(50):
++            t=time.process_time()
++            if cls==Circuits: teach(m.roles,(1,2),(1,2),4,str(r),1,[],m.dirty)
++            else: old.teach(m.roles,(1,2),(1,2),4,str(r),1,[])
++            m.rest()
++            samples.append(time.process_time()-t)
++        times.append(statistics.median(samples)*1000)
++        if cls==old.Circuits: ref=m
++        else:assert ref.roles==m.roles and ref.witness==m.witness and ref.mem==m.mem
++    print(n,*times,times[0]/times[1])
+diff --git a/neumann/test/lives_010.py b/neumann/test/lives_010.py
+new file mode 100644
+index 00000000..c20cb4d2
+--- /dev/null
++++ b/neumann/test/lives_010.py
+@@ -0,0 +1,28 @@
++"""Five independent short active lives. Ground truth never returned to solver."""
++from life import Neumann,others,lab_,spoken
++import numpy as np,json,time,sys,resource,os,random
++seed=int(sys.argv[1])
++home=sys.argv[2]
++os.makedirs(home,exist_ok=False)
++n=Neumann(home,0)
++P=others.load('life')
++Q=others.load('sealed')
++if seed:random.Random(seed).shuffle(P)
++for phase,data in [('life',P),('test',Q)]:
++    keep=phase=='life'
++    for i,p in enumerate(data):
++        start=time.process_time()
++        try:
++            A,U=n.explore(lab_(p,.01),p['U'][0],[f'u{j+1}' for j in range(p['d'])],sec=.12,frm=p['id'],keep=keep)
++            if not A: raise ValueError('no usable observation')
++            r=dict(e=spoken(A),law=all(a.law for a in A.values()),asked=len(U))
++            r['off']=others.right(p,r['e'])
++        except Exception as ex:r=dict(error=repr(ex),off=9.,law=False)
++        if keep and (i+1)%8==0:
++            t=time.process_time()
++            n.sleep(sec=.12,most=.35)
++            r['sleep']=time.process_time()-t
++        if keep and (i+1) in (8,32,64,157):
++            n.save()
++            r['kb']=os.path.getsize(home+'/store.json')/1024
++        print(json.dumps(dict(phase=phase,id=p['id'],cpu=time.process_time()-start,rss=resource.getrusage(0).ru_maxrss,**r)),flush=True)
+diff --git a/neumann/test/recheck_010.py b/neumann/test/recheck_010.py
+new file mode 100644
+index 00000000..3f7c23e2
+--- /dev/null
++++ b/neumann/test/recheck_010.py
+@@ -0,0 +1,23 @@
++"""Replay frozen public-model runs after indexing change. Compare formulas, evidence and attribution."""
++from growth_010 import *
++from summary_010 import lines
++Q=lines('ode')
++source=list(map(ode,others.load('life')))
++test=list(map(ode,others.load('sealed')))
++def compare(A,B):
++    assert len(A)==len(B)
++    for x,y in zip(A,B):
++        assert x['id']==y['id']
++        for k in ('e','law','off','error','r'):
++            assert x.get(k)==y.get(k),(x['id'],k)
++for seed in range(5):
++    n=Neumann('',0)
++    items=source.copy()
++    if seed: random.Random(seed).shuffle(items)
++    H=[]
++    for q in Q:
++        if q['seed']!=seed or q['mode']!='full':continue
++        H+=evaluate(n,items[len(H):q['k']],'full',True,True)
++        compare(q['train'],H)
++        compare(q['rows'],evaluate(n,test,'full',True))
++        print(seed,len(H),'PASS',len(test),flush=True)
+diff --git a/neumann/test/recover_010.py b/neumann/test/recover_010.py
+new file mode 100644
+index 00000000..142ebc18
+--- /dev/null
++++ b/neumann/test/recover_010.py
+@@ -0,0 +1,22 @@
++"""Retrospective interventions on the worst retained life. No writes to training state."""
++from life import Neumann,others,lab_,spoken
++import sys,time,json
++mode=sys.argv[1]
++n=Neumann('run/w10/lived2',0)
++if mode=='nonet':n.store.facts.pop('sense',None)
++base=Neumann('',0)
++for p in others.load('sealed'):
++    def run(engine):
++        A,U=engine.explore(lab_(p,.01),p['U'][0],[f'u{j+1}' for j in range(p['d'])],sec=.12,frm=p['id'],keep=False)
++        return A,len(U)
++    start=time.process_time()
++    try:
++        A,k=run(n)
++        back=mode=='guard' and (not A or not all(a.law for a in A.values()))
++        if back:
++            A,k2=run(base);k+=k2
++        if not A: raise ValueError('no usable observation')
++        E=spoken(A)
++        r=dict(e=E,law=all(a.law for a in A.values()),off=others.right(p,E),asked=k,back=back)
++    except Exception as ex:r=dict(error=repr(ex),off=9.,law=False)
++    print(json.dumps(dict(id=p['id'],cpu=time.process_time()-start,**r)),flush=True)
+diff --git a/neumann/test/recovery_summary_010.py b/neumann/test/recovery_summary_010.py
+new file mode 100644
+index 00000000..a74ea910
+--- /dev/null
++++ b/neumann/test/recovery_summary_010.py
+@@ -0,0 +1,5 @@
++from summary_010 import *
++for k in ['original','nonet','guard']:
++    R=lines('recover_'+k)
++    assert len(R)==92
++    print(k,stats(R,lines('cold?')),sum(r.get('back',False) for r in R))
+diff --git a/neumann/test/refine_010.py b/neumann/test/refine_010.py
+new file mode 100644
+index 00000000..a11e65c5
+--- /dev/null
++++ b/neumann/test/refine_010.py
+@@ -0,0 +1,8 @@
++"""Match the training-only simplification budget on every query, without carrying any memory."""
++from growth_010 import *
++for key in ('repeat','new','flow16'):
++    R=[]
++    for k in range(131000,131000+(192 if key=='flow16' else 384)):
++        item=flow(k,16) if key=='flow16' else table(k,shift=key=='new')
++        R+=evaluate(Neumann('',0),[item],'awake',key=='flow16',True)
++    print(json.dumps(dict(task=key,rows=R)),flush=True)
+diff --git a/neumann/test/replay_010.py b/neumann/test/replay_010.py
+new file mode 100644
+index 00000000..2e85fe19
+--- /dev/null
++++ b/neumann/test/replay_010.py
+@@ -0,0 +1,22 @@
++"""Independent case replay. Shards write one JSON line per case, resumable."""
++import json,sys,time,resource,os
++from life import lab_,others,Neumann,spoken
++if __name__=='__main__':
++    mode,sec,shard,parts,out=sys.argv[1:]
++    src=others.load('sealed')
++    ref=json.load(open('run/w09/sealed_L_sleep__20.json'))['R']
++    assert [z['id'] for z in src]==[z['id'] for z in ref]
++    done={json.loads(x)['id'] for x in open(out)} if os.path.exists(out) else set()
++    n=Neumann('lived' if mode=='warm' else '',0)
++    for p in src[int(shard)::int(parts)]:
++        if p['id'] in done: continue
++        start=time.process_time()
++        try:
++            A,U=n.explore(lab_(p,.01),p['U'][0],[f'u{i+1}' for i in range(p['d'])],
++                          sec=float(sec),frm=p['id'],keep=False)
++            if not A: raise ValueError('no usable observation')
++            r=dict(e=spoken(A),law=all(a.law for a in A.values()),asked=len(U))
++            r['off']=others.right(p,r['e'])
++        except Exception as ex: r=dict(error=repr(ex),off=9,law=False)
++        with open(out,'a') as f:
++            print(json.dumps(dict(id=p['id'],cpu=time.process_time()-start,rss=resource.getrusage(0).ru_maxrss,**r)),file=f)
+diff --git a/neumann/test/stream_010.py b/neumann/test/stream_010.py
+new file mode 100644
+index 00000000..d954af9c
+--- /dev/null
++++ b/neumann/test/stream_010.py
+@@ -0,0 +1,17 @@
++"""After distribution shift, permit learning from the new inputs with no labels.
++Report a disjoint frozen test and matched no-history CPU."""
++from growth_010 import *
++for seed in range(5):
++    source=[table(k,True) for k in range(96)]
++    shifted=[table(k,shift=True) for k in range(155000,155032)]
++    test=[table(k,shift=True) for k in range(163000,163384)]
++    if seed:
++        random.Random(seed).shuffle(source)
++        random.Random(seed).shuffle(shifted)
++    for mode in ['cold','full','nonet','reset']:
++        n=Neumann('',0)
++        hist=evaluate(n,source,mode,False,True) if mode in ('full','nonet') else []
++        for k in ([0] if mode=='cold' else [0,8,32]):
++            if k: hist+=evaluate(n,shifted[0 if k==8 else 8:k],mode,False,True)
++            R=evaluate(n,test,mode,False)
++            print(json.dumps(dict(mode=mode,k=k,seed=seed,train=hist,tc=sum(p['cpu'] for p in hist),cpu=sum(p['cpu'] for p in R),rows=R,rss=resource.getrusage(0).ru_maxrss,bytes=len(json.dumps(n.store.facts,default=float))),default=float,allow_nan=False),flush=True)
+diff --git a/neumann/test/summary_010.py b/neumann/test/summary_010.py
+new file mode 100644
+index 00000000..dbafa7ba
+--- /dev/null
++++ b/neumann/test/summary_010.py
+@@ -0,0 +1,62 @@
++from statistics import median
++import json,glob,collections
++def stats(R,B):
++    ok=lambda r:r['off']<.03
++    a={r['id']:r for r in R}
++    b={r['id']:r for r in B}
++    assert len(a)==len(R) and a.keys()==b.keys()
++    before={i for i in a if ok(b[i])}
++    after={i for i in a if ok(a[i])}
++    common=before&after
++    ops=[q for r in R for q in r.get('r',[])]
++    return dict(right=len(after),gain=len(after-before),loss=len(before-after),
++        sure=sum(r['law'] and ok(r) for r in R),wrong=sum(r['law'] and not ok(r) for r in R),
++        severe=sum(r['law'] and r['off']>.1 for r in R),errors=sum('error' in r for r in R),
++        cpu=sum(r['cpu'] for r in R),old=sum(b[i]['cpu'] for i in common),same=sum(a[i]['cpu'] for i in common),
++        reuse=sum(bool(q['parent']) for q in ops),depth=max([q['depth'] for q in ops] or [0]),
++        fast=sum(q['fast'] for q in ops),asked=sum(r.get('asked',0) for r in R))
++def lines(key):
++    return [json.loads(l) for p in sorted(glob.glob('run/w10/'+key+'.jsonl')) for l in open(p)]
++def prefix(R,budget):
++    count=correct=0
++    for r in R:
++        budget-=r['cpu']
++        if budget<0:break
++        count+=1;correct+=r['off']<.03
++    return count,correct
++def main():
++    for key in ('repeat','new','flow4','flow16','noise','repeatprior','ode'):
++        allq=lines(key);cold={q['seed']:q['rows'] for q in allq if q['mode']=='cold'}
++        groups=collections.defaultdict(list)
++        for q in allq:
++            m=stats(q['rows'],cold[q['seed']])
++            m.update(train=q['tc'],total=q['tc']+q['cpu'],kb=q['bytes']/1024,rss=q['rss']/1024)
++            groups[q['mode']+str(q['k'])].append(m)
++        print(key,*m)
++        for k,G in groups.items():
++            print(k,*[round(median(v[j] for v in G),4) for j in m])
++            if k.startswith('full') and k[4:] in ('96','157'):print('orders',[(v['right'],v['loss'],v['severe']) for v in G])
++        if len(allq)>=21:
++            for rival in ['sindy','oracle3']:
++                H=[q for q in allq if q['mode']==rival]
++                if not H:continue
++                S=H[0]; pairs=[]
++                for q in allq:
++                    if q['mode']=='full' and q['k'] in (96,157):
++                        cap=min(q['cpu']+q['tc'],S['cpu'])
++                        pairs.append((round(cap,3),prefix(q['rows'],cap-q['tc']+1e-8),prefix(S['rows'],cap+1e-8)))
++                print(rival,'budget',pairs)
++    A=lines('audit')
++    print('audit',stats(A,A),sum(r['off']>.1 for r in A))
++    refs=[json.load(open('run/w09/sealed_'+mode+'__20.json'))['R'] for mode in ('none','L_sleep')]
++    print('reference',stats(refs[1],refs[0]))
++    for key in ('cold','old','warm'):
++        R=lines(key+'?');print(key,len(R))
++        if len(R)!=92:continue
++        R.sort(key=lambda r:[p['id'] for p in refs[0]].index(r['id']))
++        B=lines('cold?') if key=='old' else refs[key=='warm']
++        print(stats(R,B),'peak',max(r['rss'] for r in R)/1024)
++        if key=='old':
++            cap=min(sum(r['cpu'] for r in X) for X in (B,R))+1e-8
++            print('cap',cap,prefix(R,cap),prefix(B,cap))
++if __name__=='__main__':main()
+diff --git a/neumann/test/verify_010.py b/neumann/test/verify_010.py
+new file mode 100644
+index 00000000..613fa04f
+--- /dev/null
++++ b/neumann/test/verify_010.py
+@@ -0,0 +1,61 @@
++"""Standalone NumPy grader. No solver, native kernel, memory or training imports."""
++import numpy as np,json,sys
++from functools import lru_cache
++def calc(expr,X):
++    stack=[]
++    for w in expr.split():
++        if w in ('+','*'):
++            b,a=stack.pop(),stack.pop()
++            stack.append(a+b if w=='+' else a*b)
++        elif w in ('sin','cos','tanh'):stack.append(getattr(np,w)(stack.pop()))
++        elif w.startswith('x'):stack.append(X[:,int(w[1:])])
++        else:stack.append(float(w))
++    assert len(stack)==1
++    return stack.pop()
++def support(e):
++    out=[];word=[]
++    for w in e.split():
++        if not word and w in ('+','*'): continue
++        if word and w[0] in '-0123456789':
++            out.append(' '.join(word));word=[]
++        else: word.append(w)
++    return sorted(out)
++@lru_cache(2500)
++def truth(k,kind,span):
++    g=np.random.default_rng(k)
++    if kind in ('new','repeat','stream'):
++        a,c,d=g.uniform(.25,1.6,3);i,j,l=g.permutation(3)
++        for _ in range(4):
++            g.uniform(-1,1,(36,3));g.standard_normal(36)
++        X=g.uniform(-1.6,1.6,(250,3));x,y,z=X[:,i],X[:,j],X[:,l]
++        return X,[a*x*y-c*z**3+d*(np.cos(y) if k%2 else np.tanh(x)) if kind in ('new','stream') else a*x-c*x*y+d*(np.sin(z) if k%2 else z*z)],[]
++    W=g.uniform(.35,.8,(3,3));p=g.permutation(3)
++    X=np.random.default_rng(k+119).uniform(-span,span,(256,3))
++    T=[];S=[]
++    for i in range(3):
++        a,c,d=W[:,i];u,v,w=p[i],p[i-1],p[(i+1)%3]
++        x,y,z=X[:,u],X[:,v],X[:,w]
++        T.append(c*x*y-a*x+d*(np.sin(z) if k%2 else z*z))
++        S.append(sorted([f'x{u}',f'x{min(u,v)} x{max(u,v)} *',f'x{w} sin' if k%2 else f'x{w} x{w} *']))
++    return X,T,S
++def verify(kind):
++    checked=0;skipped=0;stats=[]
++    for q in map(json.loads,open('run/w10/'+kind+'.jsonl')):
++        counts=np.zeros(4,int)
++        for r in q['rows']:
++            if 'error' in r:
++                skipped+=1;assert r['off']>=.03;continue
++            E=r['e'];checked+=1
++            for span in ([1] if kind in ('new','repeat','stream') or q['mode'] not in ('full','cold','oracle3','sindy') else [1,2,3]):
++                X,T,S=truth(int(r['id']),kind,span)
++                assert len(T)==len(E)
++                err=max(np.linalg.norm(y-calc(e,X))/np.linalg.norm(y) for y,e in zip(T,E))
++                if span==1:
++                    assert np.isclose(err,r['off'],rtol=1e-8,atol=1e-8) and (err<.03)==(r['off']<.03)
++                    counts[3]+=S==list(map(support,E))
++                counts[span-1]+=err<.03
++        if q['mode'] in ('full','cold','oracle3','sindy') and q['k'] in (0,96):
++            stats.append([q['mode'],q['seed'],*counts.tolist()])
++    print(json.dumps(dict(task=kind,checked=checked,skipped=skipped,counts=stats)),flush=True)
++if __name__=='__main__':
++    for name in sys.argv[1:]:verify(name)
+diff --git a/neumann/test/verify_extra_010.py b/neumann/test/verify_extra_010.py
+new file mode 100644
+index 00000000..02b2b072
+--- /dev/null
++++ b/neumann/test/verify_extra_010.py
+@@ -0,0 +1,17 @@
++from verify_010 import calc,truth
++from summary_010 import *
++import numpy as np
++for file,expected in [('refine',3),('adaptive',60)]:
++    Q=lines(file)
++    assert len(Q)==expected
++    groups=collections.defaultdict(list)
++    for q in Q:
++        key=q['task']; R=q['rows']
++        for r in R:
++            X,T,S=truth(int(r['id']),key,1)
++            assert len(r['e'])==len(T)
++            err=max(np.linalg.norm(y-calc(e,X))/np.linalg.norm(y) for y,e in zip(T,r['e']))
++            assert np.isclose(err,r['off'],atol=1e-8,rtol=1e-8) and (err<.03)==(r['off']<.03)
++        m=stats(R,R)
++        groups[(key,q.get('mode','refine'))].append((m['right'],m['sure'],m['wrong'],m['severe'],m['cpu']+q.get('tc',0)))
++    for k,v in groups.items():print(*k,[r[0] for r in v],*[round(median(x),4) for x in zip(*v)])

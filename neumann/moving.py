@@ -9,6 +9,14 @@ from terms import few,hopeful,nudged,sharpened,missed,bare,told,back
 from sayings import phrases,learned,Tongue,summed,blank,pieces,simpler
 from sense import Sense,feel,read
 # ---------------------------------------------------------------- a smooth look at each quantity
+from functools import lru_cache
+@lru_cache(28)
+def uniform_eigensystem(grid,l):
+    t=np.frombuffer(grid,dtype=np.float64)
+    a=math.sqrt(7)*(np.abs(t[:,None]-t[None,:])/l)
+    return np.linalg.eigh((1+a+.4*a*a+a**3/15)*np.exp(-a)+3.)
+
+_NOISE=np.geomspace(1e-12,1e4,65)
 class Smoothed:
     """a curve through scattered numbers, each stretch as smooth as it asks for. w: how the scatter goes along the record, up to its size"""
     def __init__(s,t,z,w,L=110,near=None):
@@ -19,11 +27,19 @@ class Smoothed:
             while todo: # lengths: first a few, then those beside the best
                 h=todo.pop(0)
                 if h in done: continue
-                l=Ls[h]; K=s.kern(d/l)+3.; v,Q=np.linalg.eigh(K/w[i][:,None]/w[i][None]); v=np.maximum(v,0); u=(Q.T@(y[i]/w[i]))**2
-                for r in np.geomspace(1e-12,1e4,65): # how much of it is scatter
-                    q=v+r; A=(u/q).mean()+1e-30; f=.5*np.log(q).sum()+.5*len(i)*math.log(A)
-                    if h not in done or f<done[h]: done[h]=f
-                    if best is None or f<best[0]: best=(f,l,A,A*r)
+                l=Ls[h]
+                if t.dtype==np.float64 and np.all(w[i]==1):
+                    v,Q=uniform_eigensystem(t[i].tobytes(),l)
+                else:
+                    K=s.kern(d/l)+3.
+                    v,Q=np.linalg.eigh(K/w[i][:,None]/w[i][None])
+                u=(Q.T@(y[i]/w[i]))**2
+                q=np.maximum(v,0)[None,:]+_NOISE[:,None]
+                A=(u/q).mean(1)+1e-30
+                fs=.5*np.log(q).sum(1)+.5*len(i)*np.log(A)
+                k=int(fs.argmin())
+                done[h]=fs[k]
+                if best is None or fs[k]<best[0]: best=(fs[k],l,A[k],A[k]*_NOISE[k])
                 if not todo: a_=min(done,key=done.get); todo=[k for k in (a_-1,a_+1) if 0<=k<14 and k not in done]
             s.at.append(min(done,key=done.get))
             f,l,A,B=best; s.f+=(f+lw)*(b-a)/len(i); C=A*(s.kern(d/l)+3.)+np.diag(B*w[i]**2); s.P.append((t[a],t[b-1],i,l,A,np.linalg.solve(C,y[i]),B))
@@ -38,10 +54,10 @@ def sized(z): q=np.abs(z); return np.median(np.stack([np.r_[np.full(max(-k,0),q[
 SEEN={}
 def looked(t,z):
     """a record that was looked at once need not be looked at again"""
-    k=(t.tobytes(),z.tobytes())
+    k=(t.dtype.str,z.dtype.str,t.tobytes(),z.tobytes())
     if k not in SEEN:
         if len(SEEN)>80: [SEEN.pop(q) for q in list(SEEN)[:40]]
-        SEEN[k]=looked_(t,z)
+        SEEN[k]=looked_(t.copy(),z.copy())
     return SEEN[k]
 def looked_(t,z):
     """-> (the look, scatter of every number). The scatter may be the same everywhere, or go with the size of the number: whichever makes the record more likely"""
