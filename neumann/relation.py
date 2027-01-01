@@ -351,13 +351,13 @@ def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep
         from apart import shaky
         if shaky(X,Y)>3e-3:
             z=scattered(dict(e=None,text=None,hidden=np.inf,pieces=None,how=[],exact=False,seen=1.,look=None,led=led,ends=[],tops=[],cpu=0.)); tried_=True
-            if z["exact"]: return z
-            if z["e"]: return z
+            if z["exact"] and z["hidden"]>1e-5: return z
+            best=z # so small a rest may be no scatter at all, only more than the look could follow: the exact way is asked as well
     for k in range(3 if deep>1 else 1):
         r=once(X,Y,names,store,sec if deep<2 else min(left(),.45*sec),seed+k,led,log,exact,min(deep,1),blur,bends,noise,shy=deep>1 and k==0)
         if r.get("scatter"):
-            z=scattered(r); 
-            if z["exact"]: return z
+            z=best if tried_ else scattered(r); from moving import worthwhile
+            if z["exact"] or not worthwhile(store,4,sec,"depths of tables"): return z
             r2=once(X,Y,names,store,min(left(),.4*sec),seed+k,led,log,exact,min(deep,1),blur,bends,noise); r=r2 if r2["exact"] or r2["hidden"]<z["hidden"] else z; tried_=True
         if best is None or (not r["exact"],r["hidden"])<(not best["exact"],best["hidden"]): best=r
         if best["exact"] or left()<.4*sec or d==1 or r["seen"]>.01: break # what looks this rough is no exact law, and other eyes will not make it one

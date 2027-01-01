@@ -35,6 +35,20 @@ def keep(store,e,X,frm):
     for k,f,q in L:
         z=F.setdefault(k,dict(e=f,d=len(q),k=own(f),at=[float(np.median(np.abs(X[:,j])))+1e-300 for j in q],seen=[]))
         if frm not in z["seen"]: z["seen"].append(frm)
+def same(X,D,store,table,most=120):
+    """has just this been met before, numbers and all? D: the answer, or the change of each quantity -> [(mean share missed, laws)], the nearest first; the laws of as many quantities, in every order of them"""
+    o=[]; d=X.shape[1]; i=np.unique(np.linspace(0,len(X)-1,min(len(X),most)).astype(int)); X,D=X[i],D[i]; v=D.var(0)+1e-300
+    for z in (store.facts.get("sayings",[]) if store else []):
+        L=[e for e in z["laws"] if e]
+        if bool(z.get("table"))!=table or (z["table"]!=d if table else len(L)!=d or len(z["laws"])!=d) or any(" F" in e for e in L): continue
+        for a in itertools.permutations(range(d)) if d<5 else [tuple(range(d))]:
+            f=0.
+            for j,e in enumerate(L): # quantity j of then is quantity a[j] now
+                p=value(X[:,list(a)],e); t=0 if table else a[j]; f+=float(np.mean((p-D[:,t])**2)/v[t])/len(L) if np.all(np.isfinite(p)) else 9.
+                if f>.5: break
+            else:
+                n=[named(e,[f"x{k}" for k in a]) for e in L]; o.append((f,n if table else [n[a.index(j)] for j in range(d)]))
+    return sorted(o,key=lambda z:z[0])[:3]
 def recall(X,Y,w,store,price,free=False,limit=400,fewer=False,best_=5,only=None):
     """every form of as many quantities that was ever met, laid on these rows. price: (mean square missed, formula, how often met) -> what it costs to believe it -> [(price, mean square missed, formula, form)], the cheapest first. free: what stands apart from it is open as well. fewer: the law of a change need not hold all quantities"""
     d=X.shape[1]; F=[(k,z) for k,z in (store.facts.get("forms",{}) if store else {}).items() if (only is None or k in only) and (z["d"]==d or fewer and z["d"]<d) and (z["k"]<4 or len(z["seen"])>1)]; F.sort(key=lambda z:-len(z[1]["seen"])); o=[]; i=np.unique(np.linspace(0,len(Y)-1,min(len(Y),160)).astype(int)); X_,Y_,w_=X[i],Y[i],w[i]; med=np.median(np.abs(X),0)+1e-300; n=0

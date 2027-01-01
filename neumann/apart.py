@@ -60,7 +60,7 @@ def joined(X,Y,w,seen_,log=None):
     return sorted(o,key=lambda z:-z[0])
 def shaky(X,Y):
     """how much of the answer is scatter, as far as a smooth look can tell -> its share of the spread"""
-    return first(X,Y,most=200)[2]/(np.std(Y)+1e-300)
+    return first(X,Y,most=200 if len(Y)<1000 else 450)[2]/(np.std(Y)+1e-300)
 def builds(X,Y,w,seen_,log=None):
     """-> ([(how much likelier than undivided, way, groups, the look built so)], the likeliest first. seen_: what first() saw. way: "+" the groups add up to the answer, "*" they multiply"""
     d=X.shape[1]; i,F,sg=seen_; U=F.U; Y=Y[i]; sg=sg/w[i]; full=(tuple(range(d)),); P_,c_=F.parts(); look=c_+P_[0]; o=[]; W=[("+",np.arange(len(Y)),Y,sg)]

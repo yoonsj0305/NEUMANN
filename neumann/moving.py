@@ -8,7 +8,7 @@ from store import num
 from terms import few,hopeful,nudged,sharpened,missed,bare,told,back
 from sayings import phrases,learned,Tongue,summed,blank,pieces,simpler,said
 from sense import Sense,feel,read
-from met import changes
+from met import changes,same
 # ---------------------------------------------------------------- a smooth look at each quantity
 class Smoothed:
     """a curve through scattered numbers, each stretch as smooth as it asks for. w: how the scatter goes along the record, up to its size"""
@@ -107,31 +107,25 @@ def watched(runs,floor=1e-4,loose=None,share=None):
             G.append(np.maximum(g,max(floor,loose[j] if loose else 0.)*np.std(Z[:,j])+1e-300))
         sig.append(np.stack(G,1))
     return looks,sig,share
-READS=True
-def read_(X,D,store,rest,sec,log=None):
-    """the change of a quantity as a question of its own: what answer stands beside these quantities? It is read as a table is, taken apart where it comes apart. The look bends too little or too much in places, so this only says what is worth putting to work -> for each [(term, how much)] of a few laws"""
-    from rough import overlaid; i=np.unique(np.linspace(0,len(X)-1,min(len(X),500)).astype(int)); o=[]
-    for j in rest:
-        try: R=overlaid(X[i],D[i,j],store,sec,0)
-        except Exception: R=[]
-        o.append([[(said(m),float(b)) for m,b in summed(e).items()] for v,e,z in R[:2] if v<.3])
-        if log: log(f"  as a table, {j}: {[(round(v,5),e[:100]) for v,e,_ in R[:2]]}")
-    return o
-def moving(runs,store=None,sec=30.,log=None,floor=0.,sense=None,known=(),held=(),loose=None,full=False,skim=False):
+def moving(runs,store=None,sec=30.,log=None,floor=0.,sense=None,known=(),held=(),loose=None,full=False,skim=False,quick=False):
     """runs: [(times, numbers)] -> dict: the law for each quantity, what it misses, and the others that are still in the race. floor: share of the spread below which nothing is asked. known: laws [[(term, how much)] for each quantity] that were in the race before, when there was less to go by; held: quantities whose law has foretold a record already: they are not asked again unless the whole cannot be told with them. full: search as deep as there are words, whatever experience says it is worth; skim: only a first glance"""
     t0=time.process_time(); late=lambda q=1.:time.process_time()-t0>q*sec; d=runs[0][1].shape[1]; sense=sense or feel(store); tongue=sense.t; looks=[]; sig=[]
     looks,sig,share=watched(runs,max(floor,1e-4),loose)
     N=sum(len(t) for t,_ in runs); turns=max(np.mean([np.sum(np.diff(np.sign(np.diff(S(t)[:,j])))!=0) for (t,_),S in zip(runs,looks)]) for j in range(d)); K=max(1,int(round(min(12,N/75)/len(runs))),int(min(turns/3,min(len(t) for t,_ in runs)/14))); ln=.75*math.log(N); best=None; wide=0; idle=0; sharp=floor; short=False; stuck=scaled=0; spent=[0.]*5; tick=t0; cut=False; known=[list(map(list,c)) for c in known]; WIDE=[(None,False),(70,False),(240,True),(700,True)]
     fast=max(np.median(np.abs(np.diff(S(t),axis=0,n=2)).max(0)/(np.ptp(S(t),0)+1e-300)) for (t,_),S in zip(runs,looks)); sub=1 if fast<.004 and floor==0 else 2 if fast<.03 else 4
-    asked_=not READS
+    if not known and not skim and floor is not None and store and store.facts.get("sayings"): # has just this been met before?
+        D=[dense(t) for t,_ in runs]; S=[f(x) for f,x in zip(looks,D)]
+        for f,L in same(np.concatenate(S),np.concatenate([np.gradient(s_,x_,axis=0) for s_,x_ in zip(S,D)]),store,False)[:1]:
+            if f<.1:
+                r=moving(runs,store,sec,log,floor,sense,[[[(said(m),float(b)) for m,b in summed(e).items()] for e in L]],held,loose,quick=True)
+                if r and tells(r): return dict(r,cpu=time.process_time()-t0)
     for round_ in range(9):
         if round_ and late(.7): break
         old=F if round_ else []; rest=[j for j in range(d) if j not in held and not(old and not tells(best) and fine_[j])] or list(range(d)); F=[]; D=[dense(t) for t,_ in runs] # a quantity whose law tells it, while others are not told yet, need not be asked again
         S=[f(x) for f,x in zip(looks,D)]; X=np.concatenate(S); thin=np.unique(np.linspace(0,len(X)-1,min(len(X),1500)).astype(int)); mine=best["c"] if best and best["chi"]<9 else known[0] if known else None
-        V,C=offered(X,sense,mine,rest,*WIDE[min(wide,3)],np.concatenate([np.gradient(s_,x_,axis=0) for s_,x_ in zip(S,D)])); at=np.cumsum([0]+[len(x) for x in S])
-        asks=not round_ and not known; asks=changes(X,np.concatenate([np.gradient(s_,x_,axis=0) for s_,x_ in zip(S,D)]),store) if asks else read_(X,np.concatenate([np.gradient(s_,x_,axis=0) for s_,x_ in zip(S,D)]),store,rest,.1*sec,log) if wide==1 and not asked_ else []
-        asked_=asked_ or wide==1
-        had={e for e,*_ in V} # laws that were met before, laid on what the look sees, or what a reader of tables makes of it: their terms come with numbers that fit already
+        V,C=offered(X,sense,mine,rest,*((8,False) if quick else WIDE[min(wide,3)]),np.concatenate([np.gradient(s_,x_,axis=0) for s_,x_ in zip(S,D)])); at=np.cumsum([0]+[len(x) for x in S])
+        asks=changes(X,np.concatenate([np.gradient(s_,x_,axis=0) for s_,x_ in zip(S,D)]),store) if not round_ and not known else []
+        had={e for e,*_ in V} # laws that were met before, laid on what the look sees: their terms come with numbers that fit already
         for t in dict.fromkeys(t for L_ in asks for c in L_ for t,_ in c):
             v=np.broadcast_to(value(X,t),(len(X),)).astype(float); k=len(own([(t,1.)]))-1
             if t not in had and np.all(np.isfinite(v)) and np.linalg.norm(v)>0: p=tongue_cost(t,tongue); V.append((t,v,p,k)); C=np.r_[C,np.full((1,C.shape[1]),p)]
@@ -213,7 +207,7 @@ def moving(runs,store=None,sec=30.,log=None,floor=0.,sense=None,known=(),held=()
                 scaled+=1; f_=np.ones(d); f_[J]=np.sqrt([min(c_j[j],12.) for j in J]); sig=[g*f_ for g in sig]; share=[a*b_ for a,b_ in zip(share,f_)]; best=dict(best,score=np.inf); looks=retold(best,runs,looks,K,sub) or looks; continue
         q_=time.process_time(); spent[min(wide,4)]+=q_-tick; tick=q_
         if light and not tells(b) and not late(.5): [alone(j,[c for c,_,_ in F[j][:3]]) for j in range(d)] # which of them fails?
-        if skim: break
+        if skim or quick: break
         if chi>3 and not short: # perhaps it is only that a small miss grows too fast: shorter stretches
             short=True; K2=min(3*K,min(len(t) for t,_ in runs)//12)
             if K2>K:

@@ -6,7 +6,7 @@ from words import dress,taken,places,foretold
 from terms import few,hopeful,nudged,sharpened,missed,bare,told
 from sayings import vocabulary,learned,Tongue,simpler
 from apart import first,builds,children,joined
-from met import recall,own,told as rowed
+from met import recall,same,own,told as rowed
 from sayings import summed
 def library(X,words,most=1400):
     """terms: products of powers of up to three quantities, and a word about one or two of them times something plain"""
@@ -83,8 +83,13 @@ def overlaid(X,Y,store,sec=6.,seed=0,log=None,full=False,w0=None,depth=0,free=Fa
     """the law of an answer that stands beside its quantities, read as the law of a change is read (moving.py): the same network and the same memory say what may stand in it, a few likely terms first and more only when those leave something that could still be foretold. The sum may be the answer itself, its size, the answer turned over, or its square. When the first glance does not do, the whole is taken apart (apart.py) and each part is read in the same way, as a smaller question of its own -> [(hidden rows missed, formula, what is left)]"""
     from moving import offered,worthwhile,worth,tongue_cost; from sense import feel; t0=time.process_time(); late=lambda q=1.:time.process_time()-t0>q*sec; g_=np.random.default_rng(seed); n,d=X.shape; o=g_.permutation(n); hi,tr=o[:max(40,n//5)],o[max(40,n//5):][:1600]; Xt,Yt=X[tr],Y[tr]; seen_=None if w0 is not None else first(X,Y,seed=seed); m0=1. if w0 is None else float(np.median(w0)); sg=seen_[2] if seen_ else 1/m0; w0=np.ones(n) if w0 is None else np.clip(w0/m0,.05,20.); wt=w0[tr]; vy=float(np.average((Y[hi]-np.average(Y[hi],weights=w0[hi]**2))**2,weights=w0[hi]**2))+1e-300; C=[]; s=float(np.sign(np.median(Yt))); one=np.mean(np.sign(Yt)==s)>.995; a=np.abs(Yt)+1e-300; sense=feel(store); tongue=sense.t; ln=.75*math.log(len(tr))
     W=[(Yt,np.ones(len(Yt)),None,1.)]+[(Yt*Xt[:,j],1/(np.abs(Xt[:,j])+.1*np.median(np.abs(Xt[:,j]))+1e-300),j,1.5) for j in range(d) if d>1]+[(Yt,np.ones(len(Yt)),lambda e:e,0.)]+([(np.log(a),a,lambda e:f"{e} exp {s!r} *",2.),(1/Yt,a*a,lambda e:f"{e} inv",2.),(a*a,.5/a,lambda e:f"{e} abs sqrt {s!r} *",2.)] if one else [])+([(np.exp(Yt-Yt.max()),np.exp(-np.maximum(Yt-Yt.max(),-12.)),lambda e,k=float(Yt.max()):f"{e} abs log {k!r} +",3.)] if np.ptp(Yt)<14 else [])
-    miss=lambda e:(lambda p:float(np.mean((p-Yt)**2*wt**2)) if np.all(np.isfinite(p)) else np.inf)(value(Xt,e)); best=None; out=[]; own__=f"x{d} "; plain_=lambda e:own(e)<4; was=None; spent=[0.]*5; tick=t0; told_=lambda z,f:z<.045 and f<1.35*sg*sg or z<.25 and f<1.1*sg*sg; fits_=lambda f:missed(len(Yt)*f/(sg*sg),len(Yt)); out=[]; own__=f"x{d} "
+    miss=lambda e:(lambda p:float(np.mean((p-Yt)**2*wt**2)) if np.all(np.isfinite(p)) else np.inf)(value(Xt,e)); best=None; out=[]; own__=f"x{d} "; plain_=lambda e:own(e)<4; was=None; spent=[0.]*5; tick=t0; told_=lambda z,f:z<.045 and f<(1.35 if depth<1 else 1.6)*sg*sg or z<.25 and f<1.1*sg*sg; fits_=lambda f:missed(len(Yt)*f/(sg*sg),len(Yt)); out=[]; own__=f"x{d} "
+    for f,e in same(Xt,Yt[:,None],store,True) if depth<1 else []: # just this was met before: then there is nothing to find out
+        e=e[0]; f=miss(e)
+        if f<1.5*sg*sg: f,e=fit(Xt,Yt,e,40,wt); f=miss(e); z=left(X,Y,e,w0); C.append((fits_(f)+math.log(1+len(store.facts["sayings"])),f,e))
+        if C and told_(z,f): p=value(X[hi],e); overlaid.depth=dict(wide=0,spent=[time.process_time()-t0]+[0.]*4,scatter=sg); return [(float(np.mean((p-Y[hi])**2))/vy,e,z)]
     L_=recall(Xt,Yt,wt,store,lambda f,e,k:fits_(f)+ln*own(e)+math.log(1+len(store.facts["forms"])/k)-ln*free,free); C+=[z[:3] for z in L_]
+    parted=False
     for wide in range(4):
         if C and not wide: # what was met before may already say it all
             b=min(C); best=(left(X,Y,b[2],w0),b[2],b[1])
@@ -123,13 +128,13 @@ def overlaid(X,Y,store,sec=6.,seed=0,log=None,full=False,w0=None,depth=0,free=Fa
             seen_=seen_ or first(X,Y,w0,seed=seed)
             B_=builds(X,Y,w0,seen_)[:2]
             for v,way,G,B in B_:
-                E=[]; L=[]; words=0.
+                E=[]; L=[]; words=0.; P__=[]
                 for g,T,s_ in children(X,Y,sg/w0,way,B):
                     k=np.isfinite(T)&(s_<.2*np.median(np.abs(T[np.isfinite(T)])))
                     if k.sum()<60: break
                     r=overlaid(X[k][:,list(g)],T[k],store,max(.3,.4*(sec-(time.process_time()-t0))),seed,log and (lambda s:log("      "+s)),full,1/s_[k],depth+1,way=="+")
                     if not r: break
-                    E.append(" ".join(f"x{g[int(t[1:])]}" if t[0]=="x" and t[1:].isdigit() else t for t in r[0][1].split())); L.append(r[0][2]); words+=tongue_cost(r[0][1],tongue)
+                    E.append(" ".join(f"x{g[int(t[1:])]}" if t[0]=="x" and t[1:].isdigit() else t for t in r[0][1].split())); L.append(r[0][2]); P__.append(plain_(r[0][1])); words+=tongue_cost(r[0][1],tongue)
                 if log: log(f"    {way} {G} likelier by {v:.0f}: {[round(z,2) for z in L]} {[z[:60] for z in E]}")
                 if len(E)<len(G): continue
                 e=" ".join(E[:1]+[z+" "+way for z in E[1:]]); f,e=fit(Xt,Yt,e,150,wt)
@@ -139,7 +144,7 @@ def overlaid(X,Y,store,sec=6.,seed=0,log=None,full=False,w0=None,depth=0,free=Fa
                 if np.isfinite(f):
                     C.append((fits_(miss(e))+words+sum(1 for t in e.split() if num.match(t) and t not in("1.0","-1.0"))*ln,miss(e),e)); z=left(X,Y,e,w0)
                     if best is None or C[-1][0]==min(C)[0]: best=(z,e,C[-1][1])
-                    if told_(z,C[-1][1]): break
+                    if told_(z,C[-1][1]): parted=all(P__); break # each part is plainly said: then so is the whole
             if not(best and told_(best[0],best[2]) and(plain_(best[1]) or depth)): # and what acts only together, as one thing
                 for v,i,j,u,U in joined(X,Y,w0,seen_)[:2]:
                     if late(.7) or v<max([3.]+[b[0] for b in B_]): break
@@ -150,9 +155,9 @@ def overlaid(X,Y,store,sec=6.,seed=0,log=None,full=False,w0=None,depth=0,free=Fa
                     if np.isfinite(f):
                         C.append((fits_(f)+sum(1 for t in e.split() if num.match(t) and t not in("1.0","-1.0"))*ln+tongue_cost(r[0][1],tongue)+math.log(d*d*2),f,e))
                         if best is None or C[-1][0]==min(C)[0]: best=(z,e,f)
-                        if told_(z,f): break
+                        if told_(z,f): parted=plain_(r[0][1]); break
         q_=time.process_time(); spent[wide]+=q_-tick; tick=q_
-        if best and told_(best[0],best[2]) and (plain_(best[1]) or was and min(C)[0]>was-3) or late(.6) or wide<3 and not(full or worthwhile(store,wide+1,sec,"depths of tables")): break
+        if best and told_(best[0],best[2]) and (plain_(best[1]) or parted and best[1]==C[-1][2] or was and min(C)[0]>was-3) or late(.6) or wide<3 and not(full or worthwhile(store,wide+1,sec,"depths of tables")): break
         was=min(C)[0] if C else None # what tells it all, but in many words, has to stand one more look
     for s_,f,e in sorted(C)[:3]:
         e=plainer(e,Xt,Yt,wt); p=value(X[hi],e); v=float(np.mean(((p-Y[hi])*w0[hi])**2)/np.mean(w0[hi]**2)) if np.all(np.isfinite(p)) else np.inf; z=left(X,Y,e,w0); out.append((v/vy,e,min(z,.04) if told_(z,miss(e)) else max(z,.05)))
