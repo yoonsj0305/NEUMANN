@@ -1,0 +1,19 @@
+greatest common measure, by remainders     from 12 runs                 right on 20 of 20 far larger   0.0 s | until (b < 1): a becomes b; b becomes (a % b) 
+greatest common measure, by taking away    from 12 runs                 right on 20 of 20 far larger   0.9 s | until (a == b): a becomes a if (a < b), else (a - b); b becomes (b - a) if (a < b), else b 
+product by halving and doubling            from 12 runs                 right on 20 of 20 far larger   0.1 s | until (n < 1): a becomes (a + a); n becomes (n // 2); t becomes (((n % 2) * a) + t) 
+sharing out                                from 12 runs                 right on 20 of 20 far larger   0.1 s | until (r < d): r becomes (r - d); d becomes d; q becomes (1 + q) 
+root by going back and forth               from 12 runs                 right on 20 of 20 far larger   0.0 s | until (x <= (n // x)): n becomes n; x becomes (((n // x) + x) // 2) 
+halve or triple                            from 12 runs                 right on 20 of 20 far larger   0.1 s | until (n < 2): n becomes ((3 * n) + 1) if (0 < (n % 2)), else (n // 2) 
+factorial                                  from 12 runs                 right on 20 of 20 far larger   0.0 s | until (n < 1): n becomes (n - 1); t becomes (n * t) 
+rabbits                                    from 12 runs                 right on 20 of 20 far larger   0.0 s | until (n < 1): n becomes (n - 1); a becomes b; b becomes (a + b) 
+counting digits in twos                    from 12 runs                 right on 20 of 20 far larger   0.0 s | until (n < 1): n becomes (n // 2); c becomes (1 + c) 
+turning a number round                     from 12 runs                 right on 20 of 20 far larger   0.0 s | until (n < 1): n becomes (n // 2); m becomes (((n % 2) + m) + m) 
+power by halving and squaring              recognised from 2 runs       right on 20 of 20 far larger   0.0 s | until (e < 1): t becomes ((b ** (e % 2)) * t); b becomes (b * b); e becomes (e // 2) (known: the process of a, n, t, where b, t are multiplied instead of added)
+power by halving and squaring              learned from the same 2 runs right on 0 of 20 far larger   0.0 s | until (e < t): t becomes (b // e); b becomes (b * b); e becomes (t % e) 
+power by halving and squaring              learned from 12 runs         right on 20 of 20 far larger   0.8 s | until (e < 1): t becomes (t * b) if (0 < (e % 2)), else t; b becomes (b * b); e becomes (e // 2) 
+power around a clock                       recognised from 2 runs       right on 20 of 20 far larger   0.0 s | until (e < 1): m becomes m; b becomes ((b * b) % m); e becomes (e // 2); t becomes ((((b ** (e % 2)) % m) * t) % m) (known: the process of a, n, t, where b, t are multiplied instead of added)
+power around a clock                       learned from the same 2 runs right on 20 of 20 far larger   0.9 s | until (e < 1): m becomes m; b becomes ((b * b) % m); e becomes (e // 2); t becomes ((b * t) % m) if (0 < (e % 2)), else t 
+power around a clock                       learned from 12 runs         right on 20 of 20 far larger   2.6 s | until (e < 1): m becomes m; b becomes ((b * b) % m); e becomes (e // 2); t becomes ((b * t) % m) if (0 < (e % 2)), else t 
+product, other names and order             recognised from 2 runs       right on 20 of 20 far larger   0.0 s | until (left < 1): left becomes (left // 2); sum becomes (((left % 2) * each) + sum); each becomes (each + each) (known: the process of a, n, t)
+product, other names and order             learned from the same 2 runs right on 20 of 20 far larger   0.1 s | until (left < 1): left becomes (left // 2); sum becomes (((left % 2) * each) + sum); each becomes (each + each) 
+product, other names and order             learned from 12 runs         right on 20 of 20 far larger   0.1 s | until (left < 1): left becomes (left // 2); sum becomes (((left % 2) * each) + sum); each becomes (each + each) 

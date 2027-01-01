@@ -1,0 +1,68 @@
+20:38 python3 test/both.py live none $F/M0 0 sleep records:life rates:life physics:life > $F/M0.txt 2>&1; touch $F/M0/done
+20:38 python3 test/both.py live none $F/B 0 sleep records:life records:life10 rates:many physics:life > $F/B.txt 2>&1; touch $F/B/done
+21:38 python3 test/both.py live none $F/R 0 sleep records:life > $F/R.txt 2>&1; touch $F/R/done
+22:01 python3 test/both.py live none $F/T 0 sleep rates:life > $F/T.txt 2>&1; touch $F/T/done
+22:03 python3 test/both.py live none $F/P 0 sleep physics:life > $F/P.txt 2>&1; touch $F/P/done
+22:30 python3 test/both.py live none $F/M1 1 sleep records:life rates:life physics:life > $F/M1.txt 2>&1; touch $F/M1/done
+22:38 python3 test/both.py live none $F/M2 2 sleep records:life rates:life physics:life > $F/M2.txt 2>&1; touch $F/M2/done
+23:37 python3 test/both.py ask - $F/r/rec_none.json records last71  >> $F/asked.txt
+23:45 python3 test/both.py ask - $F/r/phy_none.json physics kept  >> $F/asked.txt
+23:46 python3 test/both.py ask - $F/r/rat_none.json rates sealed  >> $F/asked.txt
+23:52 python3 test/both.py ask $F/M0 $F/r/rec_M0.json records last71  >> $F/asked.txt
+00:03 python3 test/both.py ask $F/M0 $F/r/phy_M0.json physics kept  >> $F/asked.txt
+00:11 python3 test/mistaken.py $F/M0 20 0 > $F/r/mistaken_20.txt 2>&1; python3 test/mistaken.py $F/M0 40 1 > $F/r/mistaken_40.txt 2>&1
+00:13 python3 test/linked.py $F/L $F/r/linked.json 5 records:life rates:life physics:life > $F/r/linked.txt 2>&1
+00:14 python3 test/both.py ask $F/M0 $F/r/rat_M0.json rates sealed  >> $F/asked.txt
+00:45 python3 test/both.py ask $F/R $F/r/rec_R.json records last71  >> $F/asked.txt
+00:54 python3 test/both.py ask $F/R $F/r/phy_R.json physics kept  >> $F/asked.txt
+01:07 python3 test/both.py ask $F/R $F/r/rat_R.json rates sealed 120 >> $F/asked.txt
+01:35 python3 test/both.py ask $F/T $F/r/rec_T.json records last71  >> $F/asked.txt
+02:00 python3 test/both.py ask $F/T $F/r/phy_T.json physics kept  >> $F/asked.txt
+02:10 python3 test/linked.py $F/L $F/r/linked.json 5 records:life rates:life physics:life > $F/r/linked.txt 2>&1
+02:10 python3 test/both.py ask $F/T $F/r/phy_T.json physics kept  >> $F/asked.txt
+02:11 python3 test/linked.py $F/L $F/r/linked.json 5 records:life rates:life physics:life > $F/r/linked2.txt 2>&1
+02:17 cd $F/code1; python3 test/both.py ask - $F/r/come_none.json rates come >> $F/asked1.txt
+02:24 cd $F/code1; python3 test/both.py ask $F/M0 $F/r/come_M0.json rates come >> $F/asked1.txt
+02:32 cd $F/code1; python3 test/both.py ask $F/B $F/r/come_B.json rates come >> $F/asked1.txt
+02:39 python3 test/both.py ask $F/T $F/r/rat_T.json rates sealed 120 >> $F/asked.txt
+02:53 cd $F/code1; python3 test/both.py ask - $F/r/come_none.json rates come >> $F/asked1.txt
+03:01 cd $F/code1; python3 test/both.py ask $F/M0 $F/r/come_M0.json rates come >> $F/asked1.txt
+03:09 cd $F/code1; python3 test/both.py ask $F/B $F/r/come_B.json rates come >> $F/asked1.txt
+03:15 python3 test/both.py ask $F/P $F/r/rec_P.json records last71  >> $F/asked.txt
+03:27 python3 test/both.py ask $F/P $F/r/phy_P.json physics kept  >> $F/asked.txt
+03:36 python3 test/both.py ask $F/M1 $F/r/rec_M1.json records last71  >> $F/asked.txt
+03:48 python3 test/both.py ask $F/M1 $F/r/phy_M1.json physics kept  >> $F/asked.txt
+03:54 python3 test/both.py ask $F/M2 $F/r/rec_M2.json records last71  >> $F/asked.txt
+04:03 python3 test/both.py ask $F/M2 $F/r/phy_M2.json physics kept  >> $F/asked.txt
+04:12 python3 test/both.py ask $F/B $F/r/rec_B.json records last71  >> $F/asked.txt
+04:21 FIRST=1 python3 test/both.py ask - $F/r/met_rates_none.json rates life  >> $F/asked.txt
+04:26 python3 test/linked.py $F/L $F/r/linked.json 3 records:life rates:life physics:life > $F/r/linked3.txt 2>&1
+04:41 FIRST=1 python3 test/both.py ask $F/M0 $F/r/met_rates_M0.json rates life  >> $F/asked.txt
+04:43 FIRST=1 python3 test/both.py ask - $F/r/met_physics_none.json physics life  >> $F/asked.txt
+04:57 FIRST=1 python3 test/both.py ask $F/M0 $F/r/met_physics_M0.json physics life  >> $F/asked.txt
+05:02 FIRST=1 python3 test/both.py ask - $F/r/met_records_none.json records life  >> $F/asked.txt
+05:09 FIRST=1 python3 test/both.py ask $F/M0 $F/r/met_records_M0.json records life  >> $F/asked.txt
+05:25 cd $F/code1; FIRST=1 python3 test/both.py ask $F/M0 $F/r/met2_rates_M0.json rates life >> $F/asked1.txt
+05:33 cd $F/code1; FIRST=1 python3 test/both.py ask $F/M0 $F/r/met2_physics_M0.json physics life >> $F/asked1.txt
+05:42 cd $F/old/neumann; python3 test/both.py ask - $F/r/rec_old.json records last71 >> $F/asked.txt
+05:42 cd $F/old/neumann; python3 test/both.py ask - $F/r/phy_old.json physics kept >> $F/asked.txt
+05:59 python3 test/against.py tables rates sealed $F/r/rat_operon.json 10 >> $F/asked.txt 2>&1; python3 test/against.py tables physics kept $F/r/phy_operon.json 10 >> $F/asked.txt 2>&1; python3 test/against.py records last71 $F/r/rec_sindy.json >> $F/asked.txt 2>&1
+06:00 python3 test/both.py ask $F/P $F/r/rat_P.json rates sealed 120 >> $F/asked.txt
+06:17 python3 test/both.py ask $F/M1 $F/r/rat_M1.json rates sealed 120 >> $F/asked.txt
+06:28 python3 test/both.py ask $F/M2 $F/r/rat_M2.json rates sealed 120 >> $F/asked.txt
+06:42 python3 test/both.py ask $F/B $F/r/phy_B.json physics kept  >> $F/asked.txt
+06:43 python3 test/both.py ask $F/B $F/r/rat_B.json rates sealed 120 >> $F/asked.txt
+06:48 cd $F/old/neumann; python3 test/both.py ask - $F/r/rat_old.json rates sealed 120 >> $F/asked.txt
+06:55 python3 test/both.py ask $F/M0/64 $F/r/rec_M0_64.json records last71  >> $F/asked.txt
+07:05 LESS=net python3 test/both.py ask $F/M0 $F/r/rec_M0_nonet.json records last71  >> $F/asked.txt
+07:14 cd $F/code1; python3 test/both.py ask - $F/r/one_rat_none.json rates sealed 120 >> $F/asked1.txt
+07:29 cd $F/code1; python3 test/both.py ask - $F/r/one_rec_none.json records last71 >> $F/asked1.txt
+07:31 cd $F/code1; python3 test/both.py ask - $F/r/one_phy_none.json physics kept >> $F/asked1.txt
+07:38 cd $F/code1; python3 test/both.py ask $F/M0 $F/r/one_rat_M0.json rates sealed 120 >> $F/asked1.txt
+07:38 cd $F/code1; python3 test/both.py ask $F/M0 $F/r/one_rec_M0.json records last71 >> $F/asked1.txt
+07:48 cd $F/code1; python3 test/both.py ask $F/M0 $F/r/one_phy_M0.json physics kept >> $F/asked1.txt
+07:54 cd $F/code1; for k in dev new later last; do python3 test/published.py $k ours $F/g/laws_$k.json "" 20 > $F/g/laws_$k.txt 2>&1; done
+07:57 cd $F/code1; python3 test/odebench.py AB $F/g/ode_1.json .01 0 > $F/g/ode_1.txt 2>&1
+07:58 cd $F/code1; for k in dev later last final; do python3 test/records.py $k $F/g/records_$k.json > $F/g/records_$k.txt 2>&1; done
+08:01 cd $F/code1; python3 test/feynman.py AB $F/g/srsd.json "" 20 .01 > $F/g/srsd.txt 2>&1
+08:06 cd $F/code1; export NETPY=/home/claude/netenv/bin/python; python3 test/processes.py $F/g/processes.json > $F/g/processes.txt 2>&1; python3 demo.py > $F/g/demo.txt 2>&1; python3 neumann.py whole water 3 > $F/g/water3.txt 2>&1; python3 neumann.py whole gas 2 > $F/g/gas2.txt 2>&1
