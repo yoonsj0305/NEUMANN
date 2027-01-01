@@ -5,7 +5,7 @@ from store import value,fit,num,nmse
 from words import dress,taken,places,foretold
 from terms import few,hopeful,nudged,sharpened,missed,bare,told
 from sayings import vocabulary,learned,Tongue,simpler
-from apart import first,builds,children
+from apart import first,builds,children,joined
 from met import recall,own,told as rowed
 from sayings import summed
 def library(X,words,most=1400):
@@ -71,6 +71,7 @@ def ways(Y,big):
 def above(X,Y,fine):
     """rows whose answer is more than scatter. They are chosen by what a rough guess says of their size, not by the answer itself: otherwise the choice would bend what is read from them"""
     u=np.log(np.abs(X)+1e-300); m,s=u[fine].mean(0),u[fine].std(0)+1e-12; z=(u-m)/s; g=np.sign(X)*(X.min(0)<0); d=X.shape[1]; a=np.abs(Y); L=np.log(a+1e-300); B=np.c_[tuple([np.ones(len(Y)),z,z*z]+[z[:,i]*z[:,j] for i in range(d) for j in range(i+1,d)]+[g[:,i]*g[:,j] for i in range(d) for j in range(i+1,d) if X[:,i].min()<0 and X[:,j].min()<0])]; o=[fine]; k=fine&(a>=np.quantile(a[fine],.5))
+    s0=0.
     for _ in range(4):
         if k.sum()<3*B.shape[1]: break
         p=B@np.linalg.lstsq(B[k],L[k],rcond=None)[0]; i=np.argsort(p[fine])[:max(30,int(.04*fine.sum()))]; s0=1.48*np.median(a[fine][i]); k=fine&(p>math.log(6*s0+1e-300))&(a>s0)
@@ -120,7 +121,8 @@ def overlaid(X,Y,store,sec=6.,seed=0,log=None,full=False,w0=None,depth=0,free=Fa
             if best is None or b[2]!=best[1]: best=(left(X,Y,b[2],w0),b[2],b[1])
         if not wide and d>1 and depth<3 and not(best and told_(best[0],best[2]) and plain_(best[1])): # the whole before its parts
             seen_=seen_ or first(X,Y,w0,seed=seed)
-            for v,way,G,B in builds(X,Y,w0,seen_)[:2]:
+            B_=builds(X,Y,w0,seen_)[:2]
+            for v,way,G,B in B_:
                 E=[]; L=[]; words=0.
                 for g,T,s_ in children(X,Y,sg/w0,way,B):
                     k=np.isfinite(T)&(s_<.2*np.median(np.abs(T[np.isfinite(T)])))
@@ -132,12 +134,23 @@ def overlaid(X,Y,store,sec=6.,seed=0,log=None,full=False,w0=None,depth=0,free=Fa
                 if len(E)<len(G): continue
                 e=" ".join(E[:1]+[z+" "+way for z in E[1:]]); f,e=fit(Xt,Yt,e,150,wt)
                 if way=="+": # of what stands apart from everything there is one at most
-                    try: P_=summed(e); k_=P_.pop((),0.); f,e=min([fit(Xt,Yt,z,150,wt) for z in (rowed(P_)+f" {k_!r} +",rowed(P_))],key=lambda z:fits_(miss(z[1]))+ln*own(z[1]))
+                    try: P_=summed(e); k_=P_.pop((),0.); f,e=min([fit(Xt,Yt,z,150,wt) for z in ((rowed(P_)+f" {k_!r} +",rowed(P_)) if P_ else (repr(float(k_)),))],key=lambda z:fits_(miss(z[1]))+ln*own(z[1]))
                     except Exception: pass
                 if np.isfinite(f):
                     C.append((fits_(miss(e))+words+sum(1 for t in e.split() if num.match(t) and t not in("1.0","-1.0"))*ln,miss(e),e)); z=left(X,Y,e,w0)
                     if best is None or C[-1][0]==min(C)[0]: best=(z,e,C[-1][1])
                     if told_(z,C[-1][1]): break
+            if not(best and told_(best[0],best[2]) and(plain_(best[1]) or depth)): # and what acts only together, as one thing
+                for v,i,j,u,U in joined(X,Y,w0,seen_)[:2]:
+                    if late(.7) or v<max([3.]+[b[0] for b in B_]): break
+                    K_=[k for k in range(d) if k not in(i,j)]; r=overlaid(np.c_[X[:,K_],U],Y,store,max(.3,.45*(sec-(time.process_time()-t0))),seed,log and (lambda s:log("      "+s)),full,w0/sg,depth+1,free)
+                    if not r: continue
+                    e=" ".join((u if int(t[1:])==len(K_) else f"x{K_[int(t[1:])]}") if t[0]=="x" and t[1:].isdigit() else t for t in r[0][1].split()); f,e=fit(Xt,Yt,e,150,wt); z=left(X,Y,e,w0); f=miss(e)
+                    if log: log(f"    one thing: {u} likelier by {v:.0f}: {z:.2f} {f/sg/sg:.2f} {e[:110]}")
+                    if np.isfinite(f):
+                        C.append((fits_(f)+sum(1 for t in e.split() if num.match(t) and t not in("1.0","-1.0"))*ln+tongue_cost(r[0][1],tongue)+math.log(d*d*2),f,e))
+                        if best is None or C[-1][0]==min(C)[0]: best=(z,e,f)
+                        if told_(z,f): break
         q_=time.process_time(); spent[wide]+=q_-tick; tick=q_
         if best and told_(best[0],best[2]) and (plain_(best[1]) or was and min(C)[0]>was-3) or late(.6) or wide<3 and not(full or worthwhile(store,wide+1,sec,"depths of tables")): break
         was=min(C)[0] if C else None # what tells it all, but in many words, has to stand one more look

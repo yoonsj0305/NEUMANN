@@ -64,7 +64,7 @@ def changes(X,D,store,most=3):
     if not store or not store.facts.get("forms"): return [[] for _ in range(D.shape[1])]
     i=np.unique(np.linspace(0,len(X)-1,min(len(X),600)).astype(int)); m=len(store.facts["forms"])
     for y in D.T:
-        y=y[i]; w=np.full(len(i),1/(np.std(y)+1e-300)); L=recall(X[i],y,w,store,lambda f,e,k:40*math.log(f+3e-4)+3.8*own(e)+math.log(1+m/k),limit=250,fewer=True,best_=most); c=[]
+        y=y[i]; w=np.full(len(i),1/(np.std(y)+1e-300)); L=recall(X[i],y,w,store,lambda f,e,k:40*math.log(f+3e-4)+3.8*own(e)+math.log(1+m/k),limit=60,fewer=True,best_=most); c=[]
         for _,f,e,_ in L:
             try: c+=[[(said(m_),float(b)) for m_,b in summed(e).items()]] if f<.3 else []
             except Exception: pass
@@ -75,10 +75,15 @@ def whole(e):
     """the key of a law's own form"""
     try: P={m:c for m,c in summed(e).items() if abs(c)>0 and np.isfinite(c)}; return key(P,sorted({t for t in told(P).split() if t[0]=="x" and t[1:].isdigit()},key=lambda v:int(v[1:])))[0]
     except Exception: return None
+def given(store,frm,e):
+    """from whom its forms were: those who had each of them first"""
+    F=store.facts.get("forms",{})
+    try: return sorted({F[k]["seen"][0] for k,_,_ in forms(e) if k in F and F[k]["seen"][0]!=frm})
+    except Exception: return []
 def trace(store,frm,X,Y,sg,e,most=400):
     """a few of the rows stay with what was thought of them, until another has said the same: so a thought can be taken back. e: the law, or None"""
     T=store.facts.setdefault("traces",[]); T[:]=[z for z in T if z["frm"]!=frm]; i=np.random.default_rng(0).permutation(len(Y))[:most]
-    T.append(dict(frm=frm,X=np.round(X[i],9).tolist(),Y=Y[i].tolist(),sg=float(sg),e=e,met=0 if e is None else len(store.facts.get("forms",{}))))
+    T.append(dict(frm=frm,X=np.round(X[i],9).tolist(),Y=Y[i].tolist(),sg=float(sg),e=e,by=given(store,frm,e) if e else [],met=0 if e is None else len(store.facts.get("forms",{}))))
 def forget(store,frm,but=()):
     """a law is no longer believed: what only it had taught goes with it -> the forms that are gone"""
     F=store.facts.get("forms",{}); gone=[]
@@ -91,8 +96,9 @@ def reread(store):
     F=store.facts.get("forms",{}); K=list(F); T=store.facts.get("traces",[]); o=[]; keep_=[]
     for z in T:
         X,Y=np.array(z["X"]),np.array(z["Y"]); n=len(Y); w=np.full(n,1/z["sg"]); ln=.75*math.log(3*n); k_=whole(z["e"]) if z["e"] else None
-        if k_ in F and len(F[k_]["seen"])>1 and "doubt" not in z: continue # another says the same: it needs no witness any more
-        keep_.append(z); price=lambda f,e,k:n*(.5*f if f<=1 else .5*(1+math.log(f)))+ln*own(e)+math.log(1+len(F)/k); off=lambda e:(lambda p:float(np.mean(((p-Y)*w)**2)) if np.all(np.isfinite(p)) else np.inf)(value(X,e)); f0=off(z["e"]) if z["e"] else np.inf
+        price=lambda f,e,k:n*(.5*f if f<=1 else .5*(1+math.log(f)))+ln*own(e)+math.log(1+len(F)/k); off=lambda e:(lambda p:float(np.mean(((p-Y)*w)**2)) if np.all(np.isfinite(p)) else np.inf)(value(X,e)); f0=off(z["e"]) if z["e"] else np.inf
+        if f0<2.5 and k_ in F and len(F[k_]["seen"])>1: continue # another says the same, and so do its rows: it needs no witness any more
+        keep_.append(z)
         new=set(K[min(z["met"],len(K)):]); z["met"]=len(K); L=recall(X,Y,w,store,price,only=new) if new else []
         if L and L[0][1]<1.5 and L[0][0]<(price(f0,z["e"],1)-3 if z["e"] else np.inf): o.append((z,L[0][2],L[0][1]))
         elif z["e"] and f0>2.5: o.append((z,None,f0))

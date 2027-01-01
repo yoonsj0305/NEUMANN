@@ -234,23 +234,30 @@ class Neumann:
             d=len(q["names"]); now=F.setdefault(d,feel(s.store).first(d)); new=len(now-set(q.get("had",())))/len(now)
             if new>=least or q.get("why")=="time" and q["tried"]<2: o.append((new,q))
         return [q for _,q in sorted(o,key=lambda z:-z[0])]
-    def reconsider(s):
-        """what was thought of earlier rows, in the light of what is known now -> [(where, what was thought, what is thought now)]"""
-        from met import reread,forget,forms,trace; from sayings import heard; from rough import left; o=[]
+    def reconsider(s,sec=3.):
+        """what was thought of earlier rows, in the light of what is known now. A thought that its own rows contradict is given up and the rows are read anew; and whatever had leaned on it is read anew without it -> [(where, what was thought, what is thought now)]"""
+        from met import reread,forget,forms; from sayings import heard; from rough import left,overlaid; o=[]; anew=[]; T={z["frm"]:z for z in s.store.facts.get("traces",[])}; fell=set(); S=s.store.facts.get("sayings",[])
+        def drop(z,but=()): # it is no longer believed, nor is what only it had taught
+            forget(s.store,z["frm"],but); S[:]=[v for v in S if v["seen"]!=z["frm"]]
+            for D in s.store.laws.values():
+                for L in D:
+                    if z["frm"] in L["seen"][:1] and L["on"]: L["on"]=False
+        def take(z,e,X): was=z["e"]; z.update(e=e,was=(z.get("was") or [])+[was]); heard(s.store,[e],z["frm"],table=X.shape[1],X=X); o.append((z["frm"],was,e))
         for z,e,f in reread(s.store):
-            X,Y=np.array(z["X"]),np.array(z["Y"]); q=next((q for q in s.open if q["frm"]==z["frm"]),None); was=z["e"]
-            if was is None: # it was open: now all its rows are asked
+            X=np.array(z["X"]); q=next((q for q in s.open if q["frm"]==z["frm"]),None)
+            if z["e"] is None: # it was open: now all its rows are asked
                 if q is None or e is None: continue
                 f,e=fit(q["X"],q["Y"],e,80); p=value(q["X"],e)
-                if not(np.mean((p-q["Y"])**2)<1.35*z["sg"]**2 and left(q["X"],q["Y"],e)<.045): continue
-                X=q["X"]; s.open[:]=[v for v in s.open if v is not q]
-            else:
-                forget(s.store,z["frm"],[k for k,_,_ in forms(e,[1.]*X.shape[1])] if e else ()); S=s.store.facts.get("sayings",[])
-                for D in s.store.laws.values():
-                    for L in D:
-                        if z["frm"] in L["seen"][:1] and L["on"]: L["on"]=False; L["instead"]=e
-                if e is None: S[:]=[v for v in S if v["seen"]!=z["frm"]]
-            z.update(e=e,was=(z.get("was") or [])+[was]); e and heard(s.store,[e],z["frm"],table=X.shape[1],X=X); o.append((z["frm"],was,e))
+                if np.mean((p-q["Y"])**2)<1.35*z["sg"]**2 and left(q["X"],q["Y"],e)<.045: s.open[:]=[v for v in s.open if v is not q]; take(z,e,q["X"])
+            elif e: drop(z,[k for k,_,_ in forms(e,[1.]*X.shape[1])]); take(z,e,X) # said better now
+            else: fell.add(z["frm"]); anew.append(z); drop(z)
+        while anew: # and who had it from there?
+            z=anew.pop(); X,Y=np.array(z["X"]),np.array(z["Y"])
+            for v in T.values():
+                if z["frm"] in fell and v["e"] and v["frm"] not in fell and z["frm"] in v.get("by",[]): fell.add(v["frm"]); anew.insert(0,v); drop(v)
+            z["by"]=[]; R=overlaid(X,Y,s.store,sec)
+            if R and R[0][2]<.045: z["met"]=len(s.store.facts.get("forms",{})); take(z,R[0][1],X)
+            else: o.append((z["frm"],z["e"],None)); z.update(e=None,was=(z.get("was") or [])+[z["e"]],met=0)
         return o
     def which(s,offers,look=12):
         """which of these to study next? offers: {name: (times, numbers)}, one record of each. It skims some of them and takes the one it expects most from: how likely is it that something this well told at first glance, of so many quantities, will be understood (its own life says), and is there anything new in it (what is told at once is made of what it knows) -> name"""

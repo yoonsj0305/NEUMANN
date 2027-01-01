@@ -6,7 +6,8 @@ def seen(x): return np.log(x) if np.all(x>0) and x.max()/x.min()>4 else x
 class Build:
     """T = sum over groups of a smooth function of the group's quantities; every quantity has one length, all groups one size. e: how large the scatter of every number may be, up to one factor"""
     def __init__(s,U,T,e,groups,p=None,its=2):
-        s.U,s.G=U,groups; s.m=float(np.average(T,weights=1/e**2)); s.T=T-s.m; s.e=e; s.sd=float(np.std(s.T))+1e-300; d=U.shape[1]
+        s.U,s.G=U,groups; ok=np.isfinite(T)&np.isfinite(e)&(e>0); T=np.where(ok,T,np.median(T[ok]) if ok.any() else 0.); e=np.where(ok,e,1e6*(np.std(T)+1e-300)); s.m=float(np.average(T,weights=1/e**2)); s.T=T-s.m; s.e=e # what cannot be said of a row is no part of it
+        s.sd=float(np.std(s.T))+1e-300; d=U.shape[1]
         s.D=[np.subtract.outer(U[:,j],U[:,j])**2/(2*np.var(U[:,j])+1e-300) for j in range(d)]; s.p=np.r_[np.full(d,-.7),math.log(2.),math.log(3.)] if p is None else np.array(p,float); s.v=s.evidence(s.p)
         step=np.r_[np.full(d,.9),.7,.8]
         for _ in range(its):
@@ -34,6 +35,29 @@ class Build:
 def first(X,Y,w=None,most=300,seed=0):
     """a smooth look at some of the rows, as if nothing stood apart -> (rows, the look, scatter in the units of the answer times its worth w)"""
     w=np.ones(len(Y)) if w is None else w; i=np.random.default_rng(seed).permutation(len(Y))[:most]; U=np.stack([seen(X[:,j]) for j in range(X.shape[1])],1)[i]; B=Build(U,Y[i],(.01*np.std(Y[i]*w[i])+1e-300)/w[i],(tuple(range(X.shape[1])),)); return i,B,float(np.std(Y[i]*w[i]))*.01*math.exp(B.p[-1])/3
+def slopes(B,V):
+    """how the look changes with each of its coordinates, at V"""
+    K=s_=None; g=B.G[0]; K=B.K(g,B.p)*B.sd**2+(3*B.sd)**2+np.diag((B.e*math.exp(B.p[-1])/3)**2+1e-9*B.sd**2); a=cho_solve(cho_factor(K,lower=True),B.T); L=[math.exp(2*B.p[j])/np.var(B.U[:,j]) for j in g]
+    k=B.sd**2*np.exp(2*B.p[-2])*np.exp(-sum(np.subtract.outer(V[:,j],B.U[:,j])**2/2*L[j] for j in g)); return np.stack([-(k*np.subtract.outer(V[:,j],B.U[:,j])*L[j])@a for j in g],1)
+def joined(X,Y,w,seen_,log=None):
+    """do two quantities act only together, as one thing that nobody has named? Then what the look changes with the one stands everywhere in the same proportion to what it changes with the other: of their logarithms, and it is a product of powers; of themselves, and it is a sum -> [(how much likelier than apart, i, j, formula of the one thing, its values)], the likeliest first"""
+    i_,F,sg=seen_; U=F.U; X_=X[i_]; Y_=Y[i_]; d=X.shape[1]; G=slopes(F,U); o=[]; dl=np.stack([np.ones(len(U)) if np.allclose(U[:,j],X_[:,j]) else 1/X_[:,j] for j in range(d)],1)*G; v0=F.v; e=sg/w[i_]; C=[]; ok_=np.all(X_>0,0)
+    for how,D in (("^",dl*X_),("+",dl)):
+        for i,j in itertools.combinations(range(d),2):
+            if how=="^" and not np.any(ok_[[i,j]]): continue
+            A=D[:,[i,j]]; s2=np.linalg.svd(A,full_matrices=False); share=s2[1][1]**2/(np.sum(s2[1]**2)+1e-300); a,b=s2[2][0]
+            if abs(a)<abs(b) if how=="+" or np.all(ok_[[i,j]]) else ok_[i]: i,j,a,b=j,i,b,a # of a power only the base may have a sign
+            if share<.03 and .02<abs(b/(a+1e-300))<9: C.append((share,how,i,j,float(b/a)))
+    C.sort()
+    for share,how,i,j,c in C[:5]:
+        if how=="^": r=min((1,-1,.5,-.5,1/3,-1/3,2/3,-2/3,.25,-.25),key=lambda z:abs(z-c)); c=r if abs(c-r)<.12 else c
+        else: c=round(c) if abs(c-round(c))<.06 and round(c) else c
+        u=lambda X:X[:,i]*X[:,j]**c if how=="^" else X[:,i]+c*X[:,j]
+        q=u(X_); keep_=[k for k in range(d) if k not in(i,j)]; V=np.c_[np.log(q) if np.all(q>0) and q.max()/q.min()>4 else q,U[:,keep_]]; B=Build(V,Y_,e,(tuple(range(d-1)),),np.r_[0.,F.p[keep_],F.p[-2:]],its=2)
+        f=(f"x{i} x{j} *" if c==1 else f"x{i} x{j} inv *" if c==-1 else f"x{i} x{j} abs {float(c)!r} ^ *") if how=="^" else f"x{i} x{j} +" if c==1 else f"x{i} x{j} -1.0 * +" if c==-1 else f"x{i} x{j} {float(c)!r} * +"
+        if log: log(f"  {f}: {share:.3f} {B.v:.1f} against {v0:.1f}")
+        if B.v>v0-1: o.append((B.v-v0,i,j,f,u(X)))
+    return sorted(o,key=lambda z:-z[0])
 def shaky(X,Y):
     """how much of the answer is scatter, as far as a smooth look can tell -> its share of the spread"""
     return first(X,Y,most=200)[2]/(np.std(Y)+1e-300)

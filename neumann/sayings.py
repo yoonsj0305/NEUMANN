@@ -253,7 +253,7 @@ def grown(tongue,d,most=26):
     return [(c,p) for p,c in o.items() if p not in tongue.n]
 def phrases(X,T,Y,total=1500,each=3):
     """terms (pieces said of quantities) with numbers put in. A number of its own is not guessed: the term is tried with many, and those are kept with which it tells most of what plain terms leave of the changes Y -> for each term [(formula, values, how many numbers of its own)]"""
-    n=len(X); d=X.shape[1]; H={}; o=[]; N=0; i=np.unique(np.linspace(0,n-1,min(n,700)).astype(int)); Z=X[i]/(np.abs(X).max(0)+1e-300); P=np.c_[np.ones(len(i)),Z,np.stack([Z[:,a]*Z[:,b] for a in range(d) for b in range(a,d)],1)]; Q=np.linalg.svd(P/np.linalg.norm(P,axis=0),full_matrices=False)[0]; Y=Y[i]; s_=np.median(np.abs(Y),0)*4+1e-300; Y=np.clip(Y,-3*s_,3*s_); Y=Y-Q@(Q.T@Y)
+    n=len(X); d=X.shape[1]; H={}; o=[]; N=0; i=np.unique(np.linspace(0,n-1,min(n,700)).astype(int)); Z=X[i]/(np.abs(X).max(0)+1e-300); P=np.c_[np.ones(len(i)),Z,np.stack([Z[:,a]*Z[:,b] for a in range(d) for b in range(a,d)],1)]; Q=np.linalg.svd(np.nan_to_num(P/np.linalg.norm(P,axis=0),posinf=0.,neginf=0.),full_matrices=False)[0]; Y=Y[i]; s_=np.median(np.abs(Y),0)*4+1e-300; Y=np.clip(Y,-3*s_,3*s_); Y=Y-Q@(Q.T@Y)
     cols=[X[i,j] for j in range(d)]; full=[X[:,j] for j in range(d)]
     for t in T:
         if N>total: o.append([]); continue

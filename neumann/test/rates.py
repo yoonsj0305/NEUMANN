@@ -66,7 +66,8 @@ def make():
     o=sorted(O.values(),key=lambda p:H("order "+p["form"])); J=[p for p in o if p["part"]=="open"]
     for i,p in enumerate(J): p["part"]="dev" if i%4==0 else "life"
     os.makedirs(os.path.dirname(CACHE),exist_ok=True); pickle.dump(o,open(CACHE,"wb")); print(n,len(o),{w:sum(p["part"]==w for p in o) for w in("life","dev","sealed")})
-def load(part): return [p for p in pickle.load(open(CACHE,"rb")) if p["part"]==part]
+def told(p): Y=rows(p,200)[2]; return bool(np.all(np.isfinite(Y)) and np.std(Y)>0) # a law that gives no number, or always the same, asks nothing
+def load(part): return [p for p in pickle.load(open(CACHE,"rb")) if p["part"]==part and told(p)]
 def rows(p,n=400,sc=.01,again=0):
     g=np.random.default_rng((H(p["id"])+again)%2**32); X=g.uniform(.05,4,(n,p["d"])); y=eval(p["e"],ENV,{f"x{i}":X[:,i] for i in range(p["d"])})*np.ones(n); return X,y+sc*np.std(y)*g.normal(size=n),y
 if __name__=="__main__": make()
