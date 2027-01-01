@@ -14,8 +14,8 @@ def meet(n,q,keep,sec=20.):
     try:
         if q["w"]=="records":
             A,asked=n.explore(lab_(p,q["sc"]),p["U"][0],[f"u{j+1}" for j in range(p["d"])],frm=p["id"],sec=sec,keep=keep); E=spoken(A); cpu=time.process_time()-t; off=others.rights(p,E); return dict(id=p["id"],w=q["w"],ok=bool(max(off)<.03),near=bool(max(off)<.1),law=all(a.law for a in A.values()),oks=[bool(z<.03) for z in off],nears=[bool(z<.1) for z in off],known=[bool(a.law or getattr(a,"known",False)) for a in A.values()],e=E,cpu=cpu,asked=len(asked))
-        m=sys.modules["rates"] if q["w"]=="rates" else __import__("physics"); X,Z,_=m.rows(p); XT,_,YT=m.rows(p,1000,0.,1); a=n.see(X,Z,[f"{p['id']} {j+1}" for j in range(p["d"])],frm=p["id"],sec=sec,keep=keep); cpu=time.process_time()-t; e=a.raw.get("e") if isinstance(getattr(a,"raw",None),dict) else None; P=value(XT,e) if e else np.full(len(YT),np.nan); f=float(np.mean((P-YT)**2)/np.var(YT)) if np.all(np.isfinite(P)) else 9.
-        return dict(id=p["id"],w=q["w"],ok=f<1e-5,near=f<1e-4,law=bool(a.law),oks=[f<1e-5],nears=[f<1e-4],known=[bool(a.law)],e=[e],off=f,cpu=cpu,asked=1,text=a.text[:200] if a.text else None)
+        m=sys.modules["rates"] if q["w"]=="rates" else __import__("physics"); X,Z,_=m.rows(p,again=q.get("again",0)); XT,_,YT=m.rows(p,1000,0.,1); a=n.see(X,Z,[f"{p['id']} {j+1}" for j in range(p["d"])],frm=p["id"],sec=sec,keep=keep); cpu=time.process_time()-t; e=a.raw.get("e") if isinstance(getattr(a,"raw",None),dict) else None; P=value(XT,e) if e else np.full(len(YT),np.nan); f=float(np.mean((P-YT)**2)/np.var(YT)) if np.all(np.isfinite(P)) else 9.
+        return dict(id=q["id"],w=q["w"],ok=f<1e-5,near=f<1e-4,law=bool(a.law),oks=[f<1e-5],nears=[f<1e-4],known=[bool(a.law)],e=[e],off=f,cpu=cpu,asked=1,text=a.text[:200] if a.text else None)
     except Exception as x: d=p["d"] if q["w"]=="records" else 1; return dict(id=p["id"],w=q["w"],ok=False,near=False,law=False,oks=[False]*d,nears=[False]*d,known=[False]*d,e=None,cpu=time.process_time()-t,asked=0,broke=repr(x)[:120])
 def tally(R): K=[(k,o,m) for r in R for k,o,m in zip(r["known"],r["oks"],r["nears"])]; return dict(n=len(R),right=sum(r["ok"] for r in R),sure_right=sum(r["law"] and r["ok"] for r in R),sure_wrong=sum(r["law"] and not r["ok"] for r in R),gross=sum(r["law"] and not r["near"] for r in R),laws_right=sum(o for r in R for o in r["oks"]),known=sum(k for k,*_ in K),known_wrong=sum(k and not o for k,o,_ in K),cpu=round(sum(r["cpu"] for r in R)),broke=sum("broke" in r for r in R))
 def one(z): h,q,m=z; n=Neumann(h if h and os.path.exists(h+"/store.json") else ""); m and m(n); return meet(n,q,False)
@@ -26,6 +26,9 @@ if __name__=="__main__":
     w,a=sys.argv[1],sys.argv[2:]
     if w=="ask":
         import multiprocessing as mp; Q=world(a[2],a[3],int(a[4]) if len(a)>4 else 99999)
+        Q=[dict(q,again=10*k) for k in range(int(os.environ.get("AGAIN",1))) for q in Q] # the same laws on other rows with other scatter
+        for q in Q:
+            if q["again"]: q["id"]+=f" again {q['again']}"
         with mp.get_context("fork").Pool(int(os.environ.get("JOBS",1))) as q: R=q.map(one,[(a[0],p,less) for p in Q],chunksize=1)
         json.dump(dict(tally=tally(R),R=R),open(a[1],"w"),default=float); print(a[0],*a[2:],tally(R),flush=True)
     if w=="live":

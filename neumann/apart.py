@@ -31,14 +31,17 @@ class Build:
         """what each group adds at other places -> (groups, apart)"""
         K=[s.K(g,s.p)*s.sd**2 for g in s.G]; c=cho_factor(sum(K)+(3*s.sd)**2+np.diag((s.e*math.exp(s.p[-1])/3)**2+1e-9*s.sd**2),lower=True); a=cho_solve(c,s.T); D=[np.subtract.outer(V[:,j],s.U[:,j])**2/(2*np.var(s.U[:,j])+1e-300)*math.exp(2*s.p[j]) for j in range(V.shape[1])]
         return [s.sd**2*np.exp(2*s.p[-2])*np.exp(-sum(D[j] for j in g))@a for g in s.G],s.m+(3*s.sd)**2*float(a.sum())
-def shaky(X,Y,most=200,seed=0):
+def first(X,Y,w=None,most=300,seed=0):
+    """a smooth look at some of the rows, as if nothing stood apart -> (rows, the look, scatter in the units of the answer times its worth w)"""
+    w=np.ones(len(Y)) if w is None else w; i=np.random.default_rng(seed).permutation(len(Y))[:most]; U=np.stack([seen(X[:,j]) for j in range(X.shape[1])],1)[i]; B=Build(U,Y[i],(.01*np.std(Y[i]*w[i])+1e-300)/w[i],(tuple(range(X.shape[1])),)); return i,B,float(np.std(Y[i]*w[i]))*.01*math.exp(B.p[-1])/3
+def shaky(X,Y):
     """how much of the answer is scatter, as far as a smooth look can tell -> its share of the spread"""
-    i=np.random.default_rng(seed).permutation(len(Y))[:most]; U=np.stack([seen(X[:,j]) for j in range(X.shape[1])],1)[i]; B=Build(U,Y[i],np.full(len(i),.01*np.std(Y[i])+1e-300),(tuple(range(X.shape[1])),)); return .01*math.exp(B.p[-1])/3
-def builds(X,Y,most=300,log=None,seed=0):
-    """-> ([(how much likelier than undivided, way, groups, the look built so)], the likeliest first; scatter; the look at the rows that were asked). way: "+" the groups add up to the answer, "*" they multiply"""
-    n,d=X.shape; i=np.random.default_rng(seed).permutation(n)[:most]; U=np.stack([seen(X[:,j]) for j in range(d)],1)[i]; X,Y=X[i],Y[i]; full=(tuple(range(d)),); F=Build(U,Y,np.full(len(Y),.01*np.std(Y)),full); sg=np.std(Y)*.01*math.exp(F.p[-1])/3; P_,c_=F.parts(); look=c_+P_[0]; o=[]; W=[("+",np.arange(len(Y)),Y,np.full(len(Y),sg))]
+    return first(X,Y,most=200)[2]/(np.std(Y)+1e-300)
+def builds(X,Y,w,seen_,log=None):
+    """-> ([(how much likelier than undivided, way, groups, the look built so)], the likeliest first. seen_: what first() saw. way: "+" the groups add up to the answer, "*" they multiply"""
+    d=X.shape[1]; i,F,sg=seen_; U=F.U; Y=Y[i]; sg=sg/w[i]; full=(tuple(range(d)),); P_,c_=F.parts(); look=c_+P_[0]; o=[]; W=[("+",np.arange(len(Y)),Y,sg)]
     k=np.flatnonzero((np.abs(look)>5*sg)&(np.sign(look)==np.sign(Y)))
-    if len(k)>=40+10*d: W.append(("*",k,np.log(np.abs(Y[k])),sg/np.abs(look[k])))
+    if len(k)>=40+10*d: W.append(("*",k,np.log(np.abs(Y[k])),sg[k]/np.abs(look[k])))
     for way,k,T,e in W if d>1 else []:
         B=Build(U[k],T,e,full,np.r_[F.p[:-1],math.log(3.)]); best=(B.v,full,B.p); v0=B.v
         while True: # the likeliest split of the groups there are
@@ -54,17 +57,17 @@ def builds(X,Y,most=300,log=None,seed=0):
             if log: log(f"  {way} {G} {B.v:.1f} against {best[0]:.1f}")
             if B.v<best[0]-1: break
             best=(B.v,G,B.p); o.append((B.v-v0,way,G,B))
-    return sorted(o,key=lambda z:-z[0]),sg,look
-def children(X,Y,way,B):
-    """the questions that are left when the whole is taken apart -> [(quantities, answer, how much each row is worth)]: what a group adds, or multiplies, when the others are taken as they look"""
+    return sorted(o,key=lambda z:-z[0])
+def children(X,Y,sg,way,B):
+    """the questions that are left when the whole is taken apart sg: the scatter of each row -> [(quantities, answer, its scatter)]: what a group adds, or multiplies, when the others are taken as they look; the look itself may be off by a little"""
     from scipy.spatial import cKDTree
     U=np.stack([seen(X[:,j]) for j in range(X.shape[1])],1); P,c=B.tell(U); o=[]; whose=False
     for i,g in enumerate(B.G):
         r=sum(p for k,p in enumerate(P) if k!=i)
-        if way=="+": o.append((g,Y-r-(c if i else 0.),np.ones(len(Y)))); continue
+        if way=="+": o.append((g,Y-r-(c if i else 0.),1.1*sg)); continue
         f=np.exp(r+(c if i else 0.)); T=np.abs(Y)/f
         if not whose and (np.all(Y[f>np.median(f)]<0) or not np.all(Y[f>np.median(f)]>0)): # whose is the sign? It goes with the group in which neighbours share it
             V=U[:,list(g)]/U[:,list(g)].std(0); big=T>.2*np.median(T); k=np.flatnonzero(big); n_=cKDTree(V[k]).query(V[k],k=4)[1][:,1:]; same=float(np.mean(np.sign(Y[k])[n_]==np.sign(Y[k])[:,None]))
             if same>.85: whose=True; T=Y/f
-        o.append((g,T,f))
+        o.append((g,T,np.sqrt((sg/f)**2+(.007*T)**2)))
     return o if whose or way=="+" or np.mean(Y>0)>.98 else []

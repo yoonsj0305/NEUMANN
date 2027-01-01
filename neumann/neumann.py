@@ -71,10 +71,11 @@ class Neumann:
             if r.get("rough"): r["root"]=rooted(X,Y,r["e"])
             K_=remember(r,X,names,s.store,frm)
             [L.update(of=of) for L in K_ if isinstance(L,dict) and "names" in L and "of" not in L]
+            from sayings import heard; from met import keep as met_; " F" in r["e"] or (heard(s.store,[r["e"]],frm,table=X.shape[1]),met_(s.store,r["e"],X,frm))
             if r.get("rough"): [L.update(scatter=float(r["hidden"])) for L in K_ if isinstance(L,dict)]
         if law and r.get("rough"): return Answer(r["text"],ask(r["e"]),r["hidden"],["read through scatter: its numbers are known no better than that, and what it leaves tells nothing more"]+[h[0] for h in r["how"][1:]],time.process_time()-t0,True,raw=r)
         if law: return Answer(r["text"],ask(r["e"]),r["hidden"],[h[0] for h in r["how"]],time.process_time()-t0,True,raw=r)
-        if keep and not few and len(s.open)<12 and not any(q["frm"]==frm for q in s.open): i=np.random.default_rng(0).permutation(len(Y))[:1200]; s.open.append(dict(frm=frm,names=names,X=X[i],Y=Y[i],tried=1)) # not understood: a question to come back to
+        if keep and not few and len(s.open)<12 and not any(q["frm"]==frm for q in s.open): i=np.random.default_rng(0).permutation(len(Y))[:1200]; s.open.append(dict(frm=frm,names=names,X=X[i],Y=Y[i],tried=1,words=len(s.store.facts.get("sayings",[])))) # not understood: a question to come back to
         G=leftover(X,Y,seed) if few or r["look"] is None else r["look"]; K=K or fewrows(X,Y,names,s.store); O=[((cv or crossed(lambda a:leftover(X[a],Y[a],seed),X,Y)) if few else G.v,"no law found: a smooth look at "+", ".join(names),lambda Z:G(np.asarray(Z,float).reshape(len(Z),-1)),[],False)]
         if plain_[1]: O.append((plain_[0],say(plain_[1],names)+" (the plainest that the few rows allow)",ask(plain_[1]),["read from few rows"],False))
         if r["e"]: O.append((crossed(lambda a:ask(fit(X[a],Y[a],r["e"],100)[1]),X,Y) if few else r["hidden"],r["text"],ask(r["e"]),[h[0] for h in r["how"]],False))
@@ -265,8 +266,11 @@ class Neumann:
                         B=s.beneath([r[:,1] for r in R],[r[:,2:] for r in R],q["names"],sec); q["beneath"]={k:v.text for k,v in B.items()} if B else None; got+=[f"beneath {q['frm']} something moves that nobody measured"] if B else []
             for q in list(s.open):
                 if q.get("kind")=="record" or time.process_time()-t0>most: continue
-                if q.get("words")==W and q["tried"]>2: continue # nothing new to look at it with
-                s.open.remove(q); a=s.see(q["X"],q["Y"],q["names"],sec=sec,frm=q["frm"],seed=q["tried"]+10)
+                dreams=s.store.facts.setdefault("dreams",[0,0,0.]); D=s.store.facts.get("depths"); w_=len(s.store.facts.get("sayings",[])); W=w_ if w_ else W
+                if q.get("words",0)*1.5+4>W and not got or not retry: continue # nothing much new to look at it with
+                if D and dreams[0]>7 and dreams[2]/(1+dreams[1])>3*sum(d[2] for d in D)/(1+sum(d[1] for d in D)): break
+                t_=time.process_time(); s.open.remove(q); a=s.see(q["X"],q["Y"],q["names"],sec=sec,frm=q["frm"],seed=q["tried"]+10)
+                dreams[0]+=1; dreams[1]+=bool(a.law); dreams[2]+=time.process_time()-t_
                 if a.law: done.append((q["frm"],a))
                 else: s.open[:]=[o for o in s.open if o["frm"]!=q["frm"]]+[dict(q,tried=q["tried"]+1,words=W)]
             if not any(True for _ in done[len(new):]) and not got: break

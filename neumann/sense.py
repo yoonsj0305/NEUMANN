@@ -13,7 +13,7 @@ def read(e):
         for q in pieces(m): b,n=blank(q); T.append((b,tuple(n)))
         o.append((tuple(sorted(T,key=repr)),1 if c>0 else -1))
     return o
-def flat(L): return [(i,T,z) for i,e in enumerate(L) for T,z in e]
+def flat(L): return [(i,T,z) for i,e in enumerate(L) for T,z in e or ()]
 def tokens(p):
     o=[]
     def b_(b,w):
@@ -47,11 +47,11 @@ def score(P,e,O,R,c,M,np_): # e: t x D, O: t x OWN, R: t x c x REL, c: c x D
 class Sense:
     def __init__(s,tongue,systems=(),P=None):
         """tongue: counted pieces; systems: the laws that were understood, [[formula, ...], ...]"""
-        s.t,s.P=tongue,P; n=np.array([.5,2,1.5,.5,.1])
+        s.t,s.P=tongue,P; n=np.array([.5,2,1.5,.5,.1]); n0=n/n.sum()
         for L in systems:
             for e in L:
-                for T,_ in e: n[min(len(T),4)]+=1
-        s.k=np.log(n/n.sum()); s.U={}; s.neg={}; s.W=sorted([p for p in set(tongue.n)|set(PLAIN)|{(("x0",-1),)} if p!=() and loose(p)<5],key=lambda p:(tongue.cost(p),repr(p)))
+                for T,_ in e or (): n[min(len(T),4)]+=1
+        s.k=np.log(.5*n/n.sum()+.5*n0); s.U={}; s.neg={}; s.W=sorted([p for p in set(tongue.n)|set(PLAIN)|{(("x0",-1),)} if p!=() and loose(p)<5],key=lambda p:(tongue.cost(p),repr(p)))
     def base(s,T,d,more=None):
         """what counting alone makes of a term: how many pieces, which, of what"""
         a=0.; f=d
@@ -92,7 +92,7 @@ class Sense:
         r=np.random.default_rng(seed); o=[]; F_=[]
         def ix(T): F_.append(T); return len(F_)-1
         for a,L in enumerate(systems):
-            F=flat(L); d=len(L)
+            F=flat(L); d=len(L)-(L[0] is None) # the answer of a table is not among the quantities its law may speak of
             if len(F)>30: continue
             for _ in range(orders):
                 p=r.permutation(len(F))
@@ -135,7 +135,7 @@ def understood(store,refuted=False):
     o=[];no=[]
     for z in store.facts.get("sayings",[]):
         if not z.get("laws"): continue
-        try: L=[read(e) if e else [] for e in z["laws"]]
+        try: L=[read(e) if e else None if z.get("table") else [] for e in z["laws"]]
         except Exception: continue
         if not 0<len(flat(L))<=30: continue
         o.append(L); b=[]

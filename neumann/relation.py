@@ -695,10 +695,10 @@ def rooted(X,Y,e):
     """where a law belongs among what is known: what stays the same in it when units change"""
     from types import SimpleNamespace; d=X.shape[1]; u=X[:300]; I=np.eye(d)*1e-5; a=value(u,e); g=np.stack([(value(u*(1+q),e)-value(u*(1-q),e))/(2e-5*np.where(u[:,j]==0,1,u[:,j])) for j,q in enumerate(I)],1); N=Node([f"x{j}" for j in range(d)],X,Y,u,a,g,lambda e:e)
     return SimpleNamespace(first=units(N,1e-6) if np.all(np.isfinite(g)) and np.all(u!=0) and np.all(a!=0) else [])
-def fewrows(X,Y,names,store,most=60,only=None):
+def fewrows(X,Y,names,store,most=60,only=None,sec=2.):
     """rows too few or too rough to read a law from can still say which of the known laws it is, for only the scales of a known law are open: every law with as many quantities, judged on rows it did not see -> [(share missed, formula, law)]"""
     from scipy.optimize import least_squares
-    d=X.shape[1]; n=len(Y); fold=np.random.default_rng(0).permutation(n)%5; med=np.median(np.abs(X),0); vy=np.var(Y)+1e-300; O=[]; k=0; same=lambda l:sorted(l.get("names",[]))==sorted(names)
+    t0=time.process_time(); d=X.shape[1]; n=len(Y); fold=np.random.default_rng(0).permutation(n)%5; med=np.median(np.abs(X),0); vy=np.var(Y)+1e-300; O=[]; k=0; same=lambda l:sorted(l.get("names",[]))==sorted(names)
     def outside(l): # a law that turned out to hold only where it was found is not offered elsewhere
         if not l.get("only"): return False
         if not same(l): return True
@@ -706,7 +706,7 @@ def fewrows(X,Y,names,store,most=60,only=None):
     for L in only or sorted((l for D in store.laws.values() for l in D if l["on"] and len(l["size"])==d and not outside(l)),key=lambda l:(not same(l),-l["held"])):
         F=list(L["free"]); S=np.array(L["size"])
         for m in [[names.index(v) for v in L["names"]]] if same(L) else itertools.permutations(range(d)): # quantity i of the law is quantity m[i] here
-            if k>=most: break
+            if k>=most or time.process_time()-t0>sec: break # a great many laws may be known
             k+=1; Z=X[:,list(m)]
             def at(s,i): q=np.ones(d); q[F]=np.exp(s); return np.nan_to_num(value(Z[i]*q,L["e"]),nan=1e30,posinf=1e30,neginf=-1e30)
             size=lambda s,i:(lambda v:(v@Y[i])/(v@v+1e-300))(at(s,i))
