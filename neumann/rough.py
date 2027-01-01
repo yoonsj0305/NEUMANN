@@ -77,11 +77,11 @@ def above(X,Y,fine):
     k2=fine&(p>=np.quantile(p[fine],.97 if fine.sum()>6000 else .9)); return o+([k2] if k2.sum()>=150 else [])
 def overlaid(X,Y,tongue,sec=6.,seed=0,log=None):
     """several things said at once, as laws say them (sayings.py): of the answer itself, of its size, turned over, squared, or of what it is the size of. The plainest that leaves nothing wins, and as soon as nothing is left the looking ends -> [(hidden rows missed, formula, what is left)]"""
-    t0=time.process_time(); late=lambda q=1.:time.process_time()-t0>q*sec; g_=np.random.default_rng(seed); n,d=X.shape; o=g_.permutation(n); hi,tr=o[:max(40,n//5)],o[max(40,n//5):][:1600]; Xt,Yt=X[tr],Y[tr]; vy=float(np.var(Y[hi]))+1e-300; ln=3.8; C=[]; s=float(np.sign(np.median(Yt))); one=np.mean(np.sign(Yt)==s)>.995; a=np.abs(Yt)+1e-300
+    from moving import oddly; t0=time.process_time(); late=lambda q=1.:time.process_time()-t0>q*sec; g_=np.random.default_rng(seed); n,d=X.shape; o=g_.permutation(n); hi,tr=o[:max(40,n//5)],o[max(40,n//5):][:1600]; Xt,Yt=X[tr],Y[tr]; vy=float(np.var(Y[hi]))+1e-300; ln=3.8; C=[]; s=float(np.sign(np.median(Yt))); one=np.mean(np.sign(Yt)==s)>.995; a=np.abs(Yt)+1e-300
     W=[(Yt,np.ones(len(Yt)),lambda e:e,0.)]+([(np.log(a),a,lambda e:f"{e} exp {s!r} *",2.),(1/Yt,a*a,lambda e:f"{e} inv",2.),(a*a,.5/a,lambda e:f"{e} abs sqrt {s!r} *",2.)] if one else [])+([(np.exp(Yt-Yt.max()),np.exp(-np.maximum(Yt-Yt.max(),-12.)),lambda e,k=float(Yt.max()):f"{e} abs log {k!r} +",3.)] if np.ptp(Yt)<14 else [])
     wide=[dict(most=1100,dear=15.5),dict(most=2000,dear=19.,new=True)]; best=None; miss=lambda e:(lambda p:float(np.mean((p-Yt)**2)) if np.all(np.isfinite(p)) else np.inf)(value(Xt,e))
-    for step in range(2):
-        V=vocabulary(Xt,tongue,**wide[step]); A0=np.stack([v for _,v,_,_ in V],1); cost=np.array([c+ln*(1+k) for _,_,c,k in V]); sh={}; shape=[sh.setdefault(bare(e),len(sh)) for e,_,_,_ in V]; W_,N_,own_=nudged(V,Xt)
+    for step,(T_,w_) in enumerate([(T_,z) for z in wide for T_ in([Tongue()] if tongue.n else [])+[tongue]]): # each time first as if nothing had been learned: what experience adds must not push out what would have been seen without it
+        V=vocabulary(Xt,T_,**w_); A0=np.stack([v for _,v,_,_ in V],1); cost=np.array([c+ln*(1+k) for _,_,c,k in V]); sh={}; shape=[sh.setdefault(bare(e),len(sh)) for e,_,_,_ in V]; W_,N_,own_=nudged(V,Xt)
         for T,w,back_,more in W:
             if late(): break
             w=np.minimum(w,20*np.median(w)); w=w/np.sqrt(np.mean((T*w)**2))*1e7 # how large the scatter is nobody knows: only shares of it count
@@ -104,7 +104,7 @@ def overlaid(X,Y,tongue,sec=6.,seed=0,log=None):
                 if (best is None or b[2]!=best) and left(X,Y,b[2])<.045: best=b[2]; done=True
                 else: done=best==b[2]
                 if done and min(R,key=lambda z:z[0])[2]==b[2] and len(min(R,key=lambda z:z[0])[3])<2: break # one plain thing: enough. Several may be the beginning of one thing said another way
-        if best or late(.6): break
+        if best and min(oddly([best],tongue),oddly([best],Tongue()))<16 or late(.6): break
     o=[]
     for s_,f,e in sorted(C)[:3]:
         e=plainer(e,Xt,Yt); p=value(X[hi],e); v=float(np.mean((p-Y[hi])**2)) if np.all(np.isfinite(p)) else np.inf; o.append((v/vy,e,left(X,Y,e)))

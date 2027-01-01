@@ -8,7 +8,7 @@ def meet(z):
     except Exception: E=[None]*p["d"]; off=[9.]*p["d"]; K=[False]*p["d"]
     return dict(id=p["id"],e=E,off=[float(x) for x in off],known=K,cpu=time.process_time()-t)
 if __name__=="__main__":
-    from sayings import heard; out,sc,home=sys.argv[1],float(sys.argv[2]),sys.argv[3]; P=others.load(os.environ.get("LIFE","life")); n=Neumann(home); n.save(); left=P; best={}; O=[]
+    from sayings import heard; out,sc,home=sys.argv[1],float(sys.argv[2]),sys.argv[3]; P=others.load(os.environ.get("LIFE","life")); os.makedirs(home,exist_ok=True); n=Neumann(home); n.save(); left=P; best={}; O=[]
     for g in range(int(sys.argv[4]) if len(sys.argv)>4 else 4):
         with mp.get_context("fork").Pool(int(os.environ.get("JOBS",2))) as q: R=q.map(meet,[(home,p,sc) for p in left],chunksize=1)
         new=[]

@@ -18,11 +18,11 @@ def rows(p,n,g):
 class Late(Exception): pass
 def late(*a): raise Late()
 if __name__=="__main__":
-    from neumann import Neumann; from store import value; a=sys.argv[1:]; sc=float(a[2]) if len(a)>2 else 0.; home=a[3] if len(a)>3 else ""; sec=float(a[4]) if len(a)>4 else 20.; O=[]; signal.signal(signal.SIGALRM,late); n=Neumann(home)
+    from neumann import Neumann; from store import value; a=sys.argv[1:]; sc=float(a[2]) if len(a)>2 else 0.; home=a[3] if len(a)>3 else ""; sec=float(a[4]) if len(a)>4 else 20.; O=[]; signal.signal(signal.SIGALRM,late); os.environ.get("KEEP") and os.makedirs(home,exist_ok=True); n=Neumann(home)
     KEEP=bool(os.environ.get("KEEP")) # it lives on them: what is understood is kept, in the folder
     for p in problems(a[0]):
         g=np.random.default_rng(int(hashlib.sha256(p["name"].encode()).hexdigest()[:8],16)); X,Y=rows(p,1000,g); XT,YT=rows(p,1000,g); v=np.var(YT); Z=Y+sc*Y.std()*g.normal(size=len(Y)); q=time.process_time(); signal.alarm(int(8*sec)); e=None; law=False
-        try: r=n.see(X,Z,[f"q{j+1}" for j in range(p["d"])],sec=sec,frm=p["name"],keep=KEEP); law=bool(r.law); e=r.raw.get("e") if getattr(r,"raw",None) else None; text=r.text
+        try: r=n.see(X,Z,[f"{p['name']} {j+1}" if os.environ.get("NAMED") else f"q{j+1}" for j in range(p["d"])],sec=sec,frm=p["name"],keep=KEEP); law=bool(r.law); e=r.raw.get("e") if getattr(r,"raw",None) else None; text=r.text
         except Late: text="late"
         except Exception as x: text=repr(x)[:100]
         signal.alarm(0); f=9.
