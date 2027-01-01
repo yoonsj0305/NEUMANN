@@ -87,7 +87,7 @@ def overlaid(X,Y,store,sec=6.,seed=0,log=None,full=False,w0=None,depth=0,free=Fa
     for f,e in same(Xt,Yt[:,None],store,True) if depth<1 else []: # just this was met before: then there is nothing to find out
         e=e[0]; f=miss(e)
         if f<1.5*sg*sg: f,e=fit(Xt,Yt,e,40,wt); f=miss(e); z=left(X,Y,e,w0); C.append((fits_(f)+math.log(1+len(store.facts["sayings"])),f,e))
-        if C and told_(z,f): p=value(X[hi],e); overlaid.depth=dict(wide=0,spent=[time.process_time()-t0]+[0.]*4,scatter=sg); return [(float(np.mean((p-Y[hi])**2))/vy,e,z)]
+        if C and told_(z,f): p=value(X[hi],e); overlaid.depth=dict(wide=0,spent=[time.process_time()-t0]+[0.]*4,scatter=sg); return [(float(np.mean((p-Y[hi])**2))/vy,e,min(z,.04))]
     L_=recall(Xt,Yt,wt,store,lambda f,e,k:fits_(f)+ln*own(e)+math.log(1+len(store.facts["forms"])/k)-ln*free,free); C+=[z[:3] for z in L_]
     parted=False
     for wide in range(4):
