@@ -59,8 +59,12 @@ def few(A,y,cost,shape,width=24,most=6,keep=14,light=False):
     for v,S,f in top(list(best.values())): S=list(S); b=np.linalg.lstsq(B[:,S],y,rcond=1e-11)[0]/z[S] if S else np.zeros(0); o.append((v,2*(f-sum(cost[i] for i in S)),S,b))
     return o
 def sharpened(q,V,nx,cols,y,cost,rounds=6):
-    """a term with a number of its own was tried with a few sizes of it only: the right one is found here -> the same candidates, better: [(score, misses, [(term, how much)])]. cols: formulas and numbers (further quantities from nx on) -> what each formula says on the rows, as y is said"""
-    n=len(y); out=[]; seen=set()
+    """a term with a number of its own was tried with a few sizes of it only: the right one is found here -> the same candidates, better: [(score, misses, [(term, how much)])]. cols: formulas and numbers (further quantities from nx on) -> what each formula says on the rows, as y is said. All take a step, then the better half takes another: what falls behind is not followed to its end"""
+    n=len(y); seen=set(); L=[]
+    def left(T,th): 
+        A=cols([" ".join(u) for u in T],th) if T else np.zeros((n,0))
+        if not np.all(np.isfinite(A)): return None,np.inf,None
+        z=np.linalg.norm(A,axis=0)+1e-300; b=np.linalg.lstsq(A/z,y,rcond=1e-12)[0]; r=y-(A/z)@b; return r,float(r@r),b/z
     for v,f,S,b in q:
         T=[]; th=[]
         for i in S:
@@ -69,36 +73,27 @@ def sharpened(q,V,nx,cols,y,cost,rounds=6):
                 if num.match(k) and k not in("1.0","-1.0"): u.append(f"x{nx+len(th)}"); th.append(float(k))
                 else: u.append(k)
             T.append(u)
-        c=sum(cost[i] for i in S); key=str(sorted(map(str,T)))
+        key=str(sorted(map(str,T)))
         if key in seen: continue
-        seen.add(key); th=np.array(th)
-        def left(th): 
-            A=cols([" ".join(u) for u in T],th) if T else np.zeros((n,0))
-            if not np.all(np.isfinite(A)): return None,np.inf,None
-            z=np.linalg.norm(A,axis=0)+1e-300; b=np.linalg.lstsq(A/z,y,rcond=1e-12)[0]; r=y-(A/z)@b; return r,float(r@r),b/z
-        if len(th) and len(S):
-            r,f,b=left(th); mu=1e-2
-            for _ in range(rounds):
-                if r is None: break
-                h=1e-4*np.maximum(np.abs(th),1e-6); J=[(left(th+h*e)[0]) for e in np.eye(len(th))]
-                if any(z is None for z in J): break
-                J=np.stack([(z-r)/a for z,a in zip(J,h)],1); H=J.T@J; g=J.T@r; hit=False
-                for _ in range(4):
-                    st=np.linalg.lstsq(H+mu*np.diag(np.diag(H)+1e-30),-g,rcond=None)[0]; r2,f2,b2=left(th+st)
-                    if f2<f: hit=True; break
-                    mu*=10
-                if not hit: break
-                done=f2>.97*f; th,r,f,b=th+st,r2,f2,b2; mu/=10
-                if done: break
-            if b is None: continue
-        o=[];k=0
-        for t,bb in zip(T,b):
-            u=[]
-            for z in t:
-                if z[0]=="x" and z[1:].isdigit() and int(z[1:])>=nx: u.append(repr(float(th[int(z[1:])-nx])))
-                else: u.append(z)
-            o.append((" ".join(u),float(bb)))
-        out.append((missed(f,n)+c,f,o))
+        seen.add(key); th=np.array(th); moves=bool(len(th) and len(S)); r,f,b=left(T,th) if moves else (None,f,b); L.append(dict(T=T,th=th,c=sum(cost[i] for i in S),r=r,f=f,b=b,mu=1e-2,on=moves and r is not None))
+    for turn in range(rounds):
+        on=sorted((z for z in L if z["on"]),key=lambda z:missed(z["f"],n)+z["c"])
+        for z in on[max(6,len(on)//2):] if turn else []: z["on"]=False
+        for z in on:
+            if not z["on"]: continue
+            T,th,r,f=z["T"],z["th"],z["r"],z["f"]; h=1e-4*np.maximum(np.abs(th),1e-6); J=[(left(T,th+h*e)[0]) for e in np.eye(len(th))]; z["on"]=False
+            if any(a is None for a in J): continue
+            J=np.stack([(w-r)/a for w,a in zip(J,h)],1); H=J.T@J; g=J.T@r
+            for _ in range(4):
+                st=np.linalg.lstsq(H+z["mu"]*np.diag(np.diag(H)+1e-30),-g,rcond=None)[0]; r2,f2,b2=left(T,th+st)
+                if f2<f: z.update(th=th+st,r=r2,f=f2,b=b2,on=f2<=.97*f); z["mu"]/=10; break
+                z["mu"]*=10
+    out=[]
+    for z in L:
+        if z["b"] is None: continue
+        o=[]
+        for t,bb in zip(z["T"],z["b"]): o.append((" ".join(repr(float(z["th"][int(k[1:])-nx])) if k[0]=="x" and k[1:].isdigit() and int(k[1:])>=nx else k for k in t),float(bb)))
+        out.append((missed(z["f"],n)+z["c"],z["f"],o))
     return sorted(out,key=lambda z:z[0])
 def nudged(V,X,most=420):
     """for terms with numbers of their own: how the term changes when a number does -> (which terms, changes, whose)"""

@@ -107,6 +107,7 @@ def watched(runs,floor=1e-4,loose=None,share=None):
             G.append(np.maximum(g,max(floor,loose[j] if loose else 0.)*np.std(Z[:,j])+1e-300))
         sig.append(np.stack(G,1))
     return looks,sig,share
+EMPTY=feel(None)
 def moving(runs,store=None,sec=30.,log=None,floor=0.,sense=None,known=(),held=(),loose=None,full=False,skim=False,quick=False):
     """runs: [(times, numbers)] -> dict: the law for each quantity, what it misses, and the others that are still in the race. floor: share of the spread below which nothing is asked. known: laws [[(term, how much)] for each quantity] that were in the race before, when there was less to go by; held: quantities whose law has foretold a record already: they are not asked again unless the whole cannot be told with them. full: search as deep as there are words, whatever experience says it is worth; skim: only a first glance"""
     t0=time.process_time(); late=lambda q=1.:time.process_time()-t0>q*sec; d=runs[0][1].shape[1]; sense=sense or feel(store); tongue=sense.t; looks=[]; sig=[]
@@ -262,6 +263,10 @@ def offered(X,sense,laws,rest,most,new,Y,whose=None):
         if j in rest or whose: 
             o=np.argsort(c,kind="stable"); m=most or int(np.clip(np.searchsorted(np.cumsum(np.exp(-c[o])),.9)+1,8,40)) # as many as hold nine tenths of what is likely: the more is known, the fewer
             for k in o[:m]: best[T[k]]=min(best.get(T[k],99.),c[k])
+            if not most and sense.t.n: # and what an empty head would try first: to know much must not make the plain things strange
+                T0,c0=EMPTY.likely(j,d,[(i,t,z) for i,e in enumerate(L) for t,z in e if i!=j],new); o0=np.argsort(c0,kind="stable"); at_={t:k for k,t in enumerate(T)}
+                for k in o0[:int(np.clip(np.searchsorted(np.cumsum(np.exp(-c0[o0])),.9)+1,8,40))]:
+                    if T0[k] in at_: best[T0[k]]=min(best.get(T0[k],99.),c[at_[T0[k]]])
     T=sorted(best,key=lambda t:best[t]); W=phrases(X,T,Y[:,rest]); V=[];C=[]; at={t:k for k,t in enumerate(P[0][0])}
     for t,f in zip(T,W):
         c0=sum(sense.t.cost(p) for p,_ in t) if t else sense.t.cost(()); c=[p[1][at[t]] for p in P]

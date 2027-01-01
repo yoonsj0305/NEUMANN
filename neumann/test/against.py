@@ -40,7 +40,7 @@ if __name__=="__main__":
             O.append(dict(id=p["id"],ok=f<1e-5,near=f<1e-4,law=True,off=f,cpu=cpu,e=e)); json.dump(dict(R=O),open(sys.argv[4],"w"))
         print("operon",*sys.argv[2:4],len(O),"right",sum(o["ok"] for o in O),"near",sum(o["near"] for o in O),"cpu",round(sum(o["cpu"] for o in O)))
     if w=="records":
-        import others; from neumann import spoken; Q=others.load(sys.argv[2]); Q=Q[:int(sys.argv[4])] if len(sys.argv)>4 else Q; sc=.002 if sys.argv[2].endswith("10") else .01
+        import others; from neumann import spoken; Q=others.load("sealed10")[150:] if sys.argv[2]=="last71" else others.load(sys.argv[2]); Q=Q[:int(sys.argv[4])] if len(sys.argv)>4 else Q; sc=.002 if sys.argv[2].endswith("10") or sys.argv[2]=="last71" else .01
         for p in Q:
             try: f,cpu=sindy(p,sc,p["d"]); off=rights(p,f.predict) if f is not None else [9.]
             except Exception as x: off,cpu=[9.],0.; print(repr(x)[:100])

@@ -52,18 +52,26 @@ def same(X,D,store,table,most=120):
 def recall(X,Y,w,store,price,free=False,limit=400,fewer=False,best_=5,only=None):
     """every form of as many quantities that was ever met, laid on these rows. price: (mean square missed, formula, how often met) -> what it costs to believe it -> [(price, mean square missed, formula, form)], the cheapest first. free: what stands apart from it is open as well. fewer: the law of a change need not hold all quantities"""
     d=X.shape[1]; F=[(k,z) for k,z in (store.facts.get("forms",{}) if store else {}).items() if (only is None or k in only) and (z["d"]==d or fewer and z["d"]<d) and (z["k"]<4 or len(z["seen"])>1)]; F.sort(key=lambda z:-len(z[1]["seen"])); o=[]; i=np.unique(np.linspace(0,len(Y)-1,min(len(Y),160)).astype(int)); X_,Y_,w_=X[i],Y[i],w[i]; med=np.median(np.abs(X),0)+1e-300; n=0
-    for k,z in F:
-        best=None
+    Q=[] # first as they are, only their size open; the nearest of them are then bent to fit, and the best of those once more
+    one=np.ones(len(Y_)); yw=Y_*w_; y0=yw-w_*(w_@yw)/(w_@w_); ww=w_/np.linalg.norm(w_)
+    for m,(k,z) in enumerate(F):
+        t=z["e"].split(); E0=(z["e"],) if z["k"]<2 else (z["e"]," ".join(repr(float(u)*3) if num.match(u) and u not in("1.0","-1.0") else u for u in t))
         for a in itertools.permutations(range(d),z["d"]):
-            if n>limit*6: break
+            if n>limit*12: break
             s=np.array(z["at"])/med[list(a)]; U=X_[:,list(a)]*s # quantity i of the form is quantity a[i] here, in the size it had then
-            for e0 in (z["e"],) if z["k"]<2 else (z["e"]," ".join(repr(float(t)*3) if num.match(t) and t not in("1.0","-1.0") else t for t in z["e"].split())):
-                n+=1; v=value(U,e0)
+            for e0 in E0:
+                n+=1; v=value(U,e0)*w_
                 if not np.all(np.isfinite(v)): continue
-                if free: b=np.linalg.lstsq(np.stack([v*w_,w_],1),Y_*w_,rcond=None)[0]; f,e=fit(U,Y_,f"{e0} {float(b[0])!r} * {float(b[1])!r} +",40,w_)
-                else: c=float((v*w_*w_)@Y_/((v*w_)@(v*w_)+1e-300)); f,e=fit(U,Y_,f"{e0} {c!r} *",40,w_)
-                if np.isfinite(f) and (best is None or f<best[0]): best=(f,e,a,s)
-        if best: o.append((price(best[0],best[1],len(z["seen"])),best,k,z))
+                v_=v-ww*(ww@v) if free else v; q=float(v_@v_); r=(y0 if free else yw); c=float(v_@r)/(q+1e-300); f=float(np.mean((r-c*v_)**2)) if q>0 else np.inf
+                if np.isfinite(f): Q.append((f,m,a,s,e0,c,float((w_@(yw-c*v))/(w_@w_)) if free else 0.))
+    Q.sort(key=lambda z:z[0]); B={}
+    def bend(z,its):
+        f,m,a,s,e0,c,b=z; f,e=fit(X_[:,list(a)]*s,Y_,(f"{e0} {c!r} * {b!r} +" if free else f"{e0} {c!r} *") if its<20 else e0,its,w_); return (f,m,a,s,e)
+    G=[z for z in Q if F[z[1]][1]["k"]<1 and not free][:6]+Q[:90]; G=sorted((g for g in (bend(z,8) for z in G) if np.isfinite(g[0])),key=lambda g:price(g[0],g[4],len(F[g[1]][1]["seen"])))
+    for g in G[:16]:
+        f,m,a,s,e=bend(g+(0.,0.),40); k,z=F[m]
+        if np.isfinite(f) and (m not in B or f<B[m][0]): B[m]=(f,e,a,s)
+    o=[(price(b[0],b[1],len(F[m][1]["seen"])),b,F[m][0],F[m][1]) for m,b in B.items()]
     o.sort(key=lambda z:z[0]); out=[]
     for f,(_,e,a,s),k,z in o[:best_]:
         to=[f"x{j} {float(q)!r} *" for j,q in zip(a,s)]; e=named(e,to)

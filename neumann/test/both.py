@@ -5,6 +5,7 @@ worlds: records (systems of others.py, 1 % scatter; sealed10 and life10 0.2 %), 
 import sys,os,json,time,shutil,zlib,warnings; warnings.filterwarnings("ignore"); T_=os.path.dirname(os.path.abspath(__file__)); N_=os.environ.get("NEUMANN",T_+"/.."); sys.path[:0]=[N_,T_]
 import numpy as np,others,rates; from neumann import Neumann,spoken; from store import value
 def world(w,part,n=99999):
+    if part=="last71": return [dict(w=w,id=p["id"],p=p,sc=.002) for p in others.load("sealed10")[150:]][:n] # not opened before 0.11 was frozen
     if w=="records": return [dict(w=w,id=p["id"],p=p,sc=.002 if part.endswith("10") else .01) for p in others.load(part)][:n]
     if w=="rates": return [dict(w=w,id=p["id"],p=p,sc=.01) for p in rates.load(part)][:n]
     if w=="physics": import physics; return [dict(w=w,id=p["id"],p=p,sc=.01) for p in physics.load(part)][:n]

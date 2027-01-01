@@ -13,13 +13,15 @@ def go(z):
 def ask(Z,jobs):
     with mp.get_context("fork").Pool(jobs) as p: return p.map(go,Z,chunksize=1)
 if __name__=="__main__":
-    home,out,passes=sys.argv[1],sys.argv[2],int(sys.argv[3]); J=int(os.environ.get("JOBS",2)); Q=[q for z in sys.argv[4:] for q in both.world(z.split(":")[0],z.split(":")[1],int((z.split(":")+["99999"])[2]))]; os.makedirs(home,exist_ok=True); n=Neumann(home); n.save(); H=[{}]; G=[]; left=Q; of={}
-    for g in range(passes):
+    home,out,passes=sys.argv[1],sys.argv[2],int(sys.argv[3]); J=int(os.environ.get("JOBS",2)); Q=[q for z in sys.argv[4:] for q in both.world(z.split(":")[0],z.split(":")[1],int((z.split(":")+["99999"])[2]))]; os.makedirs(home,exist_ok=True); n=Neumann(home); n.save(); H=[{}]; G=[]; left=Q; of={}; import pickle
+    if os.path.exists(out+'.pkl'): H,G,left,of=pickle.load(open(out+'.pkl','rb')) # it was interrupted: on from there
+    for g in range(len(G),passes):
+        if G and len(G[-1]['new'])<1: break
         t=time.time(); R=ask([(H[-1],q) for q in left],J); new=[]
         for q,r in zip(left,R):
             if any(r["known"]): tell(n,q,r)
             if r["e"] and all(r["known"]): new.append((q["id"],bool(r["ok"]))); of[q["id"]]=(g,q,r)
-        left=[q for q in left if q["id"] not in of]; s=n.sleep(learn=True,retry=False)[0]; n.save(); H.append(copy.deepcopy({k:v for k,v in n.store.facts.items() if k in("sayings","forms","sense")})); G.append(dict(generation=g+1,met=len(R),understood=len(new),right=sum(k for _,k in new),by_world={w:[sum(1 for i,_ in new if of[i][1]["w"]==w),sum(k for i,k in new if of[i][1]["w"]==w)] for w in{q["w"] for q in Q}},cpu=sum(r["cpu"] for r in R),new=new)); print({k:v for k,v in G[-1].items() if k!="new"},round(time.time()-t),flush=True); json.dump(dict(G=G),open(out,"w"),default=float)
+        left=[q for q in left if q["id"] not in of]; s=n.sleep(learn=True,retry=False)[0]; n.save(); H.append(copy.deepcopy({k:v for k,v in n.store.facts.items() if k in("sayings","forms","sense")})); G.append(dict(generation=g+1,met=len(R),understood=len(new),right=sum(k for _,k in new),by_world={w:[sum(1 for i,_ in new if of[i][1]["w"]==w),sum(k for i,k in new if of[i][1]["w"]==w)] for w in{q["w"] for q in Q}},cpu=sum(r["cpu"] for r in R),new=new)); print({k:v for k,v in G[-1].items() if k!="new"},round(time.time()-t),flush=True); json.dump(dict(G=G),open(out,"w"),default=float); pickle.dump((H,G,left,of),open(out+'.pkl','wb'))
         if len(new)<1: break
     bare_=lambda F:{k:v for k,v in F.items() if k!="sense"}
     def less(F,i): # all but what i taught

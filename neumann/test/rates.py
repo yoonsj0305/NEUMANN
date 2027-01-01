@@ -66,12 +66,12 @@ def make():
     o=sorted(O.values(),key=lambda p:H("order "+p["form"])); J=[p for p in o if p["part"]=="open"]
     for i,p in enumerate(J): p["part"]="dev" if i%4==0 else "life"
     os.makedirs(os.path.dirname(CACHE),exist_ok=True); pickle.dump(o,open(CACHE,"wb")); print(n,len(o),{w:sum(p["part"]==w for p in o) for w in("life","dev","sealed")})
-def many():
-    """as they come: every law of the models that are open, also where its form was met before; but for the forms of dev"""
+def many(shut=False):
+    """shut: of the models that are sealed for the records and for the 219, as they come, and a law only once from each model. Else: as they come: every law of the models that are open, also where its form was met before; but for the forms of dev"""
     signal.signal(signal.SIGALRM,late); R=pickle.load(open(CACHE,"rb")); dev={p["form"] for p in R if p["part"]=="dev"}; no={p["form"] for p in R if p["part"]=="sealed"}; o=[]
     for d in sorted(glob.glob(BIO+"/BIOMD*")):
         m=os.path.basename(d); f=glob.glob(d+"/*_url.xml")
-        if not f or 13<=H("0.10 part "+m[-10:])%100<72: continue
+        if not f or (13<=H("0.10 part "+m[-10:])%100<72)!=shut: continue
         signal.alarm(120)
         try: L=list(laws(f[0]))
         except (Exception,Late): L=[]
@@ -82,12 +82,12 @@ def many():
             try:
                 p=table(f"{m}.{r}",e,W,val,moves,box); F=form(p["e"],p["d"]) if p and p["d"]<6 else None
             except (Exception,Late): continue
-            if not F or len(F)>2500 or F in dev or F in no: continue
+            if not F or len(F)>2500 or not shut and (F in dev or F in no) or shut and any(p["model"]==m and p["form"]==F for p in o): continue
             k+=1; o.append(dict(p,form=F,model=m,part="many"))
         signal.alarm(0)
-    pickle.dump(o,open(CACHE[:-4]+"_many.pkl","wb")); print(len(o),"of",len({p["form"] for p in o}),"forms")
+    o=sorted(o,key=lambda p:H("sample "+p["id"]))[:200] if shut else o; pickle.dump(o,open(CACHE[:-4]+("_come.pkl" if shut else "_many.pkl"),"wb")); print(len(o),"of",len({p["form"] for p in o}),"forms")
 def told(p): Y=rows(p,200)[2]; return bool(np.all(np.isfinite(Y)) and np.std(Y)>0) # a law that gives no number, or always the same, asks nothing
-def load(part): return [p for p in pickle.load(open(CACHE[:-4]+"_many.pkl","rb")) if told(p)] if part=="many" else [p for p in pickle.load(open(CACHE,"rb")) if p["part"]==part and told(p)]
+def load(part): return [p for p in pickle.load(open(CACHE[:-4]+"_many.pkl","rb")) if told(p)] if part=="many" else [p for p in pickle.load(open(CACHE[:-4]+"_come.pkl","rb")) if told(p)] if part=="come" else [p for p in pickle.load(open(CACHE,"rb")) if p["part"]==part and told(p)]
 def rows(p,n=400,sc=.01,again=0):
     g=np.random.default_rng((H(p["id"])+again)%2**32); X=g.uniform(.05,4,(n,p["d"])); y=eval(p["e"],ENV,{f"x{i}":X[:,i] for i in range(p["d"])})*np.ones(n); return X,y+sc*np.std(y)*g.normal(size=n),y
-if __name__=="__main__": many() if "many" in sys.argv else make()
+if __name__=="__main__": many("come" in sys.argv) if "many" in sys.argv else make()
