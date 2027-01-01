@@ -7,6 +7,7 @@ from terms import few,hopeful,nudged,sharpened,missed,bare,told
 from sayings import vocabulary,learned,Tongue,simpler
 from apart import first,builds,children,joined
 from met import recall,same,own,told as rowed
+from axiom import first_of_all,came_true
 from sayings import summed
 def library(X,words,most=1400):
     """terms: products of powers of up to three quantities, and a word about one or two of them times something plain"""
@@ -88,6 +89,12 @@ def overlaid(X,Y,store,sec=6.,seed=0,log=None,full=False,w0=None,depth=0,free=Fa
         e=e[0]; f=miss(e)
         if f<1.5*sg*sg: f,e=fit(Xt,Yt,e,40,wt); f=miss(e); z=left(X,Y,e,w0); C.append((fits_(f)+math.log(1+len(store.facts["sayings"])),f,e))
         if C and told_(z,f): p=value(X[hi],e); overlaid.depth=dict(wide=0,spent=[time.process_time()-t0]+[0.]*4,scatter=sg); return [(float(np.mean((p-Y[hi])**2))/vy,e,min(z,.04))]
+    for v_,f,e,T_ in first_of_all(Xt,Yt,sg/wt,store,log) if d<7 else []: # all laws it knows have one thing in common: has this one, too?
+        g,e_=fit(X,Y,e,30,w0); e_=e_ if np.isfinite(g) else e; z=left(X,Y,e_,w0); f=miss(e_)
+        if log: log(f"    as one relation {f/sg/sg:.2f} left {z:.2f} {e_[:130]}  {time.process_time()-t0:.2f}s")
+        if f<1.35*sg*sg and z<.045 or z<.2 and f<1.1*sg*sg: came_true(store,True); p=value(X[hi],e_); overlaid.depth=dict(wide=0,spent=[time.process_time()-t0]+[0.]*4,scatter=sg,one=T_); return [(float(np.mean((p-Y[hi])**2))/vy,e_,min(z,.04))]
+        if np.isfinite(f): C.append((fits_(f)+v_*0+ln*own(e_),f,e_))
+    came_true(store,False)
     L_=recall(Xt,Yt,wt,store,lambda f,e,k:fits_(f)+ln*own(e)+math.log(1+len(store.facts["forms"])/k)-ln*free,free); C+=[z[:3] for z in L_]
     parted=False
     for wide in range(4):

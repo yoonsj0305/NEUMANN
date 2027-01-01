@@ -152,7 +152,7 @@ def learned(store,change=False):
     for a,b in ((n,dict(c)),(c,dict(n))): [a.__setitem__(p,a.get(p,0)+.3*v) for p,v in b.items()] # what is said of tables tells a little of what is said of changes, and the other way round
     a,b=Tongue(n),Tongue(c); b.odd=max([sum(sum(b.cost(lit(p)) for p in t) for t in z["terms"]) for z in S if z.get("terms")],default=0.) # the oddest thing that was ever law
     store.tongue=(key,a,b); return store.tongue[1+change]
-def heard(store,laws,frm,refuted=(),table=0,X=None):
+def heard(store,laws,frm,refuted=(),table=0,X=None,one=None):
     """X: where they were seen, so that their forms can be laid on other things (met.py). laws that were understood teach how laws are said. Those of changes stand each in the place of its quantity; the law of a table of so many quantities stands after them, whose own laws nobody asked for"""
     laws=[None]*table+list(laws)
     S=store.facts.setdefault("sayings",[]); S[:]=[z for z in S if z["seen"]!=frm]; first={}
@@ -171,7 +171,7 @@ def heard(store,laws,frm,refuted=(),table=0,X=None):
     P={p for _,T in A for t in T for p in t if loose(lit(p))<3}
     if table: P|={repr(p) for p in taught(A[-1][0])} # a law of five quantities is a law of one for whoever holds four of them still
     P=sorted(P); L=[first[p] for p in P if p in first and lit(p) not in PLAIN] # which earlier discoveries gave it a word
-    S.append(dict(seen=frm,teaches=P,terms=[t for _,T in A for t in T],laws=[e for e,_ in A],whole=all(e for e,_ in A[table:]),table=table,depth=1+max([z.get("depth",0) for z in L],default=0),owes=sorted({z["seen"] for z in L}),refuted=[[[f"{t} {float(b)!r} *" for t,b in c] for c in r] for r in refuted][:3]))
+    S.append(dict(seen=frm,teaches=P,terms=[t for _,T in A for t in T],laws=[e for e,_ in A],whole=all(e for e,_ in A[table:]),table=table,depth=1+max([z.get("depth",0) for z in L],default=0),owes=sorted({z["seen"] for z in L}),refuted=[[[f"{t} {float(b)!r} *" for t,b in c] for c in r] for r in refuted][:3],**({} if X is None else dict(span=[[float(a),float(b)] for a,b in np.quantile(X,[.02,.98],0).T])),**(dict(one=one) if one else {})))
 # ---------------------------------------------------------------- from pieces back to formulas
 def pw(e,p):
     a=abs(p); q=e if a==1 else f"{e} sq" if a==2 else f"{e} cube" if a==3 else f"{e} sq sq" if a==4 else f"{e} sq sq {e} *" if a==5 else f"{e} cube sq" if a==6 else f"{e} abs sqrt" if a==.5 else f"{e} abs {float(a)!r} ^"; return q+" inv" if p<0 else q

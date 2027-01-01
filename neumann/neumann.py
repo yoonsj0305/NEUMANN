@@ -58,7 +58,7 @@ class Neumann:
         except (np.linalg.LinAlgError,ValueError,ZeroDivisionError,FloatingPointError) as q: r=dict(e=None,text=None,hidden=9e9,exact=False,how=[(f"gave up looking for a law ({q!r:.60})",)],look=None,led=[]) # a table that breaks the reading is still answered with a look
         law=bool(r["exact"]); r["how"]=list(r["how"])
         if law and " F" in r["e"] and path(X): law=False; r["how"].append(("the rows are a mere path, and across it this may be anything",))
-        if keep and overlaid.depth: from moving import deeper; deeper(s.store,[overlaid.depth],law,"depths of tables")
+        if keep and overlaid.depth and not overlaid.depth.get("one"): from moving import deeper; deeper(s.store,[overlaid.depth],law,"depths of tables")
         if law and keep:
             for L in [l for D in s.store.laws.values() for l in D if l["on"] and sorted(l.get("names",[]))==sorted(names) and l.get("of")==of]: # called the same, but does it say the same?
                 i=[L["names"].index(v) for v in names]; m=[names.index(v) for v in L["names"]]; old=" ".join(f"x{m[int(t[1:])]}" if t[0]=="x" and t[1:].isdigit() else t for t in L["e"].split()); off=nmse(value(X,old),Y) if np.all(np.isfinite(value(X,old))) else 9.
@@ -73,8 +73,9 @@ class Neumann:
             if r.get("rough"): r["root"]=rooted(X,Y,r["e"])
             K_=remember(r,X,names,s.store,frm)
             [L.update(of=of) for L in K_ if isinstance(L,dict) and "names" in L and "of" not in L]
-            from sayings import heard; from met import trace; " F" in r["e"] or (heard(s.store,[r["e"]],frm,table=X.shape[1],X=X),trace(s.store,frm,X,Y,np.sqrt(np.mean((value(X,r["e"])-Y)**2)),r["e"]) if r.get("rough") else None)
+            from sayings import heard; from met import trace; " F" in r["e"] or (heard(s.store,[r["e"]],frm,table=X.shape[1],X=X,one=(overlaid.depth or {}).get("one")),trace(s.store,frm,X,Y,np.sqrt(np.mean((value(X,r["e"])-Y)**2)),r["e"]) if r.get("rough") else None)
             if r.get("rough"): [L.update(scatter=float(r["hidden"])) for L in K_ if isinstance(L,dict)]
+        if law and keep: from axiom import ponder; ponder(s.store)
         if law and r.get("rough"): return Answer(r["text"],ask(r["e"]),r["hidden"],["read through scatter: its numbers are known no better than that, and what it leaves tells nothing more"]+[h[0] for h in r["how"][1:]],time.process_time()-t0,True,raw=r)
         if law: return Answer(r["text"],ask(r["e"]),r["hidden"],[h[0] for h in r["how"]],time.process_time()-t0,True,raw=r)
         if keep and not few and sum(q.get("kind")!="record" for q in s.open)<60 and not any(q["frm"]==frm for q in s.open): i=np.random.default_rng(0).permutation(len(Y))[:1200]; s.open.append(dict(frm=frm,names=names,X=X[i],Y=Y[i],tried=1,words=len(s.store.facts.get("sayings",[])))) # not understood: a question to come back to
