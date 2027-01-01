@@ -8,6 +8,7 @@ from store import num
 from terms import few,hopeful,nudged,sharpened,missed,bare,told,back
 from sayings import phrases,learned,Tongue,summed,blank,pieces,simpler
 from sense import Sense,feel,read
+from met import changes
 # ---------------------------------------------------------------- a smooth look at each quantity
 class Smoothed:
     """a curve through scattered numbers, each stretch as smooth as it asks for. w: how the scatter goes along the record, up to its size"""
@@ -117,6 +118,11 @@ def moving(runs,store=None,sec=30.,log=None,floor=0.,sense=None,known=(),held=()
         old=F if round_ else []; rest=[j for j in range(d) if j not in held and not(old and not tells(best) and fine_[j])] or list(range(d)); F=[]; D=[dense(t) for t,_ in runs] # a quantity whose law tells it, while others are not told yet, need not be asked again
         S=[f(x) for f,x in zip(looks,D)]; X=np.concatenate(S); thin=np.unique(np.linspace(0,len(X)-1,min(len(X),1500)).astype(int)); mine=best["c"] if best and best["chi"]<9 else known[0] if known else None
         V,C=offered(X,sense,mine,rest,*WIDE[min(wide,3)],np.concatenate([np.gradient(s_,x_,axis=0) for s_,x_ in zip(S,D)])); at=np.cumsum([0]+[len(x) for x in S])
+        if not round_ and not known: # laws that were met before, laid on what the look sees: their terms come with numbers that fit already
+            had={e for e,*_ in V}
+            for t in dict.fromkeys(t for L_ in changes(X,np.concatenate([np.gradient(s_,x_,axis=0) for s_,x_ in zip(S,D)]),store) for c in L_ for t,_ in c):
+                v=np.broadcast_to(value(X,t),(len(X),)).astype(float); k=len(own([(t,1.)]))-1
+                if t not in had and np.all(np.isfinite(v)) and np.linalg.norm(v)>0: p=tongue_cost(t,tongue); V.append((t,v,p,k)); C=np.r_[C,np.full((1,C.shape[1]),p)]
         cost=np.array([c+ln*(1+k) for _,_,c,k in V]); C=C+(ln*(1+np.array([k for *_,k in V])))[:,None]; shape_={}; shape=[shape_.setdefault(bare(e),len(shape_)) for e,_,_,_ in V]; I=[sums(None,t,np.stack([v[a:b] for _,v,_,_ in V],1)) for (t,_),a,b in zip(runs,at[:-1],at[1:])]; W_,N_,own_=nudged(V,X) if wide else ([],np.zeros((len(X),0)),None); I2=[sums(None,t,N_[a:b]) for (t,_),a,b in zip(runs,at[:-1],at[1:])]
         def added(T,th,j): # what these terms add up to, stretch by stretch, as the numbers of quantity j are weighed
             E=np.stack([value(np.c_[X,np.tile(th,(len(X),1))] if len(th) else X,u) for u in T],1); o_=[]
@@ -224,18 +230,20 @@ def firm(b,j,i,V,tongue):
     """is a term held so firmly that the whole would miss it by far more than it costs to say? Then nobody needs to try without it"""
     if b["C"] is None: return False
     k=sum(len(told(c,0)[1]) for c in b["c"][:j])+sum(len(told([z],0)[1]) for z in b["c"][j][:i+1])-1; v=float(b["C"][k,k]); return bool(v>0 and b["th"][k]**2/v/2>2*(worth([b["c"][j][i]],V,tongue)+3.8*len(told([b["c"][j][i]],0)[1]))+12)
-def worthwhile(store,w,sec):
+def worthwhile(store,w,sec,of="depths"):
     """is it worth to search one step deeper? What such depths have cost and brought in its own life decides: while little is known, yes; later only where a law costs less than eight times what a record is given (what cannot be had otherwise may be dear). What is left out here is done in sleep, in full"""
-    D=(store.facts.get("depths") if store else None) or []
+    D=(store.facts.get(of) if store else None) or []
     if len(D)<=w or D[w][0]<12: return True
+    if of!="depths": sec=sum(d[2] for d in D)/(1+sum(d[1] for d in D)) # of tables: eight times what a law has cost it so far
     return sum(d[2] for d in D[w:])<=8*sec*(sum(d[1] for d in D[w:])+1)
-def deeper(store,R,true):
+def deeper(store,R,true,of="depths"):
     """one more life's lesson about depth: how deep each reading went, what it cost, and whether what it brought proved itself"""
-    D=store.facts.setdefault("depths",[[0,0,0.] for _ in range(5)])
+    D=store.facts.setdefault(of,[[0,0,0.] for _ in range(5)])
     for r in R:
         w=min(r["wide"],4)
-        for v in range(w+1): D[v][0]+=1; D[v][2]+=r["spent"][v]
-        D[w][1]+=bool(true and tells(r))
+        for v in range(5):
+            if v<=w or r["spent"][v]: D[v][0]+=1; D[v][2]+=r["spent"][v]
+        D[w][1]+=bool(true and (of!="depths" or tells(r)))
 def offered(X,sense,laws,rest,most,new,Y,whose=None):
     """the terms worth trying in the law of each quantity, by all that is known of such systems and by what the others' laws seem to be -> (terms with numbers put in, price of each in the law of each quantity). whose: the laws that are asked for; number d is the law of something that is not among the quantities, as the answer of a table is not"""
     d=X.shape[1]; L=[]; J=list(range(d)) if whose is None else whose

@@ -43,6 +43,7 @@ class Neumann:
     # ---- a table
     def see(s,X,Y,names=None,group=None,sec=20.,frm="a table",keep=True,seed=0,log=None,exact=1e-12,bends=None,of=None):
         """quantities and an answer, perhaps under conditions that nobody measured"""
+        from rough import overlaid; overlaid.depth=None
         t0=time.process_time(); X=np.asarray(X,float); X=X[:,None] if X.ndim==1 else X; Y=np.asarray(Y,float); names=list(names or [f"q{j+1}" for j in range(X.shape[1])])
         if group is not None or len(Y)<200 and X.shape[1]==1:
             from several import several; g=np.unique(np.zeros(len(Y),int) if group is None else np.asarray(group),return_inverse=True)[1]; r=several(X[:,0],Y,g,int(g.max())+1,s.store,sec=min(sec,8.),seed=seed,log=log,names=(names[0],"condition"))
@@ -57,6 +58,7 @@ class Neumann:
         except (np.linalg.LinAlgError,ValueError,ZeroDivisionError,FloatingPointError) as q: r=dict(e=None,text=None,hidden=9e9,exact=False,how=[(f"gave up looking for a law ({q!r:.60})",)],look=None,led=[]) # a table that breaks the reading is still answered with a look
         law=bool(r["exact"]); r["how"]=list(r["how"])
         if law and " F" in r["e"] and path(X): law=False; r["how"].append(("the rows are a mere path, and across it this may be anything",))
+        if keep and overlaid.depth: from moving import deeper; deeper(s.store,[overlaid.depth],law,"depths of tables")
         if law and keep:
             for L in [l for D in s.store.laws.values() for l in D if l["on"] and sorted(l.get("names",[]))==sorted(names) and l.get("of")==of]: # called the same, but does it say the same?
                 i=[L["names"].index(v) for v in names]; m=[names.index(v) for v in L["names"]]; old=" ".join(f"x{m[int(t[1:])]}" if t[0]=="x" and t[1:].isdigit() else t for t in L["e"].split()); off=nmse(value(X,old),Y) if np.all(np.isfinite(value(X,old))) else 9.
@@ -71,11 +73,13 @@ class Neumann:
             if r.get("rough"): r["root"]=rooted(X,Y,r["e"])
             K_=remember(r,X,names,s.store,frm)
             [L.update(of=of) for L in K_ if isinstance(L,dict) and "names" in L and "of" not in L]
-            from sayings import heard; from met import keep as met_; " F" in r["e"] or (heard(s.store,[r["e"]],frm,table=X.shape[1]),met_(s.store,r["e"],X,frm))
+            from sayings import heard; from met import trace; " F" in r["e"] or (heard(s.store,[r["e"]],frm,table=X.shape[1],X=X),trace(s.store,frm,X,Y,np.sqrt(np.mean((value(X,r["e"])-Y)**2)),r["e"]) if r.get("rough") else None)
             if r.get("rough"): [L.update(scatter=float(r["hidden"])) for L in K_ if isinstance(L,dict)]
         if law and r.get("rough"): return Answer(r["text"],ask(r["e"]),r["hidden"],["read through scatter: its numbers are known no better than that, and what it leaves tells nothing more"]+[h[0] for h in r["how"][1:]],time.process_time()-t0,True,raw=r)
         if law: return Answer(r["text"],ask(r["e"]),r["hidden"],[h[0] for h in r["how"]],time.process_time()-t0,True,raw=r)
-        if keep and not few and len(s.open)<12 and not any(q["frm"]==frm for q in s.open): i=np.random.default_rng(0).permutation(len(Y))[:1200]; s.open.append(dict(frm=frm,names=names,X=X[i],Y=Y[i],tried=1,words=len(s.store.facts.get("sayings",[])))) # not understood: a question to come back to
+        if keep and not few and sum(q.get("kind")!="record" for q in s.open)<60 and not any(q["frm"]==frm for q in s.open): i=np.random.default_rng(0).permutation(len(Y))[:1200]; s.open.append(dict(frm=frm,names=names,X=X[i],Y=Y[i],tried=1,words=len(s.store.facts.get("sayings",[])))) # not understood: a question to come back to
+        from met import trace
+        if keep and not few and getattr(overlaid,'depth',None): trace(s.store,frm,X,Y,overlaid.depth['scatter'],None)
         G=leftover(X,Y,seed) if few or r["look"] is None else r["look"]; K=K or fewrows(X,Y,names,s.store); O=[((cv or crossed(lambda a:leftover(X[a],Y[a],seed),X,Y)) if few else G.v,"no law found: a smooth look at "+", ".join(names),lambda Z:G(np.asarray(Z,float).reshape(len(Z),-1)),[],False)]
         if plain_[1]: O.append((plain_[0],say(plain_[1],names)+" (the plainest that the few rows allow)",ask(plain_[1]),["read from few rows"],False))
         if r["e"]: O.append((crossed(lambda a:ask(fit(X[a],Y[a],r["e"],100)[1]),X,Y) if few else r["hidden"],r["text"],ask(r["e"]),[h[0] for h in r["how"]],False))
@@ -97,18 +101,18 @@ class Neumann:
         rough=shaky(Z[R[0]]); T=learned(s.store,True); plainly=lambda A:oddly(spoken(A),T)<=max(12.,1.2*T.odd); first=None
         if not rough:
             first=s.glance(t,Z,names,R,1.5,frm,log,keep=False)
-            if first[1]<1e-10 and all(a.law for a in first[0].values()) and plainly(first[0]): keep and heard(s.store,spoken(first[0]),frm); return first
+            if first[1]<1e-10 and all(a.law for a in first[0].values()) and plainly(first[0]): keep and heard(s.store,spoken(first[0]),frm,X=Z); return first
         r=moving([(t[i],Z[i]) for i in R],s.store,sec=sec,log=log,floor=0. if rough else 1e-3,known=known,held=held,full=full) if min(map(len,R))>40 else None; ok=r is not None and sure(r)
         if not ok and not rough:
             A,e=s.glance(t,Z,names,R,sec,frm,log,keep=keep)
             if e<1e-9 and all(a.law for a in A.values()) and (plainly(A) or any(" F" in e_ for e_ in spoken(A) if e_) or oddly(spoken(A),T)<45 and max(a.miss for a in A.values())<1e-16): # what is said oddly has to be right to many more places
-                 keep and heard(s.store,spoken(A),frm); return A,e
+                 keep and heard(s.store,spoken(A),frm,X=Z); return A,e
             [setattr(a,"law",False) for a in A.values()]
             if r is None or not tells(r) or r["odd"]>20: return A,e
         if r is None: raise ValueError("too few numbers to say anything")
         e=formulas(r); A={}; w=[] if ok else [unsure(r)]; ask=lambda e:lambda z:value(np.asarray(z,float).reshape(len(z),-1),e); why=dict(words="no law that I can say retells it",scatter="the laws that retell it differ by less than the scatter",elsewhere="other laws retell this record as well and part elsewhere",nothing="other laws retell this record as well")
         for j,n in enumerate(names): A[n]=Answer(say(e[j],names),ask(e[j]),r["chi"],["put to work from the start of every stretch it retells the record "+("up to its scatter" if rough else f"to {r['sharp']:.0e} of its spread")]+[why[u["why"]]+("" if u["start"] is None else "; a record that starts at "+", ".join(f"{m}={v:.3g}" for m,v in zip(names,u["start"]))+" would tell") for u in w],r["cpu"]/len(names),ok,unit="retold to {:.2f} scatters squared for each number written down",raw=dict(r,e=e[j]),wanted=w[0] if w else None)
-        if ok and keep: heard(s.store,e,frm)
+        if ok and keep: heard(s.store,e,frm,X=Z)
         if not ok and keep and len(s.open)<24: s.open[:]=[q for q in s.open if q["frm"]!=frm]+[dict(frm=frm,kind="record",names=names,X=np.c_[np.concatenate([np.full(len(i),float(k)) for k,i in enumerate(R)]),np.concatenate([t[i] for i in R]),np.concatenate([Z[i] for i in R])],Y=np.zeros(1),tried=1,words=len(s.store.facts.get("sayings",[])))] # a question to come back to, when more has been heard
         return A,max(r["chi"]-1,0.) if rough else r["sharp"]**2
     def explore(s,lab,start,names=None,most=4,sec=20.,frm="a system",keep=True,log=None,proof=2,known=()):
@@ -146,11 +150,11 @@ class Neumann:
                 a.state,a.chance=z,1-p
                 if z!="law": a.law=False; a.how.append(f"at every moment it is what the others make of it{': '+say(e,list(A)) if e else ''}; how fast it follows cannot be read from such records" if z=="follows" else f"something like {say(e,list(A))} could stand in it as well without having shown (chance {p:.0%})")
             if any(z!="law" for z,_,_ in K): part=[shape(c) if a.state=="law" and (held or j<len(part) and part[j]==shape(c)) else None for j,(a,c) in enumerate(zip(A.values(),raw["c"]))]
-        if A and keep and all(a.law for a in A.values()) and (held or not proof): heard(s.store,spoken(A),frm,no)
+        if A and keep and all(a.law for a in A.values()) and (held or not proof): heard(s.store,spoken(A),frm,no,X=np.concatenate(Z))
         elif A and T:
             raw=list(A.values())[0].raw or {}; known=[p is not None and "c" in raw and shape(raw["c"][j])==p for j,p in enumerate(part)] or [False]*len(A) # of some quantities the law may be known, though not of all
             for a,k in zip(A.values(),known): a.known=k
-            if keep and any(known): heard(s.store,[e if k else None for e,k in zip(spoken(A),known)],frm)
+            if keep and any(known): heard(s.store,[e if k else None for e,k in zip(spoken(A),known)],frm,X=np.concatenate(Z))
             if keep: s.wonder(T,Z,G,A,names,frm,len(no))
         if A and keep: deeper(s.store,R_,all(a.law for a in A.values()) or any(getattr(a,"known",False) for a in A.values()))
         return A,asked
@@ -230,6 +234,24 @@ class Neumann:
             d=len(q["names"]); now=F.setdefault(d,feel(s.store).first(d)); new=len(now-set(q.get("had",())))/len(now)
             if new>=least or q.get("why")=="time" and q["tried"]<2: o.append((new,q))
         return [q for _,q in sorted(o,key=lambda z:-z[0])]
+    def reconsider(s):
+        """what was thought of earlier rows, in the light of what is known now -> [(where, what was thought, what is thought now)]"""
+        from met import reread,forget,forms,trace; from sayings import heard; from rough import left; o=[]
+        for z,e,f in reread(s.store):
+            X,Y=np.array(z["X"]),np.array(z["Y"]); q=next((q for q in s.open if q["frm"]==z["frm"]),None); was=z["e"]
+            if was is None: # it was open: now all its rows are asked
+                if q is None or e is None: continue
+                f,e=fit(q["X"],q["Y"],e,80); p=value(q["X"],e)
+                if not(np.mean((p-q["Y"])**2)<1.35*z["sg"]**2 and left(q["X"],q["Y"],e)<.045): continue
+                X=q["X"]; s.open[:]=[v for v in s.open if v is not q]
+            else:
+                forget(s.store,z["frm"],[k for k,_,_ in forms(e,[1.]*X.shape[1])] if e else ()); S=s.store.facts.get("sayings",[])
+                for D in s.store.laws.values():
+                    for L in D:
+                        if z["frm"] in L["seen"][:1] and L["on"]: L["on"]=False; L["instead"]=e
+                if e is None: S[:]=[v for v in S if v["seen"]!=z["frm"]]
+            z.update(e=e,was=(z.get("was") or [])+[was]); e and heard(s.store,[e],z["frm"],table=X.shape[1],X=X); o.append((z["frm"],was,e))
+        return o
     def which(s,offers,look=12):
         """which of these to study next? offers: {name: (times, numbers)}, one record of each. It skims some of them and takes the one it expects most from: how likely is it that something this well told at first glance, of so many quantities, will be understood (its own life says), and is there anything new in it (what is told at once is made of what it knows) -> name"""
         from moving import moving,tells; F=s.store.facts; done=F.setdefault("tries",[]); S=s.skimmed=getattr(s,"skimmed",{}); now=len(F.get("sayings",[])); g=np.random.default_rng(len(offers))
@@ -250,6 +272,7 @@ class Neumann:
                     if z: got.append(f"the word first met in {c['seen'][0]} obeys a law of its own, {'its slope' if c['rule']['order']==1 else 'its bend' if c['rule']['order']==2 else 'the change of its bend'} = {z[0]}: known from {z[1][0]:.3g} to {z[1][1]:.3g}, seen from {c['rule']['seen'][0]:.3g} to {c['rule']['seen'][1]:.3g}")
             m=s.store.merge(); got+=[f"{m} words said by others"] if m else []
             if not got and not first: break
+            V=s.reconsider(); got+=[f"{len(V)} things seen before are seen otherwise now: {', '.join(v[0] for v in V[:6])}"] if V else []; s.seen_anew=getattr(s,"seen_anew",[])+V
             z=taught(s.store) if first and learn else None; got+=[z] if z else []
             new+=got; first=False; W=len(s.store.words()); left=[]
             for q in s.again() if retry else []: # records that lacked words, those first for which most is new
@@ -261,7 +284,7 @@ class Neumann:
                     if good and raw.get("G") is not None: # nobody can be asked in sleep: only what nothing else could be, on all records, is a law
                         r=settled(raw,[(z[:,1],z[:,2:]) for z in R]); good=tells(r) and all(z[0]=="law" for z in states(r))
                     dreams[0]+=1; dreams[1]+=bool(good); dreams[2]+=time.process_time()-t_
-                    if good: s.open[:]=[o for o in s.open if o["frm"]!=q["frm"]]; done.append((q["frm"],list(A.values())[0])); heard(s.store,spoken(A),q["frm"])
+                    if good: s.open[:]=[o for o in s.open if o["frm"]!=q["frm"]]; done.append((q["frm"],list(A.values())[0])); heard(s.store,spoken(A),q["frm"],X=Q[:,2:])
                     elif q["tried"]>2 and "beneath" not in q and time.process_time()-t0<most: # words were missing again and again: perhaps it is not words
                         B=s.beneath([r[:,1] for r in R],[r[:,2:] for r in R],q["names"],sec); q["beneath"]={k:v.text for k,v in B.items()} if B else None; got+=[f"beneath {q['frm']} something moves that nobody measured"] if B else []
             for q in list(s.open):

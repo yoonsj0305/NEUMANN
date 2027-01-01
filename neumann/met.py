@@ -35,12 +35,12 @@ def keep(store,e,X,frm):
     for k,f,q in L:
         z=F.setdefault(k,dict(e=f,d=len(q),k=own(f),at=[float(np.median(np.abs(X[:,j])))+1e-300 for j in q],seen=[]))
         if frm not in z["seen"]: z["seen"].append(frm)
-def recall(X,Y,w,store,price,free=False,limit=400):
-    """every form of as many quantities that was ever met, laid on these rows. price: (mean square missed, formula, how often met) -> what it costs to believe it -> [(price, mean square missed, formula, form)], the cheapest first. free: what stands apart from it is open as well"""
-    d=X.shape[1]; F=[(k,z) for k,z in (store.facts.get("forms",{}) if store else {}).items() if z["d"]==d and (z["k"]<4 or len(z["seen"])>1)]; F.sort(key=lambda z:-len(z[1]["seen"])); o=[]; i=np.unique(np.linspace(0,len(Y)-1,min(len(Y),160)).astype(int)); X_,Y_,w_=X[i],Y[i],w[i]; med=np.median(np.abs(X),0)+1e-300; n=0
+def recall(X,Y,w,store,price,free=False,limit=400,fewer=False,best_=5,only=None):
+    """every form of as many quantities that was ever met, laid on these rows. price: (mean square missed, formula, how often met) -> what it costs to believe it -> [(price, mean square missed, formula, form)], the cheapest first. free: what stands apart from it is open as well. fewer: the law of a change need not hold all quantities"""
+    d=X.shape[1]; F=[(k,z) for k,z in (store.facts.get("forms",{}) if store else {}).items() if (only is None or k in only) and (z["d"]==d or fewer and z["d"]<d) and (z["k"]<4 or len(z["seen"])>1)]; F.sort(key=lambda z:-len(z[1]["seen"])); o=[]; i=np.unique(np.linspace(0,len(Y)-1,min(len(Y),160)).astype(int)); X_,Y_,w_=X[i],Y[i],w[i]; med=np.median(np.abs(X),0)+1e-300; n=0
     for k,z in F:
         best=None
-        for a in itertools.permutations(range(d)):
+        for a in itertools.permutations(range(d),z["d"]):
             if n>limit*6: break
             s=np.array(z["at"])/med[list(a)]; U=X_[:,list(a)]*s # quantity i of the form is quantity a[i] here, in the size it had then
             for e0 in (z["e"],) if z["k"]<2 else (z["e"]," ".join(repr(float(t)*3) if num.match(t) and t not in("1.0","-1.0") else t for t in z["e"].split())):
@@ -51,10 +51,49 @@ def recall(X,Y,w,store,price,free=False,limit=400):
                 if np.isfinite(f) and (best is None or f<best[0]): best=(f,e,a,s)
         if best: o.append((price(best[0],best[1],len(z["seen"])),best,k,z))
     o.sort(key=lambda z:z[0]); out=[]
-    for f,(_,e,a,s),k,z in o[:5]:
+    for f,(_,e,a,s),k,z in o[:best_]:
         to=[f"x{j} {float(q)!r} *" for j,q in zip(a,s)]; e=named(e,to)
         try: e=told(summed(e))
         except Exception: pass
         f,e=fit(X,Y,e,60,w); p=value(X,e)
         if np.all(np.isfinite(p)): f=float(np.mean(((p-Y)*w)**2)); out.append((price(f,e,len(z["seen"])),f,e,z))
     return sorted(out,key=lambda z:z[0])
+def changes(X,D,store,most=3):
+    """the law of each change, recalled: D: the changes as a smooth look has them, which is worth little where the look bends most; so this only says what is worth putting to work -> for each [(term, how much)] of a few laws"""
+    o=[]
+    if not store or not store.facts.get("forms"): return [[] for _ in range(D.shape[1])]
+    i=np.unique(np.linspace(0,len(X)-1,min(len(X),600)).astype(int)); m=len(store.facts["forms"])
+    for y in D.T:
+        y=y[i]; w=np.full(len(i),1/(np.std(y)+1e-300)); L=recall(X[i],y,w,store,lambda f,e,k:40*math.log(f+3e-4)+3.8*own(e)+math.log(1+m/k),limit=250,fewer=True,best_=most); c=[]
+        for _,f,e,_ in L:
+            try: c+=[[(said(m_),float(b)) for m_,b in summed(e).items()]] if f<.3 else []
+            except Exception: pass
+        o.append(c)
+    return o
+# ---------------------------------------------------------------- what was seen, and what is thought of it now
+def whole(e):
+    """the key of a law's own form"""
+    try: P={m:c for m,c in summed(e).items() if abs(c)>0 and np.isfinite(c)}; return key(P,sorted({t for t in told(P).split() if t[0]=="x" and t[1:].isdigit()},key=lambda v:int(v[1:])))[0]
+    except Exception: return None
+def trace(store,frm,X,Y,sg,e,most=400):
+    """a few of the rows stay with what was thought of them, until another has said the same: so a thought can be taken back. e: the law, or None"""
+    T=store.facts.setdefault("traces",[]); T[:]=[z for z in T if z["frm"]!=frm]; i=np.random.default_rng(0).permutation(len(Y))[:most]
+    T.append(dict(frm=frm,X=np.round(X[i],9).tolist(),Y=Y[i].tolist(),sg=float(sg),e=e,met=0 if e is None else len(store.facts.get("forms",{}))))
+def forget(store,frm,but=()):
+    """a law is no longer believed: what only it had taught goes with it -> the forms that are gone"""
+    F=store.facts.get("forms",{}); gone=[]
+    for k in list(F):
+        if frm in F[k]["seen"] and k not in but: F[k]["seen"].remove(frm); gone+=[] if F[k]["seen"] else [k]
+    for k in gone: del F[k]
+    return gone
+def reread(store):
+    """what was learned since is laid on what was seen before -> [(trace, what it now seems to be or None if it is not even what was thought, misses per row)]. Each form is laid on each trace once"""
+    F=store.facts.get("forms",{}); K=list(F); T=store.facts.get("traces",[]); o=[]; keep_=[]
+    for z in T:
+        X,Y=np.array(z["X"]),np.array(z["Y"]); n=len(Y); w=np.full(n,1/z["sg"]); ln=.75*math.log(3*n); k_=whole(z["e"]) if z["e"] else None
+        if k_ in F and len(F[k_]["seen"])>1 and "doubt" not in z: continue # another says the same: it needs no witness any more
+        keep_.append(z); price=lambda f,e,k:n*(.5*f if f<=1 else .5*(1+math.log(f)))+ln*own(e)+math.log(1+len(F)/k); off=lambda e:(lambda p:float(np.mean(((p-Y)*w)**2)) if np.all(np.isfinite(p)) else np.inf)(value(X,e)); f0=off(z["e"]) if z["e"] else np.inf
+        new=set(K[min(z["met"],len(K)):]); z["met"]=len(K); L=recall(X,Y,w,store,price,only=new) if new else []
+        if L and L[0][1]<1.5 and L[0][0]<(price(f0,z["e"],1)-3 if z["e"] else np.inf): o.append((z,L[0][2],L[0][1]))
+        elif z["e"] and f0>2.5: o.append((z,None,f0))
+    T[:]=keep_; return o

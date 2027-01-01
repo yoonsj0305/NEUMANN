@@ -152,8 +152,8 @@ def learned(store,change=False):
     for a,b in ((n,dict(c)),(c,dict(n))): [a.__setitem__(p,a.get(p,0)+.3*v) for p,v in b.items()] # what is said of tables tells a little of what is said of changes, and the other way round
     a,b=Tongue(n),Tongue(c); b.odd=max([sum(sum(b.cost(lit(p)) for p in t) for t in z["terms"]) for z in S if z.get("terms")],default=0.) # the oddest thing that was ever law
     store.tongue=(key,a,b); return store.tongue[1+change]
-def heard(store,laws,frm,refuted=(),table=0):
-    """laws that were understood teach how laws are said. Those of changes stand each in the place of its quantity; the law of a table of so many quantities stands after them, whose own laws nobody asked for"""
+def heard(store,laws,frm,refuted=(),table=0,X=None):
+    """X: where they were seen, so that their forms can be laid on other things (met.py). laws that were understood teach how laws are said. Those of changes stand each in the place of its quantity; the law of a table of so many quantities stands after them, whose own laws nobody asked for"""
     laws=[None]*table+list(laws)
     S=store.facts.setdefault("sayings",[]); S[:]=[z for z in S if z["seen"]!=frm]; first={}
     for z in S:
@@ -165,6 +165,9 @@ def heard(store,laws,frm,refuted=(),table=0):
         except Exception: continue
         A.append((e,T) if len(T)<12 else (None,[]))
     if not any(e for e,_ in A): return
+    if X is not None:
+        from met import keep
+        for e,_ in A: e and keep(store,e,X,frm)
     P={p for _,T in A for t in T for p in t if loose(lit(p))<3}
     if table: P|={repr(p) for p in taught(A[-1][0])} # a law of five quantities is a law of one for whoever holds four of them still
     P=sorted(P); L=[first[p] for p in P if p in first and lit(p) not in PLAIN] # which earlier discoveries gave it a word

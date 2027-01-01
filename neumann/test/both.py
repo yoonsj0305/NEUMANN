@@ -8,7 +8,7 @@ def world(w,part,n=99999):
     if w=="records": return [dict(w=w,id=p["id"],p=p,sc=.002 if part.endswith("10") else .01) for p in others.load(part)][:n]
     if w=="rates": return [dict(w=w,id=p["id"],p=p,sc=.01) for p in rates.load(part)][:n]
     if w=="physics": import physics; return [dict(w=w,id=p["id"],p=p,sc=.01) for p in physics.load(part)][:n]
-def meet(n,q,keep,sec=20.):
+def meet(n,q,keep,sec=float(os.environ.get("SEC",20))):
     """-> what came of one problem: off (how far from the truth, at worst), sure, known (law by law), cpu"""
     from life import lab_; p=q["p"]; t=time.process_time()
     try:
@@ -22,6 +22,9 @@ def one(z): h,q,m=z; n=Neumann(h if h and os.path.exists(h+"/store.json") else "
 def less(n): # what is taken away from a head, to see what it gave
     m=os.environ.get("LESS","")
     if "net" in m: n.store.facts.pop("sense",None)
+    if "forms" in m: n.store.facts.pop("forms",None)
+    if "words" in m: n.store.facts.pop("sayings",None)
+    if "parts" in m: import rough; rough.builds=lambda *a,**k:[] # it may not take a whole apart
 if __name__=="__main__":
     w,a=sys.argv[1],sys.argv[2:]
     if w=="ask":
@@ -37,6 +40,8 @@ if __name__=="__main__":
         for i,q in enumerate(Q):
             r=meet(n,q,True); L.append(r); print(i,{k:v for k,v in r.items() if k not in("e","text")},flush=True)
             if a[3]=="sleep" and i%8==7: t=time.process_time(); new,done=n.sleep(sec=20.,most=60.); t=time.process_time()-t; slept+=t; r["slept"]=t; print("  slept",round(t,1),new,[f for f,_ in done],flush=True)
+            if a[3]=="mull" and i%8==7: t=time.process_time(); V=n.reconsider(); t=time.process_time()-t; slept+=t; r["slept"]=t; r["anew"]=V; print("  reconsidered",round(t,2),len(V),flush=True)
+            if a[3]=="sleep" and i%8==7: r["anew"]=getattr(n,"seen_anew",[]); n.seen_anew=[]
             if i+1 in(16,32,64,128,256,512,1024) or i+1==len(Q):
                 n.save(); k=f"{a[1]}/{i+1}"; os.makedirs(k,exist_ok=True); [shutil.copy(f"{a[1]}/{f}",k) for f in os.listdir(a[1]) if os.path.isfile(f"{a[1]}/{f}")]; json.dump(L,open(a[1]+"/life.json","w"),default=float)
         print(a[1],{v:tally([r for r in L if r["w"]==v]) for v in {r["w"] for r in L}},"slept",round(slept),flush=True)

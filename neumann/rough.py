@@ -139,7 +139,7 @@ def overlaid(X,Y,store,sec=6.,seed=0,log=None,full=False,w0=None,depth=0,free=Fa
                     if best is None or C[-1][0]==min(C)[0]: best=(z,e,C[-1][1])
                     if told_(z,C[-1][1]): break
         q_=time.process_time(); spent[wide]+=q_-tick; tick=q_
-        if best and told_(best[0],best[2]) and (plain_(best[1]) or was and min(C)[0]>was-3) or late(.6) or wide<3 and not(full or worthwhile(None,wide+1,sec)): break
+        if best and told_(best[0],best[2]) and (plain_(best[1]) or was and min(C)[0]>was-3) or late(.6) or wide<3 and not(full or worthwhile(store,wide+1,sec,"depths of tables")): break
         was=min(C)[0] if C else None # what tells it all, but in many words, has to stand one more look
     for s_,f,e in sorted(C)[:3]:
         e=plainer(e,Xt,Yt,wt); p=value(X[hi],e); v=float(np.mean(((p-Y[hi])*w0[hi])**2)/np.mean(w0[hi]**2)) if np.all(np.isfinite(p)) else np.inf; z=left(X,Y,e,w0); out.append((v/vy,e,min(z,.04) if told_(z,miss(e)) else max(z,.05)))

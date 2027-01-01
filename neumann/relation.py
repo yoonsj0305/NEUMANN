@@ -340,8 +340,8 @@ def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep
     """-> dict(e, text, hidden, pieces, how, cpu). exact: how well the hidden rows must be foretold for the law to be believed as it stands. deep 0: only what the slopes say; 1: hold quantities still; 2: look again with other eyes, then search"""
     t0=time.process_time(); left=lambda:sec-(time.process_time()-t0); best=None; led=[] if led is None else led; d=X.shape[1]
     def scattered(r): # the rows may carry scatter: then a law is what leaves nothing that can be foretold
-        from rough import rough,overlaid; g=[z for z in overlaid(X,Y,store,.4*sec,seed) if np.isfinite(z[0])][:1]
-        if not g or g[0][2]>=.045: h=[z for z in rough(X,Y,store.words(),.3*sec,seed) if np.isfinite(z[0])]; g=h[:1] if h and (h[0][2]<.045 or not g or h[0][0]<g[0][0]) else g # the older way, when this one leaves something
+        from rough import rough,overlaid; from moving import worthwhile; g=[z for z in overlaid(X,Y,store,.4*sec,seed) if np.isfinite(z[0])][:1]
+        if (not g or g[0][2]>=.045) and worthwhile(store,4,sec,"depths of tables"): t_=time.process_time(); h=[z for z in rough(X,Y,store.words(),.3*sec,seed) if np.isfinite(z[0])]; overlaid.depth["spent"][4]=time.process_time()-t_; overlaid.depth["wide"]=4 if h and h[0][2]<.045 else overlaid.depth["wide"]; g=h[:1] if h and (h[0][2]<.045 or not g or h[0][0]<g[0][0]) else g # the older way, when this one leaves something
         led.append(("read through scatter",0.,0.)); lk=r["look"]; h_=np.random.default_rng(seed).permutation(len(Y))[:max(40,len(Y)//5)]; v_=nmse(np.nan_to_num(lk(X[h_])),Y[h_]) if lk is not None and d>1 else np.inf
         if not g: return r
         v,e,more=g[0]; z=dict(r,e=e,hidden=v,text=say(e,names),pieces=None,how=[("read through scatter",)],exact=False)
