@@ -151,6 +151,9 @@ def search_pays(store):
     """where the axiom fails there is still the whole search. Is it worth its price now? As long as a law found by it costs no more than eight times what a law costs altogether. What is left out is left for sleep"""
     T=store.facts["axioms"]["tries"] if store and store.facts.get("axioms") else {}; s=T.get("search after it",[0,0,0.]); r=[sum(T.get(k,[0,0,0.])[i] for k in ASKED) for i in range(3)]
     return s[0]<8 or s[2]/(s[1]+1)<=8*(s[2]+r[2])/(s[1]+r[1]+1)
+def again_pays(store):
+    """is it worth asking known laws again? As long as one that is said better costs no more than three times what a law costs altogether"""
+    T=store.facts["axioms"]["tries"]; z=T.get("what was known, said again",[0,0,0.]); r=[sum(T.get(k,[0,0,0.])[i] for k in(*ASKED,"search after it")) for i in range(3)]; D=store.facts.get("depths of tables") or []; return z[0]<12 or z[2]/(z[1]+1)<=3*(r[2]+sum(d[2] for d in D))/(r[1]+sum(d[1] for d in D)+1)
 def worth_it(store,what="one relation"):
     """does it pay to ask? It does as long as a law found so costs no more than one found by search"""
     z=store.facts["axioms"]["tries"].get(what,[0,0,0.]); D=store.facts.get("depths of tables")
