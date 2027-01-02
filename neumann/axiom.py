@@ -3,26 +3,26 @@ What follows from it is not a hint where to search first but another kind of wor
 import math,itertools,time,numpy as np
 from core import value
 from one import One,col,ANS,sought,plainly,numbers
-BLIND=False
-KINDS=(("p",1),("p",2),("e",1),("s",1),("p",3),("e",2)); ANSWERS=("1","0","2")
-def null(x,W,kind,a,p):
+BLIND=False; FEW=.1
+KINDS=(("p",1),("p",2),("e",1),("s",1),("p",3),("e",2)); ANSWERS=("1","0","2","1t") # the answer itself, its logarithm, its square; 1t: the relation holds the answer and its square
+def null(x,W,kind,a,p,twice=False):
     """how nearly do all these slices obey a relation of this kind, each with its own numbers? -> the worst of their smallest directions"""
     C=col(x,kind,p,a)[0]; C=C/(np.linalg.norm(C,axis=0)+1e-300); o=0.
     if not np.all(np.isfinite(C)): return 1.
     for w in W:
-        w=w/(np.linalg.norm(w)/math.sqrt(len(w))+1e-300); A=np.c_[C,C*w[:,None]]; z=np.linalg.norm(A,axis=0); 
+        w=w/(np.linalg.norm(w)/math.sqrt(len(w))+1e-300); A=np.c_[C,C*w[:,None],C*(w*w)[:,None]] if twice else np.c_[C,C*w[:,None]]; z=np.linalg.norm(A,axis=0); 
         if not np.all(np.isfinite(A)) or np.any(z==0): return 1.
         o=max(o,float(np.linalg.svd(A/z,compute_uv=False)[-1]))
     return o
 def trivial(x,w): return np.ptp(w)<=1e-9*np.abs(w).max()
-def obeys(x,W,kind,a,eps=1e-6):
+def obeys(x,W,kind,a,eps=1e-6,twice=False):
     """-> the number of the coordinate with which the relation holds, or None"""
     if kind=="p":
         for p in (1.,2.,3.,4.,.5,0.,1.5): # the plain ones, known to everybody
-            if null(x,W,kind,a,p)<eps: return p
+            if null(x,W,kind,a,p,twice)<eps: return p
         if a>1: return None
-        g=np.r_[np.arange(.1,5,.35),6.,8.]; f=lambda p:null(x,W,kind,a,p)
-    else: g=np.array([-4,-2,-1,-.5,-.2,.2,.5,1,2,4.])/np.std(x) if kind=="e" else np.array([.3,.6,1,1.6,2.5,4])*1.5/np.std(x); f=lambda p:null(x,W,kind,a,p)
+        g=np.r_[np.arange(.1,5,.35),6.,8.]; f=lambda p:null(x,W,kind,a,p,twice)
+    else: g=np.array([-4,-2,-1,-.5,-.2,.2,.5,1,2,4.])/np.std(x) if kind=="e" else np.array([.3,.6,1,1.6,2.5,4])*1.5/np.std(x); f=lambda p:null(x,W,kind,a,p,twice)
     v=[f(p) for p in g]; i=int(np.argmin(v)); lo,hi=g[max(i-1,0)],g[min(i+1,len(g)-1)]
     for _ in range(34): # nearer and nearer
         m=lo+.382*(hi-lo); n=lo+.618*(hi-lo); lo,hi=(lo,n) if f(m)<f(n) else (m,hi)
@@ -31,25 +31,26 @@ def nature(e,span,slices=5,points=26,seed=0):
     """a law: in which coordinates does each of its quantities stand in a plain relation with the answer? -> (answer's coordinate, [(kind, degree, number) or None for each]) the plainest"""
     d=len(span); g=np.random.default_rng(seed); lo,hi=np.array(span,float).T; best=None
     for w in ANSWERS:
+        if best and best[0]<3: break
         T=[]
         for j in range(d):
             x=np.linspace(lo[j],hi[j],points); W=[]
             for _ in range(slices*3):
                 X=np.tile(lo+(hi-lo)*g.random(d),(points,1)); X[:,j]=x; y=value(X,e)
-                if w!="1" and not np.all(y>0) or not np.all(np.isfinite(y)): continue
-                v=ANS[w][0](y)
+                if w in("0","2") and not np.all(y>0) or not np.all(np.isfinite(y)): continue
+                v=ANS[w.strip("t")][0](y)
                 if not trivial(x,v): W.append(v)
                 if len(W)>=slices: break
             if len(W)<2: T.append(("p",0,1.) if len(W)==0 and np.all(np.isfinite(y)) and w=="1" else None); continue
-            T.append(next(((k,a,p) for k,a in KINDS for p in [obeys(x,W,k,a)] if p is not None),None))
-        c=sum(9 if t is None else {("p",1):0,("e",1):2,("s",1):2,("p",2):3}.get(t[:2],0 if t[1]==0 else 4)+(t[2] not in(1.,)) for t in T)+ANSWERS.index(w)*.5
+            T.append(next(((k,a,p) for k,a in KINDS for p in [obeys(x,W,k,a,twice=w=="1t")] if p is not None),None))
+        c=sum(9 if t is None else {("p",1):0,("e",1):2,("s",1):2,("p",2):3}.get(t[:2],0 if t[1]==0 else 4)+(t[2] not in(1.,)) for t in T)+(0,.5,1.,4.)[ANSWERS.index(w)]
         if best is None or c<best[0]: best=(c,w,T)
     return best[1],best[2]
 def joint(e,span,w,T,seed=1):
     """does what was found slice by slice hold for the whole, all quantities at once? -> the smallest direction of the one relation in which each stands as it was found"""
-    d=len(span); g=np.random.default_rng(seed); lo,hi=np.array(span,float).T; m=2*int(np.prod([(3 if k=="s" else a+1) for k,a,_ in T])); X=lo+(hi-lo)*g.random((3*m+40,d)); y=value(X,e)
-    if not np.all(np.isfinite(y)) or w!="1" and not np.all(y>0): return 1.
-    s=One(X/np.median(np.abs(X),0),y/np.median(np.abs(y)),1.,[k for k,_,_ in T],[p if k=="p" else p*np.median(np.abs(X[:,j])) for j,(k,_,p) in enumerate(T)],[a for _,a,_ in T],w); A=np.c_[s.B,s.w[:,None]*s.B]; z=np.linalg.norm(A,axis=0)+1e-300; return float(np.linalg.svd(A/z,compute_uv=False)[-1])
+    d=len(span); g=np.random.default_rng(seed); lo,hi=np.array(span,float).T; m=(3 if w=="1t" else 2)*int(np.prod([(3 if k=="s" else a+1) for k,a,_ in T])); X=lo+(hi-lo)*g.random((3*m+40,d)); y=value(X,e)
+    if not np.all(np.isfinite(y)) or w in("0","2") and not np.all(y>0): return 1.
+    s=One(X/np.median(np.abs(X),0),y/np.median(np.abs(y)),1.,[k for k,_,_ in T],[p if k=="p" else p*np.median(np.abs(X[:,j])) for j,(k,_,p) in enumerate(T)],[a for _,a,_ in T],w.strip("t")); A=np.c_[tuple([s.B,s.w[:,None]*s.B]+([(s.w*s.w)[:,None]*s.B] if w=="1t" else []))]; z=np.linalg.norm(A,axis=0)+1e-300; return float(np.linalg.svd(A/z,compute_uv=False)[-1])
 def ponder(store):
     """every law that was not yet thought about is asked for its nature -> the axioms: how many laws obey what, and who does not"""
     A=store.facts.setdefault("axioms",dict(laws={},tries={}))
@@ -64,28 +65,31 @@ def ponder(store):
     return A
 def believed(store):
     """-> (how often the answer stands in each coordinate, how often a quantity does, by kind and degree): over all laws that are one relation"""
-    A=store.facts.get("axioms") if store else None; W={}; K={}
-    for z in (A or {"laws":{}})["laws"].values():
+    A=store.facts.get("axioms") if store else None; W={}; K={}; sure=set(); who={}
+    for i,z in (A or {"laws":{}})["laws"].items():
         if not z["whole"]: continue
         W[z["w"]]=W.get(z["w"],0)+1
         for t in z["T"]:
             if t[1]: K[tuple(t[:2])]=K.get(tuple(t[:2]),0)+1
-    return W,K
+            if t[1] and not z.get("by"): sure.add(tuple(t[:2]))
+            if t[1]: who.setdefault(tuple(t[:2]),set()).add(i)
+    return W,{k:n for k,n in K.items() if k in sure or len(who[k])>1} # a kind that was supposed, not seen, is believed when a second problem has confirmed it
 def relate(X,Y,sg,W,K,log=None,most=400,rounds=4):
     """supposing that the law is one relation: it is solved for. Every quantity begins in the coordinate that is the most common; where that does not tell the rows, one quantity after another may stand in another one that has been met. W,K: what is believed (how often) -> [(score, misses in scatters squared per row, formula)], the cheapest first"""
     n,d=X.shape; i=np.unique(np.linspace(0,n-1,min(n,most)).astype(int)); X,Y=X[i],Y[i]; sg=(np.broadcast_to(sg,(n,))[i]).astype(float); n=len(Y)
     if not W or d>6: return []
     sx=np.median(np.abs(X),0)+1e-300; sy=float(np.median(np.abs(Y)))+1e-300; x,y,g=X/sx,Y/sy,sg/sy; ln=.5*math.log(n); NW,NK=sum(W.values()),sum(K.values()); base=max(K,key=K.get); out=[]
-    rare=lambda s:math.log(NW/W[s.ans])+sum(math.log(NK/K[(k,a)]) for k,a in zip(s.kinds,s.degs)); score=lambda s:n*(.5*s.chi() if s.chi()<1 else .5*(1+math.log(s.chi())))+ln*numbers(s)+rare(s)
+    rare=lambda s:math.log(NW/W[s.ans+"t"*s.twice])+sum(math.log(NK/K[(k,a)]) for k,a in zip(s.kinds,s.degs)); score=lambda s:n*(.5*s.chi() if s.chi()<1 else .5*(1+math.log(s.chi())))+ln*numbers(s)+rare(s)
     for w in sorted(W,key=W.get,reverse=True):
-        if w!="1" and not np.all(y>4*g): continue
+        if w[0] in "02^" and not np.all(y>4*g) or w=="1t" and 3*(base[1]+1)**d>.45*n: continue
+        tw=w=="1t"
         if BLIND: # nobody says which kind is the common one: all are tried
             s=None
             for k,a in KINDS:
                 if 2*(a+1+(k=="s"))**d>.5*n: continue
-                u=1/(np.std(x,0)+1e-300); t=sought(x,y,g,[k]*d,[a]*d,w,[1.]*d if k=="p" else list((.5 if k=="e" else 1.5)*u)); s=t if s is None or t.f<s.f else s
+                u=1/(np.std(x,0)+1e-300); t=sought(x,y,g,[k]*d,[a]*d,w.strip("t"),[1.]*d if k=="p" else list((.5 if k=="e" else 1.5)*u)); s=t if s is None or t.f<s.f else s
                 if s.chi()<1.15: break
-        else: s=sought(x,y,g,[base[0]]*d,[base[1]]*d,w,log=log)
+        else: s=sought(x,y,g,[base[0]]*d,[base[1]]*d,w.strip("t"),log=log,twice=tw)
         for _ in range(rounds): # not told yet: who stands in another coordinate?
             if s.chi()<1.15 or len(K)<2: break
             C=[]
@@ -93,32 +97,39 @@ def relate(X,Y,sg,W,K,log=None,most=400,rounds=4):
                 for k,a in sorted(K,key=K.get,reverse=True)[:5]:
                     if (k,a)==(s.kinds[j],s.degs[j]) or len(s.c)*(a+1)/(s.degs[j]+1)>.5*n: continue
                     kk=list(s.kinds); aa=list(s.degs); kk[j],aa[j]=k,a; u=1/(np.std(x[:,j])+1e-300)
-                    for q in ((1.,) if k=="p" else (-1.5*u,-.5*u,.5*u,1.5*u) if k=="e" else (.7*u,1.5*u,3*u)): p=s.p.copy(); p[j]=q; t=One(x,y,g,kk,p,aa,w); t=t.flat() if s.torn() else t.start(); t.settle(6,[j] if k!="p" else ()); C.append(t)
+                    for q in ((1.,) if k=="p" else (-1.5*u,-.5*u,.5*u,1.5*u) if k=="e" else (.7*u,1.5*u,3*u)): p=s.p.copy(); p[j]=q; t=One(x,y,g,kk,p,aa,w.strip("t"),twice=tw); t=t.flat() if s.torn() else t.start(); t.settle(6,[j] if k!="p" else ()); C.append(t)
             if not C: break
-            t=min(C,key=lambda t:t.f); t=sought(x,y,g,t.kinds,t.degs,w,t.p,log) if t.f<.8*s.f else None
+            t=min(C,key=lambda t:t.f); t=sought(x,y,g,t.kinds,t.degs,w.strip("t"),t.p,log,twice=tw) if t.f<.8*s.f else None
             if t is None or t.f>.8*s.f: break
             s=t
         if s.chi()<.85: q=math.sqrt(s.chi()); s.sg=g=g*q; s.h=s.h/q; s.f=s.f/q/q # the scatter was taken for larger than it is: a relation this stiff cannot follow it
         if s.chi()<1.6: s=plainly(s,ln)
-        out.append((score(s),s))
+        if numbers(s)<=n*FEW: out.append((score(s),s)) # more numbers than that are not known by these rows, and with so many any curve can be followed
         if s.chi()<1.2 and not s.torn(): break
-    return [(v,s.chi(),s.said(sx,sy),[s.ans,[(k,a,float(p)) for k,a,p in zip(s.kinds,s.degs,s.p)]]) for v,s in sorted(out,key=lambda z:z[0])]
-def first_of_all(X,Y,sg,store,log=None):
-    """is this law, too, one relation? Asked only when experience says so: what it cost and how often it came true stays with the axioms -> [(score, misses, formula)]"""
+    return [(v,s.chi(),s.said(sx,sy),[s.ans+"t"*s.twice,[(k,a,float(p)) for k,a,p in zip(s.kinds,s.degs,s.p)]]) for v,s in sorted(out,key=lambda z:z[0])]
+def wider(store):
+    """a language a little wider than what has come true so far: each kind, and each place of the answer, that was never met counts as met once"""
+    W,K=believed(store); return {**{w:1 for w in ANSWERS},**W},{**{k:1 for k in KINDS[:4]},**K}
+ASKED=("one relation","behind a veil","a wider relation")
+def first_of_all(X,Y,sg,store,log=None,how=0):
+    """is this law, too, one relation? Asked only when experience says so: what it cost and how often it came true stays with the axioms. how: 0 in the coordinates that are believed; 1 as one relation between the quantities and something inner, of which the answer is the outward look (veil.py); 2 in a language a little wider than what came true so far: what comes true there is an axiom's next kind -> [(score, misses, formula, coordinates)]"""
     W,K=believed(store); A=store.facts.get("axioms") if store else None
-    if not A or not W or not worth_it(store): return []
-    t=time.process_time(); R=relate(X,Y,sg,W,K,log); store.facts["axioms"]["last"]=time.process_time()-t; return R
-def came_true(store,yes,what="one relation"):
+    if not A or not W or not worth_it(store,ASKED[how]): return []
+    t=time.process_time()
+    if how==1: from veil import behind; R=[z[:3]+(None,) for z in behind(X,Y,sg,*wider(store),log)]
+    else: R=relate(X,Y,sg,*(wider(store) if how else (W,K)),log)
+    A["last"]=(ASKED[how],time.process_time()-t); return R
+def came_true(store,yes,what=None):
     """one more case for, or against"""
     A=store.facts.get("axioms") if store else None
-    if A and "last" in A: z=A["tries"].setdefault(what,[0,0,0.]); z[0]+=1; z[1]+=bool(yes); z[2]+=A.pop("last")
+    if A and "last" in A: w,c=A.pop("last"); z=A["tries"].setdefault(what or w,[0,0,0.]); z[0]+=1; z[1]+=bool(yes); z[2]+=c
 def search_pays(store):
     """where the axiom fails there is still the whole search. Is it worth its price now? As long as a law found by it costs no more than eight times what a law costs altogether. What is left out is left for sleep"""
-    T=store.facts["axioms"]["tries"] if store and store.facts.get("axioms") else {}; s=T.get("search after it",[0,0,0.]); r=T.get("one relation",[0,0,0.])
+    T=store.facts["axioms"]["tries"] if store and store.facts.get("axioms") else {}; s=T.get("search after it",[0,0,0.]); r=[sum(T.get(k,[0,0,0.])[i] for k in ASKED) for i in range(3)]
     return s[0]<8 or s[2]/(s[1]+1)<=8*(s[2]+r[2])/(s[1]+r[1]+1)
-def worth_it(store):
+def worth_it(store,what="one relation"):
     """does it pay to ask? It does as long as a law found so costs no more than one found by search"""
-    z=store.facts["axioms"]["tries"].get("one relation",[0,0,0.]); D=store.facts.get("depths of tables")
+    z=store.facts["axioms"]["tries"].get(what,[0,0,0.]); D=store.facts.get("depths of tables")
     return z[0]<12 or not D or z[2]/(z[1]+1)<=sum(d[2] for d in D)/(1+sum(d[1] for d in D))
 SAID={} # what it costs to say a law that is one relation: it is not made of words
 def ratio(N,D):

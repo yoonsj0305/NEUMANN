@@ -163,7 +163,7 @@ def heard(store,laws,frm,refuted=(),table=0,X=None,one=None):
         if not e: A.append((None,[])); continue
         try: T=[[repr(blank(p)[0]) for p in pieces(m) or [()]] for m in summed(e)]
         except Exception: continue
-        A.append((e,T) if len(T)<12 else (None,[]))
+        A.append((e,T) if len(T)<12 else (e,[]) if one else (None,[])) # a law that is one relation need not be made of words
     if not any(e for e,_ in A): return
     if X is not None:
         from met import keep

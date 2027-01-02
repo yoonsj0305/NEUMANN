@@ -58,7 +58,7 @@ class Neumann:
         except (np.linalg.LinAlgError,ValueError,ZeroDivisionError,FloatingPointError) as q: r=dict(e=None,text=None,hidden=9e9,exact=False,how=[(f"gave up looking for a law ({q!r:.60})",)],look=None,led=[]) # a table that breaks the reading is still answered with a look
         law=bool(r["exact"]); r["how"]=list(r["how"])
         if law and " F" in r["e"] and path(X): law=False; r["how"].append(("the rows are a mere path, and across it this may be anything",))
-        if keep and overlaid.depth and overlaid.depth.get("after") and "axioms" in s.store.facts: from axiom import came_true; s.store.facts["axioms"]["last"]=time.process_time()-t0; came_true(s.store,law,"search after it")
+        if keep and overlaid.depth and overlaid.depth.get("after") and "axioms" in s.store.facts: from axiom import came_true; s.store.facts["axioms"]["last"]=("",time.process_time()-t0); came_true(s.store,law,"search after it")
         if keep and overlaid.depth and not overlaid.depth.get("one") and not overlaid.depth.get("enough"): from moving import deeper; deeper(s.store,[overlaid.depth],law,"depths of tables")
         if law and keep:
             for L in [l for D in s.store.laws.values() for l in D if l["on"] and sorted(l.get("names",[]))==sorted(names) and l.get("of")==of]: # called the same, but does it say the same?
@@ -158,7 +158,7 @@ class Neumann:
             for a,k in zip(A.values(),known): a.known=k
             if keep and any(known): heard(s.store,[e if k else None for e,k in zip(spoken(A),known)],frm,X=np.concatenate(Z))
             if keep: s.wonder(T,Z,G,A,names,frm,len(no))
-        if A and keep: deeper(s.store,R_,all(a.law for a in A.values()) or any(getattr(a,"known",False) for a in A.values()))
+        if A and keep: deeper(s.store,R_,all(a.law for a in A.values()) or any(getattr(a,"known",False) for a in A.values())); from hope import note; note(s.store,R_,all(a.law for a in A.values()) or any(getattr(a,"known",False) for a in A.values()),tells)
         return A,asked
     def what_if(s,A,start,t,by):
         """laws that were found, asked what was never tried: by {number of a term (foresee.parts): factor} -> what moves, how far, when, and in which order the news goes round"""
@@ -238,13 +238,13 @@ class Neumann:
         return [q for _,q in sorted(o,key=lambda z:-z[0])]
     def reconsider(s,sec=3.):
         """what was thought of earlier rows, in the light of what is known now. A thought that its own rows contradict is given up and the rows are read anew; and whatever had leaned on it is read anew without it -> [(where, what was thought, what is thought now)]"""
-        from met import reread,forget,forms; from sayings import heard; from rough import left,overlaid; o=[]; anew=[]; T={z["frm"]:z for z in s.store.facts.get("traces",[])}; fell=set(); S=s.store.facts.get("sayings",[])
+        from met import reread,forget,forms; from sayings import heard; from rough import left,overlaid; from axiom import believed,relate,wider,ponder; o=[]; anew=[]; T={z["frm"]:z for z in s.store.facts.get("traces",[])}; fell=set(); S=s.store.facts.get("sayings",[])
         def drop(z,but=()): # it is no longer believed, nor is what only it had taught
             forget(s.store,z["frm"],but); S[:]=[v for v in S if v["seen"]!=z["frm"]]
             for D in s.store.laws.values():
                 for L in D:
                     if z["frm"] in L["seen"][:1] and L["on"]: L["on"]=False
-        def take(z,e,X): was=z["e"]; z.update(e=e,was=(z.get("was") or [])+[was]); heard(s.store,[e],z["frm"],table=X.shape[1],X=X); o.append((z["frm"],was,e))
+        def take(z,e,X,one=None): was=z["e"]; z.update(e=e,was=(z.get("was") or [])+[was]); heard(s.store,[e],z["frm"],table=X.shape[1],X=X,one=one); s.store.facts.get("axioms",dict(laws={}))["laws"].pop(z["frm"]+"|0",None); ponder(s.store); o.append((z["frm"],was,e))
         for z,e,f in reread(s.store):
             X=np.array(z["X"]); q=next((q for q in s.open if q["frm"]==z["frm"]),None)
             if z["e"] is None: # it was open: now all its rows are asked
@@ -253,13 +253,13 @@ class Neumann:
                 if np.mean((p-q["Y"])**2)<1.35*z["sg"]**2 and left(q["X"],q["Y"],e)<.045: s.open[:]=[v for v in s.open if v is not q]; take(z,e,q["X"])
             elif e: drop(z,[k for k,_,_ in forms(e,[1.]*X.shape[1])]); take(z,e,X) # said better now
             else: fell.add(z["frm"]); anew.append(z); drop(z)
-        from axiom import believed,relate; W,K=believed(s.store); A=s.store.facts.get("axioms",dict(laws={})) # and what does not obey what all the others obey: was it seen rightly?
+        W,K=believed(s.store); A=s.store.facts.get("axioms",dict(laws={})) # and what does not obey what all the others obey: was it seen rightly?
         for z in list(T.values()) if sum(W.values())>=20 else []:
             k=str(sorted(map(str,K)))+str(sorted(W)); a=A["laws"].get(z["frm"]+"|0")
             if z.get("asked")==k or z["frm"] in fell or z["e"] and (a is None or a["whole"]): continue
             z["asked"]=k; q=next((q for q in s.open if q["frm"]==z["frm"]),None) if z["e"] is None else z
             if q is None: continue
-            X,Y=np.array(q["X"]),np.array(q["Y"]); n_=len(Y); R=relate(X,Y,z["sg"],W,K) if X.shape[1]<7 else []
+            X,Y=np.array(q["X"]),np.array(q["Y"]); n_=len(Y); R=relate(X,Y,z["sg"],*(wider(s.store) if z["e"] is None else (W,K))) if X.shape[1]<7 else []
             if not R: continue
             e=fit(X,Y,R[0][2],30)[1]; off=lambda e:(lambda p:float(np.mean((p-Y)**2))/z["sg"]**2 if np.all(np.isfinite(p)) else np.inf)(value(X,e)); f=off(e)
             if not(f<1.35 and left(X,Y,e)<.045): continue
@@ -267,7 +267,7 @@ class Neumann:
                 if n_/2*math.log(max(f,1.)/max(off(z["e"]),1.))>math.log(sum(W.values())+1)+3: continue
                 drop(z)
             else: s.open[:]=[v for v in s.open if v is not q]
-            take(z,e,X)
+            take(z,e,X,R[0][3])
         while anew: # and who had it from there?
             z=anew.pop(); X,Y=np.array(z["X"]),np.array(z["Y"])
             for v in T.values():

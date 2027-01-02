@@ -89,12 +89,18 @@ def overlaid(X,Y,store,sec=6.,seed=0,log=None,full=False,w0=None,depth=0,free=Fa
         e=e[0]; f=miss(e)
         if f<1.5*sg*sg: f,e=fit(Xt,Yt,e,40,wt); f=miss(e); z=left(X,Y,e,w0); C.append((fits_(f)+math.log(1+len(store.facts["sayings"])),f,e))
         if C and told_(z,f): p=value(X[hi],e); overlaid.depth=dict(wide=0,spent=[time.process_time()-t0]+[0.]*4,scatter=sg); return [(float(np.mean((p-Y[hi])**2))/vy,e,min(z,.04))]
-    for v_,f,e,T_ in first_of_all(Xt,Yt,sg/wt,store,log) if d<7 else []: # all laws it knows have one thing in common: has this one, too?
-        g,e_=fit(X,Y,e,30,w0); e_=e_ if np.isfinite(g) else e; z=left(X,Y,e_,w0); f=miss(e_)
-        if log: log(f"    as one relation {f/sg/sg:.2f} left {z:.2f} {e_[:130]}  {time.process_time()-t0:.2f}s")
-        if f<1.35*sg*sg and z<.045 or z<.2 and f<1.1*sg*sg: came_true(store,True); p=value(X[hi],e_); overlaid.depth=dict(wide=0,spent=[time.process_time()-t0]+[0.]*4,scatter=sg,one=T_); return [(float(np.mean((p-Y[hi])**2))/vy,e_,min(z,.04))]
-        if np.isfinite(f): C.append((fits_(f)+v_*0+ln*own(e_),f,e_))
-    if depth<1 and store and "last" in (store.facts.get("axioms") or {}):
+    G=[]; took=None # what tells the rows so far: (price of saying it, formula, what it left, its coordinates)
+    for wide_ in (0,1,2) if d<7 else (): # all laws it knows have one thing in common: has this one, too? And if not in what was met so far, then in something a little wider?
+        new=False
+        for v_,f,e,T_ in first_of_all(Xt,Yt,sg/wt,store,log,wide_):
+            g,e_=fit(X,Y,e,30,w0); e_=e_ if np.isfinite(g) else e; z=left(X,Y,e_,w0); f=miss(e_)
+            if log: log(f"    as one relation{['',' behind a veil',' in a wider language'][wide_]} {f/sg/sg:.2f} left {z:.2f} price {v_:.0f} {e_[:130]}  {time.process_time()-t0:.2f}s")
+            if f<1.35*sg*sg and z<.045 or z<.2 and f<1.1*sg*sg: new=new or not G or v_<min(G)[0]; G.append((v_,e_,z,T_)); break
+            if np.isfinite(f): C.append((fits_(f)+v_*0+ln*own(e_),f,e_))
+        if store: came_true(store,new) # counted; each way has an account of its own
+        if G and min(G)[0]-.5*min(400,len(Yt))<3.*(d+5): break # it is plain: nothing plainer is looked for
+    if G: v_,e_,z,T_=min(G); p=value(X[hi],e_); overlaid.depth=dict(wide=0,spent=[time.process_time()-t0]+[0.]*4,scatter=sg,one=T_); return [(float(np.mean((p-Y[hi])**2))/vy,e_,min(z,.04))]
+    if depth<1 and store and (store.facts.get("axioms") or {}).get("tries"):
         came_true(store,False)
         if not full and not search_pays(store): overlaid.depth=dict(wide=0,spent=[time.process_time()-t0]+[0.]*4,scatter=sg,enough=True); return [(lambda p,z:(float(np.mean(((p-Y[hi])*w0[hi])**2)/np.mean(w0[hi]**2))/vy if np.all(np.isfinite(p)) else np.inf,e,max(z,.05)))(value(X[hi],e),left(X,Y,e,w0)) for _,f,e in sorted(C)[:1]]
         after=True

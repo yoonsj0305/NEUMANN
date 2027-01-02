@@ -30,6 +30,7 @@ def less(n): # what is taken away from a head, to see what it gave
     if "blind" in m: # it has the language in which axioms are said, and no experience of which is true
         import axiom; axiom.believed=lambda s:({"1":1,"0":1,"2":1},{k:1 for k in axiom.KINDS}); axiom.BLIND=True; n.store.facts["axioms"]=dict(laws={},tries={})
     if "axioms" in m: n.store.facts.pop("axioms",None)
+    if "hope" in m: import moving; moving.HOPE=False
     if "depths" in m: [n.store.facts.pop(k,None) for k in("depths","depths of tables")]
     if "parts" in m: import rough; rough.builds=lambda *a,**k:[] # it may not take a whole apart
 if __name__=="__main__":

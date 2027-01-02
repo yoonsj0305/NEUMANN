@@ -109,6 +109,7 @@ def watched(runs,floor=1e-4,loose=None,share=None):
         sig.append(np.stack(G,1))
     return looks,sig,share
 EMPTY=feel(None); RELATE=True; TOP=None if not __import__('os').environ.get('TOP') else int(__import__('os').environ['TOP'])
+from hope import stands,leave; HOPE=True
 def moving(runs,store=None,sec=30.,log=None,floor=0.,sense=None,known=(),held=(),loose=None,full=False,skim=False,quick=False):
     """runs: [(times, numbers)] -> dict: the law for each quantity, what it misses, and the others that are still in the race. floor: share of the spread below which nothing is asked. known: laws [[(term, how much)] for each quantity] that were in the race before, when there was less to go by; held: quantities whose law has foretold a record already: they are not asked again unless the whole cannot be told with them. full: search as deep as there are words, whatever experience says it is worth; skim: only a first glance"""
     t0=time.process_time(); late=lambda q=1.:time.process_time()-t0>q*sec; d=runs[0][1].shape[1]; sense=sense or feel(store); tongue=sense.t; looks=[]; sig=[]
@@ -121,7 +122,7 @@ def moving(runs,store=None,sec=30.,log=None,floor=0.,sense=None,known=(),held=()
             if f<.1:
                 r=moving(runs,store,sec,log,floor,sense,[[[(said(m),float(b)) for m,b in summed(e).items()] for e in L]],held,loose,quick=True)
                 if r and tells(r): return dict(r,cpu=time.process_time()-t0)
-    one_seen=asked_=False
+    one_seen=asked_=False; ways=[]
     for round_ in range(9):
         if round_ and late(.7): break
         old=F if round_ else []; rest=[j for j in range(d) if j not in held and not(old and not tells(best) and fine_[j])] or list(range(d)); F=[]; D=[dense(t) for t,_ in runs] # a quantity whose law tells it, while others are not told yet, need not be asked again
@@ -233,7 +234,8 @@ def moving(runs,store=None,sec=30.,log=None,floor=0.,sense=None,known=(),held=()
                 if c2<.3*chi: K=K2; q.update(chi=c2,white=1.,score=np.inf,m=m,n=n); best=dict(q,memo=memo,G=G,V=V,F=F); looks=(retold(best,runs,looks,K,sub) or looks) if c2<1.4 else looks; continue
         if not tells(b):
             stuck=stuck+1 if round_ and not better else 0
-            cut=wide<4 and stuck<2 and not(full or worthwhile(store,wide+1,sec)) or not full and TOP is not None and one_seen and wide>=TOP
+            way=stands(d,b["chi"],b["white"],wide,stuck,sum(map(bool,fine_)),n,known,len(runs),(time.process_time()-t0)/sec); cut=wide<4 and stuck<2 and not(full or worthwhile(store,wide+1,sec) and not(HOPE and leave(store,way))) or not full and TOP is not None and one_seen and wide>=TOP
+            if wide<4 and stuck<2 and not cut: ways.append((way,time.process_time()-t0))
             if wide>3 or stuck>1 or cut: break # twice more words, and nothing came of it; or it has hardly ever come to anything this deep
             held=() if wide>1 else held
             wide+=1; looks=singly(better_,runs,looks,K); continue # not said yet: more words, and what each law says of its own quantity is a better look already
@@ -249,7 +251,7 @@ def moving(runs,store=None,sec=30.,log=None,floor=0.,sense=None,known=(),held=()
             o=[];k=0
             for z in best["c"]: l=len(told(z,0)[1]); o.append(back(z,q[1][k:k+l])); k+=l
             best.update(f=q[0],th=q[1],U0=q[2],r=q[3],C=q[4],c=o)
-    best=best and dict(best,share=share,spent=spent,race=[z["c"] for _,z in inrace(dict(best,d=d),8,14.)]); return best and dict(best,veiled=loose,d=d,runs=runs,looks=looks,sig=sig,tongue=tongue,sense=sense,sharp=sharp,wide=wide,late=bool(late(.85) or cut),cpu=time.process_time()-t0)
+    best=best and dict(best,share=share,spent=spent,ways=ways,race=[z["c"] for _,z in inrace(dict(best,d=d),8,14.)]); return best and dict(best,veiled=loose,d=d,runs=runs,looks=looks,sig=sig,tongue=tongue,sense=sense,sharp=sharp,wide=wide,late=bool(late(.85) or cut),cpu=time.process_time()-t0)
 def firm(b,j,i,V,tongue):
     """is a term held so firmly that the whole would miss it by far more than it costs to say? Then nobody needs to try without it"""
     if b["C"] is None: return False
