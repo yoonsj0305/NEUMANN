@@ -1,4 +1,4 @@
-"""NEUMANN 0.12.3: one thing that looks, understands, keeps what it understood, and uses it first next time.
+"""NEUMANN 0.12.4: one thing that looks, understands, keeps what it understood, and uses it first next time.
 
     python3 neumann.py table  <file.csv> <answer> [condition]   a table: which law gives the answer; condition: a column that says which rows belong together
     python3 neumann.py record <file.csv> <time> [run]           a record in time: what drives each quantity; run: a column that tells one run from the next
@@ -13,7 +13,7 @@ import sys,os,time,math,json,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H] if H not in sys.path else []
 import store as store_
 from relation import Store,understand,remember,rooted,fewrows,value,nmse,say,Look,fit,path
-VERSION="0.12.3"
+VERSION="0.12.4"; STRICT=True # a law has foretold so many records in a row
 class Answer:
     """what was understood: it can be asked, it says how sure it is, what it cost, and whether it is a law or only a look"""
     def __init__(s,text,ask,miss,how,cpu,law,**more): s.text,s.ask,s.miss,s.how,s.cpu,s.law=text,ask,miss,how,cpu,law; s.__dict__.update(more)
@@ -138,7 +138,7 @@ class Neumann:
                     r=settled(raw,[(t,z) for t,z in zip(T,Z)]); ok=sure(r); held=held+1 if c<1.5 else 0; again=not ok and not(tells(r) and k==most-1) # numbers that were a little off are not a law that fails: settled on all records, does it tell them all?
                     if not again: say_(r,ok,[f"it has foretold {held} record{'s' if held>1 else ''} that it had not seen"] if held else ["its numbers had to be settled again on a record that it had not seen"])
                     elif c>=1.5: no+=[raw["race"][0]] if raw.get("race") else []; old=raw
-            if again: A,_=s.record(np.concatenate(T),np.concatenate(Z),names,run=np.concatenate(G),sec=sec,frm=frm,log=log,keep=False,known=race,held=[j for j,p in enumerate(part) if p] if race else ()); R_+=[a.raw for a in list(A.values())[:1] if "spent" in (a.raw or {})]
+            if again: held=0 if STRICT else held; A,_=s.record(np.concatenate(T),np.concatenate(Z),names,run=np.concatenate(G),sec=sec,frm=frm,log=log,keep=False,known=race,held=[j for j,p in enumerate(part) if p] if race else ()); R_+=[a.raw for a in list(A.values())[:1] if "spent" in (a.raw or {})]
             one=list(A.values())[0]; raw=one.raw or {}; race=raw.get("race",()); now=all(a.law for a in A.values())
             if now and (held>=proof or "race" not in raw):
                 if "race" not in raw or all(z[0]!="several" for z in states(raw)): break # one more record only where one could tell more
@@ -148,7 +148,7 @@ class Neumann:
             if log: log(f"  {'to be sure' if now else 'still '+w['why']}: ask from {w['start']}")
             u=w["start"]
         if old and not("chi" in raw and tells(raw)): say_(old,False,["it tells every record but one that was asked for later, and nothing else tells that one either"]); held=0
-        if A and proof and not held and "race" in raw: [(setattr(a,"law",False),a.how.append("it has not foretold any record that it had not seen")) for a in A.values()]
+        if A and proof and (held<proof if STRICT else not held) and "race" in raw: [(setattr(a,"law",False),a.how.append(f"it has foretold {held} of the {proof} records in a row that it has to")) for a in A.values()]
         K=states(raw) if A and raw.get("G") is not None and tells(raw) else None
         if K:
             for a,(z,p,e),n in zip(A.values(),K,A): # a law is a law only where nothing else could be
