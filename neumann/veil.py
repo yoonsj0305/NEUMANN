@@ -1,6 +1,6 @@
 """The answer behind a veil. A law may be one plain relation between the quantities and something that nobody measured and of which the answer is only the outward look: w(answer) = P(u1..ud). Nobody says what w is. It is taken for any smooth curve at all and found together with the relation: if that tells the rows, there is such an inner quantity. Only then is its curve given a name, as short as it can be (powers, exponentials, logarithms, shares of a whole, one after another), and the name is a word from then on: the next law is asked about it straight away."""
 import math,itertools,numpy as np
-from one import col,times,PLAIN
+from one import col,times,PLAIN,price
 # --- the curve itself
 class Veil:
     def __init__(s,X,y,sg,k=7,q=None):
@@ -126,12 +126,12 @@ def veiled(X,y,sg,log=None):
         if a is not None: t.settle(p,a,25); best=t if t.f<.8*best.f else best
     if log and best: log(f"      behind a veil: chi {best.chi():.2f} {np.round(best.p,2)} measure {best.q} {best.turns()}")
     return best
-def behind(X,Y,sg,W,K,log=None,most=400,enough=1.3):
+def behind(X,Y,sg,W,K,log=None,most=None,enough=1.3):
     """a law in two steps: an inner quantity, and how the answer looks at it. The second step is a law of one quantity, and is asked for like any other law -> [(score, misses, formula, inner quantity)]"""
     from axiom import relate; from core import value
-    n,d=X.shape
+    from axiom import MOST; most=most or MOST; n,d=X.shape
     if d<2 or d>5: return []
-    i=np.unique(np.linspace(0,n-1,min(n,most)).astype(int)); x,y=X[i],Y[i]; g=(np.broadcast_to(sg,(n,))[i]).astype(float); n=len(y); ln=.5*math.log(n); sx=np.median(np.abs(x),0)+1e-300; sy=float(np.median(np.abs(y)))+1e-300; s=veiled(x/sx,y/sy,g/sy,log)
+    i=np.unique(np.linspace(0,n-1,min(n,most)).astype(int)); x,y=X[i],Y[i]; g=(np.broadcast_to(sg,(n,))[i]).astype(float); n=len(y); ln=price(n,d); sx=np.median(np.abs(x),0)+1e-300; sy=float(np.median(np.abs(y)))+1e-300; s=veiled(x/sx,y/sy,g/sy,log)
     if s is None or s.chi()>enough or s.turns(): return []
     s=s.thin(ln).plain(ln).thin(ln); o=[]
     if s.chi()>enough: return []

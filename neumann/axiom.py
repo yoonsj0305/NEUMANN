@@ -2,8 +2,9 @@
 What follows from it is not a hint where to search first but another kind of work: if every quantity stands once in the relation with the answer, all stand once in one relation together, and that one is not searched for, it is solved (one.py). Where the axiom fails, everything else is still there."""
 import math,itertools,time,numpy as np
 from core import value
-from one import One,col,ANS,sought,plainly,numbers
+from one import One,col,ANS,sought,plainly,numbers,price
 BLIND=False; WITHOUT=() # only for experiments
+MOST=1600 # so many rows are asked
 KINDS=(("p",1),("p",2),("e",1),("s",1),("p",3),("e",2)); ANSWERS=("1","0","2","1t") # the answer itself, its logarithm, its square; 1t: the relation holds the answer and its square
 def null(x,W,kind,a,p,twice=False):
     """how nearly do all these slices obey a relation of this kind, each with its own numbers? -> the worst of their smallest directions"""
@@ -77,11 +78,11 @@ def believed(store):
             if t[1] and not z.get("by"): sure.add(tuple(t[:2]))
             if t[1]: who.setdefault(tuple(t[:2]),set()).add(i)
     return W,{k:n for k,n in K.items() if k in sure or len(who[k])>1} # a kind that was supposed, not seen, is believed when a second problem has confirmed it
-def relate(X,Y,sg,W,K,log=None,most=400,rounds=4):
+def relate(X,Y,sg,W,K,log=None,most=MOST,rounds=4):
     """supposing that the law is one relation: it is solved for. Every quantity begins in the coordinate that is the most common; where that does not tell the rows, one quantity after another may stand in another one that has been met. W,K: what is believed (how often) -> [(score, misses in scatters squared per row, formula)], the cheapest first"""
     n,d=X.shape; i=np.unique(np.linspace(0,n-1,min(n,most)).astype(int)); X,Y=X[i],Y[i]; sg=(np.broadcast_to(sg,(n,))[i]).astype(float); n=len(Y)
     if not W or d>6: return []
-    sx=np.median(np.abs(X),0)+1e-300; sy=float(np.median(np.abs(Y)))+1e-300; x,y,g=X/sx,Y/sy,sg/sy; ln=.5*math.log(n); NW,NK=sum(W.values()),sum(K.values()); base=max(K,key=K.get); out=[]
+    sx=np.median(np.abs(X),0)+1e-300; sy=float(np.median(np.abs(Y)))+1e-300; x,y,g=X/sx,Y/sy,sg/sy; ln=price(n,d); NW,NK=sum(W.values()),sum(K.values()); base=max(K,key=K.get); out=[]
     rare=lambda s:math.log(NW/W[s.ans+"t"*s.twice])+sum(math.log(NK/K[(k,a)]) for k,a in zip(s.kinds,s.degs)); score=lambda s:n*(.5*s.chi() if s.chi()<1 else .5*(1+math.log(s.chi())))+ln*numbers(s)+rare(s)
     for w in sorted(W,key=W.get,reverse=True):
         if w[0] in "02^" and not np.all(y>4*g) or w=="1t" and 3*(base[1]+1)**d>.45*n: continue
@@ -134,7 +135,7 @@ def first_of_all(X,Y,sg,store,log=None,how=0,surely=False):
 def said_at(X,Y,e,sg):
     """the price of a law on its rows: what it misses, and its numbers"""
     from rough import own
-    p=value(X,e); f=float(np.mean(((p-Y)/sg)**2)) if np.all(np.isfinite(p)) else np.inf; n=min(400,len(Y)); return n*(.5*f if f<1 else .5*(1+math.log(f)) if f<1e9 else np.inf)+.5*math.log(n)*max(own(e)-1,0)
+    p=value(X,e); f=float(np.mean(((p-Y)/sg)**2)) if np.all(np.isfinite(p)) else np.inf; n=min(MOST,len(Y)); return n*(.5*f if f<1 else .5*(1+math.log(f)) if f<1e9 else np.inf)+price(n,X.shape[1])*max(own(e)-1,0)
 def again(X,Y,sg,store):
     """rows that were met before, asked in every way that is known now -> (price, formula, coordinates) of the plainest that tells them, or None"""
     from rough import left,fit; o=[]
@@ -190,7 +191,7 @@ def alike(X,dX,store):
     if two>.01 or K.get(("p",3),0): L+=[((i,),(i,i)) for i in range(d)]
     x=X/(np.median(np.abs(X),0)+1e-300); N=[];V=[];C=[]
     for m,q in L:
-        e=[f"x{i}"+(" sq" if q.count(i)==1 else " cube" if q.count(i)==2 else "") for i in m]; N.append(" ".join(z+(" *" if i else "") for i,z in enumerate(e)) or "1.0"); V.append(np.prod(np.stack([X[:,i]**(1+q.count(i)) for i in m],1),1) if m else np.ones(len(X))); C.append(.7*len(m)-(math.log(two) if q else 0.))
+        e=[f"x{i}"+(" sq" if q.count(i)==1 else " cube" if q.count(i)==2 else "") for i in m]; N.append(" ".join(z+(" *" if i else "") for i,z in enumerate(e)) or "1.0"); V.append(np.prod(np.stack([X[:,i]**(1+q.count(i)) for i in m],1),1) if m else np.ones(len(X))); C.append(.7*len(m)-(math.log(max(two,.5/n)) if q else 0.))
     return N,np.stack(V,1),np.array(C)
 def creed(store):
     """the axioms as they stand: what each says, in how many laws it was seen to hold, where it failed, over what range, and what it has foretold since -> lines. Seen in a law: a consequence of that law, checked slice by slice. That the next law will obey it is a supposition, and stays one"""

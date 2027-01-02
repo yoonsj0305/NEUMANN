@@ -7,7 +7,7 @@ from terms import few,hopeful,nudged,sharpened,missed,bare,told
 from sayings import vocabulary,learned,Tongue,simpler
 from apart import first,builds,children,joined
 from met import recall,same,own,told as rowed
-from axiom import first_of_all,came_true,search_pays
+from axiom import first_of_all,came_true,search_pays,MOST,said_at; from one import price
 from sayings import summed
 def library(X,words,most=1400):
     """terms: products of powers of up to three quantities, and a word about one or two of them times something plain"""
@@ -80,7 +80,7 @@ def above(X,Y,fine):
     above.scatter=float(s0)
     if k.sum()>=150: o.append(k)
     k2=fine&(p>=np.quantile(p[fine],.97 if fine.sum()>6000 else .9)); return o+([k2] if k2.sum()>=150 else [])
-def overlaid(X,Y,store,sec=6.,seed=0,log=None,full=False,w0=None,depth=0,free=False):
+def overlaid(X,Y,store,sec=6.,seed=0,log=None,full=False,w0=None,depth=0,free=False,search=False):
     """the law of an answer that stands beside its quantities, read as the law of a change is read (moving.py): the same network and the same memory say what may stand in it, a few likely terms first and more only when those leave something that could still be foretold. The sum may be the answer itself, its size, the answer turned over, or its square. When the first glance does not do, the whole is taken apart (apart.py) and each part is read in the same way, as a smaller question of its own -> [(hidden rows missed, formula, what is left)]"""
     from moving import offered,worthwhile,worth,tongue_cost; from sense import feel; t0=time.process_time(); late=lambda q=1.:time.process_time()-t0>q*sec; g_=np.random.default_rng(seed); n,d=X.shape; o=g_.permutation(n); hi,tr=o[:max(40,n//5)],o[max(40,n//5):][:1600]; Xt,Yt=X[tr],Y[tr]; seen_=None if w0 is not None else first(X,Y,seed=seed); m0=1. if w0 is None else float(np.median(w0)); sg=seen_[2] if seen_ else 1/m0; w0=np.ones(n) if w0 is None else np.clip(w0/m0,.05,20.); wt=w0[tr]; vy=float(np.average((Y[hi]-np.average(Y[hi],weights=w0[hi]**2))**2,weights=w0[hi]**2))+1e-300; C=[]; s=float(np.sign(np.median(Yt))); one=np.mean(np.sign(Yt)==s)>.995; a=np.abs(Yt)+1e-300; sense=feel(store); tongue=sense.t; ln=.75*math.log(len(tr))
     W=[(Yt,np.ones(len(Yt)),None,1.)]+[(Yt*Xt[:,j],1/(np.abs(Xt[:,j])+.1*np.median(np.abs(Xt[:,j]))+1e-300),j,1.5) for j in range(d) if d>1]+[(Yt,np.ones(len(Yt)),lambda e:e,0.)]+([(np.log(a),a,lambda e:f"{e} exp {s!r} *",2.),(1/Yt,a*a,lambda e:f"{e} inv",2.),(a*a,.5/a,lambda e:f"{e} abs sqrt {s!r} *",2.)] if one else [])+([(np.exp(Yt-Yt.max()),np.exp(-np.maximum(Yt-Yt.max(),-12.)),lambda e,k=float(Yt.max()):f"{e} abs log {k!r} +",3.)] if np.ptp(Yt)<14 else [])
@@ -90,7 +90,7 @@ def overlaid(X,Y,store,sec=6.,seed=0,log=None,full=False,w0=None,depth=0,free=Fa
         if f<1.5*sg*sg: f,e=fit(Xt,Yt,e,40,wt); f=miss(e); z=left(X,Y,e,w0); C.append((fits_(f)+math.log(1+len(store.facts["sayings"])),f,e))
         if C and told_(z,f): p=value(X[hi],e); overlaid.depth=dict(wide=0,spent=[time.process_time()-t0]+[0.]*4,scatter=sg); return [(float(np.mean((p-Y[hi])**2))/vy,e,min(z,.04))]
     G=[]; took=None # what tells the rows so far: (price of saying it, formula, what it left, its coordinates)
-    for wide_ in range(4) if d<7 else (): # all laws it knows have one thing in common: has this one, too? And if not in what was met so far, then in something a little wider?
+    for wide_ in range(4) if d<7 and not search else (): # all laws it knows have one thing in common: has this one, too? And if not in what was met so far, then in something a little wider?
         new=False
         for v_,f,e,T_ in first_of_all(Xt,Yt,sg/wt,store,log,wide_):
             g,e_=fit(X,Y,e,30,w0); e_=e_ if np.isfinite(g) else e; z=left(X,Y,e_,w0); f=miss(e_)
@@ -98,8 +98,14 @@ def overlaid(X,Y,store,sec=6.,seed=0,log=None,full=False,w0=None,depth=0,free=Fa
             if f<1.35*sg*sg and z<.045 or z<.2 and f<1.1*sg*sg: new=new or not G or v_<min(G)[0]; G.append((v_,e_,z,T_)); break
             if np.isfinite(f): C.append((fits_(f)+v_*0+ln*own(e_),f,e_))
         if store: came_true(store,new) # counted; each way has an account of its own
-        if G and min(G)[0]-.5*min(400,len(Yt))<3.*(d+5): break # it is plain: nothing plainer is looked for
-    if G: v_,e_,z,T_=min(G); p=value(X[hi],e_); overlaid.depth=dict(wide=0,spent=[time.process_time()-t0]+[0.]*4,scatter=sg,one=T_,inner=T_ if isinstance(T_,str) else None); return [(float(np.mean((p-Y[hi])**2))/vy,e_,min(z,.04))]
+        if G and min(G)[0]-.5*min(MOST,len(Yt))<price(min(MOST,len(Yt)),d)*(d+5): break # it is plain: nothing plainer is looked for
+    if G:
+        v_,e_,z,T_=min(G); p=value(X[hi],e_); t_=time.process_time()-t0; plain__=v_-.5*min(MOST,len(Yt))<price(min(MOST,len(Yt)),d)*(d+5); better=False
+        if not plain__ and depth<1 and (full or search_pays(store)): # it is told, but at length: as long as searching pays, is there a shorter law?
+            r=overlaid(X,Y,store,.7*sec,seed,log,full,None,0,free,True)[:1]; w=overlaid.depth; better=bool(r and r[0][2]<.045 and said_at(X,Y,r[0][1],sg)<said_at(X,Y,e_,sg)-1)
+            if better: overlaid.depth=dict(w,after=True,spent=[t_+w["spent"][0]]+list(w["spent"][1:])); return r
+            t_=time.process_time()-t0
+        overlaid.depth=dict(wide=0,spent=[t_]+[0.]*4,scatter=sg,after=not plain__ and t_>0 and depth<1 and bool(full or search_pays(store)),better=better,one=T_,inner=T_ if isinstance(T_,str) else None); return [(float(np.mean((p-Y[hi])**2))/vy,e_,min(z,.04))]
     if depth<1 and store and (store.facts.get("axioms") or {}).get("tries"):
         came_true(store,False)
         if not full and not search_pays(store): overlaid.depth=dict(wide=0,spent=[time.process_time()-t0]+[0.]*4,scatter=sg,enough=True); return [(lambda p,z:(float(np.mean(((p-Y[hi])*w0[hi])**2)/np.mean(w0[hi]**2))/vy if np.all(np.isfinite(p)) else np.inf,e,max(z,.05)))(value(X[hi],e),left(X,Y,e,w0)) for _,f,e in sorted(C)[:1]]

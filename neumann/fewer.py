@@ -38,11 +38,11 @@ def product(p,sx=None):
     return " ".join(L+["*"]*(len(L)-1))
 def lesser(X,Y,sg,solve,log=None,enough=1.5):
     """the law as one of fewer quantities, where there is a symmetry. solve: how a table is asked for -> [(score, misses, formula, what counts)]"""
-    o=[]; n=len(Y); sg=np.broadcast_to(sg,(n,)).astype(float); ln=.5*math.log(min(n,400))
+    from axiom import MOST; from one import price; o=[]; n=len(Y); sg=np.broadcast_to(sg,(n,)).astype(float); ln=price(min(n,MOST),X.shape[1])
     for P,q in fewer(X,Y,sg,log):
         r=len(P); m=np.exp(np.log(X)@q); k=np.median(m)
         if log: log(f"      {r} of {X.shape[1]} count: {[product(p) for p in P]}, the answer measured by {product(q) or 1}")
-        if r==0: R=[(0.,float(np.mean(((Y/m-np.sum(Y*m/sg**2)/np.sum((m/sg)**2))*m/sg)**2)),f"{float(np.sum(Y*m/sg**2)/np.sum((m/sg)**2))!r}",None)]; R[0]=(.5*min(n,400)*R[0][1],*R[0][1:])
+        if r==0: R=[(0.,float(np.mean(((Y/m-np.sum(Y*m/sg**2)/np.sum((m/sg)**2))*m/sg)**2)),f"{float(np.sum(Y*m/sg**2)/np.sum((m/sg)**2))!r}",None)]; R[0]=(.5*min(n,MOST)*R[0][1],*R[0][1:])
         else: R=solve(np.exp(np.log(X)@P.T),Y/m*k,sg/m*k,log)
         for c,f,e,T in R[:2]:
             if f>enough: continue

@@ -189,4 +189,8 @@ def plainly(s,ln):
         t=grown(was,was.m-1,ln,p)
         if t is not None and t.chi()<1.3*max(1.,was.chi()): C.append(thinned(t,ln))
     return min(C,key=lambda t:weighs(t,ln))
+CHOICE=.5
+def price(n,d):
+    """what a number costs: how sharply so many rows know it, and that it was chosen among so many that could stand there"""
+    return .5*math.log(n)+CHOICE*math.log(2**(d+1))
 def numbers(s): return len(s.c)-1+sum(k!="p" or p not in PLAIN for k,p in zip(s.kinds,s.p))

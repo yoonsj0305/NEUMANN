@@ -1,4 +1,4 @@
-"""NEUMANN 0.12.2: one thing that looks, understands, keeps what it understood, and uses it first next time.
+"""NEUMANN 0.12.3: one thing that looks, understands, keeps what it understood, and uses it first next time.
 
     python3 neumann.py table  <file.csv> <answer> [condition]   a table: which law gives the answer; condition: a column that says which rows belong together
     python3 neumann.py record <file.csv> <time> [run]           a record in time: what drives each quantity; run: a column that tells one run from the next
@@ -13,7 +13,7 @@ import sys,os,time,math,json,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H] if H not in sys.path else []
 import store as store_
 from relation import Store,understand,remember,rooted,fewrows,value,nmse,say,Look,fit,path
-VERSION="0.12.2"
+VERSION="0.12.3"
 class Answer:
     """what was understood: it can be asked, it says how sure it is, what it cost, and whether it is a law or only a look"""
     def __init__(s,text,ask,miss,how,cpu,law,**more): s.text,s.ask,s.miss,s.how,s.cpu,s.law=text,ask,miss,how,cpu,law; s.__dict__.update(more)
@@ -61,7 +61,7 @@ class Neumann:
         except (np.linalg.LinAlgError,ValueError,ZeroDivisionError,FloatingPointError) as q: r=dict(e=None,text=None,hidden=9e9,exact=False,how=[(f"gave up looking for a law ({q!r:.60})",)],look=None,led=[]) # a table that breaks the reading is still answered with a look
         law=bool(r["exact"]); r["how"]=list(r["how"])
         if law and " F" in r["e"] and path(X): law=False; r["how"].append(("the rows are a mere path, and across it this may be anything",))
-        if keep and overlaid.depth and overlaid.depth.get("after") and "axioms" in s.store.facts: from axiom import came_true; s.store.facts["axioms"]["last"]=("",time.process_time()-t0); came_true(s.store,law,"search after it")
+        if keep and overlaid.depth and overlaid.depth.get("after") and "axioms" in s.store.facts: from axiom import came_true; s.store.facts["axioms"]["last"]=("",time.process_time()-t0); came_true(s.store,law and overlaid.depth.get("better",True),"search after it")
         if keep and overlaid.depth and not overlaid.depth.get("one") and not overlaid.depth.get("enough"): from moving import deeper; deeper(s.store,[overlaid.depth],law,"depths of tables")
         if law and keep:
             for L in [l for D in s.store.laws.values() for l in D if l["on"] and sorted(l.get("names",[]))==sorted(names) and l.get("of")==of]: # called the same, but does it say the same?
@@ -241,7 +241,7 @@ class Neumann:
         return [q for _,q in sorted(o,key=lambda z:-z[0])]
     def reconsider(s,sec=3.,full=False):
         """what was thought of earlier rows, in the light of what is known now. A thought that its own rows contradict is given up and the rows are read anew; and whatever had leaned on it is read anew without it -> [(where, what was thought, what is thought now)]"""
-        from met import reread,forget,forms; from sayings import heard; from rough import left,overlaid; from axiom import believed,ponder,again,said_at,came_true,again_pays; o=[]; anew=[]; T={z["frm"]:z for z in s.store.facts.get("traces",[])}; fell=set(); S=s.store.facts.get("sayings",[])
+        from met import reread,forget,forms; from sayings import heard; from rough import left,overlaid; from axiom import believed,ponder,again,said_at,came_true,again_pays,MOST; o=[]; anew=[]; T={z["frm"]:z for z in s.store.facts.get("traces",[])}; fell=set(); S=s.store.facts.get("sayings",[])
         def drop(z,but=()): # it is no longer believed, nor is what only it had taught
             forget(s.store,z["frm"],but); S[:]=[v for v in S if v["seen"]!=z["frm"]]
             for D in s.store.laws.values():
@@ -261,7 +261,7 @@ class Neumann:
         for z in list(T.values()) if sum(W.values())>=20 else []:
             q=next((q for q in s.open if q["frm"]==z["frm"]),None) if z["e"] is None else z
             if z.get("asked")==k or z["frm"] in fell or q is None: continue
-            X,Y=np.array(q["X"]),np.array(q["Y"]); was=said_at(X,Y,z["e"],z["sg"]) if z["e"] else np.inf; more=was-.5*min(400,len(Y))-3.*(X.shape[1]+4)
+            X,Y=np.array(q["X"]),np.array(q["Y"]); was=said_at(X,Y,z["e"],z["sg"]) if z["e"] else np.inf; more=was-.5*min(MOST,len(Y))-3.*(X.shape[1]+4)
             if X.shape[1]<7 and more>0: L.append((more if z["e"] else 30.,len(L),z,q,X,Y,was))
         for _,_,z,q,X,Y,was in sorted(L,key=lambda v:(-v[0],v[1])): # the longest first
             if not (full or again_pays(s.store)): break # it hardly ever changes anything
