@@ -157,7 +157,8 @@ def again_pays(store):
 def worth_it(store,what="one relation"):
     """does it pay to ask? It does as long as a law found so costs no more than one found by search"""
     z=store.facts["axioms"]["tries"].get(what,[0,0,0.]); D=store.facts.get("depths of tables")
-    return z[0]<12 or not D or z[2]/(z[1]+1)<=sum(d[2] for d in D)/(1+sum(d[1] for d in D))
+    T=store.facts["axioms"]["tries"]; r=[sum(T.get(k,[0,0,0.])[i] for k in(*ASKED,"search after it")) for i in range(3)]
+    return z[0]<12 or not D or z[2]/(z[1]+1)<=sum(d[2] for d in D)/(1+sum(d[1] for d in D)) or z[2]/z[0]<=r[2]/(r[1]+1) # nor is a question ever closed that costs less than one law does: in another field it may be the one that counts
 SAID={} # what it costs to say a law that is one relation: it is not made of words
 def ratio(N,D):
     """N/(1+D) as one term with an amount before it. N, D: [(product, how much)]"""
