@@ -1,4 +1,4 @@
-"""NEUMANN 0.12.1: one thing that looks, understands, keeps what it understood, and uses it first next time.
+"""NEUMANN 0.12.2: one thing that looks, understands, keeps what it understood, and uses it first next time.
 
     python3 neumann.py table  <file.csv> <answer> [condition]   a table: which law gives the answer; condition: a column that says which rows belong together
     python3 neumann.py record <file.csv> <time> [run]           a record in time: what drives each quantity; run: a column that tells one run from the next
@@ -13,7 +13,7 @@ import sys,os,time,math,json,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H] if H not in sys.path else []
 import store as store_
 from relation import Store,understand,remember,rooted,fewrows,value,nmse,say,Look,fit,path
-VERSION="0.12.1"
+VERSION="0.12.2"
 class Answer:
     """what was understood: it can be asked, it says how sure it is, what it cost, and whether it is a law or only a look"""
     def __init__(s,text,ask,miss,how,cpu,law,**more): s.text,s.ask,s.miss,s.how,s.cpu,s.law=text,ask,miss,how,cpu,law; s.__dict__.update(more)
@@ -45,6 +45,9 @@ class Neumann:
         """quantities and an answer, perhaps under conditions that nobody measured"""
         from rough import overlaid; overlaid.depth=None
         t0=time.process_time(); X=np.asarray(X,float); X=X[:,None] if X.ndim==1 else X; Y=np.asarray(Y,float); names=list(names or [f"q{j+1}" for j in range(X.shape[1])])
+        if group is None and 15<=len(Y)<200 and np.std(Y)>0: # few rows: may they be told as all laws that are known are told?
+            from axiom import of_few,search_pays; z=of_few(X,Y,s.store,crossed,log)
+            if z and (z[2] or z[0]<.05 and not search_pays(s.store)): overlaid.depth=dict(wide=0,spent=[time.process_time()-t0]+[0.]*4,scatter=math.sqrt(z[3])*np.std(Y),one=None); return Answer(say(z[1],names)+("" if z[2] else " (the best of what was asked; not sure)"),lambda Z,e=z[1]:value(np.asarray(Z,float).reshape(len(Z),-1),e),z[0],[f"read from {len(Y)} rows: it foretells those it has not seen as well as it tells the others" if z[2] else f"read from {len(Y)} rows"],time.process_time()-t0,z[2],raw=dict(e=z[1]))
         if group is not None or len(Y)<200 and X.shape[1]==1:
             from several import several; g=np.unique(np.zeros(len(Y),int) if group is None else np.asarray(group),return_inverse=True)[1]; r=several(X[:,0],Y,g,int(g.max())+1,s.store,sec=min(sec,8.),seed=seed,log=log,names=(names[0],"condition"))
             return Answer(r["text"] or "a smooth look, one for each condition",lambda x,c=None:r["predict"](np.asarray(x,float).ravel(),np.zeros(len(np.atleast_1d(x)),int) if c is None else np.asarray(c)),float(r["hidden"]) if r.get("hidden") is not None else float("nan"),[f"laws have {1-r['trust']['inside'][0]:.0%} of the say between the rows, {1-r['trust']['beyond'][0]:.0%} beyond them"],r["cpu"],bool(r["laws"]),differ=r["differ"],raw=r)

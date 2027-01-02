@@ -143,6 +143,24 @@ def again(X,Y,sg,store):
             e=fit(X,Y,e,30)[1]; p=value(X,e)
             if np.all(np.isfinite(p)) and np.mean((p-Y)**2)<1.35*sg*sg and left(X,Y,e)<.045: o.append((said_at(X,Y,e,sg),e,T)); break
     store.facts["axioms"].pop("last",None); return min(o,key=lambda z:z[0]) if o else None
+def of_few(X,Y,store,crossed,log=None):
+    """so few rows that no look can say how much they scatter. Every way that is known is asked, first as if they scattered as it seems, then as if more; what foretells the rows it has not seen is taken -> (share of the spread it misses there, formula, is it a law, how much it misses, coordinates), or None"""
+    from rough import fit,own; from apart import first
+    if not store or not store.facts.get("axioms") or not believed(store)[0] or X.shape[1]>6: return None
+    n,d=X.shape; s=float(np.std(Y)); O=[]
+    try: g=first(X,Y)[2]
+    except Exception: g=.01*s
+    for sg in dict.fromkeys((max(g,1e-4*s),.01*s,.03*s)):
+        for how in range(len(ASKED)):
+            for _,_,e,T in first_of_all(X,Y,np.full(n,sg),store,log,how,True)[:2]:
+                e=fit(X,Y,e,40)[1]; p=value(X,e); k=own(e)
+                if not np.all(np.isfinite(p)) or k>n/3: continue
+                c=float(np.mean((p-Y)**2))/s**2; v=crossed(lambda a:(lambda q:lambda z:value(z,q))(fit(X[a],Y[a],e,60)[1]),X,Y); O.append((v*(1+k/n),len(O),v,e,k,c,T)); break
+            if O and min(O)[2]<2.2*min(O)[5] and min(O)[4]<d+5: break
+        if O and min(O)[2]<2.2*min(O)[5]: break
+    store.facts["axioms"].pop("last",None)
+    if not O: return None
+    _,_,v,e,k,c,T=min(O); return v,e,bool(v<2.2*c and k<=n/4 and v<.02),c,T
 def came_true(store,yes,what=None):
     """one more case for, or against"""
     A=store.facts.get("axioms") if store else None
