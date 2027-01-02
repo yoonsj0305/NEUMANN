@@ -46,7 +46,9 @@ class One:
     def flat(s):
         """another start: nothing below the line but one"""
         a,b,K=s.parts(); A=s.B[:,a]*s.h[:,None]; z=np.linalg.norm(A,axis=0)+1e-300; c=np.linalg.lstsq(A/z,s.w*s.h,rcond=1e-10)[0]/z; q=np.zeros(s.keep[s.m:].sum()); q[0]=1.; s.c=np.r_[c,q]; s.f=s.miss(s.c)[0]; return s
-    def torn(s): Q=s.miss(s.c)[3]; return bool(np.any(Q>0) and np.any(Q<0))
+    def torn(s):
+        if s.c is None: return True
+        Q=s.miss(s.c)[3]; return bool(np.any(Q>0) and np.any(Q<0))
     def miss(s,c,B=None):
         a,b,K=s.parts(); K,L=s.cut(); B=s.B if B is None else B
         with np.errstate(all="ignore"):
@@ -82,7 +84,7 @@ class One:
             small=f>s.f*(1-1e-5)-1e-9; s.__dict__.update(t.__dict__); s.c,s.f=c,f; mu=max(mu/10,1e-10)
             if small: break
         return s
-    def chi(s): return s.f/max(1,s.n-len(s.c)+1-sum(k!="p" or p not in(1.,2.) for k,p in zip(s.kinds,s.p)))
+    def chi(s): return np.inf if s.c is None else s.f/max(1,s.n-len(s.c)+1-sum(k!="p" or p not in(1.,2.) for k,p in zip(s.kinds,s.p)))
     def spare(s,ln):
         """what nobody misses goes: in the order in which it is missed least, as far as it can be foretold, then the numbers are settled again"""
         while len(s.c)>2:

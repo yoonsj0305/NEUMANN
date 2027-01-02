@@ -74,7 +74,7 @@ class Neumann:
             if r.get("rough"): r["root"]=rooted(X,Y,r["e"])
             K_=remember(r,X,names,s.store,frm)
             [L.update(of=of) for L in K_ if isinstance(L,dict) and "names" in L and "of" not in L]
-            from sayings import heard; from met import trace; " F" in r["e"] or (heard(s.store,[r["e"]],frm,table=X.shape[1],X=X,one=(overlaid.depth or {}).get("one")),trace(s.store,frm,X,Y,np.sqrt(np.mean((value(X,r["e"])-Y)**2)),r["e"]) if r.get("rough") else None)
+            from sayings import heard; from met import trace; " F" in r["e"] or (heard(s.store,[r["e"]],frm,table=X.shape[1],X=X,one=None if (overlaid.depth or {}).get("inner") else (overlaid.depth or {}).get("one")),(overlaid.depth or {}).get("inner") and s.store.facts["axioms"].setdefault("inner",{}).update({frm:overlaid.depth["inner"]}),trace(s.store,frm,X,Y,np.sqrt(np.mean((value(X,r["e"])-Y)**2)),r["e"]) if r.get("rough") else None)
             if r.get("rough"): [L.update(scatter=float(r["hidden"])) for L in K_ if isinstance(L,dict)]
         if law and keep: from axiom import ponder; ponder(s.store)
         if law and r.get("rough"): return Answer(r["text"],ask(r["e"]),r["hidden"],["read through scatter: its numbers are known no better than that, and what it leaves tells nothing more"]+[h[0] for h in r["how"][1:]],time.process_time()-t0,True,raw=r)
@@ -158,7 +158,7 @@ class Neumann:
             for a,k in zip(A.values(),known): a.known=k
             if keep and any(known): heard(s.store,[e if k else None for e,k in zip(spoken(A),known)],frm,X=np.concatenate(Z))
             if keep: s.wonder(T,Z,G,A,names,frm,len(no))
-        if A and keep: deeper(s.store,R_,all(a.law for a in A.values()) or any(getattr(a,"known",False) for a in A.values())); from hope import note; note(s.store,R_,all(a.law for a in A.values()) or any(getattr(a,"known",False) for a in A.values()),tells)
+        if A and keep: deeper(s.store,R_,all(a.law for a in A.values()) or any(getattr(a,"known",False) for a in A.values()))
         return A,asked
     def what_if(s,A,start,t,by):
         """laws that were found, asked what was never tried: by {number of a term (foresee.parts): factor} -> what moves, how far, when, and in which order the news goes round"""
@@ -219,7 +219,7 @@ class Neumann:
         S=s.store; L=[l for D in S.laws.values() for l in D]; o=[f"{len(S.bank.e)} curves on the map, {len(S.curves)} of them used or learned ({sum('known' in c for c in S.curves.values())} without a formula); {len(L)} laws; facts: {', '.join(k for k in S.facts if k not in('dreamt','processes'))}; {len(S.facts.get('processes',[]))} processes; {len(s.open)} questions still open"]
         for c in sorted(S.curves.values(),key=lambda c:-c["held"])[:8]: o.append(f"  curve held {c['held']:3d} times: {say(c['e'],['x'])[:60]:60s} first in {c['seen'][0]}")
         for l in sorted(L,key=lambda l:-l["held"])[:8]: o.append(f"  law   held {l['held']:3d} times: {say(l['e'],l.get('names') or [f'x{j}' for j in range(len(l['size']))])[:60]:60s} first in {l['seen'][0]}")
-        return "\n".join(o)
+        from axiom import creed; return "\n".join(o+creed(S))
     def beneath(s,T,Z,names,sec=20.,log=None):
         """records that no law of what was measured can tell: is something moving beneath that nobody measured? What is supposed has to foretell the last record, which it does not see -> Answer about each measured quantity and the unseen one, or None"""
         from moving import unseen
@@ -238,7 +238,7 @@ class Neumann:
         return [q for _,q in sorted(o,key=lambda z:-z[0])]
     def reconsider(s,sec=3.):
         """what was thought of earlier rows, in the light of what is known now. A thought that its own rows contradict is given up and the rows are read anew; and whatever had leaned on it is read anew without it -> [(where, what was thought, what is thought now)]"""
-        from met import reread,forget,forms; from sayings import heard; from rough import left,overlaid; from axiom import believed,relate,wider,ponder; o=[]; anew=[]; T={z["frm"]:z for z in s.store.facts.get("traces",[])}; fell=set(); S=s.store.facts.get("sayings",[])
+        from met import reread,forget,forms; from sayings import heard; from rough import left,overlaid; from axiom import believed,ponder,again,said_at; o=[]; anew=[]; T={z["frm"]:z for z in s.store.facts.get("traces",[])}; fell=set(); S=s.store.facts.get("sayings",[])
         def drop(z,but=()): # it is no longer believed, nor is what only it had taught
             forget(s.store,z["frm"],but); S[:]=[v for v in S if v["seen"]!=z["frm"]]
             for D in s.store.laws.values():
@@ -253,21 +253,17 @@ class Neumann:
                 if np.mean((p-q["Y"])**2)<1.35*z["sg"]**2 and left(q["X"],q["Y"],e)<.045: s.open[:]=[v for v in s.open if v is not q]; take(z,e,q["X"])
             elif e: drop(z,[k for k,_,_ in forms(e,[1.]*X.shape[1])]); take(z,e,X) # said better now
             else: fell.add(z["frm"]); anew.append(z); drop(z)
-        W,K=believed(s.store); A=s.store.facts.get("axioms",dict(laws={})) # and what does not obey what all the others obey: was it seen rightly?
+        W,K=believed(s.store) # and what was said at length, or not at all: can it be said plainly with what is known now?
         for z in list(T.values()) if sum(W.values())>=20 else []:
-            k=str(sorted(map(str,K)))+str(sorted(W)); a=A["laws"].get(z["frm"]+"|0")
-            if z.get("asked")==k or z["frm"] in fell or z["e"] and (a is None or a["whole"]): continue
-            z["asked"]=k; q=next((q for q in s.open if q["frm"]==z["frm"]),None) if z["e"] is None else z
-            if q is None: continue
-            X,Y=np.array(q["X"]),np.array(q["Y"]); n_=len(Y); R=relate(X,Y,z["sg"],*(wider(s.store) if z["e"] is None else (W,K))) if X.shape[1]<7 else []
-            if not R: continue
-            e=fit(X,Y,R[0][2],30)[1]; off=lambda e:(lambda p:float(np.mean((p-Y)**2))/z["sg"]**2 if np.all(np.isfinite(p)) else np.inf)(value(X,e)); f=off(e)
-            if not(f<1.35 and left(X,Y,e)<.045): continue
-            if z["e"]: # two thoughts about the same rows: the one that is an exception has to tell them better by more than an exception is worth
-                if n_/2*math.log(max(f,1.)/max(off(z["e"]),1.))>math.log(sum(W.values())+1)+3: continue
-                drop(z)
+            k=str(sorted(map(str,K)))+str(sorted(W)); q=next((q for q in s.open if q["frm"]==z["frm"]),None) if z["e"] is None else z
+            if z.get("asked")==k or z["frm"] in fell or q is None: continue
+            X,Y=np.array(q["X"]),np.array(q["Y"]); was=said_at(X,Y,z["e"],z["sg"]) if z["e"] else np.inf
+            if X.shape[1]>6 or was<.5*min(400,len(Y))+3.*(X.shape[1]+4): continue
+            z["asked"]=k; r=again(X,Y,z["sg"],s.store)
+            if r is None or not r[0]<was-3: continue
+            if z["e"]: drop(z)
             else: s.open[:]=[v for v in s.open if v is not q]
-            take(z,e,X,R[0][3])
+            take(z,r[1],X,None if isinstance(r[2],str) else r[2])
         while anew: # and who had it from there?
             z=anew.pop(); X,Y=np.array(z["X"]),np.array(z["Y"])
             for v in T.values():

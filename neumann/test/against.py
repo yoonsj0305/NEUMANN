@@ -34,7 +34,7 @@ if __name__=="__main__":
     if w=="tables":
         m=__import__(sys.argv[2]); sec=float(sys.argv[5]) if len(sys.argv)>5 else 10.
         for p in m.load(sys.argv[3]):
-            X,Z,Y_=m.rows(p); XT,_,YT=m.rows(p,1000,0.,1)
+            X,Z,Y_=m.rows(p,int(os.environ.get("ROWS",400))); XT,_,YT=m.rows(p,1000,0.,1)
             try: P,e,cpu=operon(X,Z,sec,1,.01*float(np.std(Y_))); q=P(XT); f=float(np.mean((q-YT)**2)/np.var(YT)) if np.all(np.isfinite(q)) else 9e9
             except Exception as x: f,e,cpu=9e9,repr(x),0.
             O.append(dict(id=p["id"],ok=f<1e-5,near=f<1e-4,law=True,off=f,cpu=cpu,e=e)); json.dump(dict(R=O),open(sys.argv[4],"w"))

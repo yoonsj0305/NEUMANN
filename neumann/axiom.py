@@ -3,7 +3,7 @@ What follows from it is not a hint where to search first but another kind of wor
 import math,itertools,time,numpy as np
 from core import value
 from one import One,col,ANS,sought,plainly,numbers
-BLIND=False; FEW=.1
+BLIND=False; WITHOUT=() # only for experiments
 KINDS=(("p",1),("p",2),("e",1),("s",1),("p",3),("e",2)); ANSWERS=("1","0","2","1t") # the answer itself, its logarithm, its square; 1t: the relation holds the answer and its square
 def null(x,W,kind,a,p,twice=False):
     """how nearly do all these slices obey a relation of this kind, each with its own numbers? -> the worst of their smallest directions"""
@@ -56,8 +56,11 @@ def ponder(store):
     A=store.facts.setdefault("axioms",dict(laws={},tries={}))
     for z in store.facts.get("sayings",[]):
         for j,e in enumerate(z["laws"]):
-            if z.get("one") and e and f"{z['seen']}|{j}" not in A["laws"]: A["laws"][f"{z['seen']}|{j}"]=dict(w=z["one"][0],T=z["one"][1],whole=True,by=1); continue # it was found as one
             k=f"{z['seen']}|{j}"
+            if e and "span" in z and " F" not in e and k not in A.setdefault("seen",[]):
+                from fewer import counts; A["seen"].append(k); use=sorted({int(t[1:]) for t in e.split() if t[0]=="x" and t[1:].isdigit()}); c=counts(" ".join(f"x{use.index(int(t[1:]))}" if t[0]=="x" and t[1:].isdigit() else t for t in e.split()),[z["span"][i] for i in use]) if use and all(h>l for l,h in (z["span"][i] for i in use)) else None
+                if c: F=A.setdefault("fewer",[0,0]); F[0]+=1; F[1]+=c[0]<c[1]
+            if z.get("one") and e and k not in A["laws"]: A["laws"][k]=dict(w=z["one"][0],T=z["one"][1],whole=True,by=1); continue # it was found as one
             if not e or k in A["laws"] or " F" in e or "span" not in z: continue
             use=sorted({int(t[1:]) for t in e.split() if t[0]=="x" and t[1:].isdigit()}); f=" ".join(f"x{use.index(int(t[1:]))}" if t[0]=="x" and t[1:].isdigit() else t for t in e.split()); sp=[z["span"][i] for i in use]
             if not use or any(h<=l for l,h in sp): continue
@@ -104,21 +107,42 @@ def relate(X,Y,sg,W,K,log=None,most=400,rounds=4):
             s=t
         if s.chi()<.85: q=math.sqrt(s.chi()); s.sg=g=g*q; s.h=s.h/q; s.f=s.f/q/q # the scatter was taken for larger than it is: a relation this stiff cannot follow it
         if s.chi()<1.6: s=plainly(s,ln)
-        if numbers(s)<=n*FEW: out.append((score(s),s)) # more numbers than that are not known by these rows, and with so many any curve can be followed
+        if numbers(s)<=min(n/4,20+n/20): out.append((score(s),s)) # more numbers than that are not known by these rows, and with so many any curve can be followed
         if s.chi()<1.2 and not s.torn(): break
     return [(v,s.chi(),s.said(sx,sy),[s.ans+"t"*s.twice,[(k,a,float(p)) for k,a,p in zip(s.kinds,s.degs,s.p)]]) for v,s in sorted(out,key=lambda z:z[0])]
 def wider(store):
     """a language a little wider than what has come true so far: each kind, and each place of the answer, that was never met counts as met once"""
     W,K=believed(store); return {**{w:1 for w in ANSWERS},**W},{**{k:1 for k in KINDS[:4]},**K}
-ASKED=("one relation","behind a veil","a wider relation")
-def first_of_all(X,Y,sg,store,log=None,how=0):
-    """is this law, too, one relation? Asked only when experience says so: what it cost and how often it came true stays with the axioms. how: 0 in the coordinates that are believed; 1 as one relation between the quantities and something inner, of which the answer is the outward look (veil.py); 2 in a language a little wider than what came true so far: what comes true there is an axiom's next kind -> [(score, misses, formula, coordinates)]"""
+ASKED=("one relation","fewer quantities","behind a veil","a wider relation")
+def first_of_all(X,Y,sg,store,log=None,how=0,surely=False):
+    """is this law, too, one relation? Asked only when experience says so: what it cost and how often it came true stays with the axioms. how: 0 in the coordinates that are believed; 1 after it was asked how many quantities count at all (fewer.py); 2 as one relation between the quantities and something inner, of which the answer is the outward look (veil.py); 3 in a language a little wider than what came true so far: what comes true there is an axiom's next kind -> [(score, misses, formula, coordinates)]"""
     W,K=believed(store); A=store.facts.get("axioms") if store else None
-    if not A or not W or not worth_it(store,ASKED[how]): return []
+    if how in WITHOUT or not A or not W or not(surely or worth_it(store,ASKED[how])): return []
     t=time.process_time()
-    if how==1: from veil import behind; R=[z[:3]+(None,) for z in behind(X,Y,sg,*wider(store),log)]
+    if how==1:
+        if not A.get("fewer",[0,0])[1]: return [] # no law it knows has such a symmetry
+        from fewer import lesser
+        def solve(x,y,g,log=None):
+            R=relate(x,y,g,W,K,log)
+            if x.shape[1]>1 and not(R and R[0][1]<1.3): from veil import behind; R=R+behind(x,y,g,*wider(store),log)
+            if not(R and min(z[1] for z in R)<1.3): R=R+relate(x,y,g,*wider(store),log)
+            return sorted(R,key=lambda z:(z[1]>1.3,z[0]))
+        R=[z[:3]+(", ".join(z[3]) or "nothing but one product",) for z in lesser(X,Y,sg,solve,log)]
+    elif how==2: from veil import behind; R=[z[:3]+(z[3][1],) for z in behind(X,Y,sg,*wider(store),log)]
     else: R=relate(X,Y,sg,*(wider(store) if how else (W,K)),log)
     A["last"]=(ASKED[how],time.process_time()-t); return R
+def said_at(X,Y,e,sg):
+    """the price of a law on its rows: what it misses, and its numbers"""
+    from rough import own
+    p=value(X,e); f=float(np.mean(((p-Y)/sg)**2)) if np.all(np.isfinite(p)) else np.inf; n=min(400,len(Y)); return n*(.5*f if f<1 else .5*(1+math.log(f)) if f<1e9 else np.inf)+.5*math.log(n)*max(own(e)-1,0)
+def again(X,Y,sg,store):
+    """rows that were met before, asked in every way that is known now -> (price, formula, coordinates) of the plainest that tells them, or None"""
+    from rough import left,fit; o=[]
+    for how in range(len(ASKED)):
+        for _,_,e,T in first_of_all(X,Y,np.full(len(Y),float(sg)),store,None,how,True)[:2]:
+            e=fit(X,Y,e,30)[1]; p=value(X,e)
+            if np.all(np.isfinite(p)) and np.mean((p-Y)**2)<1.35*sg*sg and left(X,Y,e)<.045: o.append((said_at(X,Y,e,sg),e,T)); break
+    store.facts["axioms"].pop("last",None); return min(o,key=lambda z:z[0]) if o else None
 def came_true(store,yes,what=None):
     """one more case for, or against"""
     A=store.facts.get("axioms") if store else None
@@ -146,3 +170,16 @@ def alike(X,dX,store):
     for m,q in L:
         e=[f"x{i}"+(" sq" if q.count(i)==1 else " cube" if q.count(i)==2 else "") for i in m]; N.append(" ".join(z+(" *" if i else "") for i,z in enumerate(e)) or "1.0"); V.append(np.prod(np.stack([X[:,i]**(1+q.count(i)) for i in m],1),1) if m else np.ones(len(X))); C.append(.7*len(m)-(math.log(two) if q else 0.))
     return N,np.stack(V,1),np.array(C)
+def creed(store):
+    """the axioms as they stand: what each says, in how many laws it was seen to hold, where it failed, over what range, and what it has foretold since -> lines. Seen in a law: a consequence of that law, checked slice by slice. That the next law will obey it is a supposition, and stays one"""
+    A=(store.facts.get("axioms") or {}) if store else {}; L=A.get("laws",{}); T=A.get("tries",{}); W,K=believed(store); o=[]
+    if not L: return o
+    yes=sum(z["whole"] for z in L.values()); first=sum(z["whole"] and not z.get("by") for z in L.values()); S={z["seen"]:z for z in store.facts.get("sayings",[])}; r=[math.log10(h/l) for k,z in L.items() if z["whole"] for l,h in (S.get(k.split("|")[0],{}).get("span") or []) if l>0]
+    o.append(f"AXIOM: hold all quantities but one still, and that one and the answer stand in one plain relation; all together they make one relation. Holds in {yes} laws of {len(L)} ({first} of them were found without supposing it), fails in {len(L)-yes}; quantities ranged over {np.median(r) if r else 0:.1f} powers of ten")
+    name={"p":"a power of it","e":"its exponential","s":"its sine and cosine"}
+    for (k,a),n in sorted(K.items(),key=lambda z:-z[1]): o.append(f"  a quantity stands in it as {name[k]}{'' if a==1 else ', up to the '+str(a)+'nd power of that' if a==2 else f', up to power {a}'}: {n} times -- {'firm' if n>=20 else 'a supposition from few cases'}")
+    for w,n in sorted(W.items(),key=lambda z:-z[1]): o.append(f"  the answer stands in it as {dict([('1','itself'),('0','its logarithm'),('2','its square'),('1t','itself and its square')]).get(w,w)}: {n} times")
+    if A.get("fewer"): o.append(f"INVARIANTS: in {A['fewer'][1]} of {A['fewer'][0]} laws some quantities can be stretched together and nothing else changes: fewer quantities count than were measured")
+    for k,(n,c,t) in T.items(): o.append(f"  supposed beforehand ({k}): {n} times, came true {c} times, {t:.0f} CPU s")
+    for f,z in list(A.get("inner",{}).items())[-8:]: o.append(f"  an inner quantity nobody measured, in {f}: {z}")
+    return o
