@@ -1,0 +1,24 @@
+cd c/frozen; python3 test/both.py live none $W/F/T 0 mull rates:life > $W/F/T.txt 2>&1; python3 test/both.py ask $W/F/T $W/F/r/eng_T.json engineering sealed
+cd c/frozen; LESS=blind python3 test/both.py ask - $W/F/r/eng_blind.json engineering sealed
+cd c/frozen; python3 test/both.py ask - $W/F/r/eng_empty.json engineering sealed
+cd c/frozen; while [ ! -s $W/F/r/eng_T.json ]; do sleep 5; done; LESS=axioms python3 test/both.py ask $W/F/T $W/F/r/eng_T_noaxioms.json engineering sealed; LESS=symmetry python3 test/both.py ask $W/F/T $W/F/r/eng_T_nosymmetry.json engineering sealed
+cd c/frozen; NEUMANN=$W/c/old python3 test/both.py ask $W/../w11/F/T $W/F/r/eng_old.json engineering sealed
+cd c/frozen; python3 test/against.py tables engineering sealed $W/F/r/eng_operon1.json 1
+cd c/frozen; python3 test/against.py tables engineering sealed $W/F/r/eng_operon10.json 10
+cd c/frozen; for h in 16 64; do python3 test/both.py ask $W/F/T/$h $W/F/r/eng_T$h.json engineering sealed; done; ROWS=40 python3 test/both.py ask $W/F/T $W/F/r/eng40_T.json engineering sealed
+cd c/frozen; ROWS=40 python3 test/against.py tables engineering sealed $W/F/r/eng40_operon10.json 10
+cd c/v121; mkdir -p $W/F/r1; python3 test/both.py live none $W/F/T1 0 mull rates:life > $W/F/T1.txt 2>&1; for w in "engineering dev" "physics dev" "rates dev" "engineering sealed"; do python3 test/both.py ask $W/F/T1 "$W/F/r1/${w/ /_}_T1.json" $w; done
+cd c/frozen; python3 test/both.py live $W/F/T $W/F/E 0 mull engineering:life physics:life > $W/F/E.txt 2>&1; python3 test/both.py ask $W/F/E $W/F/r/eng_E.json engineering sealed
+cd c/v121; python3 test/both.py live none $W/F/M 0 mull records:life rates:life physics:life > $W/F/M.txt 2>&1
+cd c/v121; for w in "rates sealed" "physics kept"; do python3 test/both.py ask $W/F/T1 "$W/F/r/${w% *}_T.json" $w; done
+cd c/v121; while [ ! -e $W/F/M/424 ]; do sleep 5; done; python3 test/both.py ask $W/F/M $W/F/r/records_M.json records last71; python3 test/both.py ask - $W/F/r/records_empty.json records last71
+cd c/frozen; python3 test/mistaken.py $W/F/T 20 0; python3 test/mistaken.py $W/F/T 40 1
+cd c/v121; for k in dev new later last; do python3 test/published.py $k ours $W/F/g/laws_$k.json "" 20 > $W/F/g/laws_$k.txt 2>&1; done
+cd c/v122; ROWS=40 python3 test/both.py ask $W/F/T1 $W/F/r1/eng40_T1.json engineering sealed
+cd c/v122; python3 test/feynman.py AB $W/F/g/srsd.json "" 20 .01 > $W/F/g/srsd.txt 2>&1; python3 test/odebench.py AB $W/F/g/ode_1.json .01 0 > $W/F/g/ode_1.txt 2>&1
+cd c/v122; for k in dev later last final; do python3 test/records.py $k $W/F/g/records_$k.json > $W/F/g/records_$k.txt 2>&1; done; export NETPY=/home/claude/netenv/bin/python; python3 test/processes.py $W/F/g/processes.json > $W/F/g/processes.txt 2>&1; python3 demo.py > $W/F/g/demo.txt 2>&1; python3 neumann.py whole water 3 > $W/F/g/water3.txt 2>&1; python3 neumann.py whole gas 2 > $W/F/g/gas2.txt 2>&1
+cd c/v122; export NETPY=/home/claude/netenv/bin/python; for k in fresh new; do python3 test/measured.py $k ours 0 $W/F/g/measured_$k.json > $W/F/g/measured_$k.txt 2>&1; done; python3 test/idle.py $W/F/g/idle.json > $W/F/g/idle.txt 2>&1; for k in town safe; do python3 test/older.py $k > $W/F/g/$k.txt 2>&1; done; KNOWLEDGE= python3 test/older.py grid > $W/F/g/grid.txt 2>&1
+cd c/v123; mkdir -p $W/F/r3; mkdir -p $W/F/r3; python3 test/both.py live none $W/F/T3 0 mull rates:life > $W/F/T3.txt 2>&1; for w in "engineering sealed" "rates sealed" "physics kept"; do python3 test/both.py ask $W/F/T3 "$W/F/r3/${w/ /_}_T3.json" $w; done
+cd c/v123; python3 test/feynman.py AB $W/F/g/srsd3.json "" 20 .01 > $W/F/g/srsd3.txt 2>&1; python3 test/odebench.py AB $W/F/g/ode_3.json .01 0 > $W/F/g/ode_3.txt 2>&1
+cd c/v123; while [ ! -e $W/F/T3/187 ]; do sleep 5; done; sleep 3; ROWS=40 python3 test/both.py ask $W/F/T3 $W/F/r3/eng40_T3.json engineering sealed
+cd c/v123; python3 test/records.py final $W/F/g/records_final.json > $W/F/g/records_final.txt 2>&1; NETPY=/home/claude/netenv/bin/python python3 demo.py > $W/F/g/demo.txt 2>&1; python3 test/both.py ask $W/F/M $W/F/r3/records_M.json records last71; for w in "engineering dev" "physics dev" "rates dev"; do python3 test/both.py ask $W/F/T3 "$W/F/r3/${w/ /_}_T3.json" $w; done
