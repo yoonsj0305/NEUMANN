@@ -8,6 +8,7 @@ def world(w,part,n=99999):
     if part=="last71": return [dict(w=w,id=p["id"],p=p,sc=.002) for p in others.load("sealed10")[150:]][:n] # not opened before 0.11 was frozen
     if w=="records": return [dict(w=w,id=p["id"],p=p,sc=.002 if part.endswith("10") else .01) for p in others.load(part)][:n]
     if w=="rates": return [dict(w=w,id=p["id"],p=p,sc=.01) for p in rates.load(part)][:n]
+    if w=="engineering": import engineering; return [dict(w=w,id=p["id"],p=p,sc=.01) for p in engineering.load(part)][:n]
     if w=="physics": import physics; return [dict(w=w,id=p["id"],p=p,sc=.01) for p in physics.load(part)][:n]
 def meet(n,q,keep,sec=float(os.environ.get("SEC",20))):
     """-> what came of one problem: off (how far from the truth, at worst), sure, known (law by law), cpu"""
@@ -15,7 +16,7 @@ def meet(n,q,keep,sec=float(os.environ.get("SEC",20))):
     try:
         if q["w"]=="records":
             A,asked=n.explore(lab_(p,q["sc"]),(p["U"][0]*1.25 if q.get("again") else p["U"][0]),[f"u{j+1}" for j in range(p["d"])],frm=p["id"],sec=sec,keep=keep); E=spoken(A); cpu=time.process_time()-t; off=others.rights(p,E); return dict(id=p["id"],w=q["w"],ok=bool(max(off)<.03),near=bool(max(off)<.1),law=all(a.law for a in A.values()),oks=[bool(z<.03) for z in off],nears=[bool(z<.1) for z in off],known=[bool(a.law or getattr(a,"known",False)) for a in A.values()],e=E,cpu=cpu,asked=len(asked))
-        m=sys.modules["rates"] if q["w"]=="rates" else __import__("physics"); X,Z,_=m.rows(p,int(os.environ.get("ROWS",400)),again=q.get("again",0)); XT,_,YT=m.rows(p,1000,0.,1); a=n.see(X,Z,[f"{p['id']} {j+1}" for j in range(p["d"])],frm=p["id"],sec=sec,keep=keep); cpu=time.process_time()-t; e=a.raw.get("e") if isinstance(getattr(a,"raw",None),dict) else None; P=value(XT,e) if e else np.full(len(YT),np.nan); f=float(np.mean((P-YT)**2)/np.var(YT)) if np.all(np.isfinite(P)) else 9.
+        m=__import__(q["w"]); X,Z,_=m.rows(p,int(os.environ.get("ROWS",400)),again=q.get("again",0)); XT,_,YT=m.rows(p,1000,0.,1); a=n.see(X,Z,[f"{p['id']} {j+1}" for j in range(p["d"])],frm=p["id"],sec=sec,keep=keep); cpu=time.process_time()-t; e=a.raw.get("e") if isinstance(getattr(a,"raw",None),dict) else None; P=value(XT,e) if e else np.full(len(YT),np.nan); f=float(np.mean((P-YT)**2)/np.var(YT)) if np.all(np.isfinite(P)) else 9.
         return dict(id=q["id"],w=q["w"],ok=f<1e-5,near=f<1e-4,law=bool(a.law),oks=[f<1e-5],nears=[f<1e-4],known=[bool(a.law)],e=[e],off=f,cpu=cpu,asked=1,text=a.text[:200] if a.text else None)
     except Exception as x: d=p["d"] if q["w"]=="records" else 1; return dict(id=p["id"],w=q["w"],ok=False,near=False,law=False,oks=[False]*d,nears=[False]*d,known=[False]*d,e=None,cpu=time.process_time()-t,asked=0,broke=repr(x)[:120])
 def tally(R): K=[(k,o,m) for r in R for k,o,m in zip(r["known"],r["oks"],r["nears"])]; return dict(n=len(R),right=sum(r["ok"] for r in R),sure_right=sum(r["law"] and r["ok"] for r in R),sure_wrong=sum(r["law"] and not r["ok"] for r in R),gross=sum(r["law"] and not r["near"] for r in R),laws_right=sum(o for r in R for o in r["oks"]),known=sum(k for k,*_ in K),known_wrong=sum(k and not o for k,o,_ in K),cpu=round(sum(r["cpu"] for r in R)),broke=sum("broke" in r for r in R))
@@ -25,6 +26,10 @@ def less(n): # what is taken away from a head, to see what it gave
     if "net" in m: n.store.facts.pop("sense",None)
     if "forms" in m: n.store.facts.pop("forms",None)
     if "words" in m: n.store.facts.pop("sayings",None)
+    if "relate" in m: import moving; moving.RELATE=False
+    if "blind" in m: # it has the language in which axioms are said, and no experience of which is true
+        import axiom; axiom.believed=lambda s:({"1":1,"0":1,"2":1},{k:1 for k in axiom.KINDS}); axiom.BLIND=True; n.store.facts["axioms"]=dict(laws={},tries={})
+    if "axioms" in m: n.store.facts.pop("axioms",None)
     if "depths" in m: [n.store.facts.pop(k,None) for k in("depths","depths of tables")]
     if "parts" in m: import rough; rough.builds=lambda *a,**k:[] # it may not take a whole apart
 if __name__=="__main__":

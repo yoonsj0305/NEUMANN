@@ -7,7 +7,7 @@ from terms import few,hopeful,nudged,sharpened,missed,bare,told
 from sayings import vocabulary,learned,Tongue,simpler
 from apart import first,builds,children,joined
 from met import recall,same,own,told as rowed
-from axiom import first_of_all,came_true
+from axiom import first_of_all,came_true,search_pays
 from sayings import summed
 def library(X,words,most=1400):
     """terms: products of powers of up to three quantities, and a word about one or two of them times something plain"""
@@ -94,7 +94,11 @@ def overlaid(X,Y,store,sec=6.,seed=0,log=None,full=False,w0=None,depth=0,free=Fa
         if log: log(f"    as one relation {f/sg/sg:.2f} left {z:.2f} {e_[:130]}  {time.process_time()-t0:.2f}s")
         if f<1.35*sg*sg and z<.045 or z<.2 and f<1.1*sg*sg: came_true(store,True); p=value(X[hi],e_); overlaid.depth=dict(wide=0,spent=[time.process_time()-t0]+[0.]*4,scatter=sg,one=T_); return [(float(np.mean((p-Y[hi])**2))/vy,e_,min(z,.04))]
         if np.isfinite(f): C.append((fits_(f)+v_*0+ln*own(e_),f,e_))
-    came_true(store,False)
+    if depth<1 and store and "last" in (store.facts.get("axioms") or {}):
+        came_true(store,False)
+        if not full and not search_pays(store): overlaid.depth=dict(wide=0,spent=[time.process_time()-t0]+[0.]*4,scatter=sg,enough=True); return [(lambda p,z:(float(np.mean(((p-Y[hi])*w0[hi])**2)/np.mean(w0[hi]**2))/vy if np.all(np.isfinite(p)) else np.inf,e,max(z,.05)))(value(X[hi],e),left(X,Y,e,w0)) for _,f,e in sorted(C)[:1]]
+        after=True
+    else: after=False
     L_=recall(Xt,Yt,wt,store,lambda f,e,k:fits_(f)+ln*own(e)+math.log(1+len(store.facts["forms"])/k)-ln*free,free); C+=[z[:3] for z in L_]
     parted=False
     for wide in range(4):
@@ -168,7 +172,7 @@ def overlaid(X,Y,store,sec=6.,seed=0,log=None,full=False,w0=None,depth=0,free=Fa
         was=min(C)[0] if C else None # what tells it all, but in many words, has to stand one more look
     for s_,f,e in sorted(C)[:3]:
         e=plainer(e,Xt,Yt,wt); p=value(X[hi],e); v=float(np.mean(((p-Y[hi])*w0[hi])**2)/np.mean(w0[hi]**2)) if np.all(np.isfinite(p)) else np.inf; z=left(X,Y,e,w0); out.append((v/vy,e,min(z,.04) if told_(z,miss(e)) else max(z,.05)))
-    overlaid.depth=dict(wide=wide,spent=spent,scatter=sg); return out
+    overlaid.depth=dict(wide=wide,spent=spent,scatter=sg,after=after); return out
 def cost_of(t,V):
     D=cost_of.__dict__.setdefault("memo",{}); 
     if D.get("V") is not V: D.clear(); D["V"]=V; D["c"]={}; [D["c"].setdefault(bare(e),v) for e,_,v,_ in V]

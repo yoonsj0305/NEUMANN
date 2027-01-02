@@ -3,6 +3,7 @@ What follows from it is not a hint where to search first but another kind of wor
 import math,itertools,time,numpy as np
 from core import value
 from one import One,col,ANS,sought,plainly,numbers
+BLIND=False
 KINDS=(("p",1),("p",2),("e",1),("s",1),("p",3),("e",2)); ANSWERS=("1","0","2")
 def null(x,W,kind,a,p):
     """how nearly do all these slices obey a relation of this kind, each with its own numbers? -> the worst of their smallest directions"""
@@ -74,11 +75,17 @@ def relate(X,Y,sg,W,K,log=None,most=400,rounds=4):
     """supposing that the law is one relation: it is solved for. Every quantity begins in the coordinate that is the most common; where that does not tell the rows, one quantity after another may stand in another one that has been met. W,K: what is believed (how often) -> [(score, misses in scatters squared per row, formula)], the cheapest first"""
     n,d=X.shape; i=np.unique(np.linspace(0,n-1,min(n,most)).astype(int)); X,Y=X[i],Y[i]; sg=(np.broadcast_to(sg,(n,))[i]).astype(float); n=len(Y)
     if not W or d>6: return []
-    sx=np.median(np.abs(X),0)+1e-300; sy=float(np.median(np.abs(Y)))+1e-300; x,y,g=X/sx,Y/sy,sg/sy; ln=.75*math.log(n); NW,NK=sum(W.values()),sum(K.values()); base=max(K,key=K.get); out=[]
+    sx=np.median(np.abs(X),0)+1e-300; sy=float(np.median(np.abs(Y)))+1e-300; x,y,g=X/sx,Y/sy,sg/sy; ln=.5*math.log(n); NW,NK=sum(W.values()),sum(K.values()); base=max(K,key=K.get); out=[]
     rare=lambda s:math.log(NW/W[s.ans])+sum(math.log(NK/K[(k,a)]) for k,a in zip(s.kinds,s.degs)); score=lambda s:n*(.5*s.chi() if s.chi()<1 else .5*(1+math.log(s.chi())))+ln*numbers(s)+rare(s)
     for w in sorted(W,key=W.get,reverse=True):
         if w!="1" and not np.all(y>4*g): continue
-        s=sought(x,y,g,[base[0]]*d,[base[1]]*d,w,log=log)
+        if BLIND: # nobody says which kind is the common one: all are tried
+            s=None
+            for k,a in KINDS:
+                if 2*(a+1+(k=="s"))**d>.5*n: continue
+                u=1/(np.std(x,0)+1e-300); t=sought(x,y,g,[k]*d,[a]*d,w,[1.]*d if k=="p" else list((.5 if k=="e" else 1.5)*u)); s=t if s is None or t.f<s.f else s
+                if s.chi()<1.15: break
+        else: s=sought(x,y,g,[base[0]]*d,[base[1]]*d,w,log=log)
         for _ in range(rounds): # not told yet: who stands in another coordinate?
             if s.chi()<1.15 or len(K)<2: break
             C=[]
@@ -101,11 +108,30 @@ def first_of_all(X,Y,sg,store,log=None):
     W,K=believed(store); A=store.facts.get("axioms") if store else None
     if not A or not W or not worth_it(store): return []
     t=time.process_time(); R=relate(X,Y,sg,W,K,log); store.facts["axioms"]["last"]=time.process_time()-t; return R
-def came_true(store,yes):
+def came_true(store,yes,what="one relation"):
     """one more case for, or against"""
-    A=store.facts.get("axioms")
-    if A and "last" in A: z=A["tries"].setdefault("one relation",[0,0,0.]); z[0]+=1; z[1]+=bool(yes); z[2]+=A.pop("last")
+    A=store.facts.get("axioms") if store else None
+    if A and "last" in A: z=A["tries"].setdefault(what,[0,0,0.]); z[0]+=1; z[1]+=bool(yes); z[2]+=A.pop("last")
+def search_pays(store):
+    """where the axiom fails there is still the whole search. Is it worth its price now? As long as a law found by it costs no more than eight times what a law costs altogether. What is left out is left for sleep"""
+    T=store.facts["axioms"]["tries"] if store and store.facts.get("axioms") else {}; s=T.get("search after it",[0,0,0.]); r=T.get("one relation",[0,0,0.])
+    return s[0]<8 or s[2]/(s[1]+1)<=8*(s[2]+r[2])/(s[1]+r[1]+1)
 def worth_it(store):
     """does it pay to ask? It does as long as a law found so costs no more than one found by search"""
     z=store.facts["axioms"]["tries"].get("one relation",[0,0,0.]); D=store.facts.get("depths of tables")
     return z[0]<12 or not D or z[2]/(z[1]+1)<=sum(d[2] for d in D)/(1+sum(d[1] for d in D))
+SAID={} # what it costs to say a law that is one relation: it is not made of words
+def ratio(N,D):
+    """N/(1+D) as one term with an amount before it. N, D: [(product, how much)]"""
+    b=N[0][1]; plus=lambda L:" ".join(f"{t} {float(v)!r} *"+(" +" if i else "") for i,(t,v) in enumerate(L)); n=N[0][0]+("" if len(N)<2 else " "+" ".join(f"{t} {float(v/b)!r} * +" for t,v in N[1:])); return f"{n} {plus(D)} 1.0 + inv *",float(b)
+def alike(X,dX,store):
+    """if the change of every quantity is one relation, as the laws that are known are: which products of quantities may stand in it, above the line and below (there the change itself multiplies them) -> (names, values, price of each), or None"""
+    W,K=believed(store); 
+    if not K or X.shape[1]>6: return None
+    d=X.shape[1]; n=sum(K.values()); two=K.get(("p",2),0)/n; M=[()]+[c for k in range(1,min(d,4)+1) for c in itertools.combinations(range(d),k)]; L=[(m,()) for m in M]
+    if two>.01: L+=[(m,(i,)) for m in M for i in m if len(m)<4]
+    if two>.01 or K.get(("p",3),0): L+=[((i,),(i,i)) for i in range(d)]
+    x=X/(np.median(np.abs(X),0)+1e-300); N=[];V=[];C=[]
+    for m,q in L:
+        e=[f"x{i}"+(" sq" if q.count(i)==1 else " cube" if q.count(i)==2 else "") for i in m]; N.append(" ".join(z+(" *" if i else "") for i,z in enumerate(e)) or "1.0"); V.append(np.prod(np.stack([X[:,i]**(1+q.count(i)) for i in m],1),1) if m else np.ones(len(X))); C.append(.7*len(m)-(math.log(two) if q else 0.))
+    return N,np.stack(V,1),np.array(C)

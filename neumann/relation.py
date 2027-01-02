@@ -348,10 +348,11 @@ def understand(X,Y,names,store,sec=20.,seed=0,led=None,log=None,exact=1e-12,deep
         return dict(z,exact=True,pieces=Raw(e),rough=v,cpu=time.process_time()-t0) if more<.045 and v<1.2*max(v_,1e-30) and v<.9 and v>1e-9 else z if v<r["hidden"] else r
     tried_=False
     if deep>1 and noise<1e-11 and exact<1e-9 and len(Y)>=150: # are these rows that carry scatter? Then they are not first read as if they were exact
-        from apart import shaky
+        from apart import shaky; from rough import overlaid
         if shaky(X,Y)>3e-3:
             z=scattered(dict(e=None,text=None,hidden=np.inf,pieces=None,how=[],exact=False,seen=1.,look=None,led=led,ends=[],tops=[],cpu=0.)); tried_=True
             if z["exact"] and z["hidden"]>1e-5: return z
+            if (overlaid.depth or {}).get("enough") and z["e"]: return z
             best=z # so small a rest may be no scatter at all, only more than the look could follow: the exact way is asked as well
     for k in range(3 if deep>1 else 1):
         r=once(X,Y,names,store,sec if deep<2 else min(left(),.45*sec),seed+k,led,log,exact,min(deep,1),blur,bends,noise,shy=deep>1 and k==0)
